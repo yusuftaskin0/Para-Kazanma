@@ -40,6 +40,17 @@ GEMINI_MODEL = "gemini-2.0-flash"
 OPENROUTER_MODEL = "deepseek/deepseek-r1:free"
 
 
+def sanitize(text):
+    out = text
+    if GEMINI_API_KEY:
+        out = out.replace(GEMINI_API_KEY, "***GIZLI***")
+    if OPENROUTER_API_KEY:
+        out = out.replace(OPENROUTER_API_KEY, "***GIZLI***")
+    if TELEGRAM_BOT_TOKEN:
+        out = out.replace(TELEGRAM_BOT_TOKEN, "***GIZLI***")
+    return out
+
+
 def load_prompt():
     f = open(PROMPT_PATH, "r", encoding="utf-8")
     content = f.read()
@@ -87,11 +98,13 @@ def call_gemini(system_prompt):
     }
     try:
         resp = requests.post(url, json=payload, timeout=120)
-        resp.raise_for_status()
+        if resp.status_code != 200:
+            body = resp.text[:500]
+            return "[HATA] Gemini API " + str(resp.status_code) + ": " + sanitize(body)
         data = resp.json()
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:
-        return "[HATA] Gemini cagrisi basarisiz: " + str(e)
+        return "[HATA] Gemini cagrisi basarisiz: " + sanitize(str(e))
 
 
 def call_openrouter(gemini_report, system_prompt):
@@ -112,11 +125,13 @@ def call_openrouter(gemini_report, system_prompt):
     }
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=120)
-        resp.raise_for_status()
+        if resp.status_code != 200:
+            body = resp.text[:500]
+            return "[HATA] OpenRouter API " + str(resp.status_code) + ": " + sanitize(body)
         data = resp.json()
         return data["choices"][0]["message"]["content"]
     except Exception as e:
-        return "[HATA] OpenRouter cagrisi basarisiz: " + str(e)
+        return "[HATA] OpenRouter cagrisi basarisiz: " + sanitize(str(e))
 
 
 def send_telegram(text):
@@ -135,7 +150,7 @@ def send_telegram(text):
         try:
             requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": chunk}, timeout=30)
         except Exception as e:
-            print("[UYARI] Telegram gonderimi basarisiz: " + str(e))
+            print("[UYARI] Telegram gonderimi basarisiz: " + sanitize(str(e)))
 
 
 def main():
@@ -145,10 +160,10 @@ def main():
     memory = load_memory()
 
     print("Gemini cagriliyor...")
-    gemini_report = call_gemini(prompt)
+    gemini_report = sanitize(call_gemini(prompt))
 
     print("OpenRouter cagriliyor...")
-    second_opinion = call_openrouter(gemini_report, prompt)
+    second_opinion = sanitize(call_openrouter(gemini_report, prompt))
 
     memory["test_day"] = memory.get("test_day", 0) + 1
     memory["last_run"] = now.strftime("%Y-%m-%d %H:%M TSI")
@@ -160,6 +175,7 @@ def main():
     final_report = final_report + gemini_report + "\n\n"
     final_report = final_report + "===== IKINCI MOTOR: OPENROUTER =====\n\n"
     final_report = final_report + second_opinion + "\n"
+    final_report = sanitize(final_report)
 
     report_filename = os.path.join(REPORTS_DIR, now.strftime("%Y-%m-%d") + ".md")
     f = open(report_filename, "w", encoding="utf-8")
