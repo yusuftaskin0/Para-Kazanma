@@ -1,9 +1,9 @@
 {
   "test_start_date": null,
-  "test_day": 0,
+  "test_day": 1,
   "total_predictions": 0,
   "wins": 0,
   "losses": 0,
   "void": 0,
-  "last_run": null
+  "last_run": "2026-12-17 22:59 TSI"
 }
