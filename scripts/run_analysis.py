@@ -21,8 +21,8 @@ OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-GEMINI_MODEL = "gemini-2.0-flash"
-OPENROUTER_MODEL = "deepseek/deepseek-r1:free"
+GEMINI_MODEL = "gemini-3.8-flash"
+OPENROUTER_MODEL = "deepseek/deepseek-chat:free"
 
 
 def load_prompt():
