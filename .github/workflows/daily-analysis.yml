@@ -1,9 +1,7 @@
-
 name: QUANTITATIVE RISK ENGINE V7.1
 
 on:
   schedule:
-    # Her gün Türkiye saatiyle 09:00
     - cron: "0 6 * * *"
 
   workflow_dispatch:
@@ -37,9 +35,11 @@ jobs:
 
       - name: Dosya kontrolü
         run: |
+          test -f requirements.txt
           test -f scripts/run_analysis.py
           test -f scripts/sportscore_client.py
           test -f scripts/prompt.md
+          mkdir -p reports
           echo "Gerekli dosyalar bulundu."
 
       - name: QUANTITATIVE RISK ENGINE çalıştır
@@ -63,7 +63,7 @@ jobs:
           git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
 
-          git add -A -- memory.json reports/
+          git add -A -- memory.json reports/ 2>/dev/null || true
 
           if [ -f predictions.jsonl ]; then
             git add predictions.jsonl
