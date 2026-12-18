@@ -1,7 +1,9 @@
+
 name: QUANTITATIVE RISK ENGINE V7.1
 
 on:
   schedule:
+    # Her gün 09:00 Türkiye saati (06:00 UTC)
     - cron: "0 6 * * *"
 
   workflow_dispatch:
@@ -16,11 +18,21 @@ concurrency:
 jobs:
   run-analysis:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+
+    # GitHub-hosted runner için izin verilen üst sınır.
+    timeout-minutes: 360
+
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MAX_SEED_TEAMS: "100"
+      ENGINE_RANDOM_SEED: "731"
 
     steps:
       - name: Repository checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Python kurulumu
         uses: actions/setup-python@v5
@@ -33,14 +45,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Dosya kontrolü
+      - name: Dosya ve Python sözdizimi kontrolü
         run: |
+          set -e
+
           test -f requirements.txt
           test -f scripts/run_analysis.py
           test -f scripts/sportscore_client.py
           test -f scripts/prompt.md
+
+          python -m compileall -q scripts
+
+          python -c "import numpy, requests; print('Bağımlılıklar OK')"
+
           mkdir -p reports
-          echo "Gerekli dosyalar bulundu."
+
+          echo "Dosya ve sözdizimi kontrolleri başarılı."
 
       - name: QUANTITATIVE RISK ENGINE çalıştır
         env:
@@ -52,14 +72,17 @@ jobs:
           GEMINI_MODEL: gemini-2.5-flash
           OPENROUTER_MODEL: openrouter/free
 
-          PYTHONUNBUFFERED: "1"
-
         run: |
-          python scripts/run_analysis.py
+          set -o pipefail
+          python scripts/run_analysis.py 2>&1 | tee reports/actions_latest.log
 
       - name: Raporları ve hafızayı kaydet
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+
           git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
 
@@ -71,7 +94,7 @@ jobs:
 
           if ! git diff --cached --quiet; then
             git commit -m "QUANTITATIVE RISK ENGINE: günlük kayıt"
-            git push
+            git push origin HEAD:${GITHUB_REF_NAME}
           else
             echo "Kaydedilecek yeni değişiklik bulunamadı."
           fi
