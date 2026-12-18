@@ -1,255 +1,118 @@
 
-"""SportScore public API client.
-
-Uses SportScore's public REST API.
-The public widget endpoints do not require an API key.
-"""
-
-from __future__ import annotations
-
-import logging
-import os
-import time
-from typing import Any
-
 import requests
-
-logger = logging.getLogger(__name__)
+from typing import Any, Dict, List
 
 BASE_URL = "https://sportscore.com"
-SOURCE_NAME = "SportScore"
-SOURCE_URL = "https://sportscore.com/"
+MATCHES_ENDPOINT = f"{BASE_URL}/api/widget/matches/"
 
-HTTP_TIMEOUT = int(os.getenv("SPORTSCORE_TIMEOUT", "20"))
-MAX_RETRIES = 3
+TIMEOUT = 25
+DEFAULT_LIMIT = 50
 
 
 class SportScoreError(Exception):
-    """Raised when SportScore returns an unusable response."""
+    """SportScore API bağlantı veya veri hatası."""
 
 
 class SportScoreClient:
-    def __init__(self) -> None:
+    def __init__(self):
         self.session = requests.Session()
         self.session.headers.update({
             "Accept": "application/json",
-            "User-Agent": "QuantitativeRiskEngine/7.1",
+            "User-Agent": "Para-Kazanma-Analysis/1.0"
         })
-
-        # The public SportScore widget endpoints do not require
-        # an API key. Never send secrets to undocumented endpoints.
-        self.api_key_configured = bool(
-            os.getenv("SPORTSCORE_API_KEY", "").strip()
-        )
-
-    def _get(self, endpoint: str, params: dict[str, Any]) -> dict:
-        url = f"{BASE_URL}{endpoint}"
-
-        for attempt in range(1, MAX_RETRIES + 1):
-            try:
-                response = self.session.get(
-                    url,
-                    params=params,
-                    timeout=HTTP_TIMEOUT,
-                )
-
-                if response.status_code == 429:
-                    if attempt < MAX_RETRIES:
-                        time.sleep(2 * attempt)
-                        continue
-                    raise SportScoreError("SportScore request limit reached.")
-
-                response.raise_for_status()
-
-                try:
-                    data = response.json()
-                except ValueError as exc:
-                    raise SportScoreError(
-                        "SportScore returned invalid JSON."
-                    ) from exc
-
-                if not isinstance(data, dict):
-                    raise SportScoreError(
-                        "Unexpected SportScore response format."
-                    )
-
-                return data
-
-            except requests.RequestException as exc:
-                if attempt == MAX_RETRIES:
-                    raise SportScoreError(
-                        f"SportScore connection failed: {exc}"
-                    ) from exc
-
-                time.sleep(attempt * 2)
-
-        raise SportScoreError("SportScore request failed.")
 
     def get_matches(
         self,
         sport: str,
-        limit: int = 50,
-    ) -> list[dict]:
-        """Fetch live and recent matches for football or basketball."""
+        limit: int = DEFAULT_LIMIT
+    ) -> List[Dict[str, Any]]:
 
-        if sport not in {"football", "basketball"}:
-            raise ValueError("Unsupported sport.")
+        if sport not in ("football", "basketball"):
+            raise ValueError(
+                "Desteklenmeyen spor: " + str(sport)
+            )
 
-        limit = max(1, min(int(limit), 50))
+        if not isinstance(limit, int) or not 1 <= limit <= 50:
+            raise ValueError("limit 1 ile 50 arasında olmalı.")
 
-        data = self._get(
-            "/api/widget/matches/",
-            {
-                "sport": sport,
-                "limit": limit,
-            },
-        )
+        params = {
+            "sport": sport,
+            "limit": limit,
+            "src": "para-kazanma-analysis"
+        }
+
+        try:
+            response = self.session.get(
+                MATCHES_ENDPOINT,
+                params=params,
+                timeout=TIMEOUT
+            )
+            response.raise_for_status()
+
+        except requests.RequestException as exc:
+            raise SportScoreError(
+                f"{sport} API isteği başarısız: {exc}"
+            ) from exc
+
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise SportScoreError(
+                "API geçerli JSON döndürmedi."
+            ) from exc
+
+        if not isinstance(data, dict):
+            raise SportScoreError(
+                "API yanıtı beklenen JSON nesnesi değil."
+            )
 
         matches = data.get("matches")
 
         if not isinstance(matches, list):
             raise SportScoreError(
-                "Response does not contain a valid matches list."
+                "API yanıtında beklenen matches listesi bulunamadı."
             )
 
-        return [
-            match for match in matches
-            if isinstance(match, dict)
-        ]
+        return matches
 
-    def get_match_detail(
-        self,
-        sport: str,
-        match_id: str | None = None,
-        slug: str | None = None,
-    ) -> dict:
-        """Fetch details for a single match."""
+    def get_football_matches(self, limit=DEFAULT_LIMIT):
+        return self.get_matches("football", limit)
 
-        if sport not in {"football", "basketball"}:
-            raise ValueError("Unsupported sport.")
+    def get_basketball_matches(self, limit=DEFAULT_LIMIT):
+        return self.get_matches("basketball", limit)
 
-        if not match_id and not slug:
-            raise ValueError("A match_id or slug is required.")
+    def test_connection(self):
+        results = {}
 
-        params = {"sport": sport}
-
-        if match_id:
-            params["id"] = str(match_id)
-        else:
-            params["slug"] = str(slug)
-
-        return self._get("/api/widget/match/", params)
-
-    def get_team_schedule(
-        self,
-        sport: str,
-        team_slug: str,
-        limit: int = 10,
-    ) -> dict:
-        """Fetch a team's recent and upcoming fixtures."""
-
-        if sport not in {"football", "basketball"}:
-            raise ValueError("Unsupported sport.")
-
-        if not team_slug:
-            raise ValueError("team_slug is required.")
-
-        return self._get(
-            "/api/widget/team/",
-            {
-                "sport": sport,
-                "slug": team_slug,
-                "limit": max(1, min(int(limit), 30)),
-            },
-        )
-
-    def get_standings(
-        self,
-        sport: str,
-        competition_slug: str,
-    ) -> dict:
-        """Fetch competition standings."""
-
-        if sport not in {"football", "basketball"}:
-            raise ValueError("Unsupported sport.")
-
-        if not competition_slug:
-            raise ValueError("competition_slug is required.")
-
-        return self._get(
-            "/api/widget/standings/",
-            {
-                "sport": sport,
-                "slug": competition_slug,
-            },
-        )
-
-    def get_basketball_leaders(
-        self,
-        competition_slug: str = "nba",
-        limit: int = 30,
-    ) -> dict:
-        """Fetch basketball player-stat leaders."""
-
-        return self._get(
-            "/api/widget/leaders/",
-            {
-                "sport": "basketball",
-                "slug": competition_slug,
-                "limit": max(1, min(int(limit), 30)),
-            },
-        )
-
-    def get_basketball_team_leaders(
-        self,
-        competition_slug: str = "nba",
-        limit: int = 40,
-    ) -> dict:
-        """Fetch basketball team-stat rankings."""
-
-        return self._get(
-            "/api/widget/team-leaders/",
-            {
-                "sport": "basketball",
-                "slug": competition_slug,
-                "limit": max(1, min(int(limit), 40)),
-            },
-        )
-
-    def close(self) -> None:
-        self.session.close()
-
-
-def test_connection() -> dict:
-    """Test both sports independently without hiding failures."""
-
-    client = SportScoreClient()
-    results = {}
-
-    try:
         for sport in ("football", "basketball"):
             try:
-                matches = client.get_matches(sport, limit=5)
+                matches = self.get_matches(sport, limit=5)
                 results[sport] = {
                     "success": True,
-                    "matches_received": len(matches),
-                    "sample": matches[:2],
+                    "match_count": len(matches)
                 }
             except Exception as exc:
-                logger.exception(
-                    "SportScore %s test failed",
-                    sport,
-                )
                 results[sport] = {
                     "success": False,
-                    "error": str(exc),
+                    "error": str(exc)
                 }
-
-        results["source"] = SOURCE_NAME
-        results["source_url"] = SOURCE_URL
-        results["api_key_required_for_public_endpoint"] = False
 
         return results
 
-    finally:
-        client.close()
+
+if __name__ == "__main__":
+    client = SportScoreClient()
+    results = client.test_connection()
+
+    print("SPORTSCORE API BAĞLANTI TESTİ")
+    print("=" * 40)
+
+    for sport, result in results.items():
+        print(f"\n{sport.upper()}")
+
+        if result["success"]:
+            print("Bağlantı: BAŞARILI")
+            print("Maç sayısı:", result["match_count"])
+        else:
+            print("Bağlantı: BAŞARISIZ")
+            print("Hata:", result["error"])
