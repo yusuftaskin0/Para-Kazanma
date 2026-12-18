@@ -7,6 +7,7 @@ Gemini + OpenRouter + Telegram + Gunluk Rapor + Hafiza
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone, timedelta
 
 import requests
@@ -46,11 +47,13 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 # ==================================================
 
 GEMINI_MODEL = "gemini-3.8-flash"
-OPENROUTER_MODEL = "deepseek/deepseek-chat:free"
+OPENROUTER_MODEL = "openrouter/free"
+
+MAX_RETRIES = 3
 
 
 # ==================================================
-# 5. PROMPT DOSYASINI OKU
+# 5. PROMPT DOSYASI
 # ==================================================
 
 def load_prompt():
@@ -61,12 +64,12 @@ def load_prompt():
         )
 
     with open(PROMPT_PATH, "r", encoding="utf-8") as f:
-        content = f.read()
+        prompt = f.read()
 
-    if not content.strip():
+    if not prompt.strip():
         raise ValueError("prompt.md dosyasi bos.")
 
-    return content
+    return prompt
 
 
 # ==================================================
@@ -86,7 +89,7 @@ def load_memory():
             data = json.load(f)
 
         if not isinstance(data, dict):
-            raise ValueError("Hafiza dosyasi sozluk formatinda degil.")
+            raise ValueError("memory.json gecersiz formatta.")
 
         return data
 
@@ -141,80 +144,99 @@ def call_gemini(system_prompt):
                     }
                 ]
             }
-        ],
-        "generationConfig": {
-            "temperature": 0.4
-        }
+        ]
     }
 
-    try:
+    for attempt in range(1, MAX_RETRIES + 1):
 
-        resp = requests.post(
-            url,
-            headers=headers,
-            json=payload,
-            timeout=180
-        )
+        try:
 
-        print("GEMINI STATUS:", resp.status_code)
+            print(
+                "GEMINI ISTEK:",
+                str(attempt) + "/" + str(MAX_RETRIES)
+            )
 
-        if resp.status_code != 200:
+            response = requests.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=180
+            )
 
-            print("GEMINI ERROR:", resp.text[:1500])
+            print("GEMINI STATUS:", response.status_code)
+
+            if response.status_code == 200:
+
+                data = response.json()
+
+                candidates = data.get("candidates", [])
+
+                if not candidates:
+                    return None, "Gemini bos cevap dondurdu"
+
+                parts = (
+                    candidates[0]
+                    .get("content", {})
+                    .get("parts", [])
+                )
+
+                result = "\n".join(
+                    part.get("text", "")
+                    for part in parts
+                    if isinstance(part.get("text"), str)
+                ).strip()
+
+                if not result:
+                    return None, "Gemini cevap icerigi bos"
+
+                print("GEMINI: Basarili cevap alindi.")
+
+                return result, None
+
+            if response.status_code in (429, 500, 502, 503, 504):
+
+                print("GEMINI GECICI API HATASI:", response.text[:1000])
+
+                if attempt < MAX_RETRIES:
+                    time.sleep(attempt * 5)
+                    continue
+
+            else:
+
+                print("GEMINI API ERROR:", response.text[:1500])
 
             return None, (
                 "Gemini API hata kodu "
-                + str(resp.status_code)
+                + str(response.status_code)
             )
 
-        data = resp.json()
+        except requests.Timeout:
 
-        candidates = data.get("candidates", [])
+            print("GEMINI TIMEOUT:", attempt)
 
-        if not candidates:
+            if attempt < MAX_RETRIES:
+                time.sleep(attempt * 5)
+                continue
 
-            print("GEMINI RESPONSE:", str(data)[:1500])
+            return None, "Gemini zaman asimi"
 
-            return None, "Gemini bos cevap dondurdu"
+        except requests.RequestException as e:
 
-        parts = (
-            candidates[0]
-            .get("content", {})
-            .get("parts", [])
-        )
+            print("GEMINI CONNECTION ERROR:", str(e))
 
-        text_parts = [
-            part.get("text", "")
-            for part in parts
-            if isinstance(part.get("text"), str)
-        ]
+            if attempt < MAX_RETRIES:
+                time.sleep(attempt * 5)
+                continue
 
-        result = "\n".join(text_parts).strip()
+            return None, "Gemini baglanti hatasi"
 
-        if not result:
-            return None, "Gemini cevap icerigi bos"
+        except (ValueError, KeyError, IndexError, TypeError) as e:
 
-        print("GEMINI: Basarili cevap alindi.")
+            print("GEMINI RESPONSE ERROR:", str(e))
 
-        return result, None
+            return None, "Gemini cevap formati hatali"
 
-    except requests.Timeout:
-
-        print("GEMINI: Zaman asimi.")
-
-        return None, "Gemini zaman asimi"
-
-    except requests.RequestException as e:
-
-        print("GEMINI CONNECTION ERROR:", str(e))
-
-        return None, "Gemini baglanti hatasi"
-
-    except (ValueError, KeyError, IndexError, TypeError) as e:
-
-        print("GEMINI RESPONSE ERROR:", str(e))
-
-        return None, "Gemini cevap formati hatali"
+    return None, "Gemini istekleri basarisiz oldu"
 
 
 # ==================================================
@@ -232,32 +254,29 @@ def call_openrouter(gemini_report, system_prompt):
         "Authorization": "Bearer " + OPENROUTER_API_KEY,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://github.com/yusuftaskin0/Para-Kazanma",
-        "X-OpenRouter-Title": "Para-Kazanma"
+        "X-Title": "Para-Kazanma"
     }
 
     user_msg = (
-        "Asagida Gemini adli birinci analiz motorunun raporu bulunuyor.\n\n"
+        "Asagida Gemini birinci analiz motorunun raporu bulunuyor.\n\n"
 
-        "Bu raporu dogrudan dogru kabul etme. "
-        "Kendi degerlendirmelerini yap ve mumkun oldugunca "
-        "bagimsiz analiz gerceklestir.\n\n"
+        "Gemini raporunu otomatik olarak dogru kabul etme. "
+        "Kendi analizini ve degerlendirmelerini yap.\n\n"
 
-        "Istatistiksel verileri, tahminleri, olasiliklari ve "
-        "sonuclari elestirel sekilde incele.\n\n"
+        "Istatistiksel verileri, olasiliklari ve tahminleri "
+        "elestirel sekilde incele.\n\n"
 
-        "Gemini raporundaki hatalari, tutarsizliklari, eksik "
-        "bilgileri ve asiri iyimser tahminleri belirt.\n\n"
+        "Gemini raporundaki tutarsizliklari, eksik bilgileri "
+        "ve asiri iyimser tahminleri belirt.\n\n"
 
-        "Iki analiz arasinda farklilik varsa bu farkliligi "
-        "acikca acikla.\n\n"
+        "Iki analiz arasinda farklilik varsa acikca belirt.\n\n"
 
-        "Eksik verileri uydurma. Gerceklestirmedigin "
-        "hesaplamalari yapilmis gibi gosterme. "
-        "Kaynaklarini dogrulayamadigin bilgileri kesin veri "
-        "olarak sunma.\n\n"
+        "Eksik verileri uydurma. Gerceklestirmedigin hesaplamalari "
+        "yapilmis gibi gosterme. Kaynagini dogrulayamadigin bilgileri "
+        "kesin veri olarak sunma.\n\n"
 
         "Kesin kazanc veya garanti iddiasinda bulunma. "
-        "Guvenilir bir firsat yoksa bahis onermeme secenegini kullan.\n\n"
+        "Guvenilir firsat yoksa bahis onermeme secenegini kullan.\n\n"
 
         "GEMINI RAPORU:\n\n"
         + str(gemini_report)
@@ -281,64 +300,91 @@ def call_openrouter(gemini_report, system_prompt):
         "max_tokens": 8000
     }
 
-    try:
+    for attempt in range(1, MAX_RETRIES + 1):
 
-        resp = requests.post(
-            url,
-            headers=headers,
-            json=payload,
-            timeout=180
-        )
+        try:
 
-        print("OPENROUTER STATUS:", resp.status_code)
+            print(
+                "OPENROUTER ISTEK:",
+                str(attempt) + "/" + str(MAX_RETRIES)
+            )
 
-        if resp.status_code != 200:
+            response = requests.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=180
+            )
 
-            print("OPENROUTER ERROR:", resp.text[:1500])
+            print("OPENROUTER STATUS:", response.status_code)
+
+            if response.status_code == 200:
+
+                data = response.json()
+
+                choices = data.get("choices", [])
+
+                if not choices:
+                    print("OPENROUTER RESPONSE:", str(data)[:1500])
+                    return None, "OpenRouter bos cevap dondurdu"
+
+                message = choices[0].get("message", {})
+                content = message.get("content")
+
+                if not isinstance(content, str) or not content.strip():
+                    return None, "OpenRouter cevap icerigi bos veya gecersiz"
+
+                print("OPENROUTER: Basarili cevap alindi.")
+
+                return content.strip(), None
+
+            if response.status_code in (429, 500, 502, 503, 504):
+
+                print(
+                    "OPENROUTER GECICI API HATASI:",
+                    response.text[:1000]
+                )
+
+                if attempt < MAX_RETRIES:
+                    time.sleep(attempt * 5)
+                    continue
+
+            else:
+
+                print("OPENROUTER API ERROR:", response.text[:1500])
 
             return None, (
                 "OpenRouter API hata kodu "
-                + str(resp.status_code)
+                + str(response.status_code)
             )
 
-        data = resp.json()
+        except requests.Timeout:
 
-        choices = data.get("choices", [])
+            print("OPENROUTER TIMEOUT:", attempt)
 
-        if not choices:
+            if attempt < MAX_RETRIES:
+                time.sleep(attempt * 5)
+                continue
 
-            print("OPENROUTER RESPONSE:", str(data)[:1500])
+            return None, "OpenRouter zaman asimi"
 
-            return None, "OpenRouter bos cevap dondurdu"
+        except requests.RequestException as e:
 
-        message = choices[0].get("message", {})
-        content = message.get("content")
+            print("OPENROUTER CONNECTION ERROR:", str(e))
 
-        if not isinstance(content, str) or not content.strip():
+            if attempt < MAX_RETRIES:
+                time.sleep(attempt * 5)
+                continue
 
-            return None, "OpenRouter cevap icerigi bos veya gecersiz"
+            return None, "OpenRouter baglanti hatasi"
 
-        print("OPENROUTER: Basarili cevap alindi.")
+        except (ValueError, KeyError, IndexError, TypeError) as e:
 
-        return content.strip(), None
+            print("OPENROUTER RESPONSE ERROR:", str(e))
 
-    except requests.Timeout:
+            return None, "OpenRouter cevap formati hatali"
 
-        print("OPENROUTER: Zaman asimi.")
-
-        return None, "OpenRouter zaman asimi"
-
-    except requests.RequestException as e:
-
-        print("OPENROUTER CONNECTION ERROR:", str(e))
-
-        return None, "OpenRouter baglanti hatasi"
-
-    except (ValueError, KeyError, IndexError, TypeError) as e:
-
-        print("OPENROUTER RESPONSE ERROR:", str(e))
-
-        return None, "OpenRouter cevap formati hatali"
+    return None, "OpenRouter istekleri basarisiz oldu"
 
 
 # ==================================================
@@ -359,7 +405,6 @@ def send_telegram(message):
         + "/sendMessage"
     )
 
-    # Telegram mesaj uzunlugu icin parcalama.
     chunk_size = 3500
 
     chunks = [
@@ -394,20 +439,15 @@ def send_telegram(message):
                 )
 
                 all_sent = False
-
                 continue
 
             result = response.json()
 
             if not result.get("ok", False):
 
-                print(
-                    "TELEGRAM ERROR:",
-                    str(result)[:1000]
-                )
+                print("TELEGRAM ERROR:", str(result)[:1000])
 
                 all_sent = False
-
                 continue
 
             print(
@@ -424,8 +464,7 @@ def send_telegram(message):
             all_sent = False
 
     if all_sent:
-        print("TELEGRAM: Butun mesajlar basariyla gonderildi.")
-
+        print("TELEGRAM: Tum mesajlar gonderildi.")
     else:
         print("TELEGRAM: Bazi mesajlar gonderilemedi.")
 
@@ -446,14 +485,16 @@ def main():
 
     now = datetime.now(TR_TZ)
 
-    print("CALISMA ZAMANI:", now.strftime("%Y-%m-%d %H:%M:%S"))
+    print(
+        "CALISMA ZAMANI:",
+        now.strftime("%Y-%m-%d %H:%M:%S")
+    )
 
-    # Prompt ve hafiza dosyalarini oku.
     prompt = load_prompt()
 
     memory = load_memory()
 
-    # Birinci motor: Gemini.
+    # GEMINI
     print("\nGEMINI ANALIZI BASLIYOR...")
 
     gemini_text, gemini_err = call_gemini(prompt)
@@ -463,14 +504,14 @@ def main():
         gemini_section = (
             "[HATA] "
             + gemini_err
-            + " (Detay icin GitHub Actions logunu kontrol et.)"
+            + " (GitHub Actions logunu kontrol et.)"
         )
 
     else:
 
         gemini_section = gemini_text
 
-    # Ikinci motor: OpenRouter.
+    # OPENROUTER
     print("\nOPENROUTER ANALIZI BASLIYOR...")
 
     second_text, second_err = call_openrouter(
@@ -483,21 +524,21 @@ def main():
         second_section = (
             "[HATA] "
             + second_err
-            + " (Detay icin GitHub Actions logunu kontrol et.)"
+            + " (GitHub Actions logunu kontrol et.)"
         )
 
     else:
 
         second_section = second_text
 
-    # Hafiza kaydi.
+    # HAFIZA
     memory["test_day"] = memory.get("test_day", 0) + 1
 
     memory["last_run"] = now.strftime("%Y-%m-%d %H:%M TSI")
 
     save_memory(memory)
 
-    # Nihai raporu olustur.
+    # RAPOR
     final_report = (
         "GUNLUK ANALIZ - "
         + now.strftime("%Y-%m-%d %H:%M")
@@ -522,7 +563,22 @@ def main():
         + "\n"
     )
 
-    # Gunluk Markdown raporunu kaydet.
+    # API durumunu rapora ekle.
+    final_report += "\n===== SISTEM DURUMU =====\n"
+
+    final_report += (
+        "Gemini: "
+        + ("BASARILI" if not gemini_err else "BASARISIZ")
+        + "\n"
+    )
+
+    final_report += (
+        "OpenRouter: "
+        + ("BASARILI" if not second_err else "BASARISIZ")
+        + "\n"
+    )
+
+    # RAPORU KAYDET
     report_filename = os.path.join(
         REPORTS_DIR,
         now.strftime("%Y-%m-%d") + ".md"
@@ -533,13 +589,26 @@ def main():
 
     print("\nRAPOR KAYDEDILDI:", report_filename)
 
-    # Telegram bildirimi.
+    # TELEGRAM
     print("\nTELEGRAM BILDIRIMI GONDERILIYOR...")
 
-    send_telegram(final_report)
+    telegram_ok = send_telegram(final_report)
+
+    # SONUC
+    if gemini_err or second_err:
+
+        print("\nANALIZ TAMAMLANAMADI: API hatasi var.")
+
+        return 1
+
+    if not telegram_ok:
+
+        print("\nUYARI: Telegram bildirimi basarisiz.")
+
+        return 1
 
     print("\n" + "=" * 50)
-    print("GUNLUK ANALIZ OTOMASYONU TAMAMLANDI")
+    print("BUTUN ISLEMLER BASARIYLA TAMAMLANDI")
     print("=" * 50)
 
     return 0
