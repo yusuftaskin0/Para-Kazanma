@@ -1,9 +1,11 @@
 
-name: Günlük Bahis Analizi
+name: QUANTITATIVE RISK ENGINE V7.1
 
 on:
   schedule:
+    # Her gün Türkiye saatiyle 09:00
     - cron: "0 6 * * *"
+
   workflow_dispatch:
 
 permissions:
@@ -16,15 +18,13 @@ concurrency:
 jobs:
   run-analysis:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
-      - name: Repo'yu çek
+      - name: Repository checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Python kur
+      - name: Python kurulumu
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -35,26 +35,43 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Analizi çalıştır
+      - name: Dosya kontrolü
+        run: |
+          test -f scripts/run_analysis.py
+          test -f scripts/sportscore_client.py
+          test -f scripts/prompt.md
+          echo "Gerekli dosyalar bulundu."
+
+      - name: QUANTITATIVE RISK ENGINE çalıştır
         env:
-          FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/run_analysis.py
 
-      - name: Değişiklikleri commit'le
+          GEMINI_MODEL: gemini-2.5-flash
+          OPENROUTER_MODEL: openrouter/free
+
+          PYTHONUNBUFFERED: "1"
+
+        run: |
+          python scripts/run_analysis.py
+
+      - name: Raporları ve hafızayı kaydet
         if: always()
         run: |
-          git config user.name "betting-analyst-bot"
+          git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
 
-          git add memory.json predictions.jsonl reports/
+          git add -A -- memory.json reports/
+
+          if [ -f predictions.jsonl ]; then
+            git add predictions.jsonl
+          fi
 
           if ! git diff --cached --quiet; then
-            git commit -m "Analiz kayıtları: $(date -u +'%Y-%m-%d %H:%M:%S')"
+            git commit -m "QUANTITATIVE RISK ENGINE: günlük kayıt"
             git push
           else
-            echo "Kaydedilecek yeni değişiklik yok."
+            echo "Kaydedilecek yeni değişiklik bulunamadı."
           fi
