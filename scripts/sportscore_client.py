@@ -1,6 +1,11 @@
 
-import requests
+import re
+import time
+from datetime import date, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
+
+import requests
 
 
 class SportScoreError(Exception):
@@ -8,21 +13,60 @@ class SportScoreError(Exception):
 
 
 class SportScoreClient:
-    BASE_URL = "https://sportscore.com/api/widget"
+    WIDGET_BASE_URL = "https://sportscore.com/api/widget"
+    FIXTURES_BASE_URL = "https://sportscore.com/api/v1"
 
     SUPPORTED_SPORTS = ("football", "basketball")
+    SUPPORTED_STATUSES = ("live", "finished", "upcoming")
 
-    def __init__(self, timeout: int = 20):
+    DEFAULT_TIMEOUT = 20
+    MAX_RETRIES = 4
+    BACKOFF_FACTOR = 1.5
+    MAX_BACKOFF = 30
+
+    def __init__(
+        self,
+        timeout: int = DEFAULT_TIMEOUT,
+        max_retries: int = MAX_RETRIES,
+        backoff_factor: float = BACKOFF_FACTOR
+    ):
+        if not isinstance(timeout, int) or isinstance(timeout, bool):
+            raise ValueError("timeout tam sayı olmalı.")
+
         if timeout <= 0:
-            raise ValueError("timeout pozitif bir sayı olmalı.")
+            raise ValueError("timeout pozitif olmalı.")
+
+        if not isinstance(max_retries, int) or isinstance(max_retries, bool):
+            raise ValueError("max_retries tam sayı olmalı.")
+
+        if not 0 <= max_retries <= 10:
+            raise ValueError("max_retries 0 ile 10 arasında olmalı.")
+
+        if backoff_factor < 0:
+            raise ValueError("backoff_factor negatif olamaz.")
 
         self.timeout = timeout
+        self.max_retries = max_retries
+        self.backoff_factor = backoff_factor
+
         self.session = requests.Session()
 
         self.session.headers.update({
             "Accept": "application/json",
             "User-Agent": "QuantitativeRiskEngine/7.1"
         })
+
+        self.closed = False
+
+    # ---------------------------------------------------------
+    # VALIDATION
+    # ---------------------------------------------------------
+
+    def _ensure_open(self):
+        if self.closed:
+            raise SportScoreError(
+                "SportScoreClient kapatılmış. Yeni bir istemci oluşturun."
+            )
 
     def _validate_sport(self, sport: str) -> str:
         if not isinstance(sport, str):
@@ -31,94 +75,234 @@ class SportScoreClient:
         sport = sport.strip().lower()
 
         if sport not in self.SUPPORTED_SPORTS:
-            raise ValueError("Desteklenmeyen spor.")
+            raise ValueError(
+                f"Desteklenmeyen spor: {sport}"
+            )
 
         return sport
 
-    def _get(
-        self,
-        endpoint: str,
-        params: Dict[str, Any]
-    ) -> Any:
-        url = f"{self.BASE_URL}/{endpoint}/"
+    @staticmethod
+    def _validate_limit(limit: int, maximum: int = 100):
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise ValueError("limit tam sayı olmalı.")
+
+        if not 1 <= limit <= maximum:
+            raise ValueError(
+                f"limit 1 ile {maximum} arasında olmalı."
+            )
+
+    @staticmethod
+    def _validate_date(value: Any) -> str:
+        if isinstance(value, datetime):
+            return value.date().isoformat()
+
+        if isinstance(value, date):
+            return value.isoformat()
+
+        if not isinstance(value, str):
+            raise ValueError("Tarih YYYY-MM-DD formatında olmalı.")
 
         try:
-            response = self.session.get(
-                url,
-                params=params,
-                timeout=self.timeout
-            )
+            return date.fromisoformat(value.strip()).isoformat()
+        except ValueError as exc:
+            raise ValueError(
+                f"Geçersiz tarih: {value}. YYYY-MM-DD kullanın."
+            ) from exc
 
-            response.raise_for_status()
+    @staticmethod
+    def _validate_text(value: Optional[str], field: str):
+        if value is None:
+            return None
+
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} geçerli bir metin olmalı.")
+
+        return value.strip()
+
+    # ---------------------------------------------------------
+    # RETRY AND HTTP
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _retry_after(response) -> Optional[float]:
+        if response is None:
+            return None
+
+        value = response.headers.get("Retry-After")
+
+        if not value:
+            return None
+
+        try:
+            return max(0, float(value))
+        except ValueError:
+            pass
+
+        try:
+            retry_date = parsedate_to_datetime(value)
+            return max(
+                0,
+                (retry_date - datetime.now(retry_date.tzinfo)).total_seconds()
+            )
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    def _get(
+        self,
+        url: str,
+        params: Dict[str, Any]
+    ) -> Any:
+        self._ensure_open()
+
+        last_error = None
+
+        for attempt in range(self.max_retries + 1):
+            response = None
 
             try:
-                return response.json()
+                response = self.session.get(
+                    url,
+                    params=params,
+                    timeout=self.timeout
+                )
 
-            except ValueError as exc:
+                if response.status_code == 429 or response.status_code >= 500:
+                    if attempt < self.max_retries:
+                        retry_after = self._retry_after(response)
+
+                        delay = (
+                            retry_after
+                            if retry_after is not None
+                            else min(
+                                self.MAX_BACKOFF,
+                                self.backoff_factor * (2 ** attempt)
+                            )
+                        )
+
+                        response.close()
+                        time.sleep(min(delay, self.MAX_BACKOFF))
+                        continue
+
+                response.raise_for_status()
+
+                try:
+                    return response.json()
+
+                except ValueError as exc:
+                    raise SportScoreError(
+                        f"Geçersiz JSON yanıtı: {url}"
+                    ) from exc
+
+            except requests.Timeout as exc:
+                last_error = SportScoreError(
+                    f"API zaman aşımı: {type(exc).__name__}"
+                )
+
+            except requests.HTTPError as exc:
+                status = (
+                    response.status_code
+                    if response is not None
+                    else "bilinmiyor"
+                )
+
                 raise SportScoreError(
-                    f"SportScore geçerli JSON döndürmedi: {endpoint}"
+                    f"HTTP hatası {status}: {url}"
                 ) from exc
 
-        except requests.Timeout as exc:
-            raise SportScoreError(
-                f"SportScore zaman aşımına uğradı: {endpoint}"
-            ) from exc
+            except requests.RequestException as exc:
+                last_error = SportScoreError(
+                    f"Bağlantı hatası: {type(exc).__name__}"
+                )
 
-        except requests.HTTPError as exc:
-            status = (
-                exc.response.status_code
-                if exc.response is not None
-                else "bilinmiyor"
+            finally:
+                if response is not None:
+                    response.close()
+
+            if attempt < self.max_retries:
+                delay = min(
+                    self.MAX_BACKOFF,
+                    self.backoff_factor * (2 ** attempt)
+                )
+                time.sleep(delay)
+
+        raise SportScoreError(
+            f"API isteği başarısız oldu. "
+            f"Deneme sayısı: {self.max_retries + 1}. "
+            f"Son hata: {last_error}"
+        )
+
+    # ---------------------------------------------------------
+    # RESPONSE VALIDATION
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _extract_list(data: Any, possible_keys: tuple) -> List[Dict[str, Any]]:
+        if isinstance(data, list):
+            items = data
+
+        elif isinstance(data, dict):
+            items = None
+
+            for key in possible_keys:
+                if isinstance(data.get(key), list):
+                    items = data[key]
+                    break
+
+            if items is None and isinstance(data.get("data"), dict):
+                nested = data["data"]
+
+                for key in possible_keys:
+                    if isinstance(nested.get(key), list):
+                        items = nested[key]
+                        break
+
+            if items is None:
+                raise SportScoreError(
+                    "API yanıtında beklenen liste bulunamadı."
+                )
+
+        else:
+            raise SportScoreError(
+                "API beklenmeyen veri türü döndürdü."
             )
 
-            raise SportScoreError(
-                f"SportScore HTTP hatası: {status}, endpoint: {endpoint}"
-            ) from exc
+        valid_items = [
+            item for item in items
+            if isinstance(item, dict)
+        ]
 
-        except requests.RequestException as exc:
+        if items and not valid_items:
             raise SportScoreError(
-                f"SportScore bağlantı hatası: {type(exc).__name__}"
-            ) from exc
+                "API listesinde geçerli kayıt bulunamadı."
+            )
+
+        return valid_items
+
+    # ---------------------------------------------------------
+    # WIDGET API
+    # ---------------------------------------------------------
 
     def get_matches(
         self,
         sport: str = "football",
         limit: int = 50
     ) -> List[Dict[str, Any]]:
+
         sport = self._validate_sport(sport)
-
-        if not isinstance(limit, int) or isinstance(limit, bool):
-            raise ValueError("limit tam sayı olmalı.")
-
-        if not 1 <= limit <= 50:
-            raise ValueError("limit 1 ile 50 arasında olmalı.")
+        self._validate_limit(limit, 50)
 
         data = self._get(
-            "matches",
+            f"{self.WIDGET_BASE_URL}/matches/",
             {
                 "sport": sport,
                 "limit": limit
             }
         )
 
-        if isinstance(data, list):
-            matches = data
-
-        elif isinstance(data, dict):
-            matches = data.get("matches")
-
-        else:
-            matches = None
-
-        if not isinstance(matches, list):
-            raise SportScoreError(
-                "Maç listesi yanıtında geçerli matches listesi bulunamadı."
-            )
-
-        return [
-            match for match in matches
-            if isinstance(match, dict)
-        ]
+        return self._extract_list(
+            data,
+            ("matches",)
+        )
 
     def get_team_matches(
         self,
@@ -126,22 +310,16 @@ class SportScoreClient:
         slug: str,
         limit: int = 20
     ) -> Any:
+
         sport = self._validate_sport(sport)
-
-        if not isinstance(slug, str) or not slug.strip():
-            raise ValueError("Takım slug geçerli bir metin olmalı.")
-
-        if not isinstance(limit, int) or isinstance(limit, bool):
-            raise ValueError("limit tam sayı olmalı.")
-
-        if not 1 <= limit <= 30:
-            raise ValueError("Takım geçmişi limiti 1 ile 30 arasında olmalı.")
+        slug = self._validate_text(slug, "slug")
+        self._validate_limit(limit, 30)
 
         return self._get(
-            "team",
+            f"{self.WIDGET_BASE_URL}/team/",
             {
                 "sport": sport,
-                "slug": slug.strip(),
+                "slug": slug,
                 "limit": limit
             }
         )
@@ -152,19 +330,11 @@ class SportScoreClient:
         match_id: Optional[str] = None,
         slug: Optional[str] = None
     ) -> Any:
+
         sport = self._validate_sport(sport)
 
-        if match_id is not None:
-            if not isinstance(match_id, str) or not match_id.strip():
-                raise ValueError("match_id geçerli bir metin olmalı.")
-
-            match_id = match_id.strip()
-
-        if slug is not None:
-            if not isinstance(slug, str) or not slug.strip():
-                raise ValueError("slug geçerli bir metin olmalı.")
-
-            slug = slug.strip()
+        match_id = self._validate_text(match_id, "match_id")
+        slug = self._validate_text(slug, "slug")
 
         if bool(match_id) == bool(slug):
             raise ValueError(
@@ -178,39 +348,199 @@ class SportScoreClient:
         else:
             params["slug"] = slug
 
-        return self._get("match", params)
+        return self._get(
+            f"{self.WIDGET_BASE_URL}/match/",
+            params
+        )
 
     def get_basketball_leaders(
         self,
         competition_slug: str = "nba",
         limit: int = 30
     ) -> Any:
-        if (
-            not isinstance(competition_slug, str)
-            or not competition_slug.strip()
-        ):
-            raise ValueError("competition_slug geçerli olmalı.")
 
-        if not isinstance(limit, int) or isinstance(limit, bool):
-            raise ValueError("limit tam sayı olmalı.")
+        competition_slug = self._validate_text(
+            competition_slug,
+            "competition_slug"
+        )
 
-        if not 1 <= limit <= 30:
-            raise ValueError("limit 1 ile 30 arasında olmalı.")
+        self._validate_limit(limit, 30)
 
         return self._get(
-            "leaders",
+            f"{self.WIDGET_BASE_URL}/leaders/",
             {
                 "sport": "basketball",
-                "slug": competition_slug.strip(),
+                "slug": competition_slug,
                 "limit": limit
             }
         )
 
+    # ---------------------------------------------------------
+    # FIXTURE API
+    # ---------------------------------------------------------
+
+    def get_fixtures(
+        self,
+        sport: str,
+        match_date: Any,
+        status: str = "upcoming",
+        competition: Optional[str] = None,
+        team: Optional[str] = None,
+        limit: int = 100
+    ) -> List[Dict[str, Any]]:
+        """
+        Belirli bir tarihin fikstürlerini getirir.
+
+        Tarih formatı: YYYY-MM-DD
+        Status: live, finished, upcoming
+
+        Fixture endpoint'i widget endpoint'inden ayrıdır.
+        """
+
+        sport = self._validate_sport(sport)
+        match_date = self._validate_date(match_date)
+
+        if not isinstance(status, str):
+            raise ValueError("status metin olmalı.")
+
+        status = status.strip().lower()
+
+        if status not in self.SUPPORTED_STATUSES:
+            raise ValueError(
+                "status live, finished veya upcoming olmalı."
+            )
+
+        self._validate_limit(limit, 100)
+
+        competition = self._validate_text(
+            competition,
+            "competition"
+        )
+
+        team = self._validate_text(
+            team,
+            "team"
+        )
+
+        params = {
+            "sport": sport,
+            "date": match_date,
+            "status": status,
+            "limit": limit
+        }
+
+        if competition:
+            params["competition"] = competition
+
+        if team:
+            params["team"] = team
+
+        data = self._get(
+            f"{self.FIXTURES_BASE_URL}/fixtures/",
+            params
+        )
+
+        return self._extract_list(
+            data,
+            ("fixtures", "matches", "results")
+        )
+
+    def get_fixtures_range(
+        self,
+        sport: str,
+        start_date: Any,
+        end_date: Any,
+        status: str = "upcoming",
+        competition: Optional[str] = None,
+        team: Optional[str] = None,
+        limit_per_day: int = 100
+    ) -> List[Dict[str, Any]]:
+        """
+        Tarih aralığındaki fikstürleri gün gün toplar.
+
+        Her tarih için ayrı API isteği yapar.
+        Sayfalama desteklendiğini varsaymaz.
+        """
+
+        sport = self._validate_sport(sport)
+
+        start = date.fromisoformat(
+            self._validate_date(start_date)
+        )
+
+        end = date.fromisoformat(
+            self._validate_date(end_date)
+        )
+
+        if end < start:
+            raise ValueError(
+                "end_date start_date tarihinden önce olamaz."
+            )
+
+        if (end - start).days > 90:
+            raise ValueError(
+                "Tek sorguda en fazla 90 günlük aralık kullanılabilir."
+            )
+
+        self._validate_limit(limit_per_day, 100)
+
+        all_matches = []
+        seen_ids = set()
+
+        current = start
+
+        while current <= end:
+            daily_matches = self.get_fixtures(
+                sport=sport,
+                match_date=current,
+                status=status,
+                competition=competition,
+                team=team,
+                limit=limit_per_day
+            )
+
+            for match in daily_matches:
+                match_id = self._get_match_identity(match)
+
+                if match_id is not None:
+                    if match_id in seen_ids:
+                        continue
+
+                    seen_ids.add(match_id)
+
+                all_matches.append(match)
+
+            current += timedelta(days=1)
+
+        return all_matches
+
+    @staticmethod
+    def _get_match_identity(match: Dict[str, Any]) -> Optional[str]:
+        """
+        API'nin sağladığı kimlik alanlarından kayıt anahtarı üretir.
+        """
+
+        for key in ("id", "match_id", "fixture_id", "pk"):
+            value = match.get(key)
+
+            if value is not None and str(value).strip():
+                return str(value).strip()
+
+        return None
+
+    # ---------------------------------------------------------
+    # SESSION MANAGEMENT
+    # ---------------------------------------------------------
+
     def close(self):
-        self.session.close()
+        if not self.closed:
+            self.session.close()
+            self.closed = True
 
     def __enter__(self):
+        self._ensure_open()
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
         self.close()
+        return False
