@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """QUANTITATIVE RISK ENGINE V7.1"""
 
