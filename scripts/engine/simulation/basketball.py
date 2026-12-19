@@ -1,0 +1,94 @@
+"""Basketball Monte Carlo, randomized stress testing and bootstrap."""
+from __future__ import annotations
+
+import numpy as np
+
+from ..errors import DataValidationError
+from ..models.common import ModelPrediction
+from .common import (
+    SimulationBundle, SimulationResult, binary_outcome_probabilities,
+    history_array, percentile_intervals, validate_counts, validate_prediction,
+)
+
+
+class BasketballSimulationEngine:
+    """Normal-score simulations with separate independent random streams."""
+
+    def run(
+        self,
+        prediction: ModelPrediction,
+        *,
+        home_scored: list[float],
+        home_conceded: list[float],
+        away_scored: list[float],
+        away_conceded: list[float],
+        seed: int = 731,
+        monte_carlo_runs: int = 500_000,
+        stress_runs: int = 250_000,
+        bootstrap_runs: int = 50_000,
+    ) -> SimulationBundle:
+        validate_prediction(prediction, "basketball")
+        validate_counts(monte_carlo_runs, stress_runs, bootstrap_runs)
+        if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+            raise DataValidationError("seed negatif olmayan tam sayı olmalıdır.")
+        hs = history_array(home_scored, "home_scored")
+        hc = history_array(home_conceded, "home_conceded")
+        aws = history_array(away_scored, "away_scored")
+        awc = history_array(away_conceded, "away_conceded")
+        streams = np.random.SeedSequence(seed).spawn(3)
+        rng_mc, rng_stress, rng_boot = (np.random.default_rng(s) for s in streams)
+
+        home_sd = max(6.0, float(np.std(hs, ddof=1)), float(np.std(awc, ddof=1)))
+        away_sd = max(6.0, float(np.std(aws, ddof=1)), float(np.std(hc, ddof=1)))
+        total_sd = float(np.sqrt(home_sd ** 2 + away_sd ** 2))
+
+        # 1) Baseline Monte Carlo.
+        mc_home = np.maximum(0, np.rint(rng_mc.normal(prediction.expected_home, home_sd, monte_carlo_runs)))
+        mc_away = np.maximum(0, np.rint(rng_mc.normal(prediction.expected_away, away_sd, monte_carlo_runs)))
+        mc_probs = binary_outcome_probabilities(mc_home, mc_away)
+        mc_probs["over_220_5"] = float(np.mean(mc_home + mc_away > 220.5))
+        mc = SimulationResult(
+            "monte_carlo_normal_score", monte_carlo_runs, mc_probs, {},
+            int(streams[0].generate_state(1)[0]),
+            ("Skorlar normal dağılımdan örneklenip en yakın tam sayıya yuvarlanır.",),
+        )
+
+        # 2) Stress: expected scores perturbed by independent +/-10%.
+        home_factor = rng_stress.uniform(0.90, 1.10, stress_runs)
+        away_factor = rng_stress.uniform(0.90, 1.10, stress_runs)
+        stress_home = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_home * home_factor, home_sd)))
+        stress_away = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_away * away_factor, away_sd)))
+        stress_probs = binary_outcome_probabilities(stress_home, stress_away)
+        stress_probs["over_220_5"] = float(np.mean(stress_home + stress_away > 220.5))
+        stress = SimulationResult(
+            "randomized_score_stress", stress_runs, stress_probs, {},
+            int(streams[1].generate_state(1)[0]),
+            ("Her iki takımın beklenen sayısı bağımsız olarak ±%10 değiştirilir; aralık varsayımsaldır.",),
+        )
+
+        # 3) Nonparametric bootstrap of all four raw team-history arrays.
+        n = bootstrap_runs
+        hs_b = rng_boot.choice(hs, size=(n, len(hs)), replace=True)
+        hc_b = rng_boot.choice(hc, size=(n, len(hc)), replace=True)
+        aws_b = rng_boot.choice(aws, size=(n, len(aws)), replace=True)
+        awc_b = rng_boot.choice(awc, size=(n, len(awc)), replace=True)
+        home_mean_b = np.maximum(0.0, (hs_b.mean(axis=1) + awc_b.mean(axis=1)) / 2.0 + 2.5)
+        away_mean_b = np.maximum(0.0, (aws_b.mean(axis=1) + hc_b.mean(axis=1)) / 2.0)
+        boot_home_sd = np.maximum(6.0, np.sqrt((hs_b.var(axis=1, ddof=1) + awc_b.var(axis=1, ddof=1)) / 2.0))
+        boot_away_sd = np.maximum(6.0, np.sqrt((aws_b.var(axis=1, ddof=1) + hc_b.var(axis=1, ddof=1)) / 2.0))
+        boot_home = np.maximum(0, np.rint(rng_boot.normal(home_mean_b, boot_home_sd)))
+        boot_away = np.maximum(0, np.rint(rng_boot.normal(away_mean_b, boot_away_sd)))
+        boot_probs = binary_outcome_probabilities(boot_home, boot_away)
+        boot_probs["over_220_5"] = float(np.mean(boot_home + boot_away > 220.5))
+        boot_samples = {
+            "home_win": (boot_home > boot_away).astype(float),
+            "away_win": (boot_home < boot_away).astype(float),
+            "over_220_5": (boot_home + boot_away > 220.5).astype(float),
+        }
+        bootstrap = SimulationResult(
+            "nonparametric_history_bootstrap_predictive", bootstrap_runs,
+            boot_probs, percentile_intervals(boot_samples),
+            int(streams[2].generate_state(1)[0]),
+            ("Ham skor ve yenilen sayı geçmişleri bağımsız olarak yeniden örneklenir.",),
+        )
+        return SimulationBundle("basketball", prediction.fixture_identity, mc, stress, bootstrap, seed)
