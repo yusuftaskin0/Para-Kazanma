@@ -1,6 +1,7 @@
 """Basketball Monte Carlo, randomized stress testing and bootstrap."""
 from __future__ import annotations
 
+import math
 import numpy as np
 
 from ..errors import DataValidationError
@@ -90,16 +91,26 @@ class BasketballSimulationEngine:
         away_mean_b = np.maximum(0.0, (aws_b.mean(axis=1) + hc_b.mean(axis=1)) / 2.0)
         boot_home_sd = np.maximum(6.0, np.sqrt((hs_b.var(axis=1, ddof=1) + awc_b.var(axis=1, ddof=1)) / 2.0))
         boot_away_sd = np.maximum(6.0, np.sqrt((aws_b.var(axis=1, ddof=1) + hc_b.var(axis=1, ddof=1)) / 2.0))
-        boot_home = np.maximum(0, np.rint(rng_boot.normal(home_mean_b, boot_home_sd)))
-        boot_away = np.maximum(0, np.rint(rng_boot.normal(away_mean_b, boot_away_sd)))
-        boot_home, boot_away = self._resolve_overtime_ties(boot_home, boot_away, rng_boot)
-        boot_probs = binary_outcome_probabilities(boot_home, boot_away)
-        boot_probs["over_220_5"] = float(np.mean(boot_home + boot_away > 220.5))
+        # Bootstrap distribution of conditional probabilities, not percentiles
+        # of individual binary match outcomes.
+        margin_mean_b = home_mean_b - away_mean_b
+        margin_sd_b = np.sqrt(boot_home_sd ** 2 + boot_away_sd ** 2)
+        total_mean_b = home_mean_b + away_mean_b
+        total_sd_b = margin_sd_b
+        home_win_b = 0.5 * (1.0 + np.fromiter(
+            (math.erf(float(v) / math.sqrt(2.0)) for v in margin_mean_b / margin_sd_b),
+            dtype=float, count=n
+        ))
+        over_b = 1.0 - 0.5 * (1.0 + np.fromiter(
+            (math.erf(float(v) / math.sqrt(2.0)) for v in (220.5 - total_mean_b) / total_sd_b),
+            dtype=float, count=n
+        ))
         boot_samples = {
-            "home_win": (boot_home > boot_away).astype(float),
-            "away_win": (boot_home < boot_away).astype(float),
-            "over_220_5": (boot_home + boot_away > 220.5).astype(float),
+            "home_win": home_win_b,
+            "away_win": 1.0 - home_win_b,
+            "over_220_5": over_b,
         }
+        boot_probs = {key: float(np.mean(values)) for key, values in boot_samples.items()}
         bootstrap = SimulationResult(
             "nonparametric_history_bootstrap_predictive", bootstrap_runs,
             boot_probs, percentile_intervals(boot_samples),
