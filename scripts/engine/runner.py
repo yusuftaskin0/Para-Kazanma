@@ -6,7 +6,7 @@ import math
 from statistics import mean, stdev
 from typing import Any, Mapping
 
-from .config import EngineConfig, ensure_runtime_directories
+from .config import EngineConfig, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
@@ -149,9 +149,7 @@ class V8DailyRunner:
                  integration_pipeline: DailyIntegrationPipeline | None = None):
         self.config = config or EngineConfig.from_env()
         self.client = client
-        self.predictions = prediction_store or PredictionStore(
-            __import__("scripts.engine.config", fromlist=["PREDICTIONS_FILE"]).PREDICTIONS_FILE
-        )
+        self.predictions = prediction_store or PredictionStore(PREDICTIONS_FILE)
         self.pipeline = integration_pipeline
 
     def _analyze_sport(self, sport: str, client: Any, now: datetime) -> tuple[list[dict[str, Any]], int, int, int]:
