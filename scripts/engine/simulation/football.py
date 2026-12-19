@@ -1,6 +1,7 @@
 """Football Monte Carlo, randomized stress testing and bootstrap."""
 from __future__ import annotations
 
+import math
 import numpy as np
 
 from ..errors import DataValidationError
@@ -81,7 +82,7 @@ class FootballSimulationEngine:
         # goal difference; this yields a distribution of probabilities rather
         # than misleading percentiles of single binary match outcomes.
         def normal_cdf_array(z: np.ndarray) -> np.ndarray:
-            return 0.5 * (1.0 + np.fromiter((np.math.erf(float(v) / np.sqrt(2.0)) for v in z), dtype=float, count=len(z)))
+            return 0.5 * (1.0 + np.fromiter((math.erf(float(v) / np.sqrt(2.0)) for v in z), dtype=float, count=len(z)))
 
         total_rate_b = home_rate_b + away_rate_b
         margin_sd_b = np.sqrt(np.maximum(total_rate_b, 1e-9))
