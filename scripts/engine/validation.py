@@ -17,7 +17,13 @@ def provider_match_id(record: Mapping[str, Any]) -> str:
         value = record.get(key)
         if value is not None and str(value).strip():
             return str(value).strip()
-    # Log field names only: never expose provider payload values or secrets.\n    available = ", ".join(sorted(str(key) for key in record.keys())[:40]) or "(kayıt boş)"\n    raise IdentityError(\n        "Sağlayıcı tarafından verilmiş gerçek maç kimliği bulunamadı. "\n        f"Gelen kayıt alanları: {available}"\n    )
+
+    # Log field names only: never expose provider payload values or secrets.
+    available = ", ".join(sorted(str(key) for key in record.keys())[:40]) or "(kayıt boş)"
+    raise IdentityError(
+        "Sağlayıcı tarafından verilmiş gerçek maç kimliği bulunamadı. "
+        f"Gelen kayıt alanları: {available}"
+    )
 
 
 def finite_number(value: Any, field_name: str) -> float:
@@ -48,7 +54,9 @@ def parse_aware_datetime(value: Any, field_name: str = "datetime") -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
-def validate_probability_distribution(values: Mapping[str, Any], required: tuple[str, ...]) -> dict[str, float]:
+def validate_probability_distribution(
+    values: Mapping[str, Any], required: tuple[str, ...]
+) -> dict[str, float]:
     if not required:
         raise DataValidationError("Olasılık dağılımı için pazar tanımı gerekli.")
     normalized = {key: finite_number(values.get(key), key) for key in required}
@@ -56,5 +64,7 @@ def validate_probability_distribution(values: Mapping[str, Any], required: tuple
         raise DataValidationError("Olasılıklar 0-1 aralığında olmalıdır.")
     total = sum(normalized.values())
     if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-6):
-        raise DataValidationError(f"Olasılıkların toplamı 1 olmalıdır; bulunan: {total:.8f}.")
+        raise DataValidationError(
+            f"Olasılıkların toplamı 1 olmalıdır; bulunan: {total:.8f}."
+        )
     return normalized
