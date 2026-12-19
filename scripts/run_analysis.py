@@ -1166,10 +1166,12 @@ def football_stress_test(
     
 
 
+
 def football_bootstrap(
     home: dict,
     away: dict,
 ) -> dict:
+    """Futbol bootstrap simülasyonunu çalıştırır."""
 
     arrays = (
         home["scored"],
@@ -1227,7 +1229,18 @@ def football_bootstrap(
         np.clip(away_lambda, 0.10, 5.0)
     )
 
+    if len(home_goals) != len(away_goals):
+        raise ValueError(
+            "Bootstrap ev ve deplasman örnek sayıları eşleşmiyor."
+        )
+
+    if len(home_goals) == 0:
+        raise ValueError(
+            "Bootstrap simülasyonu boş sonuç üretti."
+        )
+
     return {
+        "runs": int(len(home_goals)),
         "home_win": float(
             np.mean(home_goals > away_goals)
         ),
@@ -1238,6 +1251,7 @@ def football_bootstrap(
             np.mean(home_goals < away_goals)
         ),
     }
+
 
 
 # ============================================================
