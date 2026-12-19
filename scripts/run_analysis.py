@@ -2606,57 +2606,7 @@ def format_match(result: dict) -> str:
 
 
 
-def load_existing_prediction_ids() -> set[str]:
-    """Kayıtlı tahmin geçmişinden geçerli fixture ID değerlerini yükler."""
 
-    existing: set[str] = set()
-
-    if not PREDICTIONS_FILE.exists():
-        return existing
-
-    try:
-        with PREDICTIONS_FILE.open(
-            "r",
-            encoding="utf-8",
-        ) as file:
-
-            for line_number, line in enumerate(file, start=1):
-                if not line.strip():
-                    continue
-
-                try:
-                    item = json.loads(line)
-
-                except json.JSONDecodeError:
-                    log(
-                        f"Tahmin geçmişinde geçersiz JSON satırı atlandı: "
-                        f"{line_number}"
-                    )
-                    continue
-
-                if not isinstance(item, dict):
-                    log(
-                        f"Tahmin geçmişinde geçersiz kayıt türü atlandı: "
-                        f"{line_number}"
-                    )
-                    continue
-
-                key = item.get("fixture_id")
-
-                if key is None:
-                    continue
-
-                normalized_key = str(key).strip()
-
-                if normalized_key:
-                    existing.add(normalized_key)
-
-    except (OSError, UnicodeError) as exc:
-        log(
-            f"Tahmin geçmişi okunamadı: {type(exc).__name__}"
-        )
-
-    return existing
 
 
 
