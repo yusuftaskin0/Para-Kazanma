@@ -142,7 +142,7 @@ class SettlementStore:
                        if row.get("fixture_identity") == fixture.identity]
         if not predictions:
             return []
-        already_settled = {row["prediction_id"] for row in self._read_unlocked()}
+        already_settled = {row["prediction_id"] for row in self.list_records()}
         result_rows: list[dict[str, Any]] = []
         actual = _market_outcomes(result)
         for prediction in predictions:
