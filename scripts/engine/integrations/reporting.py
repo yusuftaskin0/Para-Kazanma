@@ -31,7 +31,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     lines.extend([
         "",
         "## Performans değerlendirmesi",
-    ]
+    ])
     if performance:
         overall = performance.get("overall", {})
         lines.extend([
