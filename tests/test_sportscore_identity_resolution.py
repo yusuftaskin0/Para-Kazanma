@@ -92,6 +92,21 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(len(resolved), 1)
         self.assertEqual(resolved[0]["id"], "provider-id-valid")
 
+    def test_caches_failed_lookup_to_avoid_repeated_requests(self):
+        def failed_details(sport, match_id=None, slug=None, max_retries=None):
+            self.calls.append((sport, match_id, slug))
+            raise SportScoreError("temporary provider failure")
+
+        self.client.get_match_details = failed_details
+        row = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        with self.assertRaises(SportScoreError):
+            self.client.resolve_fixture_identities("basketball", [row, dict(row), dict(row)])
+        self.assertEqual(len(self.calls), 1)
+
     def test_caches_detail_lookup_for_repeated_slug(self):
         self.client.get_match_details = self.fake_details
         row = {
