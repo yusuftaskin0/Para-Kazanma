@@ -2367,43 +2367,58 @@ def percentage(value: Any) -> str:
 
 
 
+
 def format_match(result: dict) -> str:
-    fixture = result["fixture"]
+    """Maç analizini güvenli ve okunabilir Markdown raporuna dönüştürür."""
+
+    if not isinstance(result, dict):
+        return "Maç sonucu geçersiz biçimde oluşturulmuş.\n\n---\n\n"
+
+    fixture = result.get("fixture") or {}
+
+    if not isinstance(fixture, dict):
+        fixture = {}
+
+    history = result.get("history") or {}
+
+    if not isinstance(history, dict):
+        history = {}
 
     lines = [
-        f"## {fixture['home_name']} - {fixture['away_name']}",
+        (
+            f"## {fixture.get('home_name', 'Bilinmeyen takım')} "
+            f"- {fixture.get('away_name', 'Bilinmeyen takım')}"
+        ),
         "",
-        f"- Spor: {fixture['sport']}",
-        f"- Organizasyon: {fixture['competition']}",
-        f"- Başlangıç: {fixture['kickoff']}",
-        f"- Gerçek maç kimliği: {fixture['real_id'] or 'Yok'}",
-        f"- Veri kalitesi: {result['quality']}/100",
-        f"- Karar: {result['decision']}",
-        (
-            "- Ev sahibi geçmiş maç: "
-            f"{result['history'].get('home_matches', 0)}"
-        ),
-        (
-            "- Deplasman geçmiş maç: "
-            f"{result['history'].get('away_matches', 0)}"
-        ),
+        f"- Spor: {fixture.get('sport', 'Bilinmiyor')}",
+        f"- Organizasyon: {fixture.get('competition', 'Bilinmiyor')}",
+        f"- Başlangıç: {fixture.get('kickoff', 'Bilinmiyor')}",
+        f"- Gerçek maç kimliği: {fixture.get('real_id') or 'Yok'}",
+        f"- Veri kalitesi: {result.get('quality', 'Bilinmiyor')}/100",
+        f"- Karar: {result.get('decision', 'Belirtilmedi')}",
+        f"- Ev sahibi geçmiş maç: {history.get('home_matches', 0)}",
+        f"- Deplasman geçmiş maç: {history.get('away_matches', 0)}",
     ]
 
-    if result.get("quality_breakdown"):
+    # VERİ KALİTESİ
+    quality_breakdown = result.get("quality_breakdown")
+
+    if isinstance(quality_breakdown, dict) and quality_breakdown:
         lines.extend([
             "",
             "### Veri kalite dağılımı",
         ])
 
-        for key, value in result["quality_breakdown"].items():
+        for key, value in quality_breakdown.items():
             lines.append(f"- {key}: {value}")
 
+    # TEMEL MODEL
     model = result.get("model")
 
-    if model:
+    if isinstance(model, dict) and model:
         lines.extend([
             "",
-            f"### Model: {model['type']}",
+            f"### Model: {model.get('type', 'Bilinmiyor')}",
         ])
 
         for key, value in model.items():
@@ -2412,22 +2427,32 @@ def format_match(result: dict) -> str:
 
             try:
                 lines.append(f"- {key}: {float(value):.3f}")
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 lines.append(f"- {key}: {value}")
 
-    for section, title in (
+    # SİMÜLASYON SONUÇLARI
+    simulation_sections = (
         ("monte_carlo", "Monte Carlo"),
         ("stress_test", "Stres testi"),
         ("bootstrap", "Bootstrap"),
-    ):
+    )
+
+    for section, title in simulation_sections:
         data = result.get(section)
 
-        if not data:
+        if not isinstance(data, dict) or not data:
             continue
+
+        runs = data.get("runs", 0)
+
+        try:
+            runs_text = f"{int(runs):,}"
+        except (TypeError, ValueError, OverflowError):
+            runs_text = "Bilinmiyor"
 
         lines.extend([
             "",
-            f"### {title} ({data['runs']:,} tekrar)",
+            f"### {title} ({runs_text} tekrar)",
         ])
 
         for key, value in data.items():
@@ -2437,7 +2462,7 @@ def format_match(result: dict) -> str:
             if key.endswith("_mean"):
                 try:
                     lines.append(f"- {key}: {float(value):.2f}")
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     lines.append(f"- {key}: {value}")
             else:
                 lines.append(f"- {key}: {percentage(value)}")
@@ -2445,24 +2470,29 @@ def format_match(result: dict) -> str:
     # V7.3 GELİŞMİŞ MODEL SONUÇLARI
     advanced = result.get("advanced_models")
 
-    if advanced:
+    if isinstance(advanced, dict) and advanced:
         lines.extend([
             "",
             "### V7.3 Gelişmiş Modeller",
             f"- Motor: {advanced.get('engine', 'Bilinmiyor')}",
             f"- Spor: {advanced.get('sport', 'Bilinmiyor')}",
+            f"- Durum: {advanced.get('status', 'Belirtilmedi')}",
         ])
 
         summary = advanced.get("summary")
 
-        if summary:
+        if isinstance(summary, dict) and summary:
             lines.extend([
                 "",
                 "#### Model durum özeti",
-                f"- Çalışan durum kayıtları: "
-                f"{summary.get('run_status_records', 0)}",
-                f"- Çalıştırılmayan durum kayıtları: "
-                f"{summary.get('not_run_status_records', 0)}",
+                (
+                    "- Çalışan durum kayıtları: "
+                    f"{summary.get('run_status_records', 0)}"
+                ),
+                (
+                    "- Çalıştırılmayan durum kayıtları: "
+                    f"{summary.get('not_run_status_records', 0)}"
+                ),
                 f"- Açıklama: {summary.get('note', '')}",
             ])
 
@@ -2498,11 +2528,13 @@ def format_match(result: dict) -> str:
                     default=str,
                 )
 
-                lines.append("```json")
-                lines.append(formatted)
-                lines.append("```")
+                lines.extend([
+                    "```json",
+                    formatted,
+                    "```",
+                ])
 
-            except (TypeError, ValueError) as exc:
+            except (TypeError, ValueError, OverflowError) as exc:
                 lines.append(
                     f"Sonuç biçimlendirilemedi: {type(exc).__name__}"
                 )
@@ -2514,7 +2546,10 @@ def format_match(result: dict) -> str:
                 f"- {advanced.get('error', 'Bilinmeyen hata')}",
             ])
 
-    if result.get("quality_notes"):
+    # VERİ KALİTESİ UYARILARI
+    quality_notes = result.get("quality_notes")
+
+    if isinstance(quality_notes, (list, tuple)) and quality_notes:
         lines.extend([
             "",
             "### Veri kalite uyarıları",
@@ -2522,10 +2557,13 @@ def format_match(result: dict) -> str:
 
         lines.extend(
             f"- {note}"
-            for note in result["quality_notes"]
+            for note in quality_notes
         )
 
-    if result.get("limitations"):
+    # MODEL SINIRLAMALARI
+    limitations = result.get("limitations")
+
+    if isinstance(limitations, (list, tuple)) and limitations:
         lines.extend([
             "",
             "### Model sınırlamaları",
@@ -2533,19 +2571,37 @@ def format_match(result: dict) -> str:
 
         lines.extend(
             f"- {item}"
-            for item in result["limitations"]
+            for item in limitations
         )
 
+    # BAHİS VE GÜVENLİK NOTLARI
     lines.extend([
         "",
-        "**Bahis kararı:** Kullanıcı Misli oranı "
-        "sağlamadığı için EV ve değer bahsi hesaplanmadı.",
+        "### Bahis değerlendirmesi",
+        "",
+        (
+            "- Kullanıcı tarafından güncel Misli oranı "
+            "sağlanmadığı için EV hesaplanmadı."
+        ),
+        (
+            "- Olasılık tahminleri kesin sonuç veya "
+            "kazanç garantisi değildir."
+        ),
+        (
+            "- Simülasyon sonuçları yalnızca mevcut "
+            "veri ve model varsayımları kapsamında değerlendirilmelidir."
+        ),
+        (
+            "- AI yorumları bağımsız istatistiksel doğrulama "
+            "olarak kabul edilmemelidir."
+        ),
         "",
         "---",
         "",
     ])
 
     return "\n".join(lines)
+
 
 
 def build_report(
