@@ -2797,11 +2797,13 @@ def save_predictions(results: list[dict]) -> int:
 # PERSISTENT MEMORY
 # ============================================================
 
+
 def update_memory(
     football_count: int,
     basketball_count: int,
     prediction_count: int,
 ) -> None:
+    """Sistem çalışma geçmişini güvenli şekilde günceller."""
 
     default = {
         "engine_version": ENGINE_VERSION,
@@ -2812,24 +2814,27 @@ def update_memory(
         "last_run": None,
     }
 
+    def nonnegative_int(value: Any) -> int:
+        if isinstance(value, bool):
+            return 0
+
+        try:
+            return max(0, int(value))
+
+        except (ValueError, TypeError, OverflowError):
+            return 0
+
+    football_count = nonnegative_int(football_count)
+    basketball_count = nonnegative_int(basketball_count)
+    prediction_count = nonnegative_int(prediction_count)
+
     memory = safe_json_load(
         MEMORY_FILE,
-        default,
+        default.copy(),
     )
 
     if not isinstance(memory, dict):
         memory = default.copy()
-
-    def nonnegative_int(value: Any) -> int:
-        try:
-            return max(0, int(value))
-
-        except (
-            ValueError,
-            TypeError,
-            OverflowError,
-        ):
-            return 0
 
     memory["engine_version"] = ENGINE_VERSION
 
@@ -2860,10 +2865,18 @@ def update_memory(
 
     memory["last_run"] = utc_iso()
 
-    atomic_json_save(
-        MEMORY_FILE,
-        memory,
-    )
+    try:
+        atomic_json_save(
+            MEMORY_FILE,
+            memory,
+        )
+
+    except (OSError, TypeError, ValueError) as exc:
+        log(
+            f"Kalıcı hafıza kaydedilemedi: "
+            f"{type(exc).__name__}"
+        )
+
 
 
 # ============================================================
