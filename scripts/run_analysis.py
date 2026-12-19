@@ -708,7 +708,7 @@ def parse_team_history(
             continue
 
         home_score = score_value(match, "home")
-                away_score = score_value(match, "away")
+        away_score = score_value(match, "away")
 
         if home_score is None or away_score is None:
             continue
