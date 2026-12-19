@@ -1978,6 +1978,7 @@ def percentage(value: Any) -> str:
     return f"%{number * 100:.2f}"
 
 
+
 def format_match(result: dict) -> str:
     fixture = result["fixture"]
 
@@ -2021,9 +2022,10 @@ def format_match(result: dict) -> str:
             if key == "type":
                 continue
 
-            lines.append(
-                f"- {key}: {value:.3f}"
-            )
+            try:
+                lines.append(f"- {key}: {float(value):.3f}")
+            except (TypeError, ValueError):
+                lines.append(f"- {key}: {value}")
 
     for section, title in (
         ("monte_carlo", "Monte Carlo"),
@@ -2045,14 +2047,84 @@ def format_match(result: dict) -> str:
                 continue
 
             if key.endswith("_mean"):
-                lines.append(
-                    f"- {key}: {value:.2f}"
+                try:
+                    lines.append(f"- {key}: {float(value):.2f}")
+                except (TypeError, ValueError):
+                    lines.append(f"- {key}: {value}")
+            else:
+                lines.append(f"- {key}: {percentage(value)}")
+
+    # V7.3 GELİŞMİŞ MODEL SONUÇLARI
+    advanced = result.get("advanced_models")
+
+    if advanced:
+        lines.extend([
+            "",
+            "### V7.3 Gelişmiş Modeller",
+            f"- Motor: {advanced.get('engine', 'Bilinmiyor')}",
+            f"- Spor: {advanced.get('sport', 'Bilinmiyor')}",
+        ])
+
+        summary = advanced.get("summary")
+
+        if summary:
+            lines.extend([
+                "",
+                "#### Model durum özeti",
+                f"- Çalışan durum kayıtları: "
+                f"{summary.get('run_status_records', 0)}",
+                f"- Çalıştırılmayan durum kayıtları: "
+                f"{summary.get('not_run_status_records', 0)}",
+                f"- Açıklama: {summary.get('note', '')}",
+            ])
+
+        model_sections = [
+            ("markov_chain", "Markov Chain"),
+            ("bayesian_predictive", "Bayesian Predictive"),
+            ("poisson_regression", "Poisson Regression"),
+            ("latin_hypercube", "Latin Hypercube Sampling"),
+            ("scenario_analysis", "Scenario Analysis"),
+            ("bayesian_network", "Bayesian Network"),
+            ("hidden_markov_model", "Hidden Markov Model"),
+            ("neural_network", "Neural Network"),
+            ("particle_swarm", "Particle Swarm Optimization"),
+            ("genetic_algorithm", "Genetic Algorithm"),
+        ]
+
+        for key, title in model_sections:
+            data = advanced.get(key)
+
+            if data is None:
+                continue
+
+            lines.extend([
+                "",
+                f"#### {title}",
+            ])
+
+            try:
+                formatted = json.dumps(
+                    data,
+                    ensure_ascii=False,
+                    indent=2,
+                    default=str,
                 )
 
-            else:
+                lines.append("```json")
+                lines.append(formatted)
+                lines.append("```")
+
+            except (TypeError, ValueError) as exc:
                 lines.append(
-                    f"- {key}: {percentage(value)}"
+                    f"Sonuç biçimlendirilemedi: {type(exc).__name__}"
                 )
+
+        if advanced.get("status") == "ERROR":
+            lines.extend([
+                "",
+                "#### Gelişmiş model hata bilgisi",
+                f"- {advanced.get('error', 'Bilinmeyen hata')}",
+            ])
 
     if result.get("quality_notes"):
         lines.extend([
