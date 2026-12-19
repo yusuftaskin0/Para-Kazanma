@@ -1637,7 +1637,7 @@ def analyze_match(
     result["decision"] = "İSTATİSTİKSEL TAHMİN HAZIR"
     return result
     
-    def build_ai_brief(
+def build_ai_brief(
     football_results: list[dict],
     basketball_results: list[dict],
 ) -> str:
