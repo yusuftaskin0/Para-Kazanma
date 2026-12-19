@@ -134,7 +134,7 @@ class BasketballDataService:
             if callable(resolver):
                 rows = resolver("basketball", rows)
         except Exception as exc:
-            raise DataSourceError(f"SportScore basketbol fikstür isteği başarısız: {type(exc).__name__}") from exc
+            raise DataSourceError(f"SportScore basketbol fikstür isteği başarısız: {type(exc).__name__}: {str(exc)[:220]}") from exc
         return self.normalize_many(rows)
 
     def upcoming(self, start_date: date | str, end_date: date | str,
