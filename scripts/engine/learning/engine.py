@@ -192,7 +192,10 @@ class LearningEngine:
         now = datetime.now(timezone.utc).isoformat()
         previous = {"version": state.get("active_version", "baseline-1"),
                     "parameters": dict(state.get("active_parameters", {}))}
+        version_number = len(state.get("versions", [])) + 1
+        candidate_version = f"candidate-{version_number}"
         entry = {
+            "candidate_version": candidate_version,
             "created_at": now, "candidate_parameters": candidate,
             "baseline_holdout_log_loss": baseline,
             "candidate_holdout_log_loss": challenger,
@@ -204,8 +207,7 @@ class LearningEngine:
         }
         state.setdefault("versions", []).append(entry)
         if accepted:
-            version_number = len(state["versions"]) + 1
-            state["active_version"] = f"candidate-{version_number}"
+            state["active_version"] = candidate_version
             state["active_parameters"] = candidate
             state["last_promotion_at"] = now
         state["last_candidate"] = entry
@@ -217,15 +219,19 @@ class LearningEngine:
             raise DataValidationError("Rollback gerekçesi zorunludur.")
         state = self._load_state()
         versions = state.get("versions", [])
-        promoted = [v for v in versions if v.get("decision") == "PROMOTED"]
+        rolled_back = {item.get("rolled_back_version") for item in state.get("rollback_history", [])}
+        promoted = [v for v in versions
+                    if v.get("decision") == "PROMOTED"
+                    and v.get("candidate_version") not in rolled_back]
         if not promoted:
-            raise DataValidationError("Geri dönülecek önceki terfi edilmiş sürüm yok.")
+            raise DataValidationError("Geri alınabilecek yeni terfi edilmiş sürüm yok.")
         latest = promoted[-1]
         previous = latest.get("previous_active", {})
         state["active_version"] = previous.get("version", "baseline-1")
         state["active_parameters"] = previous.get("parameters", {})
         state["rollback_history"] = state.get("rollback_history", []) + [{
             "at": datetime.now(timezone.utc).isoformat(), "reason": reason.strip(),
+            "rolled_back_version": latest.get("candidate_version"),
             "rolled_back_from": latest.get("candidate_parameters"),
             "active_version": state["active_version"],
         }]
