@@ -1114,6 +1114,55 @@ def football_monte_carlo(
     }
 
 
+
+def football_stress_test(
+    home_lambda: float,
+    away_lambda: float,
+) -> dict:
+    """Futbol stres testini çalıştırır."""
+
+    home_factor = rng.uniform(
+        0.85,
+        1.15,
+        STRESS_RUNS,
+    )
+
+    away_factor = rng.uniform(
+        0.85,
+        1.15,
+        STRESS_RUNS,
+    )
+
+    home = rng.poisson(
+        np.maximum(
+            0.05,
+            home_lambda * home_factor,
+        )
+    )
+
+    away = rng.poisson(
+        np.maximum(
+            0.05,
+            away_lambda * away_factor,
+        )
+    )
+
+    if len(home) != len(away):
+        raise ValueError(
+            "Stres testi ev ve deplasman örnek sayıları eşleşmiyor."
+        )
+
+    if len(home) == 0:
+        raise ValueError(
+            "Stres testi boş sonuç üretti."
+        )
+
+    return {
+        "runs": int(len(home)),
+        "home_win": float(np.mean(home > away)),
+        "draw": float(np.mean(home == away)),
+        "away_win": float(np.mean(home < away)),
+    }
     
 
 
