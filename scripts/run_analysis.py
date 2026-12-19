@@ -2932,19 +2932,37 @@ def split_telegram_message(
 
 
 
+
 def build_telegram_summary(
     football_results: list[dict],
     basketball_results: list[dict],
     saved_predictions: int,
 ) -> str:
+    """Telegram için güvenli ve doğru analiz özeti oluşturur."""
 
-    all_results = (
-        football_results + basketball_results
-    )
+    if not isinstance(football_results, list):
+        football_results = []
+
+    if not isinstance(basketball_results, list):
+        basketball_results = []
+
+    football_results = [
+        item for item in football_results
+        if isinstance(item, dict)
+    ]
+
+    basketball_results = [
+        item for item in basketball_results
+        if isinstance(item, dict)
+    ]
+
+    all_results = football_results + basketball_results
 
     ready = sum(
         1 for item in all_results
-        if item.get("monte_carlo") is not None
+        if isinstance(item.get("monte_carlo"), dict)
+        and isinstance(item.get("stress_test"), dict)
+        and isinstance(item.get("bootstrap"), dict)
     )
 
     blocked = sum(
@@ -2956,6 +2974,13 @@ def build_telegram_summary(
         1 for item in all_results
         if item.get("decision") == "ANALİZ HATASI"
     )
+
+    if (
+        not isinstance(saved_predictions, int)
+        or isinstance(saved_predictions, bool)
+        or saved_predictions < 0
+    ):
+        saved_predictions = 0
 
     return "\n".join([
         f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}",
@@ -2975,6 +3000,7 @@ def build_telegram_summary(
             "Para-Kazanma/blob/main/reports/latest.md"
         ),
     ])
+
 
 
 def send_telegram(message: str) -> bool:
