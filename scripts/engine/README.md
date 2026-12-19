@@ -49,6 +49,18 @@ until its replacement modules and integration tests are complete.
   Python source. Ten settled predictions are an early-warning window, not
   sufficient evidence for automatic promotion.
 
+## External integrations
+
+- `integrations/ai.py`: Gemini and OpenRouter clients with explicit authentication,
+  bounded timeouts, typed status results, and AI-as-commentary safeguards.
+- `integrations/telegram.py`: Telegram delivery with safe message splitting
+  and explicit delivery status.
+- `integrations/reporting.py`: deterministic daily reporting with AI commentary
+  clearly separated from Python statistics.
+- `integrations/pipeline.py`: coordinates result reconciliation, learning
+  metrics, AI review, report persistence, and Telegram delivery. The V7.3
+  production runner is intentionally not switched over until Stage 12.
+
 ## Local test command
 
 Install project dependencies from `requirements.txt`, then run:
