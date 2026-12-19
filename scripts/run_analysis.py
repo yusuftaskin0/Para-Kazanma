@@ -1,4 +1,4 @@
-from __future__ import annotations
+from advanced_models import run_advanced_models
 
 import hashlib
 import json
@@ -18,7 +18,7 @@ from sportscore_client import SportScoreClient
 
 
 # ============================================================
-# QUANTITATIVE RISK ENGINE V7.2
+# QUANTITATIVE RISK ENGINE V7.3
 # Complete replacement: scripts/run_analysis.py
 # ============================================================
 
@@ -30,7 +30,7 @@ MEMORY_FILE = ROOT / "memory.json"
 PREDICTIONS_FILE = ROOT / "predictions.jsonl"
 PROMPT_FILE = SCRIPTS_DIR / "prompt.md"
 
-ENGINE_VERSION = "7.2"
+ENGINE_VERSION = "7.3"
 
 MONTE_CARLO_RUNS = 500_000
 STRESS_RUNS = 250_000
@@ -1415,8 +1415,9 @@ def basketball_bootstrap(
 # MATCH ANALYSIS
 # ============================================================
 
+
 def analyze_match(
-        client: SportScoreClient,
+    client: SportScoreClient,
     raw_match: dict,
     sport: str,
     cache: dict,
@@ -1464,10 +1465,12 @@ def analyze_match(
         "monte_carlo": None,
         "stress_test": None,
         "bootstrap": None,
+        "advanced_models": None,
         "decision": "ANALİZ DIŞI",
         "limitations": [],
     }
 
+    # Veri kalitesi kontrolü: Gelişmiş modeller bu eşik geçilmeden çalışmaz.
     if quality < MIN_DATA_QUALITY:
         result["decision"] = "VERİ KALİTESİ YETERSİZ"
 
@@ -1478,7 +1481,13 @@ def analyze_match(
 
         return result
 
+    advanced_home_expected = None
+    advanced_away_expected = None
+    advanced_home_sd = None
+    advanced_away_sd = None
+
     if sport == "football":
+
         home_lambda, away_lambda = football_expected_goals(
             home,
             away,
@@ -1505,6 +1514,13 @@ def analyze_match(
             "away_expected_goals": away_lambda,
         }
 
+        # Gelişmiş modeller için beklenen gol değerleri.
+        advanced_home_expected = home_lambda
+        advanced_away_expected = away_lambda
+
+        advanced_home_sd = math.sqrt(max(0.05, home_lambda))
+        advanced_away_sd = math.sqrt(max(0.05, away_lambda))
+
         result["limitations"].extend([
             "Dixon-Coles uygulanmadı.",
             "xG/xGA ve lig ortalaması kullanılmadı.",
@@ -1515,6 +1531,7 @@ def analyze_match(
         ])
 
     elif sport == "basketball":
+
         home_expected, away_expected = (
             basketball_expected_points(home, away)
         )
@@ -1556,6 +1573,12 @@ def analyze_match(
             "away_score_sd": away_sd,
         }
 
+        # Gelişmiş modeller için beklenen sayı ve standart sapma.
+        advanced_home_expected = home_expected
+        advanced_away_expected = away_expected
+        advanced_home_sd = home_sd
+        advanced_away_sd = away_sd
+
         result["limitations"].extend([
             "Pace verisi kullanılmadı.",
             "Hücum ve savunma rating verisi kullanılmadı.",
@@ -1570,6 +1593,7 @@ def analyze_match(
             f"Desteklenmeyen spor: {sport}"
         )
 
+    # Ana motorun mevcut simülasyon sonuçları korunur.
     result["monte_carlo"] = {
         "runs": MONTE_CARLO_RUNS,
         **mc,
@@ -1585,16 +1609,35 @@ def analyze_match(
         **bootstrap,
     }
 
+    # V7.3 gelişmiş model entegrasyonu.
+    # Hata oluşursa ana analiz sonuçları korunur.
+    try:
+        result["advanced_models"] = run_advanced_models(
+            sport=sport,
+            home_history=home_history,
+            away_history=away_history,
+            home_expected=advanced_home_expected,
+            away_expected=advanced_away_expected,
+            home_sd=advanced_home_sd,
+            away_sd=advanced_away_sd,
+            seed=RANDOM_SEED,
+        )
+
+    except Exception as exc:
+        result["advanced_models"] = {
+            "status": "ERROR",
+            "error": str(exc),
+        }
+
+        result["limitations"].append(
+            "Gelişmiş modeller çalıştırılamadı: "
+            f"{str(exc)}"
+        )
+
     result["decision"] = "İSTATİSTİKSEL TAHMİN HAZIR"
 
     return result
 
-
-# ============================================================
-# AI INPUT
-# ============================================================
-
-def build_ai_brief(
     football_results: list[dict],
     basketball_results: list[dict],
 ) -> str:
