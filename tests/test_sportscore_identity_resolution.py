@@ -12,7 +12,7 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
     def tearDown(self):
         self.client.close()
 
-    def fake_details(self, sport, match_id=None, slug=None, max_retries=None):
+    def fake_details(self, sport, match_id=None, slug=None, max_retries=None, timeout=None):
         self.calls.append((sport, match_id, slug))
         candidate = match_id or slug
         if sport == "football":
@@ -59,7 +59,7 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [("basketball", None, "alpha-vs-beta-2027")])
 
     def test_rejects_one_ambiguous_row_but_keeps_other_valid_fixtures(self):
-        def mixed_details(sport, match_id=None, slug=None, max_retries=None):
+        def mixed_details(sport, match_id=None, slug=None, max_retries=None, timeout=None):
             self.calls.append((sport, match_id, slug))
             if slug == "ambiguous-team-pair":
                 return {"match": {
@@ -93,7 +93,7 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(resolved[0]["id"], "provider-id-valid")
 
     def test_caches_failed_lookup_to_avoid_repeated_requests(self):
-        def failed_details(sport, match_id=None, slug=None, max_retries=None):
+        def failed_details(sport, match_id=None, slug=None, max_retries=None, timeout=None):
             self.calls.append((sport, match_id, slug))
             raise SportScoreError("temporary provider failure")
 
@@ -131,7 +131,7 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
             self.client.resolve_fixture_identities("basketball", [row])
 
     def test_rejects_detail_without_provider_identity(self):
-        def no_identity(sport, match_id=None, slug=None, max_retries=None):
+        def no_identity(sport, match_id=None, slug=None, max_retries=None, timeout=None):
             return {
                 "match": {
                     "home": "Alpha Club",
