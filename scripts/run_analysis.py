@@ -67,7 +67,7 @@ OPENROUTER_MODEL = os.getenv(
 
 HTTP = requests.Session()
 HTTP.headers.update({
-    "User-Agent": "QuantitativeRiskEngine/7.2",
+    "User-Agent": "QuantitativeRiskEngine/7.3",
     "Accept": "application/json",
 })
 
