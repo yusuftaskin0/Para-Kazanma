@@ -154,10 +154,14 @@ class SportScoreClient:
         params: Dict[str, Any],
         *,
         max_retries: Optional[int] = None,
+        timeout: Optional[int] = None,
     ) -> Any:
         self._ensure_open()
 
         retry_count = self.max_retries if max_retries is None else max_retries
+        request_timeout = self.timeout if timeout is None else timeout
+        if isinstance(request_timeout, bool) or not isinstance(request_timeout, int) or request_timeout <= 0:
+            raise ValueError("timeout pozitif tam sayı olmalıdır.")
         if isinstance(retry_count, bool) or not isinstance(retry_count, int) or not 0 <= retry_count <= 10:
             raise ValueError("max_retries 0 ile 10 arasında olmalıdır.")
 
@@ -170,7 +174,7 @@ class SportScoreClient:
                 response = self.session.get(
                     url,
                     params=params,
-                    timeout=self.timeout
+                    timeout=request_timeout
                 )
 
                 if response.status_code == 429 or response.status_code >= 500:
@@ -338,6 +342,7 @@ class SportScoreClient:
         slug: Optional[str] = None,
         *,
         max_retries: Optional[int] = None,
+        timeout: Optional[int] = None,
     ) -> Any:
 
         sport = self._validate_sport(sport)
@@ -361,6 +366,7 @@ class SportScoreClient:
             f"{self.WIDGET_BASE_URL}/match/",
             params,
             max_retries=max_retries,
+            timeout=timeout,
         )
 
     def get_basketball_leaders(
@@ -658,11 +664,11 @@ class SportScoreClient:
                     try:
                         if sport == "football":
                             detail_cache[candidate] = self.get_match_details(
-                                sport, match_id=candidate, max_retries=1
+                                sport, match_id=candidate, max_retries=0, timeout=8
                             )
                         else:
                             detail_cache[candidate] = self.get_match_details(
-                                sport, slug=candidate, max_retries=1
+                                sport, slug=candidate, max_retries=0, timeout=8
                             )
                     except SportScoreError as exc:
                         # Cache failures too: repeated fixtures with the same slug
