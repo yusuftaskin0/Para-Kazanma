@@ -55,7 +55,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         lines.append("- Sonuçlandırma teşhis verisi mevcut değil.")
     lines.extend([
         "",
-        "## Performans değerlendirmesi",    ])
+        "## Performans değerlendirmesi",
+    ])
     if performance:
         overall = performance.get("overall", {})
         lines.extend([
