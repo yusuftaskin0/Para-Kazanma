@@ -1291,12 +1291,14 @@ def basketball_expected_points(
     )
 
 
+
 def basketball_monte_carlo(
     home_expected: float,
     away_expected: float,
     home_sd: float,
     away_sd: float,
 ) -> dict:
+    """Basketbol Monte Carlo simülasyonunu çalıştırır."""
 
     home = np.maximum(
         0,
@@ -1320,7 +1322,18 @@ def basketball_monte_carlo(
         ),
     )
 
+    if len(home) != len(away):
+        raise ValueError(
+            "Basketbol Monte Carlo örnek sayıları eşleşmiyor."
+        )
+
+    if len(home) == 0:
+        raise ValueError(
+            "Basketbol Monte Carlo boş sonuç üretti."
+        )
+
     return {
+        "runs": int(len(home)),
         "home_win_regulation": float(
             np.mean(home > away)
         ),
@@ -1334,6 +1347,7 @@ def basketball_monte_carlo(
         "away_score_mean": float(np.mean(away)),
         "total_mean": float(np.mean(home + away)),
     }
+
 
 
 def basketball_stress_test(
