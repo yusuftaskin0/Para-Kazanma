@@ -1,5 +1,5 @@
 ENGINE VERSION: 7.3
-REPORT TIME: 2026-12-19T13:05:32.367126+00:00
+REPORT TIME: 2026-12-19T16:09:40.218396+00:00
 AI ROLE: Statistical report critic only.
 AI MUST NOT alter Python calculations.
 AI MUST NOT invent odds or missing data.
@@ -22,12 +22,12 @@ Model agreement is not independent validation.
 
 
 ## FOOTBALL
-Total fixtures: 662
+Total fixtures: 632
 Completed statistical analyses: 0
 
 
 ## BASKETBALL
-Total fixtures: 596
+Total fixtures: 536
 Completed statistical analyses: 0
 
 
@@ -55,29 +55,49 @@ Do not recommend a bet without user-provided odds.
 GENEL DENETİM
 
 * Motor sürümü: 7.3
-* Rapor zamanı: 2026-12-19T13:05:32.367126+00:00
-* Spor dalları: Futbol ve Basketbol
-* Bulunan fikstür sayısı: Futbol: 662, Basketbol: 596
-* Tamamlanmış istatistiksel analiz sayısı: Futbol: 0, Basketbol: 0
-* Veri kalitesi nedeniyle engellenen maç sayısı: Raporda sayısal veri kalitesi puanı sunulmadığı için belirtilmemiştir (tamamlanmış analiz bulunmamaktadır).
-* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: 0 (Tamamlanmış analiz bulunmadığı için simülasyonlar çalıştırılmamıştır / NOT_RUN).
-* Kullanılan veri kaynağı: SportScore (Python motoru temel sağlayıcısı)
+* Rapor zamanı: 2026-12-19T16:09:40.218396+00:00
+* Spor dalları: Futbol, Basketbol
+* Bulunan fikstür sayısı: Futbol: 632, Basketbol: 536 (Toplam: 1168)
+* Tamamlanmış istatistiksel analiz sayısı: 0 (Her iki branş için de `Completed statistical analyses: 0`)
+* Veri kalitesi nedeniyle engellenen maç sayısı: Raporda maç bazlı veri kalitesi puanı veya engellenen maç dökümü bulunmuyor.
+* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: Raporda bu simülasyonların çalıştırıldığına dair kayıt veya nesne bulunmuyor (`RUN` durumunda simülasyon yok).
+* Kullanıcı veri kaynağı: SportScore (Temel veri sağlayıcısı, raporda ikinci bağımsız kaynak doğrulaması belirtilmemiştir).
 * Bağımsız kaynak doğrulaması: Raporda bulunmuyor / doğrulanamıyor.
-* Kullanıcı oranı durumu: Sağlanmadı.
-* AI brief kapsam sınırlaması: Rapor kapsamında incelenen (tamamlanmış analizi üretilen) somut bir maç veya fikstür detayı bulunmamaktadır. Toplam fikstür sayıları (Futbol: 662, Basketbol: 596) ile tamamlanan analiz sayıları (0) birbirinden ayrıdır; dolayısıyla tekil maç analizi yapılmasına veri ve kapsam temelinde imkan yoktur.
+* Kullanıcı oranı durumu: Sağlanmadı (`User odds: Not supplied`).
+* AI brief kapsam sınırlaması: Evet, mevcut Python raporu yalnızca genel sayaçları (`Total fixtures: 632 / 536`, `Completed statistical analyses: 0`) içermekte olup, tekil maç bazında detaylı veri, istatistik veya simülasyon çıktısı içermemektedir. Bu nedenle tekil maç analizi yapılmasına imkan yoktur.
+
+---
+
+MAÇ BAZLI DEĞERLENDİRME
+
+Python raporunda tamamlanmış istatistiksel analiz (`Completed statistical analyses: 0`) bulunmadığından ve tekil maç verileri (takım isimleri, oranlar, olasılıklar) raporda yer almadığından, Protocol V7.2 kuralları gereği tek tek maç değerlendirmesi, olasılık üretimi veya bahis önerisi sunulması **mümkün değildir**. 
+
+1. Maç bilgisi: Raporda tamamlanmış analiz içeren tekil maç kaydı bulunmamaktadır.
+2. Veri kalitesi: Maç bazlı veri kalitesi puanı raporda yer almamaktadır.
+3. Model: Futbol (632 fikstür) ve Basketbol (536 fikstür) genelinde tamamlanmış model çalışması (`RUN`) mevcut değildir.
+4. Python olasılıkları: Raporda mevcut değildir.
+5. Simülasyon denetimi: Monte Carlo (500.000), stres testi (250.000) ve bootstrap (50.000) hedef değerleri belirtilmiş olmakla birlikte, raporda bu simülasyonların çalıştırıldığına dair tamamlanmış nesne veya sonuç bulunmamaktadır.
+6. Risk ve eksikler: Tamamlanmış istatistiksel analizlerin olmaması, tekil maç verilerinin raporda yer almaması ve kullanıcı oranlarının sağlanmamış olması temel risklerdir.
+7. AI denetimi: Python motoru bu rapor döngüsünde maç bazlı hesaplama üretmemiştir.
+8. Oran ve EV: Kullanıcı oranı sağlanmadığı için EV (Beklenen Değer) hesaplanmamıştır.
+9. Nihai karar: 
+
+* **BAHİS YOK**
+
+**Gerekçeler:**
+1. Python raporunda tamamlanmış istatistiksel analiz sayısı 0'dır.
+2. Kullanıcı tarafından sağlanmış Misli oranı bulunmamaktadır.
+3. Tekil maçlara ait veri kalitesi puanları ve model olasılıkları raporda yer almamaktadır.
 
 ---
 
 SONUÇ
 
-* En yüksek model olasılığına sahip sonuç (yalnızca rapor destekliyorsa): Raporda tamamlanmış istatistiksel analiz ve olasılık çıktısı bulunmadığından mevcut değildir.
-* Değer bahsi durumu: Kullanıcı oranı sağlanmadığı ve model çıktısı olmadığı için hesaplanmamıştır / değerlendirilemez.
-* En önemli risk: Tamamlanmış istatistiksel analizlerin ve model çalıştırma (RUN) sonuçlarının sıfır olması; analiz edilebilir veri setinin bu rapor kapsamında işlenmemiş/üretilmemiş olması.
+* En yüksek model olasılığına sahip sonuç: Raporda bulunmuyor / doğrulanamıyor.
+* Değer bahsi durumu: Hesaplandı (Oran yok, EV hesaplanmadı).
+* En önemli risk: Tamamlanmış istatistiksel analiz ve tekil maç verisinin mevcut olmaması, kullanıcı oranlarının eksikliği.
 * Nihai sistem kararı: BAHİS YOK
-* Neden: 
-  1. Python raporunda tamamlanmış istatistiksel analiz bulunmamaktadır (Futbol: 0, Basketbol: 0).
-  2. Kullanıcı tarafından sağlanmış Misli oranı yoktur; dolayısıyla EV veya değer bahsi hesaplanması kural dışıdır.
-  3. Veri kalitesi, örneklem yeterliliği ve pazar olasılıkları mevcut raporda yer almadığından protokolün zorunlu ön koşulları karşılanmamıştır.
+* Neden: Protokol V7.2 kuralları gereği, tamamlanmış Python analizi ve kullanıcı oranı olmaksızın tahmin veya bahis önerisi üretmek kesinlikle yasaktır. Mevcut veri havuzu (1168 toplam fikstür) üzerinde tamamlanmış istatistiksel hesaplama bulunmamaktadır.
 
 ## OPENROUTER İKİNCİL ELEŞTİRİ
 
