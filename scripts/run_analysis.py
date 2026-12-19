@@ -1350,12 +1350,14 @@ def basketball_monte_carlo(
 
 
 
+
 def basketball_stress_test(
     home_expected: float,
     away_expected: float,
     home_sd: float,
     away_sd: float,
 ) -> dict:
+    """Basketbol stres testini çalıştırır."""
 
     home_factor = rng.uniform(
         0.90,
@@ -1369,7 +1371,6 @@ def basketball_stress_test(
         STRESS_RUNS,
     )
 
-    # Her tekrar için bağımsız skor gürültüsü üretilir.
     home = rng.normal(
         home_expected * home_factor,
         max(5.0, home_sd),
@@ -1382,10 +1383,22 @@ def basketball_stress_test(
         size=STRESS_RUNS,
     )
 
+    if len(home) != len(away):
+        raise ValueError(
+            "Basketbol stres testi örnek sayıları eşleşmiyor."
+        )
+
+    if len(home) == 0:
+        raise ValueError(
+            "Basketbol stres testi boş sonuç üretti."
+        )
+
     return {
+        "runs": int(len(home)),
         "home_win": float(np.mean(home > away)),
         "away_win": float(np.mean(away > home)),
     }
+
 
 
 def basketball_bootstrap(
