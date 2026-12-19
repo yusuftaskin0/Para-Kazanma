@@ -1,0 +1,47 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from scripts.engine.data.quality import TeamHistoryQuality
+from scripts.engine.errors import DataValidationError
+from scripts.engine.models.basketball import BasketballPredictionModel
+from scripts.engine.schemas import DataQuality, Fixture
+
+
+def fixture(sport="basketball"):
+    return Fixture(sport, "Home", "Away", "League", datetime(2026, 12, 20, tzinfo=timezone.utc), "sportscore", "match-2")
+
+
+def history(scored, conceded, scored_std=10.0, conceded_std=9.0):
+    return TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), scored, conceded, scored_std, conceded_std)
+
+
+def test_basketball_model_outputs_valid_markets():
+    result = BasketballPredictionModel().predict(
+        fixture(), history(112, 105), history(108, 110), DataQuality(95, True)
+    )
+    assert result.sport == "basketball"
+    assert abs(result.probabilities["home_win"] + result.probabilities["away_win"] - 1.0) < 1e-9
+    assert 0 <= result.probabilities["over_220_5"] <= 1
+    assert result.expected_home > 0 and result.expected_away > 0
+
+
+def test_basketball_rejects_ineligible_quality():
+    with pytest.raises(DataValidationError):
+        BasketballPredictionModel().predict(
+            fixture(), history(112, 105), history(108, 110), DataQuality(79, False)
+        )
+
+
+def test_basketball_rejects_wrong_sport():
+    with pytest.raises(DataValidationError):
+        BasketballPredictionModel().predict(
+            fixture("football"), history(112, 105), history(108, 110), DataQuality(95, True)
+        )
+
+
+def test_basketball_requires_variance_data():
+    with pytest.raises(DataValidationError):
+        BasketballPredictionModel().predict(
+            fixture(), TeamHistoryQuality(10, None, 112, 105), history(108, 110), DataQuality(95, True)
+        )
