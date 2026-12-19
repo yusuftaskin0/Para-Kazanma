@@ -62,6 +62,7 @@ class SettlementStore:
         self.predictions = PredictionStore(predictions_path)
         self.path = Path(settlements_path)
         self.last_reconciliation_errors: list[str] = []
+        self.last_reconciliation_stats: dict[str, Any] = {}
 
     def _read_unlocked(self) -> list[dict[str, Any]]:
         if not self.path.exists():
@@ -214,34 +215,64 @@ class SettlementStore:
         return created
 
     def reconcile_provider(
-        self,
-        client: Any,
-        start_date: Any,
-        end_date: Any,
-        *,
-        limit_per_day: int = 100,
-        settled_at: datetime | None = None,
+        self, client: Any, start_date: Any, end_date: Any, *,
+        limit_per_day: int = 100, settled_at: datetime | None = None,
     ) -> list[dict[str, Any]]:
-        """Reconcile each sport independently; one provider failure cannot abort V8.
-
-        Failed result feeds are surfaced in last_reconciliation_errors and
-        are never misrepresented as verified zero-result feeds.
-        """
+        """Reconcile provider results and expose per-sport coverage diagnostics."""
         self.last_reconciliation_errors = []
         all_results: list[_Result] = []
-
-        for sport, service_type in (
-            ("football", FootballDataService),
-            ("basketball", BasketballDataService),
-        ):
+        reference_time = _aware_utc(settled_at or datetime.now(timezone.utc), "settled_at")
+        predictions = self.predictions.list_records()
+        self.last_reconciliation_stats = {
+            "window_start": str(start_date), "window_end": str(end_date),
+            "pending_past_kickoff_predictions": 0, "provider_raw_records": 0,
+            "accepted_finished_results": 0, "matched_prediction_fixtures": 0,
+            "unmatched_finished_results": 0, "past_predictions_without_result": 0,
+            "settled_predictions": 0, "by_sport": {},
+        }
+        for sport, service_type in (("football", FootballDataService), ("basketball", BasketballDataService)):
+            sport_predictions = [row for row in predictions if row.get("sport") == sport and
+                isinstance(row.get("kickoff"), str) and
+                _aware_utc(datetime.fromisoformat(row["kickoff"]), "prediction.kickoff") <= reference_time]
+            raw_count = 0
+            class CountingClient:
+                def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
+                    nonlocal raw_count
+                    rows = client.get_fixtures_range(**kwargs)
+                    if isinstance(rows, list):
+                        raw_count += len(rows)
+                    return rows
+                def resolve_fixture_identities(inner_self, requested_sport: str, rows: Any) -> Any:
+                    resolver = getattr(client, "resolve_fixture_identities", None)
+                    return resolver(requested_sport, rows) if callable(resolver) else rows
             try:
-                results = service_type(client).finished(
-                    start_date, end_date, limit_per_day=limit_per_day
-                )
+                results = service_type(CountingClient()).finished(start_date, end_date, limit_per_day=limit_per_day)
                 all_results.extend(results)
+                result_ids = {item.fixture.identity for item in results}
+                candidate_ids = {row.get("fixture_identity") for row in sport_predictions}
+                matched_ids = candidate_ids.intersection(result_ids)
+                stats = {
+                    "pending_past_kickoff_predictions": len(sport_predictions),
+                    "provider_raw_records": raw_count, "accepted_finished_results": len(results),
+                    "matched_prediction_fixtures": len(matched_ids),
+                    "unmatched_finished_results": len(result_ids - candidate_ids),
+                    "past_predictions_without_result": len(candidate_ids - result_ids),
+                }
+                self.last_reconciliation_stats["by_sport"][sport] = stats
+                for key in ("pending_past_kickoff_predictions", "provider_raw_records",
+                            "accepted_finished_results", "matched_prediction_fixtures",
+                            "unmatched_finished_results", "past_predictions_without_result"):
+                    self.last_reconciliation_stats[key] += stats[key]
             except Exception as exc:
                 message = f"{sport}: {type(exc).__name__}: {str(exc)[:240]}"
                 self.last_reconciliation_errors.append(message)
+                self.last_reconciliation_stats["by_sport"][sport] = {
+                    "pending_past_kickoff_predictions": len(sport_predictions),
+                    "provider_raw_records": raw_count, "feed_status": "ERROR",
+                    "accepted_finished_results": None, "matched_prediction_fixtures": None,
+                    "unmatched_finished_results": None, "past_predictions_without_result": None,
+                }
                 print(f"V8 settlement reconciliation warning: {message}")
-
-        return self.reconcile(all_results, settled_at=settled_at)
+        settled = self.reconcile(all_results, settled_at=reference_time)
+        self.last_reconciliation_stats["settled_predictions"] = len(settled)
+        return settled
