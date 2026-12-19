@@ -59,6 +59,8 @@ class LearningEngineTests(unittest.TestCase):
         state = self.engine.rollback(reason="Canlı izleme performans düşüşü")
         self.assertEqual(state["active_parameters"], {})
         self.assertEqual(state["active_version"], "baseline-1")
+        with self.assertRaises(DataValidationError):
+            self.engine.rollback(reason="Aynı sürümü tekrar geri alamaz")
 
     def test_out_of_bounds_parameter_rejected(self):
         with self.assertRaises(DataValidationError):
