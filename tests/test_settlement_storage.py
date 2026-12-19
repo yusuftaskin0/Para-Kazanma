@@ -114,6 +114,34 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["result_source"], "SportScore")
 
+    def test_provider_reconciliation_keeps_football_when_basketball_feed_fails(self):
+        fixture, _ = self.add_prediction("football")
+
+        class PartiallyFailingClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport == "basketball":
+                    raise RuntimeError("simulated basketball provider outage")
+                return [{
+                    "id": fixture.provider_match_id,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": 2,
+                    "away_score": 1,
+                }]
+
+        rows = self.store.reconcile_provider(
+            PartiallyFailingClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "SETTLED")
+        self.assertEqual(len(self.store.last_reconciliation_errors), 1)
+        self.assertIn("basketball", self.store.last_reconciliation_errors[0])
+        self.assertIn("simulated basketball provider outage", self.store.last_reconciliation_errors[0])
+
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
         result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))
