@@ -2389,6 +2389,7 @@ def save_predictions(results: list[dict]) -> int:
             "monte_carlo": result["monte_carlo"],
             "stress_test": result["stress_test"],
             "bootstrap": result["bootstrap"],
+            "advanced_models": result.get("advanced_models"),
             "odds": None,
             "odds_note": "Kullanıcı oran sağlamadı.",
             "result_status": "PENDING",
