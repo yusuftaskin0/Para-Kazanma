@@ -1,9 +1,10 @@
 
 import re
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 import requests
 
@@ -520,13 +521,156 @@ class SportScoreClient:
         API'nin sağladığı kimlik alanlarından kayıt anahtarı üretir.
         """
 
-        for key in ("id", "match_id", "fixture_id", "pk"):
+        for key in ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk"):
             value = match.get(key)
 
             if value is not None and str(value).strip():
                 return str(value).strip()
 
         return None
+
+    @staticmethod
+    def _identity_text(value: Any) -> Optional[str]:
+        if isinstance(value, str):
+            return value.strip().casefold() or None
+        if isinstance(value, dict):
+            for key in ("name", "title", "short_name", "shortName"):
+                candidate = value.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    return candidate.strip().casefold()
+        return None
+
+    @staticmethod
+    def _identity_time(value: Any) -> Optional[datetime]:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            stamp = float(value)
+            if stamp > 10_000_000_000:
+                stamp /= 1000.0
+            try:
+                return datetime.fromtimestamp(stamp, tz=timezone.utc)
+            except (OverflowError, OSError, ValueError):
+                return None
+
+        if not isinstance(value, str) or not value.strip():
+            return None
+
+        try:
+            parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            return None
+
+        return parsed.astimezone(timezone.utc)
+
+    @classmethod
+    def _same_fixture_event(
+        cls,
+        summary: Dict[str, Any],
+        detail: Dict[str, Any],
+    ) -> bool:
+        """Require exact teams, competition and timezone-aware kickoff equality."""
+        for field in ("home", "away", "competition"):
+            expected = cls._identity_text(summary.get(field))
+            actual = cls._identity_text(detail.get(field))
+            if expected is None or actual is None or expected != actual:
+                return False
+
+        expected_time = cls._identity_time(summary.get("time"))
+        actual_time = cls._identity_time(detail.get("time"))
+        return expected_time is not None and expected_time == actual_time
+
+    @staticmethod
+    def _url_match_candidate(raw_url: Any) -> str:
+        if not isinstance(raw_url, str) or not raw_url.strip():
+            raise SportScoreError("SportScore fikstüründe maç URL alanı yok.")
+
+        url = raw_url.strip()
+        if url.startswith("/"):
+            url = "https://sportscore.com" + url
+
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.hostname not in {
+            "sportscore.com", "www.sportscore.com"
+        }:
+            raise SportScoreError("SportScore maç URL alanının alan adı güvenilir değil.")
+
+        segments = [part for part in parsed.path.split("/") if part]
+        if len(segments) < 3:
+            raise SportScoreError("SportScore maç URL biçimi beklenen yapıda değil.")
+
+        candidate = segments[-1]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{6,100}", candidate):
+            raise SportScoreError("SportScore maç URL kimlik/slug bölümü geçersiz.")
+
+        return candidate
+
+    def resolve_fixture_identities(
+        self,
+        sport: str,
+        rows: List[Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """
+        Resolve list summaries to exact provider IDs via SportScore match details.
+
+        SportScore fixture-list responses omit the stable ID. Football URLs
+        resolve through the documented id parameter; basketball URLs resolve
+        through the documented slug parameter. A detail is accepted only when
+        it has a provider ID and teams, competition and kickoff exactly match.
+        """
+        sport = self._validate_sport(sport)
+        if not isinstance(rows, list):
+            raise SportScoreError("SportScore fikstür kayıtları liste olmalıdır.")
+
+        resolved: List[Dict[str, Any]] = []
+        seen_ids = set()
+
+        for row in rows:
+            if not isinstance(row, dict):
+                raise SportScoreError("SportScore fikstür kaydı nesne olmalıdır.")
+
+            existing_id = self._get_match_identity(row)
+            if existing_id is not None:
+                if existing_id not in seen_ids:
+                    seen_ids.add(existing_id)
+                    resolved.append(dict(row))
+                continue
+
+            candidate = self._url_match_candidate(row.get("url"))
+            if sport == "football":
+                payload = self.get_match_details(sport, match_id=candidate)
+            else:
+                payload = self.get_match_details(sport, slug=candidate)
+
+            detail = payload.get("match") if isinstance(payload, dict) else None
+            if not isinstance(detail, dict):
+                raise SportScoreError(
+                    f"SportScore {sport} maç ayrıntısı geçerli bir match nesnesi döndürmedi."
+                )
+
+            provider_id = self._get_match_identity(detail)
+            if provider_id is None:
+                raise SportScoreError(
+                    f"SportScore {sport} maç ayrıntısında sağlayıcı kimliği bulunamadı."
+                )
+
+            if not self._same_fixture_event(row, detail):
+                raise SportScoreError(
+                    f"SportScore {sport} URL çözümlemesi takım, lig veya başlama zamanı "
+                    "eşleşmediği için reddedildi."
+                )
+
+            merged = dict(row)
+            merged.update(detail)
+            if self._get_match_identity(merged) != provider_id:
+                raise SportScoreError("SportScore gerçek maç kimliği birleştirme sonrası doğrulanamadı.")
+
+            if provider_id not in seen_ids:
+                seen_ids.add(provider_id)
+                resolved.append(merged)
+
+        return resolved
 
     # ---------------------------------------------------------
     # SESSION MANAGEMENT
