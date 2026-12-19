@@ -1639,23 +1639,23 @@ def analyze_match(
     
 
 
+
 def build_ai_brief(
     football_results: list[dict],
     basketball_results: list[dict],
 ) -> str:
     """
-    Gemini ve OpenRouter için kontrollü boyutta,
-    model durumlarını koruyan istatistiksel rapor hazırlar.
+    Gemini ve OpenRouter için kontrollü boyutta rapor hazırlar.
 
-    JSON hiçbir zaman karakter ortasından kesilmez.
-    Gelişmiş modellerin RUN / NOT_RUN durumları korunur.
+    Maç blokları bütün olarak eklenir veya tamamen atlanır.
+    Gelişmiş model durumları mümkün olduğunca korunur.
     """
 
     MAX_TOTAL_CHARS = 45_000
     MAX_MATCHES_PER_SPORT = AI_MAX_MATCHES_PER_SPORT
     MAX_ADVANCED_CHARS_PER_MATCH = 2_500
 
-    lines = [
+    header = [
         f"ENGINE VERSION: {ENGINE_VERSION}",
         f"REPORT TIME: {utc_iso()}",
         "AI ROLE: Statistical report critic only.",
@@ -1680,6 +1680,28 @@ def build_ai_brief(
         "",
     ]
 
+    footer = [
+        "",
+        "USER ODDS: Not supplied.",
+        "EXPECTED VALUE: Not calculated.",
+        "BETTING RECOMMENDATION: Do not invent one.",
+        "",
+        "EVALUATION REQUIREMENTS:",
+        "1. Model limitations.",
+        "2. Data quality and sample size.",
+        "3. Implausible or inconsistent outputs.",
+        "4. Risks of overconfidence.",
+        "5. Unsupported claims.",
+        "6. Differences between primary and advanced models.",
+        "7. Models that were not run and why.",
+        "8. Improvements possible without inventing data.",
+        "",
+        "IMPORTANT:",
+        "Agreement between models is not independent validation.",
+        "Do not claim predictive accuracy without historical testing.",
+        "Do not recommend a bet without user-provided odds.",
+    ]
+
     def serialize_compact(value: Any) -> str:
         return json.dumps(
             value,
@@ -1688,12 +1710,39 @@ def build_ai_brief(
             default=str,
         )
 
-    def advanced_summary(advanced: Any) -> dict:
-        """
-        Model çıktılarını özetlerken durumları ve
-        temel sonuçları korur.
-        """
+    def collect_model_statuses(value: Any, path: str = "") -> dict:
+        """İç içe model çıktılarındaki RUN/NOT_RUN/ERROR durumlarını toplar."""
 
+        statuses = {}
+
+        if isinstance(value, dict):
+            status = value.get("status")
+
+            if status in ("RUN", "NOT_RUN", "ERROR"):
+                entry = {"status": status}
+
+                if value.get("reason") is not None:
+                    entry["reason"] = value["reason"]
+
+                statuses[path or "root"] = entry
+
+            for key, child in value.items():
+                if isinstance(child, (dict, list)):
+                    child_path = f"{path}.{key}" if path else str(key)
+                    statuses.update(
+                        collect_model_statuses(child, child_path)
+                    )
+
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                child_path = f"{path}[{index}]"
+                statuses.update(
+                    collect_model_statuses(child, child_path)
+                )
+
+        return statuses
+
+    def advanced_summary(advanced: Any) -> dict:
         if not isinstance(advanced, dict):
             return {
                 "status": "UNAVAILABLE",
@@ -1749,9 +1798,7 @@ def build_ai_brief(
                     "status": "UNAVAILABLE",
                     "reason": "No result recorded.",
                 }
-                continue
-
-            if isinstance(model, dict):
+            elif isinstance(model, dict):
                 if model.get("status") in ("RUN", "NOT_RUN", "ERROR"):
                     summary["models"][key] = {
                         field: value
@@ -1759,8 +1806,6 @@ def build_ai_brief(
                         if field in important_fields
                     }
                 else:
-                    # İç içe sonuçlar (ör. Markov ve Poisson)
-                    # kendi alt model durumlarını korur.
                     summary["models"][key] = model
             else:
                 summary["models"][key] = {
@@ -1773,8 +1818,8 @@ def build_ai_brief(
 
         return summary
 
-    def append_match(result: dict) -> None:
-        fixture = result.get("fixture", {})
+    def make_match_block(result: dict) -> str:
+        fixture = result.get("fixture") or {}
 
         match_lines = [
             "",
@@ -1799,20 +1844,33 @@ def build_ai_brief(
 
         advanced_json = serialize_compact(advanced)
 
-        # Önce model açıklamaları ve durumları korunur.
-        # Gerekirse büyük senaryo detayları kısaltılır.
         if len(advanced_json) > MAX_ADVANCED_CHARS_PER_MATCH:
-            models = advanced.get("models", {})
-
-            for model_key, model_data in models.items():
-                if not isinstance(model_data, dict):
-                    continue
-
-                if "scenarios" in model_data:
+            for model_data in advanced.get("models", {}).values():
+                if isinstance(model_data, dict) and "scenarios" in model_data:
                     model_data["scenarios"] = {
                         "omitted": True,
                         "reason": "AI brief size limit.",
                     }
+
+            advanced_json = serialize_compact(advanced)
+
+        if len(advanced_json) > MAX_ADVANCED_CHARS_PER_MATCH:
+            original_advanced = result.get("advanced_models")
+
+            advanced = {
+                "status": "COMPACTED_SIZE_LIMIT",
+                "engine": advanced.get("engine"),
+                "sport": advanced.get("sport"),
+                "summary": advanced.get("summary"),
+                "model_statuses": collect_model_statuses(
+                    original_advanced
+                ),
+                "note": (
+                    "Detailed advanced model values omitted to respect "
+                    "the per-match size limit. Model execution statuses "
+                    "are retained."
+                ),
+            }
 
             advanced_json = serialize_compact(advanced)
 
@@ -1821,100 +1879,96 @@ def build_ai_brief(
             advanced_json,
         ])
 
-        lines.extend(match_lines)
+        return "\n".join(match_lines)
+
+    sports = []
 
     for sport, results in (
         ("FOOTBALL", football_results),
         ("BASKETBALL", basketball_results),
     ):
-        selected = [
+        completed = [
             item for item in results
-            if item.get("monte_carlo") is not None
+            if isinstance(item, dict)
+            and item.get("monte_carlo") is not None
         ]
 
-        lines.extend([
-            "",
-            f"## {sport}",
-            f"Total fixtures: {len(results)}",
-            f"Completed statistical analyses: {len(selected)}",
-            "",
-        ])
+        candidates = completed[:MAX_MATCHES_PER_SPORT]
 
-        for result in selected[:MAX_MATCHES_PER_SPORT]:
-            append_match(result)
+        sports.append({
+            "name": sport,
+            "total": len(results),
+            "completed": len(completed),
+            "blocks": [
+                make_match_block(item)
+                for item in candidates
+            ],
+            "selected": [],
+        })
 
-        omitted = len(selected) - MAX_MATCHES_PER_SPORT
+    def render_report() -> str:
+        report_lines = list(header)
 
-        if omitted > 0:
-            lines.append(
-                f"{omitted} additional completed analyses omitted."
+        for section in sports:
+            report_lines.extend([
+                "",
+                f"## {section['name']}",
+                f"Total fixtures: {section['total']}",
+                (
+                    "Completed statistical analyses: "
+                    f"{section['completed']}"
+                ),
+                "",
+            ])
+
+            report_lines.extend(section["selected"])
+
+            omitted = len(section["blocks"]) - len(section["selected"])
+
+            omitted += max(
+                0,
+                section["completed"] - MAX_MATCHES_PER_SPORT,
             )
 
-    lines.extend([
-        "",
-        "USER ODDS: Not supplied.",
-        "EXPECTED VALUE: Not calculated.",
-        "BETTING RECOMMENDATION: Do not invent one.",
-        "",
-        "EVALUATION REQUIREMENTS:",
-        "1. Model limitations.",
-        "2. Data quality and sample size.",
-        "3. Implausible or inconsistent outputs.",
-        "4. Risks of overconfidence.",
-        "5. Unsupported claims.",
-        "6. Differences between primary and advanced models.",
-        "7. Models that were not run and why.",
-        "8. Improvements possible without inventing data.",
-        "",
-        "IMPORTANT:",
-        "Agreement between models is not independent validation.",
-        "Do not claim predictive accuracy without historical testing.",
-        "Do not recommend a bet without user-provided odds.",
-    ])
+            if omitted > 0:
+                report_lines.append(
+                    f"{omitted} completed analyses omitted due to "
+                    "match limit or report size limit."
+                )
 
-    report = "\n".join(lines)
+        report_lines.extend(footer)
+        return "\n".join(report_lines)
 
-    # Toplam boyut sınırı: maç blokları bütün hâlde çıkarılır.
-    # JSON veya model çıktısı karakter ortasından kesilmez.
-    if len(report) > MAX_TOTAL_CHARS:
-        header = [
+    # Önce başlıklar ve rapor sonu için gereken alan kontrol edilir.
+    empty_report = render_report()
+
+    if len(empty_report) > MAX_TOTAL_CHARS:
+        return "\n".join([
             f"ENGINE VERSION: {ENGINE_VERSION}",
             f"REPORT TIME: {utc_iso()}",
-            "AI ROLE: Statistical report critic only.",
-            "REPORT SIZE LIMIT REACHED.",
-            "Some complete match sections were omitted.",
-            "No JSON or model result was partially truncated.",
-            "",
-        ]
+            "REPORT ERROR: Fixed report sections exceed size limit.",
+            "No match data was partially included.",
+        ])[:MAX_TOTAL_CHARS]
 
-        footer = [
-            "",
-            "USER ODDS: Not supplied.",
-            "EXPECTED VALUE: Not calculated.",
-            "Do not invent betting recommendations.",
-            "Model agreement is not independent validation.",
-        ]
+    # Maç blokları yalnızca tamamı sığarsa eklenir.
+    for section in sports:
+        for block in section["blocks"]:
+            section["selected"].append(block)
 
-        # En sondaki maç bloklarını değil, baştaki maçları koru.
-        # Maç blokları başlıklarıyla birlikte çıkarılır.
-        report_lines = report.split("\n")
-        kept = []
-        current_length = len("\n".join(header + footer))
-
-        for line in report_lines:
-            if line.startswith("### "):
-                # Her maç bölümü bir bütün olarak eklenir.
-                pass
-
-            projected = current_length + len(line) + 1
-
-            if projected > MAX_TOTAL_CHARS:
+            if len(render_report()) > MAX_TOTAL_CHARS:
+                section["selected"].pop()
                 break
 
-            kept.append(line)
-            current_length = projected
+    report = render_report()
 
-        report = "\n".join(header + kept + footer)
+    # Son güvenlik kontrolü.
+    if len(report) > MAX_TOTAL_CHARS:
+        return "\n".join([
+            f"ENGINE VERSION: {ENGINE_VERSION}",
+            f"REPORT TIME: {utc_iso()}",
+            "REPORT ERROR: Safe size limit reached.",
+            "No partial match or JSON data was included.",
+        ])
 
     return report
 
