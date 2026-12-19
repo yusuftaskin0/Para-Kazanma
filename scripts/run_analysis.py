@@ -3362,11 +3362,21 @@ def run_sport(
 # MAIN
 # ============================================================
 
+
 def main() -> int:
-    REPORTS_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+    """Analiz motorunun tüm çalışma sürecini yönetir."""
+
+    try:
+        REPORTS_DIR.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+    except OSError as exc:
+        log(
+            "Rapor klasörü oluşturulamadı: "
+            f"{type(exc).__name__}"
+        )
+        return 1
 
     log(
         f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION} başladı."
@@ -3382,16 +3392,24 @@ def main() -> int:
     prompt = load_prompt()
     discovery = {}
 
-    with SportScoreClient() as client:
-        football_results, football_info = run_sport(
-            client,
-            "football",
-        )
+    try:
+        with SportScoreClient() as client:
+            football_results, football_info = run_sport(
+                client,
+                "football",
+            )
 
-        basketball_results, basketball_info = run_sport(
-            client,
-            "basketball",
+            basketball_results, basketball_info = run_sport(
+                client,
+                "basketball",
+            )
+
+    except Exception as exc:
+        log(
+            "Spor veri kaynağı başlatılamadı: "
+            f"{type(exc).__name__}: {str(exc)[:300]}"
         )
+        return 1
 
     discovery["football"] = football_info
     discovery["basketball"] = basketball_info
@@ -3400,30 +3418,87 @@ def main() -> int:
         football_results + basketball_results
     )
 
-    statistical_report = build_report(
-        football_results,
-        basketball_results,
-        discovery,
-    )
+    # İstatistiksel rapor oluşturma.
+    try:
+        statistical_report = build_report(
+            football_results,
+            basketball_results,
+            discovery,
+        )
 
-    # AI'ya tüm binlerce satırlık raporu göndermek yerine
-    # sınırlı ve özetlenmiş bir değerlendirme girdisi gönderilir.
-    ai_brief = build_ai_brief(
-        football_results,
-        basketball_results,
-    )
+        if (
+            not isinstance(statistical_report, str)
+            or not statistical_report.strip()
+        ):
+            raise ValueError(
+                "İstatistiksel rapor boş veya geçersiz."
+            )
 
-    gemini_report = call_gemini(
-        ai_brief,
-        prompt,
-    )
+    except Exception as exc:
+        log(
+            "İstatistiksel rapor oluşturulamadı: "
+            f"{type(exc).__name__}"
+        )
 
-    openrouter_report = call_openrouter(
-        ai_brief,
-        gemini_report,
-        prompt,
-    )
+        statistical_report = (
+            f"# QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}\n\n"
+            "İstatistiksel rapor oluşturulamadı.\n\n"
+            f"Hata: {type(exc).__name__}\n"
+            f"Futbol fikstürü: {len(football_results)}\n"
+            f"Basketbol fikstürü: {len(basketball_results)}\n"
+        )
 
+    # AI değerlendirme girdisini oluştur.
+    try:
+        ai_brief = build_ai_brief(
+            football_results,
+            basketball_results,
+        )
+
+        if not isinstance(ai_brief, str) or not ai_brief.strip():
+            raise ValueError(
+                "AI değerlendirme girdisi boş."
+            )
+
+    except Exception as exc:
+        log(
+            "AI değerlendirme girdisi oluşturulamadı: "
+            f"{type(exc).__name__}"
+        )
+        ai_brief = None
+
+    # Gemini değerlendirmesi.
+    gemini_report = None
+
+    if ai_brief:
+        try:
+            gemini_report = call_gemini(
+                ai_brief,
+                prompt,
+            )
+        except Exception as exc:
+            log(
+                "Gemini beklenmeyen hata: "
+                f"{type(exc).__name__}"
+            )
+
+    # OpenRouter ikincil değerlendirmesi.
+    openrouter_report = None
+
+    if ai_brief:
+        try:
+            openrouter_report = call_openrouter(
+                ai_brief,
+                gemini_report,
+                prompt,
+            )
+        except Exception as exc:
+            log(
+                "OpenRouter beklenmeyen hata: "
+                f"{type(exc).__name__}"
+            )
+
+    # Nihai raporu oluştur.
     final_report = "\n".join([
         statistical_report,
         "",
@@ -3450,38 +3525,99 @@ def main() -> int:
 
     latest_path = REPORTS_DIR / "latest.md"
 
-    report_path.write_text(
-        final_report,
-        encoding="utf-8",
-    )
+    # İki rapor dosyası birbirinden bağımsız kaydedilir.
+    report_saved = False
+    latest_saved = False
 
-    latest_path.write_text(
-        final_report,
-        encoding="utf-8",
-    )
+    try:
+        report_path.write_text(
+            final_report,
+            encoding="utf-8",
+        )
+        report_saved = True
 
-    saved_predictions = save_predictions(
-        all_results
-    )
+    except OSError as exc:
+        log(
+            "Tarihli rapor kaydedilemedi: "
+            f"{type(exc).__name__}"
+        )
 
-    update_memory(
-        football_count=len(football_results),
-        basketball_count=len(basketball_results),
-        prediction_count=saved_predictions,
-    )
+    try:
+        latest_path.write_text(
+            final_report,
+            encoding="utf-8",
+        )
+        latest_saved = True
 
-    telegram_message = build_telegram_summary(
-        football_results,
-        basketball_results,
-        saved_predictions,
-    )
+    except OSError as exc:
+        log(
+            "Güncel rapor kaydedilemedi: "
+            f"{type(exc).__name__}"
+        )
 
-    telegram_sent = send_telegram(
-        telegram_message
+    # Tahmin kayıt işlemi.
+    try:
+        saved_predictions = save_predictions(
+            all_results
+        )
+
+        if (
+            not isinstance(saved_predictions, int)
+            or isinstance(saved_predictions, bool)
+            or saved_predictions < 0
+        ):
+            raise ValueError(
+                "Tahmin kayıt sayısı geçersiz."
+            )
+
+    except Exception as exc:
+        log(
+            "Tahmin kayıt işlemi başarısız: "
+            f"{type(exc).__name__}"
+        )
+        saved_predictions = 0
+
+    # Kalıcı hafıza güncellemesi.
+    try:
+        update_memory(
+            football_count=len(football_results),
+            basketball_count=len(basketball_results),
+            prediction_count=saved_predictions,
+        )
+
+    except Exception as exc:
+        log(
+            "Kalıcı hafıza güncellenemedi: "
+            f"{type(exc).__name__}"
+        )
+
+    # Telegram bildirimi.
+    telegram_sent = False
+
+    try:
+        telegram_message = build_telegram_summary(
+            football_results,
+            basketball_results,
+            saved_predictions,
+        )
+
+        telegram_sent = send_telegram(
+            telegram_message
+        )
+
+    except Exception as exc:
+        log(
+            "Telegram bildirim süreci başarısız: "
+            f"{type(exc).__name__}"
+        )
+
+    # Çalışma özeti.
+    log(
+        f"Tarihli rapor kaydedildi: {report_saved}"
     )
 
     log(
-        f"Rapor kaydedildi: {report_path.name}"
+        f"Güncel rapor kaydedildi: {latest_saved}"
     )
 
     log(
@@ -3504,35 +3640,55 @@ def main() -> int:
         f"Telegram gönderildi: {telegram_sent}"
     )
 
+    # İki veri kaynağı da başarısızsa süreç başarısızdır.
     both_sources_failed = (
-        bool(football_info["error"])
-        and bool(basketball_info["error"])
+        bool(football_info.get("error"))
+        and bool(basketball_info.get("error"))
     )
 
     if both_sources_failed:
         log(
             "İki spor dalında da veri kaynağı başarısız."
         )
-
         return 1
 
+    # Gerçek simülasyon çıktıları kontrol edilir.
     successful_analyses = sum(
-        1 for item in all_results
-        if item.get("monte_carlo") is not None
+        1
+        for item in all_results
+        if (
+            isinstance(item, dict)
+            and isinstance(item.get("monte_carlo"), dict)
+            and isinstance(item.get("stress_test"), dict)
+            and isinstance(item.get("bootstrap"), dict)
+        )
     )
 
     if successful_analyses == 0:
         log(
-            "Hiçbir maçta istatistiksel analiz tamamlanamadı."
+            "Hiçbir maçta üç temel simülasyon "
+            "çıktısının tamamı oluşturulamadı."
         )
-
         return 1
+
+    if not report_saved and not latest_saved:
+        log(
+            "Analiz tamamlandı ancak hiçbir rapor "
+            "dosyası kaydedilemedi."
+        )
+        return 1
+
+    log(
+        f"Tamamlanan istatistiksel analiz: "
+        f"{successful_analyses}"
+    )
 
     log(
         "İstatistiksel analiz süreci tamamlandı."
     )
 
     return 0
+
 
 
 if __name__ == "__main__":
