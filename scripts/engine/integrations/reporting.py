@@ -6,7 +6,9 @@ from typing import Any
 def build_daily_report(*, engine_version: str, generated_at: str,
                        football_fixtures: int, basketball_fixtures: int,
                        eligible: int, blocked_quality: int, analysis_errors: int,
-                       saved_predictions: int, settlement_count: int = 0,
+                       saved_predictions: int, already_recorded_predictions: int = 0,
+                       simulation_runs: dict[str, int] | None = None,
+                       settlement_count: int = 0,
                        performance: dict[str, Any] | None = None,
                        ai_reviews: dict[str, Any] | None = None,
                        data_source_errors: list[str] | None = None) -> str:
@@ -19,7 +21,11 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analize uygun maç: {eligible}",
         f"- Kalite nedeniyle engellenen: {blocked_quality}",
         f"- Analiz hatası: {analysis_errors}",
-        f"- Kaydedilen pre-match tahmin: {saved_predictions}",
+        f"- Yeni kaydedilen pre-match tahmin: {saved_predictions}",
+        f"- Zaten kayıtlı olduğu için atlanan: {already_recorded_predictions}",
+        f"- Simülasyon toplamları: Monte Carlo={((simulation_runs or {}).get('monte_carlo', 0))}, "
+        f"Stres testi={((simulation_runs or {}).get('stress_test', 0))}, "
+        f"Bootstrap={((simulation_runs or {}).get('bootstrap', 0))}",
         f"- Sonuçlandırılan tahmin: {settlement_count}",
         "",
         "## Veri kaynağı / sonuç doğrulama uyarıları",
