@@ -3466,24 +3466,17 @@ def run_sport(
 
 
 
+
 def main() -> int:
     """Analiz motorunun tüm çalışma sürecini yönetir."""
 
     try:
-        REPORTS_DIR.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        log(
-            "Rapor klasörü oluşturulamadı: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Rapor klasörü oluşturulamadı: {type(exc).__name__}")
         return 1
 
-    log(
-        f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION} başladı."
-    )
+    log(f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION} başladı.")
 
     log(
         f"Monte Carlo={MONTE_CARLO_RUNS:,} | "
@@ -3493,18 +3486,14 @@ def main() -> int:
     )
 
     prompt = load_prompt()
-    discovery = {}
 
     try:
         with SportScoreClient() as client:
             football_results, football_info = run_sport(
-                client,
-                "football",
+                client, "football"
             )
-
             basketball_results, basketball_info = run_sport(
-                client,
-                "basketball",
+                client, "basketball"
             )
 
     except Exception as exc:
@@ -3514,62 +3503,32 @@ def main() -> int:
         )
         return 1
 
-    discovery["football"] = football_info
-    discovery["basketball"] = basketball_info
+    all_results = football_results + basketball_results
 
-    all_results = (
-        football_results + basketball_results
-    )
-
-    # İstatistiksel rapor oluşturma.
+    # Rapor ve AI değerlendirme girdisi tek seferde oluşturulur.
     try:
-        statistical_report = build_report(
+        statistical_report = build_ai_brief(
             football_results,
             basketball_results,
-            discovery,
         )
 
         if (
             not isinstance(statistical_report, str)
             or not statistical_report.strip()
         ):
-            raise ValueError(
-                "İstatistiksel rapor boş veya geçersiz."
-            )
+            raise ValueError("Rapor boş veya geçersiz.")
+
+        ai_brief = statistical_report
 
     except Exception as exc:
         log(
-            "İstatistiksel rapor oluşturulamadı: "
+            "Rapor oluşturulamadı: "
             f"{type(exc).__name__}"
         )
 
         statistical_report = (
             f"# QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}\n\n"
-            "İstatistiksel rapor oluşturulamadı.\n\n"
-            f"Hata: {type(exc).__name__}\n"
-            f"Futbol fikstürü: {len(football_results)}\n"
-            f"Basketbol fikstürü: {len(basketball_results)}\n"
-        )
-
-    # AI değerlendirme girdisini oluştur.
-    try:
-        ai_brief = build_ai_brief(
-            football_results,
-            basketball_results,
-        )
-
-        if (
-            not isinstance(ai_brief, str)
-            or not ai_brief.strip()
-        ):
-            raise ValueError(
-                "AI değerlendirme girdisi boş."
-            )
-
-    except Exception as exc:
-        log(
-            "AI değerlendirme girdisi oluşturulamadı: "
-            f"{type(exc).__name__}"
+            "Rapor oluşturulamadı.\n"
         )
         ai_brief = None
 
@@ -3579,7 +3538,7 @@ def main() -> int:
     if ai_brief:
         try:
             gemini_report = call_gemini(
-                ai_brief,
+                statistical_report,
                 prompt,
             )
         except Exception as exc:
@@ -3594,7 +3553,7 @@ def main() -> int:
     if ai_brief:
         try:
             openrouter_report = call_openrouter(
-                ai_brief,
+                statistical_report,
                 gemini_report,
                 prompt,
             )
@@ -3604,7 +3563,6 @@ def main() -> int:
                 f"{type(exc).__name__}"
             )
 
-    # Nihai raporu oluştur.
     final_report = "\n".join([
         statistical_report,
         "",
@@ -3614,90 +3572,55 @@ def main() -> int:
         "",
         "## OPENROUTER İKİNCİL ELEŞTİRİ",
         "",
-        (
-            openrouter_report
-            or "OpenRouter yanıtı alınamadı."
-        ),
+        openrouter_report or "OpenRouter yanıtı alınamadı.",
         "",
     ])
 
-    timestamp = utc_now().strftime(
-        "%Y-%m-%d_%H-%M-%S"
-    )
+    timestamp = utc_now().strftime("%Y-%m-%d_%H-%M-%S")
 
-    report_path = (
-        REPORTS_DIR / f"analysis_{timestamp}.md"
-    )
-
+    report_path = REPORTS_DIR / f"analysis_{timestamp}.md"
     latest_path = REPORTS_DIR / "latest.md"
 
-    # İki rapor dosyası birbirinden bağımsız kaydedilir.
     report_saved = False
     latest_saved = False
 
     try:
-        report_path.write_text(
-            final_report,
-            encoding="utf-8",
-        )
+        report_path.write_text(final_report, encoding="utf-8")
         report_saved = True
-
     except OSError as exc:
-        log(
-            "Tarihli rapor kaydedilemedi: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Tarihli rapor kaydedilemedi: {type(exc).__name__}")
 
     try:
-        latest_path.write_text(
-            final_report,
-            encoding="utf-8",
-        )
+        latest_path.write_text(final_report, encoding="utf-8")
         latest_saved = True
-
     except OSError as exc:
-        log(
-            "Güncel rapor kaydedilemedi: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Güncel rapor kaydedilemedi: {type(exc).__name__}")
 
     # Tahmin kayıt işlemi.
     try:
-        saved_predictions = save_predictions(
-            all_results
-        )
+        saved_predictions = save_predictions(all_results)
 
         if (
-            not isinstance(saved_predictions, int)
-            or isinstance(saved_predictions, bool)
+            type(saved_predictions) is not int
             or saved_predictions < 0
         ):
-            raise ValueError(
-                "Tahmin kayıt sayısı geçersiz."
-            )
+            raise ValueError("Tahmin kayıt sayısı geçersiz.")
 
     except Exception as exc:
-        log(
-            "Tahmin kayıt işlemi başarısız: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Tahmin kayıt işlemi başarısız: {type(exc).__name__}")
         saved_predictions = 0
 
-    # Kalıcı hafıza güncellemesi.
+    # Kalıcı hafıza.
     try:
         update_memory(
             football_count=len(football_results),
             basketball_count=len(basketball_results),
             prediction_count=saved_predictions,
         )
-
     except Exception as exc:
-        log(
-            "Kalıcı hafıza güncellenemedi: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Kalıcı hafıza güncellenemedi: {type(exc).__name__}")
 
-    # Telegram bildirimi.
+    # Telegram.
     telegram_sent = False
 
     try:
@@ -3706,60 +3629,29 @@ def main() -> int:
             basketball_results,
             saved_predictions,
         )
-
-        telegram_sent = send_telegram(
-            telegram_message
-        )
-
+        telegram_sent = send_telegram(telegram_message)
     except Exception as exc:
-        log(
-            "Telegram bildirim süreci başarısız: "
-            f"{type(exc).__name__}"
-        )
+        log(f"Telegram süreci başarısız: {type(exc).__name__}")
 
-    # Çalışma özeti.
-    log(
-        f"Tarihli rapor kaydedildi: {report_saved}"
-    )
+    log(f"Tarihli rapor kaydedildi: {report_saved}")
+    log(f"Güncel rapor kaydedildi: {latest_saved}")
+    log(f"Toplam maç: {len(all_results)}")
+    log(f"Yeni tahmin kaydı: {saved_predictions}")
+    log(f"Gemini yanıtı: {gemini_report is not None}")
+    log(f"OpenRouter yanıtı: {openrouter_report is not None}")
+    log(f"Telegram gönderildi: {telegram_sent}")
 
-    log(
-        f"Güncel rapor kaydedildi: {latest_saved}"
-    )
-
-    log(
-        f"Toplam maç: {len(all_results)}"
-    )
-
-    log(
-        f"Yeni tahmin kaydı: {saved_predictions}"
-    )
-
-    log(
-        f"Gemini yanıtı: {gemini_report is not None}"
-    )
-
-    log(
-        f"OpenRouter yanıtı: {openrouter_report is not None}"
-    )
-
-    log(
-        f"Telegram gönderildi: {telegram_sent}"
-    )
-
-    # İki veri kaynağı da başarısızsa süreç başarısızdır.
+    # İki veri kaynağı da başarısızsa çalışma başarısızdır.
     both_sources_failed = (
         bool(football_info.get("error"))
         and bool(basketball_info.get("error"))
     )
 
     if both_sources_failed:
-        log(
-            "İki spor dalında da veri kaynağı başarısız."
-        )
+        log("İki spor dalında da veri kaynağı başarısız.")
         return 1
 
-    # Simülasyon sonuçlarını veri kalitesinden bağımsız
-    # olarak yanlış sınıflandırmadan doğrula.
+    # Simülasyon sonuçlarını doğrula.
     successful_analyses = 0
     skipped_low_quality = 0
     invalid_simulation_results = 0
@@ -3773,9 +3665,6 @@ def main() -> int:
         quality = item.get("quality")
         decision = item.get("decision")
 
-        # Veri kalitesi eşiğinin altında kaldığı için
-        # bilinçli olarak çalıştırılmayan simülasyonlar
-        # başarısız simülasyon sayılmaz.
         if (
             isinstance(quality, (int, float))
             and not isinstance(quality, bool)
@@ -3786,8 +3675,6 @@ def main() -> int:
             skipped_low_quality += 1
             continue
 
-        # Eşiği geçen veya başka nedenle analiz edilmesi
-        # gereken maçların simülasyonları doğrulanır.
         eligible_analyses += 1
 
         monte_carlo = item.get("monte_carlo")
@@ -3796,11 +3683,7 @@ def main() -> int:
 
         if not all(
             isinstance(result, dict)
-            for result in (
-                monte_carlo,
-                stress_test,
-                bootstrap,
-            )
+            for result in (monte_carlo, stress_test, bootstrap)
         ):
             invalid_simulation_results += 1
             continue
@@ -3809,99 +3692,47 @@ def main() -> int:
         stress_runs = stress_test.get("runs")
         bootstrap_runs = bootstrap.get("runs")
 
-        monte_carlo_valid = (
+        if (
             type(monte_carlo_runs) is int
             and monte_carlo_runs == MONTE_CARLO_RUNS
-        )
-
-        stress_valid = (
-            type(stress_runs) is int
+            and type(stress_runs) is int
             and stress_runs == STRESS_RUNS
-        )
-
-        bootstrap_valid = (
-            type(bootstrap_runs) is int
+            and type(bootstrap_runs) is int
             and bootstrap_runs == BOOTSTRAP_RUNS
-        )
-
-        if (
-            monte_carlo_valid
-            and stress_valid
-            and bootstrap_valid
         ):
             successful_analyses += 1
         else:
             invalid_simulation_results += 1
 
+    log(f"Simülasyon için uygun maç: {eligible_analyses}")
+    log(f"Veri kalitesi nedeniyle atlanan maç: {skipped_low_quality}")
+    log(f"Tamamlanan simülasyon analizleri: {successful_analyses}")
     log(
-        f"Doğrulanan Monte Carlo hedefi: "
-        f"{MONTE_CARLO_RUNS:,}"
-    )
-
-    log(
-        f"Doğrulanan stres testi hedefi: "
-        f"{STRESS_RUNS:,}"
-    )
-
-    log(
-        f"Doğrulanan bootstrap hedefi: "
-        f"{BOOTSTRAP_RUNS:,}"
-    )
-
-    log(
-        f"Simülasyon için uygun maç: "
-        f"{eligible_analyses}"
-    )
-
-    log(
-        f"Veri kalitesi nedeniyle atlanan maç: "
-        f"{skipped_low_quality}"
-    )
-
-    log(
-        f"Tamamlanan simülasyon analizleri: "
-        f"{successful_analyses}"
-    )
-
-    log(
-        f"Geçersiz veya eksik simülasyon sonuçları: "
+        "Geçersiz veya eksik simülasyon sonuçları: "
         f"{invalid_simulation_results}"
     )
 
-    # Uygun maç bulunduğu halde hiçbir simülasyon
-    # hedefi doğrulanamıyorsa çalışma başarısızdır.
     if (
         eligible_analyses > 0
         and successful_analyses == 0
     ):
         log(
-            "Simülasyon için uygun maçlar bulundu "
-            "ancak hiçbir maçta üç simülasyonun "
-            "hedef çalıştırma sayısı doğrulanamadı."
+            "Uygun maçlar bulundu ancak hiçbir maçta "
+            "üç simülasyonun hedef sayısı doğrulanamadı."
         )
         return 1
 
-    # Uygun maçlarda simülasyon hatası varsa
-    # çalışma başarısız kabul edilir.
     if invalid_simulation_results > 0:
-        log(
-            "Geçersiz veya eksik simülasyon sonuçları "
-            "tespit edildi."
-        )
+        log("Geçersiz veya eksik simülasyon sonuçları tespit edildi.")
         return 1
 
     if not report_saved and not latest_saved:
-        log(
-            "Analiz tamamlandı ancak hiçbir rapor "
-            "dosyası kaydedilemedi."
-        )
+        log("Hiçbir rapor dosyası kaydedilemedi.")
         return 1
 
-    log(
-        "İstatistiksel analiz süreci tamamlandı."
-    )
-
+    log("İstatistiksel analiz süreci tamamlandı.")
     return 0
+
 
 
    
