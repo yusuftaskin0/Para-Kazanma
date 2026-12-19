@@ -106,16 +106,21 @@ class LearningEngine:
 
     def evaluate(self) -> dict[str, Any]:
         observations = self.observations()
+        prediction_order = list(dict.fromkeys(row["prediction_id"] for row in observations))
+        recent_ids = set(prediction_order[-self.batch_size:])
+        recent_observations = [row for row in observations if row["prediction_id"] in recent_ids]
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "settled_prediction_count": len({row["prediction_id"] for row in observations}),
+            "settled_prediction_count": len(prediction_order),
             "market_observation_count": len(observations),
             "overall": calculate_metrics(observations),
             "by_sport_league_market": grouped_metrics(observations),
             "early_warning": {
                 "batch_size": self.batch_size,
-                "ready": len({row["prediction_id"] for row in observations}) >= self.batch_size,
-                "note": "10 tahminlik pencere erken uyarıdır; tek başına model terfisi için yeterli değildir."
+                "ready": len(recent_ids) >= self.batch_size,
+                "prediction_count": len(recent_ids),
+                "metrics": calculate_metrics(recent_observations),
+                "note": "Son 10 sonuçlandırılmış tahmin erken uyarı penceresidir; tek başına model terfisi için yeterli değildir."
             },
         }
 
