@@ -1,1 +1,1 @@
-V8.0 kritik hata: RuntimeError: Her iki spor veri kaynağı da başarısız: football: IdentityError: Sağlayıcı tarafından verilmiş gerçek maç kimliği bulunamadı. Gelen kayıt alanları: away, away_logo, away_score, away_slug, competition, competition_logo, competition_popular, competition_slug, country, country_logo, country_slug, coverage_mlive, home, home_logo, home_score, home_slug, live_minute, s, basketball: IdentityError: Sağlay
+V8.0 kritik hata: DataSourceError: SportScore basketbol fikstür isteği başarısız: SportScoreError
