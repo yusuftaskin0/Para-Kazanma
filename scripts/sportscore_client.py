@@ -1,5 +1,6 @@
 
 import re
+import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -24,12 +25,14 @@ class SportScoreClient:
     MAX_RETRIES = 4
     BACKOFF_FACTOR = 1.5
     MAX_BACKOFF = 30
+    DEFAULT_MIN_REQUEST_INTERVAL = 1.0
 
     def __init__(
         self,
         timeout: int = DEFAULT_TIMEOUT,
         max_retries: int = MAX_RETRIES,
-        backoff_factor: float = BACKOFF_FACTOR
+        backoff_factor: float = BACKOFF_FACTOR,
+        min_request_interval: float = DEFAULT_MIN_REQUEST_INTERVAL,
     ):
         if not isinstance(timeout, int) or isinstance(timeout, bool):
             raise ValueError("timeout tam sayı olmalı.")
@@ -45,10 +48,15 @@ class SportScoreClient:
 
         if backoff_factor < 0:
             raise ValueError("backoff_factor negatif olamaz.")
+        if isinstance(min_request_interval, bool) or not isinstance(min_request_interval, (int, float)) or min_request_interval < 0:
+            raise ValueError("min_request_interval negatif olmayan sayı olmalıdır.")
 
         self.timeout = timeout
         self.max_retries = max_retries
         self.backoff_factor = backoff_factor
+        self.min_request_interval = float(min_request_interval)
+        self._request_lock = threading.Lock()
+        self._next_request_at = 0.0
 
         self.session = requests.Session()
 
@@ -148,6 +156,15 @@ class SportScoreClient:
         except (TypeError, ValueError, OverflowError):
             return None
 
+    def _wait_for_request_slot(self) -> None:
+        """Serialize request starts to avoid bursts across endpoint calls."""
+        with self._request_lock:
+            now = time.monotonic()
+            delay = max(0.0, self._next_request_at - now)
+            if delay:
+                time.sleep(delay)
+            self._next_request_at = time.monotonic() + self.min_request_interval
+
     def _get(
         self,
         url: str,
@@ -171,6 +188,7 @@ class SportScoreClient:
             response = None
 
             try:
+                self._wait_for_request_slot()
                 response = self.session.get(
                     url,
                     params=params,
