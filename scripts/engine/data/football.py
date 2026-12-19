@@ -143,6 +143,13 @@ class FootballDataService:
         results: list[FootballResult] = []
         for fixture in fixtures:
             raw = fixture.source_payload
+            raw_status = _first(raw, ("status", "match_status", "matchStatus"))
+            if isinstance(raw_status, Mapping):
+                raw_status = _first(raw_status, ("name", "short", "type"))
+            if not isinstance(raw_status, str) or raw_status.strip().lower() not in {
+                "finished", "ft", "full_time", "full-time", "ended", "completed"
+            }:
+                continue
             score = raw.get("score")
             if isinstance(score, Mapping):
                 home_score = _first(score, ("home", "home_score", "homeScore"))
@@ -153,7 +160,15 @@ class FootballDataService:
             if home_score is None or away_score is None:
                 continue
             try:
+                if isinstance(home_score, bool) or isinstance(away_score, bool):
+                    continue
                 h, a = int(home_score), int(away_score)
+                if str(home_score).strip() not in {str(h), f"{h}.0"}:
+                    continue
+                if str(away_score).strip() not in {str(a), f"{a}.0"}:
+                    continue
+                if h < 0 or a < 0:
+                    continue
             except (TypeError, ValueError, OverflowError):
                 continue
             results.append(FootballResult(
