@@ -1,6 +1,9 @@
 """Tests for V8 orchestration's strict historical data parsing."""
 from datetime import datetime, timezone
 from scripts.engine.runner import summarize_team_history, extract_team_slug
+from scripts.engine.data.football import FootballDataService
+from scripts.engine.data.basketball import BasketballDataService
+from scripts.engine.errors import DataSourceError
 from scripts.engine.schemas import Fixture
 
 
@@ -29,3 +32,31 @@ def test_team_slug_requires_explicit_provider_slug():
     )
     assert extract_team_slug(fixture, "home") == "home-fc"
     assert extract_team_slug(fixture, "away") is None
+
+
+
+class _FailingHistoryClient:
+    def get_team_matches(self, sport, slug, limit):
+        raise RuntimeError("HTTP 429: provider rate limit")
+
+
+def test_football_team_history_preserves_provider_error_detail():
+    service = FootballDataService(_FailingHistoryClient())
+    try:
+        service.team_history("team-slug")
+    except DataSourceError as exc:
+        assert "HTTP 429" in str(exc)
+        assert "provider rate limit" in str(exc)
+    else:
+        raise AssertionError("DataSourceError bekleniyordu.")
+
+
+def test_basketball_team_history_preserves_provider_error_detail():
+    service = BasketballDataService(_FailingHistoryClient())
+    try:
+        service.team_history("team-slug")
+    except DataSourceError as exc:
+        assert "HTTP 429" in str(exc)
+        assert "provider rate limit" in str(exc)
+    else:
+        raise AssertionError("DataSourceError bekleniyordu.")
