@@ -1067,10 +1067,12 @@ def football_expected_goals(
     )
 
 
+
 def football_monte_carlo(
     home_lambda: float,
     away_lambda: float,
 ) -> dict:
+    """Futbol Monte Carlo simülasyonunu çalıştırır."""
 
     home = rng.poisson(
         home_lambda,
@@ -1082,9 +1084,20 @@ def football_monte_carlo(
         MONTE_CARLO_RUNS,
     )
 
+    if len(home) != len(away):
+        raise ValueError(
+            "Monte Carlo ev ve deplasman örnek sayıları eşleşmiyor."
+        )
+
+    if len(home) == 0:
+        raise ValueError(
+            "Monte Carlo simülasyonu boş sonuç üretti."
+        )
+
     total = home + away
 
     return {
+        "runs": int(len(home)),
         "home_win": float(np.mean(home > away)),
         "draw": float(np.mean(home == away)),
         "away_win": float(np.mean(home < away)),
@@ -1100,17 +1113,6 @@ def football_monte_carlo(
         "away_goals_mean": float(np.mean(away)),
     }
 
-
-def football_stress_test(
-    home_lambda: float,
-    away_lambda: float,
-) -> dict:
-
-    home_factor = rng.uniform(
-        0.85,
-        1.15,
-        STRESS_RUNS,
-    )
 
     away_factor = rng.uniform(
         0.85,
