@@ -40,8 +40,9 @@ def test_basketball_rejects_wrong_sport():
         )
 
 
-def test_basketball_requires_variance_data():
-    with pytest.raises(DataValidationError):
-        BasketballPredictionModel().predict(
-            fixture(), TeamHistoryQuality(10, None, 112, 105), history(108, 110), DataQuality(95, True)
-        )
+def test_basketball_uses_documented_fallback_when_variance_is_missing():
+    result = BasketballPredictionModel().predict(
+        fixture(), TeamHistoryQuality(10, None, 112, 105), history(108, 110), DataQuality(95, True)
+    )
+    assert 0 <= result.probabilities["home_win"] <= 1
+    assert any("Standart sapma eksikse" in warning for warning in result.warnings)
