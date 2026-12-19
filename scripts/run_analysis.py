@@ -3004,6 +3004,7 @@ def build_telegram_summary(
 
 
 
+
 def send_telegram(message: str) -> bool:
     """Mesajı Telegram'a kontrollü ve güvenli şekilde gönderir."""
 
@@ -3070,10 +3071,11 @@ def send_telegram(message: str) -> bool:
                     else None
                 )
 
-                if response is not None:
-                    detail = response.text[:400]
-                else:
-                    detail = ""
+                detail = (
+                    response.text[:400]
+                    if response is not None
+                    else ""
+                )
 
                 log(
                     f"Telegram HTTP hatası: "
@@ -3125,9 +3127,29 @@ def send_telegram(message: str) -> bool:
                 )
                 time.sleep(delay)
 
+            except (
+                requests.ConnectionError,
+                requests.Timeout,
+            ) as exc:
+                log(
+                    "Telegram geçici bağlantı hatası: "
+                    f"{type(exc).__name__}"
+                )
+
+                if attempt == max_attempts:
+                    return False
+
+                delay = min(2 ** (attempt - 1), 10)
+
+                log(
+                    f"Telegram {index}. mesajı "
+                    f"{delay} saniye sonra yeniden denenecek."
+                )
+                time.sleep(delay)
+
             except requests.RequestException as exc:
                 log(
-                    "Telegram bağlantı hatası: "
+                    "Telegram isteği başarısız: "
                     f"{type(exc).__name__}"
                 )
                 return False
@@ -3147,6 +3169,7 @@ def send_telegram(message: str) -> bool:
 
     log("Telegram mesajlarının tamamı başarıyla gönderildi.")
     return True
+
 
 
 
