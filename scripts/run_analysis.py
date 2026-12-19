@@ -1637,6 +1637,7 @@ def analyze_match(
     result["decision"] = "İSTATİSTİKSEL TAHMİN HAZIR"
     return result
     
+
 def build_ai_brief(
     football_results: list[dict],
     basketball_results: list[dict],
@@ -1649,15 +1650,21 @@ def build_ai_brief(
         "AI MUST NOT alter Python calculations.",
         "AI MUST NOT invent odds or missing data.",
         "AI MUST NOT claim independent statistical validation.",
+        "AI MUST distinguish executed models from NOT_RUN models.",
+        "AI MUST NOT treat model count as accuracy or validation.",
         "",
         "SIMULATION TARGETS:",
         f"Monte Carlo: {MONTE_CARLO_RUNS}",
         f"Stress test: {STRESS_RUNS}",
         f"Bootstrap: {BOOTSTRAP_RUNS}",
         "",
-        "IMPORTANT: These are configured targets. "
-        "Only results with recorded simulation objects "
-        "represent completed match simulations.",
+        "IMPORTANT: These are configured targets.",
+        "Only recorded simulation objects represent completed simulations.",
+        "",
+        "ADVANCED MODEL OUTPUTS:",
+        "Review the supplied advanced model results carefully.",
+        "Do not assume every model was executed successfully.",
+        "Respect each model's status and limitations.",
         "",
     ]
 
@@ -1698,8 +1705,44 @@ def build_ai_brief(
                 f"Stress test: {result['stress_test']}",
                 f"Bootstrap: {result['bootstrap']}",
                 f"Limitations: {result['limitations']}",
-                "",
             ])
+
+            advanced = result.get("advanced_models")
+
+            lines.append("")
+            lines.append("ADVANCED MODELS:")
+
+            if isinstance(advanced, dict):
+                try:
+                    advanced_json = json.dumps(
+                        advanced,
+                        ensure_ascii=False,
+                        default=str,
+                        indent=2,
+                    )
+
+                    max_advanced_chars = 4000
+
+                    if len(advanced_json) > max_advanced_chars:
+                        advanced_json = (
+                            advanced_json[:max_advanced_chars]
+                            + "\n[TRUNCATED: Advanced model output limit]"
+                        )
+
+                    lines.append(advanced_json)
+
+                except (TypeError, ValueError, OverflowError) as exc:
+                    lines.append(
+                        "Advanced model serialization failed: "
+                        f"{type(exc).__name__}"
+                    )
+
+            else:
+                lines.append(
+                    "Advanced model results unavailable."
+                )
+
+            lines.append("")
 
         if len(selected) > AI_MAX_MATCHES_PER_SPORT:
             lines.append(
@@ -1721,10 +1764,17 @@ def build_ai_brief(
         "3. Implausible or inconsistent outputs.",
         "4. Risks of overconfidence.",
         "5. Whether the report makes unsupported claims.",
-        "6. Improvements that can be made without inventing data.",
+        "6. Differences between primary and advanced models.",
+        "7. Models that were not run and why.",
+        "8. Improvements possible without inventing data.",
+        "",
+        "IMPORTANT:",
+        "Agreement between models is not independent validation.",
+        "Do not claim predictive accuracy without historical testing.",
     ])
 
     return "\n".join(lines)
+
 
 
 # ============================================================
