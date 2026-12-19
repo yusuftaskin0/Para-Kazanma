@@ -47,12 +47,15 @@ class DailyIntegrationPipeline:
             start_date: date | str, end_date: date | str,
             generated_at: str, football_fixtures: int, basketball_fixtures: int,
             eligible: int, blocked_quality: int, analysis_errors: int,
-            saved_predictions: int, instruction: str = "") -> dict[str, Any]:
+            saved_predictions: int, instruction: str = "",
+            source_errors: list[str] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
         settled = self.settlements.reconcile_provider(
             sportscore_client, start_date, end_date
         )
+        reconciliation_errors = list(self.settlements.last_reconciliation_errors)
+        all_source_errors = [*(source_errors or []), *reconciliation_errors]
         performance = self.learning.append_evaluation()
         base_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
@@ -60,7 +63,7 @@ class DailyIntegrationPipeline:
             basketball_fixtures=basketball_fixtures, eligible=eligible,
             blocked_quality=blocked_quality, analysis_errors=analysis_errors,
             saved_predictions=saved_predictions, settlement_count=len(settled),
-            performance=performance,
+            performance=performance, data_source_errors=all_source_errors,
         )
         reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
         final_report = build_daily_report(
@@ -70,6 +73,7 @@ class DailyIntegrationPipeline:
             blocked_quality=blocked_quality, analysis_errors=analysis_errors,
             saved_predictions=saved_predictions, settlement_count=len(settled),
             performance=performance, ai_reviews=reviews,
+            data_source_errors=all_source_errors,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         latest = self.reports_dir / "v8_latest.md"
@@ -79,6 +83,8 @@ class DailyIntegrationPipeline:
         telegram_result = self.telegram.send(final_report)
         return {
             "settled_count": len(settled),
+            "source_errors": all_source_errors,
+            "reconciliation_errors": reconciliation_errors,
             "performance": performance,
             "ai_reviews": reviews,
             "telegram": telegram_result,
