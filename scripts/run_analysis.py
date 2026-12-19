@@ -3003,9 +3003,18 @@ def build_telegram_summary(
 
 
 
+
 def send_telegram(message: str) -> bool:
+    """Mesajı Telegram'a kontrollü ve güvenli şekilde gönderir."""
+
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         log("Telegram bilgileri tanımlı değil.")
+        return False
+
+    chunks = split_telegram_message(message)
+
+    if not chunks:
+        log("Telegram'a gönderilecek geçerli mesaj bulunamadı.")
         return False
 
     url = (
@@ -3013,87 +3022,132 @@ def send_telegram(message: str) -> bool:
         f"bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     )
 
-    chunks = split_telegram_message(message)
+    log(f"Telegram gönderim parçası: {len(chunks)}")
 
-    log(
-        f"Telegram gönderim parçası: {len(chunks)}"
-    )
-
-    success = True
+    max_attempts = 3
 
     for index, chunk in enumerate(chunks, start=1):
-        try:
-            response = HTTP.post(
-                url,
-                json={
-                    "chat_id": TELEGRAM_CHAT_ID,
-                    "text": chunk,
-                    "disable_web_page_preview": True,
-                },
-                timeout=REQUEST_TIMEOUT,
-            )
+        sent = False
 
-            response.raise_for_status()
-
-            data = response.json()
-
-            if not data.get("ok", False):
-                success = False
-
-                log(
-                    f"Telegram {index}. mesaj kabul edilmedi."
+        for attempt in range(1, max_attempts + 1):
+            try:
+                response = HTTP.post(
+                    url,
+                    json={
+                        "chat_id": TELEGRAM_CHAT_ID,
+                        "text": chunk,
+                        "disable_web_page_preview": True,
+                    },
+                    timeout=REQUEST_TIMEOUT,
                 )
 
+                response.raise_for_status()
+                data = response.json()
+
+                if not isinstance(data, dict):
+                    log(
+                        f"Telegram {index}. mesajında "
+                        "geçersiz yanıt biçimi."
+                    )
+                    return False
+
+                if data.get("ok") is not True:
+                    log(
+                        f"Telegram {index}. mesajı "
+                        "API tarafından kabul edilmedi."
+                    )
+                    return False
+
+                sent = True
                 break
 
-        except requests.HTTPError as exc:
-            success = False
+            except requests.HTTPError as exc:
+                response = exc.response
 
-            response = exc.response
+                status = (
+                    response.status_code
+                    if response is not None
+                    else None
+                )
 
-            status = (
-                response.status_code
-                if response is not None else "?"
-            )
+                if response is not None:
+                    detail = response.text[:400]
+                else:
+                    detail = ""
 
-            detail = (
-                response.text[:400]
-                if response is not None else ""
-            )
+                log(
+                    f"Telegram HTTP hatası: "
+                    f"{status} | {detail}"
+                )
 
+                retryable = (
+                    isinstance(status, int)
+                    and (
+                        status == 429
+                        or 500 <= status < 600
+                    )
+                )
+
+                if not retryable or attempt == max_attempts:
+                    return False
+
+                delay = min(2 ** (attempt - 1), 10)
+
+                if status == 429 and response is not None:
+                    try:
+                        error_data = response.json()
+
+                        parameters = (
+                            error_data.get("parameters", {})
+                            if isinstance(error_data, dict)
+                            else {}
+                        )
+
+                        retry_after = (
+                            parameters.get("retry_after")
+                            if isinstance(parameters, dict)
+                            else None
+                        )
+
+                        if (
+                            isinstance(retry_after, (int, float))
+                            and not isinstance(retry_after, bool)
+                            and retry_after >= 0
+                        ):
+                            delay = min(float(retry_after), 30)
+
+                    except (ValueError, TypeError):
+                        pass
+
+                log(
+                    f"Telegram {index}. mesajı "
+                    f"{delay} saniye sonra yeniden denenecek."
+                )
+                time.sleep(delay)
+
+            except requests.RequestException as exc:
+                log(
+                    "Telegram bağlantı hatası: "
+                    f"{type(exc).__name__}"
+                )
+                return False
+
+            except (ValueError, TypeError):
+                log("Telegram yanıtı çözümlenemedi.")
+                return False
+
+        if not sent:
             log(
-                f"Telegram HTTP hatası: {status} | {detail}"
+                f"Telegram {index}. mesajı gönderilemedi."
             )
+            return False
 
-            if (
-                isinstance(status, int)
-                and 400 <= status < 500
-                and status != 429
-            ):
-                break
+        if index < len(chunks):
+            time.sleep(0.3)
 
-        except requests.RequestException as exc:
-            success = False
+    log("Telegram mesajlarının tamamı başarıyla gönderildi.")
+    return True
 
-            log(
-                f"Telegram bağlantı hatası: "
-                f"{type(exc).__name__}"
-            )
-
-            break
-
-        except (ValueError, TypeError):
-            success = False
-
-            log(
-                "Telegram yanıtı çözümlenemedi."
-            )
-
-            break
-
-        time.sleep(0.3)
-
-    return success
 
 
 # ============================================================
