@@ -3465,6 +3465,7 @@ def run_sport(
 
 
 
+
 def main() -> int:
     """Analiz motorunun tüm çalışma sürecini yönetir."""
 
@@ -3756,6 +3757,152 @@ def main() -> int:
             "İki spor dalında da veri kaynağı başarısız."
         )
         return 1
+
+    # Simülasyon sonuçlarını veri kalitesinden bağımsız
+    # olarak yanlış sınıflandırmadan doğrula.
+    successful_analyses = 0
+    skipped_low_quality = 0
+    invalid_simulation_results = 0
+    eligible_analyses = 0
+
+    for item in all_results:
+        if not isinstance(item, dict):
+            invalid_simulation_results += 1
+            continue
+
+        quality = item.get("quality")
+        decision = item.get("decision")
+
+        # Veri kalitesi eşiğinin altında kaldığı için
+        # bilinçli olarak çalıştırılmayan simülasyonlar
+        # başarısız simülasyon sayılmaz.
+        if (
+            isinstance(quality, (int, float))
+            and not isinstance(quality, bool)
+            and math.isfinite(quality)
+            and quality < MIN_DATA_QUALITY
+            and decision == "VERİ KALİTESİ YETERSİZ"
+        ):
+            skipped_low_quality += 1
+            continue
+
+        # Eşiği geçen veya başka nedenle analiz edilmesi
+        # gereken maçların simülasyonları doğrulanır.
+        eligible_analyses += 1
+
+        monte_carlo = item.get("monte_carlo")
+        stress_test = item.get("stress_test")
+        bootstrap = item.get("bootstrap")
+
+        if not all(
+            isinstance(result, dict)
+            for result in (
+                monte_carlo,
+                stress_test,
+                bootstrap,
+            )
+        ):
+            invalid_simulation_results += 1
+            continue
+
+        monte_carlo_runs = monte_carlo.get("runs")
+        stress_runs = stress_test.get("runs")
+        bootstrap_runs = bootstrap.get("runs")
+
+        monte_carlo_valid = (
+            type(monte_carlo_runs) is int
+            and monte_carlo_runs == MONTE_CARLO_RUNS
+        )
+
+        stress_valid = (
+            type(stress_runs) is int
+            and stress_runs == STRESS_RUNS
+        )
+
+        bootstrap_valid = (
+            type(bootstrap_runs) is int
+            and bootstrap_runs == BOOTSTRAP_RUNS
+        )
+
+        if (
+            monte_carlo_valid
+            and stress_valid
+            and bootstrap_valid
+        ):
+            successful_analyses += 1
+        else:
+            invalid_simulation_results += 1
+
+    log(
+        f"Doğrulanan Monte Carlo hedefi: "
+        f"{MONTE_CARLO_RUNS:,}"
+    )
+
+    log(
+        f"Doğrulanan stres testi hedefi: "
+        f"{STRESS_RUNS:,}"
+    )
+
+    log(
+        f"Doğrulanan bootstrap hedefi: "
+        f"{BOOTSTRAP_RUNS:,}"
+    )
+
+    log(
+        f"Simülasyon için uygun maç: "
+        f"{eligible_analyses}"
+    )
+
+    log(
+        f"Veri kalitesi nedeniyle atlanan maç: "
+        f"{skipped_low_quality}"
+    )
+
+    log(
+        f"Tamamlanan simülasyon analizleri: "
+        f"{successful_analyses}"
+    )
+
+    log(
+        f"Geçersiz veya eksik simülasyon sonuçları: "
+        f"{invalid_simulation_results}"
+    )
+
+    # Uygun maç bulunduğu halde hiçbir simülasyon
+    # hedefi doğrulanamıyorsa çalışma başarısızdır.
+    if (
+        eligible_analyses > 0
+        and successful_analyses == 0
+    ):
+        log(
+            "Simülasyon için uygun maçlar bulundu "
+            "ancak hiçbir maçta üç simülasyonun "
+            "hedef çalıştırma sayısı doğrulanamadı."
+        )
+        return 1
+
+    # Uygun maçlarda simülasyon hatası varsa
+    # çalışma başarısız kabul edilir.
+    if invalid_simulation_results > 0:
+        log(
+            "Geçersiz veya eksik simülasyon sonuçları "
+            "tespit edildi."
+        )
+        return 1
+
+    if not report_saved and not latest_saved:
+        log(
+            "Analiz tamamlandı ancak hiçbir rapor "
+            "dosyası kaydedilemedi."
+        )
+        return 1
+
+    log(
+        "İstatistiksel analiz süreci tamamlandı."
+    )
+
+    return 0
+
 
     # Simülasyonların gerçek çalıştırma sayıları doğrulanır.
     successful_analyses = 0
