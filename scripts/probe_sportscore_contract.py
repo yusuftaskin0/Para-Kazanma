@@ -5,6 +5,7 @@ import json
 import re
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -35,18 +36,41 @@ def describe(value: Any, depth: int = 0) -> Any:
     return {"type": "string"}
 
 
+def inspect_match_urls(payload: Any) -> None:
+    """Print URL structure only; never print team names, query strings, or full URLs."""
+    if not isinstance(payload, dict):
+        return
+    matches = payload.get("matches")
+    if not isinstance(matches, list) or not matches:
+        return
+    samples = []
+    for match in matches[:3]:
+        if not isinstance(match, dict):
+            continue
+        raw_url = match.get("url")
+        if not isinstance(raw_url, str) or not raw_url:
+            samples.append({"url_field_type": type(raw_url).__name__})
+            continue
+        parsed = urlsplit(raw_url if "://" in raw_url else "https://sportscore.com" + raw_url)
+        segments = [part for part in parsed.path.split("/") if part]
+        samples.append({
+            "url_field_type": "string",
+            "host_is_sportscore": parsed.netloc.endswith("sportscore.com"),
+            "path_segment_count": len(segments),
+            "path_segment_lengths": [len(part) for part in segments],
+            "last_segment_length": len(segments[-1]) if segments else 0,
+            "last_segment_is_alphanumeric": bool(segments and re.fullmatch(r"[A-Za-z0-9_-]+", segments[-1])),
+            "query_present": bool(parsed.query),
+        })
+    print("URL_STRUCTURE_ONLY " + json.dumps(samples, ensure_ascii=False))
+
+
 def inspect_openapi(text: str) -> None:
     lines = text.splitlines()
-    patterns = (
-        re.compile(r"^\s*/api/"),
-        re.compile(r"^\s*(?:operationId|summary|properties|parameters|responses|schemas):"),
-        re.compile(r"^\s*[\w-]*(?:id|Id|ID)[\w-]*:"),
-    )
-    selected = []
-    for index, line in enumerate(lines):
-        if any(pattern.search(line) for pattern in patterns):
-            selected.append(f"{index + 1}: {line[:180]}")
-    print("\n".join(selected[:160]) if selected else "No endpoint/property declarations matched.")
+    print("OPENAPI_SCHEMA_CONTEXT")
+    for start, end in ((75, 132), (195, 235)):
+        print(f"--- lines {start}-{end} ---")
+        print("\n".join(f"{i + 1}: {line[:220]}" for i, line in enumerate(lines[start - 1:end], start - 1)))
 
 
 def probe(session: requests.Session, label: str, path: str, params: dict[str, Any]) -> None:
@@ -64,8 +88,8 @@ def probe(session: requests.Session, label: str, path: str, params: dict[str, An
             return
         payload = response.json()
         print(json.dumps(describe(payload), ensure_ascii=False, indent=2))
+        inspect_match_urls(payload)
     except Exception as exc:
-        # Never print request headers, query values, response body, or credentials.
         print(json.dumps({
             "error_type": type(exc).__name__,
             "message": str(exc).split("?", 1)[0][:240],
@@ -81,10 +105,10 @@ def main() -> int:
     })
 
     for sport in ("football", "basketball"):
-        probe(session, f"{sport}: undocumented fixtures endpoint",
+        probe(session, f"{sport}: fixtures endpoint",
               "/api/v1/fixtures/",
               {"sport": sport, "date": today, "status": "upcoming", "limit": 5})
-        probe(session, f"{sport}: documented widget matches endpoint",
+        probe(session, f"{sport}: widget matches endpoint",
               "/api/widget/matches/", {"sport": sport, "limit": 5})
 
     probe(session, "official OpenAPI contract", "/developers/openapi.yaml", {})
