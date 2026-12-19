@@ -1,6 +1,6 @@
-# QUANTITATIVE RISK ENGINE V7.2
+# QUANTITATIVE RISK ENGINE V7.3
 
-Rapor zamanı: 2026-12-19T00:27:16.322045+00:00
+Rapor zamanı: 2026-12-19T06:39:41.032395+00:00
 
 ## Sistem ayarları
 
@@ -15,11 +15,11 @@ Rapor zamanı: 2026-12-19T00:27:16.322045+00:00
 
 ## Gerçekleşen analiz kayıtları
 
-- Toplam bulunan fikstür: 1301
+- Toplam bulunan fikstür: 1287
 - Monte Carlo tamamlanan: 0
 - Stres testi tamamlanan: 0
 - Bootstrap tamamlanan: 0
-- Veri kalitesi nedeniyle engellenen: 1301
+- Veri kalitesi nedeniyle engellenen: 1287
 - Analiz hatası: 0
 
 Not: Tekrar sayıları analiz fonksiyonlarında oluşturulan gerçek NumPy dizilerinin boyutlarıdır. Hedef değerler tek başına çalıştırma kanıtı değildir.
@@ -29,956 +29,18 @@ Not: Tekrar sayıları analiz fonksiyonlarında oluşturulan gerçek NumPy dizil
 Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligleri kapsamayabilir.
 
 ### FOOTBALL
-- API kayıt sayısı: 718
-- Takım sayısı: 1258
-- Bulunan yaklaşan maç: 712
+- API kayıt sayısı: 723
+- Takım sayısı: 1275
+- Bulunan yaklaşan maç: 718
 - Hata: Yok
 
 ### BASKETBALL
 - API kayıt sayısı: 630
-- Takım sayısı: 776
-- Bulunan yaklaşan maç: 589
+- Takım sayısı: 812
+- Bulunan yaklaşan maç: 569
 - Hata: Yok
 
 ## Futbol analizleri
-
-## SV Dakota - SV Deportivo Nacional
-
-- Spor: football
-- Organizasyon: Aruba Division Di Honor
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Valkyrie (W) - Taipei Brao Women
-
-- Spor: football
-- Organizasyon: Chinese Taiwan Mulan Football League
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Sichuan U18 Women - Hunan U18 Women
-
-- Spor: football
-- Organizasyon: National Youth Women's Football Games
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 51/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 2
-- Deplasman geçmiş maç: 2
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 0
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Ev sahibi geçmiş maç örneği yetersiz: 2.
-- Deplasman geçmiş maç örneği yetersiz: 2.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 51/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Guangdong U18 Women - Shaanxi U18 Women
-
-- Spor: football
-- Organizasyon: National Youth Women's Football Games
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 51/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 2
-- Deplasman geçmiş maç: 2
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 0
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Ev sahibi geçmiş maç örneği yetersiz: 2.
-- Deplasman geçmiş maç örneği yetersiz: 2.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 51/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Shanghai U18 Women - Zhejiang U18 Women
-
-- Spor: football
-- Organizasyon: National Youth Women's Football Games
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 73/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 6
-- Deplasman geçmiş maç: 6
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 22
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 73/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Henan U18 Women - Fujian U18 Women
-
-- Spor: football
-- Organizasyon: National Youth Women's Football Games
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 51/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 2
-- Deplasman geçmiş maç: 2
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 0
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Ev sahibi geçmiş maç örneği yetersiz: 2.
-- Deplasman geçmiş maç örneği yetersiz: 2.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 51/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Korea Republic U18 - Costa Rica U18
-
-- Spor: football
-- Organizasyon: International Friendly
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 57/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 5
-- Deplasman geçmiş maç: 1
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 11
-- freshness: 14
-- statistical_integrity: 15
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Deplasman geçmiş maç örneği yetersiz: 1.
-- Deplasman standart sapmaları eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 57/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Vancouver Whitecaps - New England Revolution
-
-- Spor: football
-- Organizasyon: United States Major League Soccer
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Monterrey Women - Club America Women
-
-- Spor: football
-- Organizasyon: Mexico Liga MX Femenil
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Inter FA Reserves - Alianza FC San Salvador Reserves
-
-- Spor: football
-- Organizasyon: El Salvador Reserves League
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Urawa Red Diamonds U21 - Fagiano Okayama U21
-
-- Spor: football
-- Organizasyon: J.League U-21
-- Başlangıç: 2026-12-19 03:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Wellington Phoenix - Auckland FC
-
-- Spor: football
-- Organizasyon: Australia A-League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Kyoto Sanga - Fagiano Okayama
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## JEF United Ichihara Chiba - Cerezo Osaka
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Verspah Oita - Veertien Mie
-
-- Spor: football
-- Organizasyon: Japanese Football League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Yokohama SCC - Maruyasu Okazaki
-
-- Spor: football
-- Organizasyon: Japanese Football League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Yokogawa Musashino FC - J-Lease FC
-
-- Spor: football
-- Organizasyon: Japanese Football League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## VONDS Ichihara - Honda FC
-
-- Spor: football
-- Organizasyon: Japanese Football League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Shizuoka XI U18 - Japan U18
-
-- Spor: football
-- Organizasyon: International Friendly
-- Başlangıç: 2026-12-19 04:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 68/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 3
-- Deplasman geçmiş maç: 5
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 17
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 68/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Nagoya Grampus - Sanfrecce Hiroshima
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Mito Hollyhock - FC Tokyo
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Jubilo Iwata U21 - Gamba Osaka U21
-
-- Spor: football
-- Organizasyon: J.League U-21
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## V-Varen Nagasaki - Urawa Red Diamonds
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 05:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Avispa Fukuoka - Shimizu S-Pulse
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 05:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Melbourne City Women - Melbourne Victory Women
-
-- Spor: football
-- Organizasyon: Australia W-League
-- Başlangıç: 2026-12-19 05:55:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Brisbane Roar - Western Sydney Wanderers FC
-
-- Spor: football
-- Organizasyon: Australia A-League
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Vissel Kobe - Yokohama F. Marinos
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Kashima Antlers - Tokyo Verdy
-
-- Spor: football
-- Organizasyon: Japanese J1 League
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Canberra United Women - Newcastle Jets Women
-
-- Spor: football
-- Organizasyon: Australia W-League
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## FC Tokyo U21 - Nagoya Grampus U21
-
-- Spor: football
-- Organizasyon: J.League U-21
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
 
 ## Ganzi Team - Ziyang Team
 
@@ -3070,37 +2132,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Olympiakos Piraeus U19 - PAOK Saloniki U19
-
-- Spor: football
-- Organizasyon: Greek U19
-- Başlangıç: 2026-12-19 10:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 78/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 11
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 11
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 78/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## La Passe - Real Maldive FC
 
 - Spor: football
@@ -3163,6 +2194,968 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Nongbua Pitchaya FC - Songkhla FC
+
+- Spor: football
+- Organizasyon: Thai League 2
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Alaves B - SD Amorebieta
+
+- Spor: football
+- Organizasyon: Spanish Segunda División RFEF
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Benfica U19 - Santa Clara U19
+
+- Spor: football
+- Organizasyon: Portuguese Champions Nacional Juniores A 2
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Koln Women - VfB Stuttgart (W)
+
+- Spor: football
+- Organizasyon: German Frauen Bundesliga
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Perth Glory Women - WS Wanderers Women
+
+- Spor: football
+- Organizasyon: Australia W-League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## CD Soneja - UD Levante B
+
+- Spor: football
+- Organizasyon: Spanish Tercera División RFEF
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Moi Kompong Dewa - Angkor tiger FC
+
+- Spor: football
+- Organizasyon: Cambodian Premier League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Nagaworld FC - Phnom Penh Crown FC
+
+- Spor: football
+- Organizasyon: Cambodian Premier League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Thep Can Tho - Huda Hue
+
+- Spor: football
+- Organizasyon: Vietnam National First Class League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Hung Yen - Ho Chi Minh City
+
+- Spor: football
+- Organizasyon: Vietnam National First Class League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## UCAM Murcia - Deportiva Minera
+
+- Spor: football
+- Organizasyon: Spanish Segunda División RFEF
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Peinsa F.S. Cartagena Futsal - Palma Futsal
+
+- Spor: football
+- Organizasyon: Spanish Futsal Division De Honor
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## CF Os Belenenses - GD Vitoria Sernache
+
+- Spor: football
+- Organizasyon: Portuguese Liga 3
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## FC Lubumbashi Sport - Tanganyika
+
+- Spor: football
+- Organizasyon: DR Congo Vodacom Ligue 1
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 73/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 5
+- Deplasman geçmiş maç: 6
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 22
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 73/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Kibera Soccer - MOFA FC
+
+- Spor: football
+- Organizasyon: Kenyan National Super League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 5
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Damascus Al-Ahli - Al-Karamah
+
+- Spor: football
+- Organizasyon: Syrian Premier League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Iraklis 1908 FC U19 - Panaitolikos U19
+
+- Spor: football
+- Organizasyon: Greek U19
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 13
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Mechal FC Women - Adama City (W)
+
+- Spor: football
+- Organizasyon: ETH WL
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 66/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 12
+- Deplasman geçmiş maç: 2
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 15
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Deplasman geçmiş maç örneği yetersiz: 2.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 66/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Eibar  B Women - Arratia CD Women
+
+- Spor: football
+- Organizasyon: Spanish Primera Federación
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 7
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Athletic Bilbao B Women - Cacereno Women
+
+- Spor: football
+- Organizasyon: Spanish Segunda Futfem
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Levante UD Women - Villarreal Women
+
+- Spor: football
+- Organizasyon: Spanish Segunda Futfem
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Afturelding - Stjarnan Gardabaer
+
+- Spor: football
+- Organizasyon: Iceland Pre-Season Cup
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 78/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 11
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 78/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## SC Rio Tinto (W) - Famalicao Women
+
+- Spor: football
+- Organizasyon: Portuguese Women's Segunda Liga
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Thiva - Diagoras Agias Paraskeuis
+
+- Spor: football
+- Organizasyon: Greek Gamma Ethniki
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 68/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 6
+- Deplasman geçmiş maç: 4
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 17
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 68/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Citizen AA Women - WSE Women
+
+- Spor: football
+- Organizasyon: Chinese Hong Kong Women's Premier League
+- Başlangıç: 2026-12-19 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 68/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 6
+- Deplasman geçmiş maç: 4
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 17
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 68/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Silva SD - Montaneros CF
+
+- Spor: football
+- Organizasyon: Spanish Tercera División RFEF
+- Başlangıç: 2026-12-19 11:15:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Chiangrai United - Rasisalai United
+
+- Spor: football
+- Organizasyon: Thai League 1
+- Başlangıç: 2026-12-19 11:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Sepsi OSK Sfantul Gheorghe - FK Csikszereda Miercurea Ciuc
+
+- Spor: football
+- Organizasyon: Romanian Super Liga
+- Başlangıç: 2026-12-19 11:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Chiangmai United FC - Muang Loei United
+
+- Spor: football
+- Organizasyon: Thai League 2
+- Başlangıç: 2026-12-19 11:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Rudes - HNK Gorica
+
+- Spor: football
+- Organizasyon: Croatian Football League
+- Başlangıç: 2026-12-19 11:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Cordoba B - CD San Roque de Lepe
+
+- Spor: football
+- Organizasyon: Spanish Tercera División RFEF
+- Başlangıç: 2026-12-19 11:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 8
+- Deplasman geçmiş maç: 7
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## CD Olimpia - Marathon
 
 - Spor: football
@@ -3220,6 +3213,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ### Model sınırlamaları
 - Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Dewa United FC (W) - Persita Tangerang (W)
+
+- Spor: football
+- Organizasyon: Indonesian Women's Liga 1
+- Başlangıç: 2026-12-20 00:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 8
+- Deplasman geçmiş maç: 7
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -3386,28 +3410,27 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Organizasyon: International Friendly
 - Başlangıç: 2026-12-20 02:30:00+00:00
 - Gerçek maç kimliği: Yok
-- Veri kalitesi: 57/100
+- Veri kalitesi: 62/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 5
-- Deplasman geçmiş maç: 1
+- Deplasman geçmiş maç: 2
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
 - history_sample: 11
 - freshness: 14
-- statistical_integrity: 15
+- statistical_integrity: 20
 - independent_verification: 0
 - critical_identity_gate: BLOCKED
 
 ### Veri kalite uyarıları
 - Gerçek maç kimliği eksik.
-- Deplasman geçmiş maç örneği yetersiz: 1.
-- Deplasman standart sapmaları eksik.
+- Deplasman geçmiş maç örneği yetersiz: 2.
 - Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
 - Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
 
 ### Model sınırlamaları
-- Veri kalitesi 57/100. Gerekli eşik 80/100.
+- Veri kalitesi 62/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -4361,14 +4384,14 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Organizasyon: Vietnam U19 Championship
 - Başlangıç: 2026-12-20 07:30:00+00:00
 - Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
+- Veri kalitesi: 77/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
+- Ev sahibi geçmiş maç: 7
 - Deplasman geçmiş maç: 12
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
-- history_sample: 30
+- history_sample: 26
 - freshness: 14
 - statistical_integrity: 20
 - independent_verification: 0
@@ -4380,7 +4403,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
 
 ### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -4392,14 +4415,14 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Organizasyon: Vietnam U19 Championship
 - Başlangıç: 2026-12-20 07:30:00+00:00
 - Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
+- Veri kalitesi: 77/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
+- Ev sahibi geçmiş maç: 7
 - Deplasman geçmiş maç: 9
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
-- history_sample: 30
+- history_sample: 26
 - freshness: 14
 - statistical_integrity: 20
 - independent_verification: 0
@@ -4411,7 +4434,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
 
 ### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -4488,7 +4511,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 68/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 3
-- Deplasman geçmiş maç: 5
+- Deplasman geçmiş maç: 6
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -4633,6 +4656,68 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ### Model sınırlamaları
 - Veri kalitesi 66/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persinga Ngawi - Persipa Pati
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-20 08:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persikad Depok (W) - Persija Jakarta (w)
+
+- Spor: football
+- Organizasyon: Indonesian Women's Liga 1
+- Başlangıç: 2026-12-20 08:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 8
+- Deplasman geçmiş maç: 7
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -4824,6 +4909,99 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Persika Karanganyar - Persibangga Purbalingga
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-20 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Gresik United - Putra Sang Fajar
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-20 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 7
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persiba Bantul - Persibo Bojonegoro
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-20 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 13
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## Kuching City FC - Selangor FC
 
 - Spor: football
@@ -4921,7 +5099,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 - Spor: football
 - Organizasyon: Myanmar Professional League
-- Başlangıç: 2026-12-20 09:30:00+00:00
+- Başlangıç: 2026-12-20 09:00:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
@@ -6096,192 +6274,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Gran Pena - CD Barco
-
-- Spor: football
-- Organizasyon: Spanish Tercera División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Viveiro CF - Lalin
-
-- Spor: football
-- Organizasyon: Spanish Tercera División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## CD Utrera - UD Tomares
-
-- Spor: football
-- Organizasyon: Spanish Tercera División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 77/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
-- Deplasman geçmiş maç: 7
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 26
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 77/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Racing Club Portuense - Real Betis C
-
-- Spor: football
-- Organizasyon: Spanish Tercera División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 73/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 7
-- Deplasman geçmiş maç: 7
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 22
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 73/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## CD Pozoblanco - Dos Hermanas
-
-- Spor: football
-- Organizasyon: Spanish Tercera División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 73/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 7
-- Deplasman geçmiş maç: 7
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 22
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 73/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## CD Artistico Navalcarnero - Albacete B
-
-- Spor: football
-- Organizasyon: Spanish Segunda División RFEF
-- Başlangıç: 2026-12-20 11:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## Bubali SC - SV River Plate
 
 - Spor: football
@@ -6379,6 +6371,130 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 - Spor: football
 - Organizasyon: Indonesian Super League
+- Başlangıç: 2026-12-21 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persipani Paniai - Persekabpas Pasuruan
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-21 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Pasuruan United - Perseden Denpasar
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-21 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 11
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persinab Nabire - PSN Ngada
+
+- Spor: football
+- Organizasyon: Indo D4
+- Başlangıç: 2026-12-21 08:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 5
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Persikota Tangerang - Persekat Tegal
+
+- Spor: football
+- Organizasyon: Indo D4
 - Başlangıç: 2026-12-21 08:30:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
@@ -9552,6 +9668,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Portimonense U23 - Leixoes U23
+
+- Spor: football
+- Organizasyon: Portuguese U23 League
+- Başlangıç: 2026-12-22 11:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## Ninh Binh FC - The Cong Viettel
 
 - Spor: football
@@ -10699,37 +10846,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Portimonense U23 - Leixoes U23
-
-- Spor: football
-- Organizasyon: Portuguese U23 League
-- Başlangıç: 2026-12-22 15:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## Torreense U23 - Maritimo U23
 
 - Spor: football
@@ -11169,6 +11285,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Spor: football
 - Organizasyon: Turkish Cup
 - Başlangıç: 2026-12-22 17:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Porto B - Sporting CP B
+
+- Spor: football
+- Organizasyon: Liga Portugal 2
+- Başlangıç: 2026-12-22 18:00:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
@@ -11761,8 +11908,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -11815,6 +11962,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Sultanbeyli-Gucu W - Fenerbahce SK Women
+
+- Spor: football
+- Organizasyon: Turkish Women's Super League
+- Başlangıç: 2026-12-23 09:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 6
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## Machida Zelvia - Kashiwa Reysol
 
 - Spor: football
@@ -11854,7 +12032,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
+- Ev sahibi geçmiş maç: 14
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -12094,37 +12272,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Sultanbeyli-Gucu W - Fenerbahce SK Women
-
-- Spor: football
-- Organizasyon: Turkish Women's Super League
-- Başlangıç: 2026-12-23 10:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 77/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 6
-- Deplasman geçmiş maç: 14
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 26
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 77/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## Mingachevir - FK MOIK Baku
 
 - Spor: football
@@ -12195,8 +12342,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -12227,7 +12374,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -16075,68 +16222,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Al Watan - Al-Magd
-
-- Spor: football
-- Organizasyon: Libyan Premier League
-- Başlangıç: 2026-12-24 14:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Assabah - Al Ittihad SC
-
-- Spor: football
-- Organizasyon: Libyan Premier League
-- Başlangıç: 2026-12-24 14:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## Al Hilal SC Al Managil - Shabab Al Managil
 
 - Spor: football
@@ -16643,37 +16728,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 8
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Al-Ramtha SC - Al Wehdat
-
-- Spor: football
-- Organizasyon: Jordan Premier League
-- Başlangıç: 2026-12-24 16:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -18493,11 +18547,11 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Al Afreky Libya - Al Hilal
+## Al Watan - Al-Magd
 
 - Spor: football
 - Organizasyon: Libyan Premier League
-- Başlangıç: 2026-12-25 14:00:00+00:00
+- Başlangıç: 2026-12-25 13:30:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
@@ -18524,7 +18578,38 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Al Ahly Benghazi - Al Sadaqa FC
+## Al-Sharara - Al Nasr
+
+- Spor: football
+- Organizasyon: Libyan Premier League
+- Başlangıç: 2026-12-25 13:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 77/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 7
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 26
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 77/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Al Afreky Libya - Al Hilal
 
 - Spor: football
 - Organizasyon: Libyan Premier League
@@ -18586,16 +18671,78 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Al-Sharara - Al Nasr
+## Al-Ramtha SC - Al Wehdat
 
 - Spor: football
-- Organizasyon: Libyan Premier League
+- Organizasyon: Jordan Premier League
 - Başlangıç: 2026-12-25 14:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Attram De Visser - Home Stars
+
+- Spor: football
+- Organizasyon: Ghana Division 1
+- Başlangıç: 2026-12-25 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 11
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Al-Mina'a SC - Al Jolan SC
+
+- Spor: football
+- Organizasyon: Iraq Stars League
+- Başlangıç: 2026-12-25 15:00:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 77/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 7
-- Deplasman geçmiş maç: 15
+- Deplasman geçmiş maç: 8
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -18617,16 +18764,16 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Attram De Visser - Home Stars
+## Assabah - Al Ittihad SC
 
 - Spor: football
-- Organizasyon: Ghana Division 1
+- Organizasyon: Libyan Premier League
 - Başlangıç: 2026-12-25 15:00:00+00:00
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 13
-- Deplasman geçmiş maç: 11
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -19061,6 +19208,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 8
 - Deplasman geçmiş maç: 8
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Al Ahly Benghazi - Al Sadaqa FC
+
+- Spor: football
+- Organizasyon: Libyan Premier League
+- Başlangıç: 2026-12-25 16:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -19587,7 +19765,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
+- Ev sahibi geçmiş maç: 14
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -20148,8 +20326,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -20397,7 +20575,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 72/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 4
-- Deplasman geçmiş maç: 8
+- Deplasman geçmiş maç: 9
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -21079,7 +21257,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -22191,1525 +22369,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 ---
 
 ## Basketbol analizleri
-
-## Boston Celtics - Utah Jazz
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Brooklyn Nets - Orlando Magic
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Detroit Pistons - Cleveland Cavaliers
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Wichita State Shockers - South Carolina State Bulldogs
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 10
-- Deplasman geçmiş maç: 11
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Tulane Green Wave - Mississippi Valley State Delta Devils
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 00:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 11
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Miami Heat - Los Angeles Clippers
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Memphis Grizzlies - Houston Rockets
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Milwaukee Bucks - Phoenix Suns
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Minnesota Timberwolves - Los Angeles Lakers
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## New Orleans Pelicans - Sacramento Kings
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## San Antonio Spurs - Chicago Bulls
-
-- Spor: basketball
-- Organizasyon: National Basketball Association
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Bradley Braves - Belmont Bruins
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## LSU Tigers - High Point Panthers
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 11
-- Deplasman geçmiş maç: 12
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Kansas State Wildcats - Little Rock Trojans
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 11
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Southern Illinois Salukis - Northern Iowa Panthers
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 10
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## UC Riverside Highlanders - Utah Tech Trailblazers
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Air Force Falcons - Alabama State Hornets
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 01:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 10
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Montana Grizzlies - Pepperdine Waves
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## UC Santa Barbara Gauchos - Weber State Wildcats
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 02:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
-- Deplasman geçmiş maç: 11
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Missouri State Bears - Iowa State Cyclones
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 02:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 77/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 7
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 26
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 77/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Stanford Cardinal - San José State Spartans
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 03:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 12
-- Deplasman geçmiş maç: 11
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Saint Mary's Gaels - Iona Gaels
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 03:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 12
-- Deplasman geçmiş maç: 13
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## UC Irvine Anteaters - New Mexico Lobos
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 03:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 8
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Geelong Venom Basketball Women - Adelaide Link Lightning Women
-
-- Spor: basketball
-- Organizasyon: Women's National Basketball League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 13
-- Deplasman geçmiş maç: 13
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Toyota Sunshine Rabbits Women - Toyota Antelopes Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 13
-- Deplasman geçmiş maç: 12
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Pacific Tigers - Southern Jaguars
-
-- Spor: basketball
-- Organizasyon: NCAA Division I Men's Basketball
-- Başlangıç: 2026-12-19 04:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 11
-- Deplasman geçmiş maç: 9
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Denso Iris Women - Fujitsu Redwave Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-19 04:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 13
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Chanson V Magic Women - ENEOS Sunflowers Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 12
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Aisin AW Wings Women - Hitachi Hitech Cougars Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 10
-- Deplasman geçmiş maç: 12
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Seoul SK Knights - Wonju Dongbu Promy
-
-- Spor: basketball
-- Organizasyon: Korean Basketball League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Busan KCC Egis - Ulsan Mobis Phoebus
-
-- Spor: basketball
-- Organizasyon: Korean Basketball League
-- Başlangıç: 2026-12-19 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Saga Ballooners - Kyoto Hannaryz
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Hiroshima Dragonflies - Shinshu Brave Warriors
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Rizing Zephyr Fukuoka - Fukushima Firebonds
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Altiri Chiba - Shiga Lakes
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Veltex Shizuoka - TryHoop Okayama
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Takamatsu Five Arrows - Kumamoto Volters
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 05:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## San-en NeoPhoenix - Nagoya Diamond Dolphins
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 06:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Yamagata Wyverns - Tokyo Hachioji Trains
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Saitama Broncos - Earth Friends Tokyo Z
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Bambitious Nara - Tokushima Gambarous
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Levanga Hokkaido - Kawasaki Brave Thunders
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Koshigaya Alphas - Iwate Big Bulls
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Ibaraki Robots - Akita Northern Happinets
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Kanazawa Samuraiz - Tachikawa Dice
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Gunma Crane Thunders - Tokyo Sunrockers
-
-- Spor: basketball
-- Organizasyon: B.League Premier
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Kagoshima Rebnise - Ehime Orange Vikings
-
-- Spor: basketball
-- Organizasyon: B.League One
-- Başlangıç: 2026-12-19 06:05:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Adelaide 36ers - Brisbane Bullets
-
-- Spor: basketball
-- Organizasyon: National Basketball League
-- Başlangıç: 2026-12-19 06:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## New Taipei Kings - Kaohsiung Aquas
-
-- Spor: basketball
-- Organizasyon: China Taipei Professional Basketball League
-- Başlangıç: 2026-12-19 06:30:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
 
 ## Fighting Eagles Nagoya - Aomori Wat's
 
@@ -24920,6 +23579,905 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Pruszkow (W) - Polonia Warszawa Women
+
+- Spor: basketball
+- Organizasyon: Basket Liga Kobiet
+- Başlangıç: 2026-12-19 14:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## VLSU Vladimir University Women - Neftyanik-Titan Omsk Oblast Women
+
+- Spor: basketball
+- Organizasyon: Russian Women's Basketball Premier League
+- Başlangıç: 2026-12-19 14:15:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Gargzdu SC - Rytas Vilnius
+
+- Spor: basketball
+- Organizasyon: Lietuvos Krepsinio Lyga
+- Başlangıç: 2026-12-19 14:50:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Skovbakken W - SISU Women
+
+- Spor: basketball
+- Organizasyon: Dameligaen
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 11
+- Deplasman geçmiş maç: 12
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## SC Braga - CAB Madeira
+
+- Spor: basketball
+- Organizasyon: Liga Portuguesa de Basquetebol
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## CD Povoa - Lisboa e Benfica
+
+- Spor: basketball
+- Organizasyon: Liga Portuguesa de Basquetebol
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Sporting CP - NB Queluz
+
+- Spor: basketball
+- Organizasyon: Liga Portuguesa de Basquetebol
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Denizli Basket - Bordo BK
+
+- Spor: basketball
+- Organizasyon: Basketbol Super Ligi
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Pyrinto Tampere - Joensuun Kataja
+
+- Spor: basketball
+- Organizasyon: Korisliiga
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Tapiolan Honka Women - Torpan Pojat Women
+
+- Spor: basketball
+- Organizasyon: Naisten Korisliiga
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Jonava - Lietkabelis
+
+- Spor: basketball
+- Organizasyon: Lietuvos Krepsinio Lyga
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Skrljevo - KK Dubrava Zagreb
+
+- Spor: basketball
+- Organizasyon: Favbet Premijer liga
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Brod Na Savi Women - Athlete Celje Women's
+
+- Spor: basketball
+- Organizasyon: Adriatic Women's Basketball League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Tal Tech - BC Kalev Cramo
+
+- Spor: basketball
+- Organizasyon: Estonia and Latvia Basketball League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Deutsch Wagram Alligators - Traiskirchen Young Lions
+
+- Spor: basketball
+- Organizasyon: Austria Basketball Zweite Liga
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 10
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Onsala Women - Alvik BBK Women
+
+- Spor: basketball
+- Organizasyon: Svenska Basketligan Dam
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 10
+- Deplasman geçmiş maç: 11
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Dynamo Moscow Women - Sparta and K Vidnoe Women
+
+- Spor: basketball
+- Organizasyon: Russian Women's Basketball Premier League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Etha Encomi - Keravnos Strovolos
+
+- Spor: basketball
+- Organizasyon: Cypriot Basketball Division A
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## CS Teleorman Alexandria Women - Agronomia Bucuresti Women
+
+- Spor: basketball
+- Organizasyon: Liga Nationala de Baschet Feminin
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Cluj Napoca Women - LMK SBC SF. Gheorghe Women
+
+- Spor: basketball
+- Organizasyon: Liga Nationala de Baschet Feminin
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 14
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Huddinge - AIK Basket
+
+- Spor: basketball
+- Organizasyon: Superettan Basket
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 9
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Cross Over - Djurgarden
+
+- Spor: basketball
+- Organizasyon: Superettan Basket
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 13
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## IK Eos - Tureberg Basket
+
+- Spor: basketball
+- Organizasyon: Superettan Basket
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 12
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Ockelbo - Eskilstuna
+
+- Spor: basketball
+- Organizasyon: Superettan Basket
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 14
+- Deplasman geçmiş maç: 12
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Wroclaw Women's - Wisla Can-Pack Women
+
+- Spor: basketball
+- Organizasyon: Basket Liga Kobiet
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Sony Athinaikos Women - Proteas Voulas Women
+
+- Spor: basketball
+- Organizasyon: Greek A1 Women's Basket League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Giannina Women - Olympiakos Women
+
+- Spor: basketball
+- Organizasyon: Greek A1 Women's Basket League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 12
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Amyntas (W) - Aris Women
+
+- Spor: basketball
+- Organizasyon: Greek A1 Women's Basket League
+- Başlangıç: 2026-12-19 15:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 11
+- Deplasman geçmiş maç: 11
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Ensino Lugo Women - Estudiantes Women
+
+- Spor: basketball
+- Organizasyon: Liga Femenina de Baloncesto
+- Başlangıç: 2026-12-19 15:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## Atlanta Hawks - Orlando Magic
 
 - Spor: basketball
@@ -25766,7 +25324,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 13
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -26138,7 +25696,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 15
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -27315,8 +26873,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -27998,7 +27556,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -28184,7 +27742,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -29455,7 +29013,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 13
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -29579,7 +29137,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -29733,8 +29291,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -29795,7 +29353,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -29827,7 +29385,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -29919,7 +29477,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 12
+- Ev sahibi geçmiş maç: 13
 - Deplasman geçmiş maç: 9
 
 ### Veri kalite dağılımı
@@ -30043,7 +29601,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 11
+- Ev sahibi geçmiş maç: 12
 - Deplasman geçmiş maç: 10
 
 ### Veri kalite dağılımı
@@ -30229,7 +29787,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 11
 
 ### Veri kalite dağılımı
@@ -32000,7 +31558,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 9
+- Ev sahibi geçmiş maç: 10
 - Deplasman geçmiş maç: 11
 
 ### Veri kalite dağılımı
@@ -32868,8 +32426,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -33457,7 +33015,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -34108,7 +33666,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -34974,27 +34532,26 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Organizasyon: Basketball Champions League
 - Başlangıç: 2026-12-23 17:00:00+00:00
 - Gerçek maç kimliği: Yok
-- Veri kalitesi: 74/100
+- Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
+- Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
 - history_sample: 30
-- freshness: 7
+- freshness: 14
 - statistical_integrity: 20
 - independent_verification: 0
 - critical_identity_gate: BLOCKED
 
 ### Veri kalite uyarıları
 - Gerçek maç kimliği eksik.
-- Deplasman geçmiş verisi eski: -8 gün.
 - Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
 - Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
 
 ### Model sınırlamaları
-- Veri kalitesi 74/100. Gerekli eşik 80/100.
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
 
 **Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
 
@@ -35877,7 +35434,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -35907,7 +35464,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -35938,8 +35495,8 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
-- Deplasman geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -36093,7 +35650,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -36156,7 +35713,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -36218,7 +35775,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -36404,7 +35961,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -37542,6 +37099,37 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
+## Parma Perm - MBA Moscow
+
+- Spor: basketball
+- Organizasyon: VTB United League
+- Başlangıç: 2026-12-25 14:30:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 15
+- Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
 ## Bahcesehir Koleji - Medical Park Trabzonspor
 
 - Spor: basketball
@@ -37604,37 +37192,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Parma Perm - MBA Moscow
-
-- Spor: basketball
-- Organizasyon: VTB United League
-- Başlangıç: 2026-12-25 16:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## New York Knicks - San Antonio Spurs
 
 - Spor: basketball
@@ -37643,7 +37200,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -37768,7 +37325,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -37798,8 +37355,70 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Toyota Antelopes Women - Aisin AW Wings Women
+
+- Spor: basketball
+- Organizasyon: Japan Women's Basketball League
+- Başlangıç: 2026-12-26 04:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 12
+- Deplasman geçmiş maç: 10
+
+### Veri kalite dağılımı
+- fixture_integrity: 17
+- history_sample: 30
+- freshness: 14
+- statistical_integrity: 20
+- independent_verification: 0
+- critical_identity_gate: BLOCKED
+
+### Veri kalite uyarıları
+- Gerçek maç kimliği eksik.
+- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
+- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
+
+### Model sınırlamaları
+- Veri kalitesi 79/100. Gerekli eşik 80/100.
+
+**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
+
+---
+
+## Denso Iris Women - Toyota Sunshine Rabbits Women
+
+- Spor: basketball
+- Organizasyon: Japan Women's Basketball League
+- Başlangıç: 2026-12-26 04:00:00+00:00
+- Gerçek maç kimliği: Yok
+- Veri kalitesi: 79/100
+- Karar: VERİ KALİTESİ YETERSİZ
+- Ev sahibi geçmiş maç: 13
+- Deplasman geçmiş maç: 13
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -37829,7 +37448,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 13
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -37945,37 +37564,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 
 ---
 
-## Toyota Antelopes Women - Aisin AW Wings Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-26 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 12
-- Deplasman geçmiş maç: 10
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
 ## Hitachi Hitech Cougars Women - Chanson V Magic Women
 
 - Spor: basketball
@@ -38048,37 +37636,6 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
-
-### Veri kalite dağılımı
-- fixture_integrity: 17
-- history_sample: 30
-- freshness: 14
-- statistical_integrity: 20
-- independent_verification: 0
-- critical_identity_gate: BLOCKED
-
-### Veri kalite uyarıları
-- Gerçek maç kimliği eksik.
-- Bağımsız ikinci veri kaynağı bulunmadığından doğrulama puanı verilmedi.
-- Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı.
-
-### Model sınırlamaları
-- Veri kalitesi 79/100. Gerekli eşik 80/100.
-
-**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı için EV ve değer bahsi hesaplanmadı.
-
----
-
-## Denso Iris Women - Toyota Sunshine Rabbits Women
-
-- Spor: basketball
-- Organizasyon: Japan Women's Basketball League
-- Başlangıç: 2026-12-26 05:00:00+00:00
-- Gerçek maç kimliği: Yok
-- Veri kalitesi: 79/100
-- Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 13
-- Deplasman geçmiş maç: 13
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -38263,7 +37820,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 15
+- Ev sahibi geçmiş maç: 14
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -39906,7 +39463,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 14
 
 ### Veri kalite dağılımı
@@ -39999,7 +39556,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Gerçek maç kimliği: Yok
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
-- Ev sahibi geçmiş maç: 14
+- Ev sahibi geçmiş maç: 15
 - Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
@@ -40341,7 +39898,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -40434,7 +39991,7 @@ Tarih bazlı fixtures endpoint'i kullanılmıştır. API'nin kapsamı tüm ligle
 - Veri kalitesi: 79/100
 - Karar: VERİ KALİTESİ YETERSİZ
 - Ev sahibi geçmiş maç: 15
-- Deplasman geçmiş maç: 14
+- Deplasman geçmiş maç: 15
 
 ### Veri kalite dağılımı
 - fixture_integrity: 17
@@ -40473,7 +40030,60 @@ Veri kaynağı: https://sportscore.com/
 
 ## GEMINI DEĞERLENDİRMESİ
 
-Gemini yanıtı alınamadı.
+GENEL DENETİM
+
+* Motor sürümü: 7.3
+* Rapor zamanı: 2026-12-19T06:39:41.043909+00:00
+* Spor dalları: Futbol, Basketbol
+* Bulunan fikstür sayısı: Futbol: 718, Basketbol: 569 (Toplam: 1287)
+* Tamamlanmış istatistiksel analiz sayısı: 0 (Her iki spor dalında da tamamlanan analiz bulunmamaktadır.)
+* Veri kalitesi nedeniyle engellenen maç sayısı: Rapor kapsamında doğrudan veri kalitesi puanı ile listelenmiş bireysel maç girdisi bulunmamaktadır, zira tamamlanmış analiz üretilmemiştir.
+* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: 0 (Çalıştırılan simülasyon nesnesi mevcut değildir.)
+* Kullanılan veri kaynağı: SportScore (Python motoru temel sağlayıcısı)
+* Bağımsız kaynak doğrulaması: Raporda belirtilmemiştir / Bulunmuyor.
+* Kullanıcı oranı durumu: Sağlanmadı (Not supplied)
+* AI brief kapsam sınırlaması: Rapor, toplam fikstür sayısını (718 futbol, 569 basketbol) bildirmekte ancak tamamlanmış istatistiksel analiz sayısını 0 olarak vermektedir. Bu nedenle bireysel maç bazlı derinlemesine analiz veya tekil maç yorumu yapılması 2. Bölüm (Kanıt Hiyerarşisi ve Kapsam Sınırı) gereği imkansızdır.
+
+---
+
+### GENEL DEĞERLENDİRME VE RİSK ANALİZİ
+
+Python motoru V7.3 tarafından sunulan mevcut rapor, Futbol dalında 718, Basketbol dalında ise 569 olmak üzere toplam 1.287 fikstür tarandığını, ancak **tamamlanmış istatistiksel analiz sayısının 0** olduğunu açıkça ortaya koymaktadır. 
+
+Protokolün emrettiği kurallar doğrultusunda, veri ve analiz çıktısı bulunmayan bir ortamda herhangi bir maçın detaylı istatistiksel incelemesi, olasılık üretimi, simülasyon yorumu veya bahis önerisi sunulması kesinlikle yasaktır.
+
+#### 1. Veri Kalitesi ve Örneklem Sınırlamaları
+* Raporda tamamlanmış istatistiksel analiz bulunmadığı için, veri kalitesi puanları (80/100 eşiği dahil) ve takım örneklem büyüklükleri (ev sahibi/deplasman geçmiş maç sayıları) bu rapor özelinde mevcut değildir.
+* SportScore veri kaynağına dayalı temel fikstür taraması yapılmış olsa dahi, model çalıştırma (RUN) aşamasına geçilmediği veya tamamlanmadığı anlaşılmaktadır.
+
+#### 2. Model Çalışma Durumu (RUN / NOT_RUN)
+* Futbol ve Basketbol modelleri için raporda gerçekleştirilmiş bir hesaplama veya simülasyon nesnesi raporlanmamıştır. 
+* Monte Carlo (hedef: 500.000), Stres Testi (hedef: 250.000) ve Bootstrap (hedef: 50.000) simülasyonları bu rapor kapsamında çalıştırılmamıştır (0 tekrar). Simülasyonlar çalıştırılmadığı için bu yöntemlere atfedilebilecek herhangi bir sonuç veya duyarlılık analizi mevcut değildir.
+
+#### 3. Oran ve Beklenen Değer (EV) Durumu
+* Kullanıcı tarafından herhangi bir Misli oranı sağlanmamıştır (`USER ODDS: Not supplied`).
+* Protokol kuralları gereği, oran ve ilgili pazar olasılığı çifti el altında bulunmadığı sürece Beklenen Değer (EV), Kelly kriteri, olası kâr veya bahis avantajı hesaplanmamıştır.
+
+---
+
+### NİHAİ SİSTEM KARARI
+
+* **Etiket:** BAHİS YOK / ANALİZ KAPSAMI DIŞINDA
+* **Nedenler:**
+  1. Tamamlanmış istatistiksel analiz sayısı sıfırdır (0).
+  2. Kullanıcı tarafından sağlanmış oran verisi bulunmamaktadır.
+  3. Modeller ve simülasyonlar (Monte Carlo, Stres Testi, Bootstrap) bu rapor döngüsünde çalıştırılmamıştır.
+  4. Mevcut veri yapısı ve protokol kuralları gereği, herhangi bir tahmin üretmek veya bahis önermek imkansızdır. Sermayeyi koruma ilkesi gereği karar net bir şekilde **BAHİS YOK** olarak belirlenmiştir.
+
+---
+
+SONUÇ
+
+* En yüksek model olasılığına sahip sonuç: Raporda mevcut değil / Hesaplanmadı.
+* Değer bahsi durumu: Oran ve olasılık eşleşmesi bulunmadığı için değerlendirilemez.
+* En önemli risk: Tamamlanmış model çıktısının ve simülasyonların olmaması, veri kalitesi ve örneklem yeterliliğinin bu rapor setinde doğrulanamaması.
+* Nihai sistem kararı: **BAHİS YOK**
+* Neden: Python motoru tarafından tamamlanmış istatistiksel analiz üretilmemiş olup, kullanıcı tarafından oran sağlanmamıştır. Kanıt hiyerarşisi ve emredici kurallar uyarınca varsayım veya tahmin üretilmesi yasaktır.
 
 ## OPENROUTER İKİNCİL ELEŞTİRİ
 
