@@ -1114,31 +1114,7 @@ def football_monte_carlo(
     }
 
 
-    away_factor = rng.uniform(
-        0.85,
-        1.15,
-        STRESS_RUNS,
-    )
-
-    home = rng.poisson(
-        np.maximum(
-            0.05,
-            home_lambda * home_factor,
-        )
-    )
-
-    away = rng.poisson(
-        np.maximum(
-            0.05,
-            away_lambda * away_factor,
-        )
-    )
-
-    return {
-        "home_win": float(np.mean(home > away)),
-        "draw": float(np.mean(home == away)),
-        "away_win": float(np.mean(home < away)),
-    }
+    
 
 
 def football_bootstrap(
