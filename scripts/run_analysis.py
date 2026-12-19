@@ -19,7 +19,7 @@ from sportscore_client import SportScoreClient
 
 
 # ============================================================
-# QUANTITATIVE RISK ENGINE V7.1
+# QUANTITATIVE RISK ENGINE V7.2
 # Complete replacement: scripts/run_analysis.py
 # ============================================================
 
@@ -31,7 +31,7 @@ MEMORY_FILE = ROOT / "memory.json"
 PREDICTIONS_FILE = ROOT / "predictions.jsonl"
 PROMPT_FILE = SCRIPTS_DIR / "prompt.md"
 
-ENGINE_VERSION = "7.1"
+ENGINE_VERSION = "7.2"
 
 MONTE_CARLO_RUNS = 500_000
 STRESS_RUNS = 250_000
@@ -40,12 +40,14 @@ BOOTSTRAP_RUNS = 50_000
 MIN_DATA_QUALITY = 80
 MAX_HISTORY_AGE_DAYS = 365
 TEAM_HISTORY_LIMIT = 30
+
 FIXTURE_LOOKAHEAD_DAYS = max(
     1, min(14, int(os.getenv("FIXTURE_LOOKAHEAD_DAYS", "7")))
 )
 
 REQUEST_TIMEOUT = 35
 MAX_TELEGRAM_LENGTH = 3900
+AI_MAX_MATCHES_PER_SPORT = 12
 
 RANDOM_SEED = int(os.getenv("ENGINE_RANDOM_SEED", "731"))
 rng = np.random.default_rng(RANDOM_SEED)
@@ -65,7 +67,7 @@ OPENROUTER_MODEL = os.getenv(
 
 HTTP = requests.Session()
 HTTP.headers.update({
-    "User-Agent": "QuantitativeRiskEngine/7.1",
+    "User-Agent": "QuantitativeRiskEngine/7.2",
     "Accept": "application/json",
 })
 
@@ -99,9 +101,12 @@ def log(message: Any) -> None:
             value = value.replace(secret, "[REDACTED]")
 
     value = re.sub(
-        r"Bearer\s+\S+", "Bearer [REDACTED]",
-        value, flags=re.IGNORECASE
+        r"Bearer\s+\S+",
+        "Bearer [REDACTED]",
+        value,
+        flags=re.IGNORECASE,
     )
+
     logging.info(value[:2000])
 
 
@@ -109,33 +114,48 @@ def safe_float(value: Any) -> Optional[float]:
     try:
         if value is None:
             return None
+
         result = float(value)
+
         return result if math.isfinite(result) else None
+
     except (TypeError, ValueError, OverflowError):
         return None
 
 
 def safe_int(value: Any) -> Optional[int]:
     number = safe_float(value)
+
     if number is None or not number.is_integer():
         return None
+
     return int(number)
 
 
-def safe_text(value: Any, default: str = "Bilinmiyor") -> str:
+def safe_text(
+    value: Any,
+    default: str = "Bilinmiyor",
+) -> str:
+
     if value is None:
         return default
 
     if isinstance(value, dict):
         for key in (
-            "name", "team_name", "title",
-            "display_name", "short_name", "label",
+            "name",
+            "team_name",
+            "title",
+            "display_name",
+            "short_name",
+            "label",
         ):
             if value.get(key) is not None:
                 return str(value[key]).strip()
+
         return default
 
     result = str(value).strip()
+
     return result or default
 
 
@@ -143,14 +163,19 @@ def normalize_name(value: Any) -> str:
     text = safe_text(value, "").lower()
 
     replacements = {
-        "ı": "i", "ğ": "g", "ü": "u",
-        "ş": "s", "ö": "o", "ç": "c",
+        "ı": "i",
+        "ğ": "g",
+        "ü": "u",
+        "ş": "s",
+        "ö": "o",
+        "ç": "c",
     }
 
     for old, new in replacements.items():
         text = text.replace(old, new)
 
     text = re.sub(r"[^a-z0-9\s-]", "", text)
+
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -161,13 +186,17 @@ def parse_datetime(value: Any) -> Optional[datetime]:
     try:
         if isinstance(value, (int, float)):
             timestamp = float(value)
+
             if timestamp > 10_000_000_000:
                 timestamp /= 1000
+
             return datetime.fromtimestamp(
-                timestamp, tz=timezone.utc
+                timestamp,
+                tz=timezone.utc,
             )
 
         text = str(value).strip()
+
         if not text:
             return None
 
@@ -187,10 +216,16 @@ def parse_datetime(value: Any) -> Optional[datetime]:
 
 def atomic_json_save(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+
     temporary = path.with_suffix(path.suffix + ".tmp")
 
     with temporary.open("w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
+        json.dump(
+            data,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
 
     temporary.replace(path)
 
@@ -202,6 +237,7 @@ def safe_json_load(path: Path, default: Any) -> Any:
     try:
         with path.open("r", encoding="utf-8") as file:
             return json.load(file)
+
     except (OSError, json.JSONDecodeError):
         return default
 
@@ -210,17 +246,21 @@ def append_jsonl(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with path.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(data, ensure_ascii=False) + "\n")
+        file.write(
+            json.dumps(data, ensure_ascii=False) + "\n"
+        )
 
 
 def load_prompt() -> str:
     try:
         return PROMPT_FILE.read_text(encoding="utf-8")
+
     except OSError:
         return (
-            "Verileri yorumla. Eksik veri uydurma. "
+            "Verileri dikkatli yorumla. Eksik veri uydurma. "
             "Python hesaplamalarını değiştirme. "
-            "Veri kalitesi 80 altındaki maçları önerme."
+            "Veri kalitesi 80 altındaki maçları destekleme. "
+            "Kesin kazanç garantisi verme."
         )
 
 
@@ -229,13 +269,19 @@ def load_prompt() -> str:
 # ============================================================
 
 HOME_KEYS = (
-    "home", "home_team", "homeTeam",
-    "home_participant", "homeParticipant",
+    "home",
+    "home_team",
+    "homeTeam",
+    "home_participant",
+    "homeParticipant",
 )
 
 AWAY_KEYS = (
-    "away", "away_team", "awayTeam",
-    "away_participant", "awayParticipant",
+    "away",
+    "away_team",
+    "awayTeam",
+    "away_participant",
+    "awayParticipant",
 )
 
 
@@ -254,6 +300,7 @@ def team_name(match: dict, side: str) -> str:
 
     if obj is not None:
         name = safe_text(obj, "")
+
         if name:
             return name
 
@@ -267,6 +314,7 @@ def team_name(match: dict, side: str) -> str:
 def team_slug(match: dict, side: str) -> Optional[str]:
     for key in (f"{side}_slug", f"{side}Slug"):
         value = match.get(key)
+
         if isinstance(value, str) and value.strip():
             return value.strip()
 
@@ -275,6 +323,7 @@ def team_slug(match: dict, side: str) -> Optional[str]:
     if isinstance(obj, dict):
         for key in ("slug", "team_slug", "teamSlug"):
             value = obj.get(key)
+
             if isinstance(value, str) and value.strip():
                 return value.strip()
 
@@ -294,10 +343,13 @@ def team_id(match: dict, side: str) -> Optional[str]:
 
 def score_value(match: dict, side: str) -> Optional[int]:
     for key in (
-        f"{side}_score", f"score_{side}", f"{side}Score",
+        f"{side}_score",
+        f"score_{side}",
+        f"{side}Score",
     ):
         if key in match:
             value = safe_int(match.get(key))
+
             if value is not None:
                 return value
 
@@ -306,6 +358,7 @@ def score_value(match: dict, side: str) -> Optional[int]:
     if isinstance(obj, dict):
         for key in ("score", "goals", "points"):
             value = safe_int(obj.get(key))
+
             if value is not None:
                 return value
 
@@ -314,6 +367,7 @@ def score_value(match: dict, side: str) -> Optional[int]:
     if isinstance(scores, dict):
         for key in (side, f"{side}_score"):
             value = safe_int(scores.get(key))
+
             if value is not None:
                 return value
 
@@ -341,15 +395,30 @@ def match_status(match: dict) -> str:
 
 
 FINISHED_STATUSES = {
-    "finished", "ended", "complete", "completed",
-    "ft", "aet", "final", "after overtime",
+    "finished",
+    "ended",
+    "complete",
+    "completed",
+    "ft",
+    "aet",
+    "final",
+    "after overtime",
     "after penalties",
 }
 
 LIVE_STATUSES = {
-    "live", "in progress", "in_progress",
-    "playing", "1h", "2h", "ht",
-    "q1", "q2", "q3", "q4", "ot",
+    "live",
+    "in progress",
+    "in_progress",
+    "playing",
+    "1h",
+    "2h",
+    "ht",
+    "q1",
+    "q2",
+    "q3",
+    "q4",
+    "ot",
     "halftime",
 }
 
@@ -364,30 +433,47 @@ def is_live(match: dict) -> bool:
 
 def kickoff_time(match: dict) -> Optional[datetime]:
     for key in (
-        "time", "date", "start_time", "startTime",
-        "kickoff", "kickoff_time", "scheduled_at",
+        "time",
+        "date",
+        "start_time",
+        "startTime",
+        "kickoff",
+        "kickoff_time",
+        "scheduled_at",
     ):
         result = parse_datetime(match.get(key))
+
         if result is not None:
             return result
+
     return None
 
 
 def competition_name(match: dict) -> str:
     for key in (
-        "competition", "league", "tournament",
+        "competition",
+        "league",
+        "tournament",
         "competition_name",
     ):
         if match.get(key):
             return safe_text(match[key])
+
     return "Bilinmiyor"
 
 
 def real_match_id(match: dict) -> Optional[str]:
-    for key in ("id", "match_id", "matchId", "fixture_id"):
+    for key in (
+        "id",
+        "match_id",
+        "matchId",
+        "fixture_id",
+    ):
         value = match.get(key)
+
         if value is not None and str(value).strip():
             return str(value).strip()
+
     return None
 
 
@@ -399,14 +485,17 @@ def extract_match_nodes(payload: Any) -> list[dict]:
         if isinstance(node, list):
             for item in node:
                 walk(item)
+
             return
 
         if not isinstance(node, dict):
             return
 
         identity = id(node)
+
         if identity in visited:
             return
+
         visited.add(identity)
 
         if (
@@ -422,6 +511,7 @@ def extract_match_nodes(payload: Any) -> list[dict]:
                 walk(value)
 
     walk(payload)
+
     return results
 
 
@@ -472,6 +562,7 @@ def discover_upcoming_fixtures(
 ) -> tuple[list[dict], int, int]:
 
     start_date = utc_now().date()
+
     end_date = start_date + timedelta(
         days=FIXTURE_LOOKAHEAD_DAYS
     )
@@ -525,6 +616,7 @@ def discover_upcoming_fixtures(
 
             for side in ("home", "away"):
                 slug = fixture.get(f"{side}_slug")
+
                 if slug:
                     discovered_teams.add(slug)
 
@@ -534,6 +626,7 @@ def discover_upcoming_fixtures(
             }
 
     results = list(fixtures.values())
+
     results.sort(
         key=lambda item: (
             item["fixture"]["kickoff"]
@@ -571,7 +664,9 @@ def get_team_schedule(
             slug=slug,
             limit=TEAM_HISTORY_LIMIT,
         )
+
         cache[key] = response
+
         return response
 
     except Exception as exc:
@@ -579,7 +674,9 @@ def get_team_schedule(
             f"Takım geçmişi alınamadı ({slug}): "
             f"{type(exc).__name__}"
         )
+
         cache[key] = None
+
         return None
 
 
@@ -620,22 +717,45 @@ def parse_team_history(
         home_name = normalize_name(team_name(match, "home"))
         away_name = normalize_name(team_name(match, "away"))
 
-        home_slug = normalize_name(team_slug(match, "home") or "")
-        away_slug = normalize_name(team_slug(match, "away") or "")
+        home_slug = normalize_name(
+            team_slug(match, "home") or ""
+        )
+
+        away_slug = normalize_name(
+            team_slug(match, "away") or ""
+        )
 
         home_id = str(team_id(match, "home") or "")
         away_id = str(team_id(match, "away") or "")
 
         home_match = (
-            (bool(normalized_name) and home_name == normalized_name)
-            or (bool(normalized_slug) and home_slug == normalized_slug)
-            or (bool(normalized_id) and home_id == normalized_id)
+            (
+                bool(normalized_name)
+                and home_name == normalized_name
+            )
+            or (
+                bool(normalized_slug)
+                and home_slug == normalized_slug
+            )
+            or (
+                bool(normalized_id)
+                and home_id == normalized_id
+            )
         )
 
         away_match = (
-            (bool(normalized_name) and away_name == normalized_name)
-            or (bool(normalized_slug) and away_slug == normalized_slug)
-            or (bool(normalized_id) and away_id == normalized_id)
+            (
+                bool(normalized_name)
+                and away_name == normalized_name
+            )
+            or (
+                bool(normalized_slug)
+                and away_slug == normalized_slug
+            )
+            or (
+                bool(normalized_id)
+                and away_id == normalized_id
+            )
         )
 
         if home_match == away_match:
@@ -666,9 +786,11 @@ def parse_team_history(
             item["conceded"],
             item["date"].isoformat(),
         )
+
         unique[key] = item
 
     result = list(unique.values())
+
     result.sort(
         key=lambda item: item["date"],
         reverse=True,
@@ -687,14 +809,20 @@ def fetch_team_history(
 ) -> list[dict]:
 
     response = get_team_schedule(
-        client, sport, slug, cache
+        client,
+        sport,
+        slug,
+        cache,
     )
 
     if response is None:
         return []
 
     return parse_team_history(
-        response, name, slug, identifier
+        response,
+        name,
+        slug,
+        identifier,
     )
 
 
@@ -703,15 +831,31 @@ def weighted_mean(values: list[float]) -> Optional[float]:
         return None
 
     array = np.asarray(values, dtype=float)
-    weights = np.power(0.90, np.arange(array.size))
+
+    weights = np.power(
+        0.90,
+        np.arange(array.size),
+    )
 
     return float(np.average(array, weights=weights))
 
 
 def summarize_history(history: list[dict]) -> dict:
-    scored = [float(x["scored"]) for x in history]
-    conceded = [float(x["conceded"]) for x in history]
-    dates = [x["date"] for x in history if x.get("date")]
+    scored = [
+        float(item["scored"])
+        for item in history
+    ]
+
+    conceded = [
+        float(item["conceded"])
+        for item in history
+    ]
+
+    dates = [
+        item["date"]
+        for item in history
+        if item.get("date")
+    ]
 
     return {
         "matches": len(history),
@@ -783,10 +927,13 @@ def calculate_data_quality(
 
         if count >= 8:
             history_score += 15
+
         elif count >= 5:
             history_score += 11
+
         elif count >= 3:
             history_score += 6
+
         else:
             notes.append(
                 f"{label} geçmiş maç örneği yetersiz: {count}."
@@ -805,15 +952,19 @@ def calculate_data_quality(
         latest = stats.get("latest_date")
 
         if latest is None:
-            notes.append(f"{label} geçmiş maç tarihi bulunamadı.")
+            notes.append(
+                f"{label} geçmiş maç tarihi bulunamadı."
+            )
             continue
 
         age = (now - latest).days
 
         if 0 <= age <= 60:
             freshness_score += 7
+
         elif 61 <= age <= 120:
             freshness_score += 4
+
         else:
             notes.append(
                 f"{label} geçmiş verisi eski: {age} gün."
@@ -833,26 +984,46 @@ def calculate_data_quality(
             and stats["conceded_mean"] is not None
         ):
             statistics_score += 5
+
         else:
-            notes.append(f"{label} ortalamaları eksik.")
+            notes.append(
+                f"{label} ortalamaları eksik."
+            )
 
         if (
             stats["scored_std"] is not None
             and stats["conceded_std"] is not None
         ):
             statistics_score += 5
+
         else:
-            notes.append(f"{label} standart sapmaları eksik.")
+            notes.append(
+                f"{label} standart sapmaları eksik."
+            )
 
     breakdown["statistical_integrity"] = statistics_score
     score += statistics_score
 
-    # İkinci kaynak olmadığı için 10 puan verilmez.
     breakdown["independent_verification"] = 0
+
     notes.append(
         "Bağımsız ikinci veri kaynağı bulunmadığından "
         "doğrulama puanı verilmedi."
     )
+
+    # Kritik güvenlik kapısı:
+    # Gerçek maç kimliği olmayan fikstür 80 puana ulaşamaz.
+    if not fixture.get("real_id"):
+        score = min(score, MIN_DATA_QUALITY - 1)
+
+        notes.append(
+            "Gerçek maç kimliği eksik: tahmin güvenlik kapısı kapalı."
+        )
+
+        breakdown["critical_identity_gate"] = "BLOCKED"
+
+    else:
+        breakdown["critical_identity_gate"] = "PASSED"
 
     return min(int(score), 100), notes, breakdown
 
@@ -873,8 +1044,10 @@ def football_expected_goals(
         away["conceded_mean"],
     )
 
-    if any(x is None for x in values):
-        raise ValueError("Futbol istatistikleri eksik.")
+    if any(value is None for value in values):
+        raise ValueError(
+            "Futbol istatistikleri eksik."
+        )
 
     home_lambda = math.sqrt(
         max(0.05, home["scored_mean"])
@@ -897,15 +1070,25 @@ def football_monte_carlo(
     away_lambda: float,
 ) -> dict:
 
-    home = rng.poisson(home_lambda, MONTE_CARLO_RUNS)
-    away = rng.poisson(away_lambda, MONTE_CARLO_RUNS)
+    home = rng.poisson(
+        home_lambda,
+        MONTE_CARLO_RUNS,
+    )
+
+    away = rng.poisson(
+        away_lambda,
+        MONTE_CARLO_RUNS,
+    )
+
     total = home + away
 
     return {
         "home_win": float(np.mean(home > away)),
         "draw": float(np.mean(home == away)),
         "away_win": float(np.mean(home < away)),
-        "btts": float(np.mean((home > 0) & (away > 0))),
+        "btts": float(
+            np.mean((home > 0) & (away > 0))
+        ),
         "over_15": float(np.mean(total >= 2)),
         "over_25": float(np.mean(total >= 3)),
         "over_35": float(np.mean(total >= 4)),
@@ -921,14 +1104,30 @@ def football_stress_test(
     away_lambda: float,
 ) -> dict:
 
-    home_factor = rng.uniform(0.85, 1.15, STRESS_RUNS)
-    away_factor = rng.uniform(0.85, 1.15, STRESS_RUNS)
+    home_factor = rng.uniform(
+        0.85,
+        1.15,
+        STRESS_RUNS,
+    )
+
+    away_factor = rng.uniform(
+        0.85,
+        1.15,
+        STRESS_RUNS,
+    )
 
     home = rng.poisson(
-        np.maximum(0.05, home_lambda * home_factor)
+        np.maximum(
+            0.05,
+            home_lambda * home_factor,
+        )
     )
+
     away = rng.poisson(
-        np.maximum(0.05, away_lambda * away_factor)
+        np.maximum(
+            0.05,
+            away_lambda * away_factor,
+        )
     )
 
     return {
@@ -938,31 +1137,47 @@ def football_stress_test(
     }
 
 
-def football_bootstrap(home: dict, away: dict) -> dict:
+def football_bootstrap(
+    home: dict,
+    away: dict,
+) -> dict:
+
     arrays = (
-        home["scored"], home["conceded"],
-        away["scored"], away["conceded"],
+        home["scored"],
+        home["conceded"],
+        away["scored"],
+        away["conceded"],
     )
 
-    if any(len(x) < 3 for x in arrays):
-        raise ValueError("Bootstrap için en az 3 gözlem gerekli.")
+    if any(len(array) < 3 for array in arrays):
+        raise ValueError(
+            "Bootstrap için en az 3 gözlem gerekli."
+        )
 
     hs, hc, aws, awc = arrays
 
     sampled_hs = rng.choice(
-        hs, size=(BOOTSTRAP_RUNS, len(hs)), replace=True
+        hs,
+        size=(BOOTSTRAP_RUNS, len(hs)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_hc = rng.choice(
-        hc, size=(BOOTSTRAP_RUNS, len(hc)), replace=True
+        hc,
+        size=(BOOTSTRAP_RUNS, len(hc)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_aws = rng.choice(
-        aws, size=(BOOTSTRAP_RUNS, len(aws)), replace=True
+        aws,
+        size=(BOOTSTRAP_RUNS, len(aws)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_awc = rng.choice(
-        awc, size=(BOOTSTRAP_RUNS, len(awc)), replace=True
+        awc,
+        size=(BOOTSTRAP_RUNS, len(awc)),
+        replace=True,
     ).mean(axis=1)
 
     home_lambda = np.sqrt(
@@ -978,14 +1193,21 @@ def football_bootstrap(home: dict, away: dict) -> dict:
     home_goals = rng.poisson(
         np.clip(home_lambda, 0.10, 5.0)
     )
+
     away_goals = rng.poisson(
         np.clip(away_lambda, 0.10, 5.0)
     )
 
     return {
-        "home_win": float(np.mean(home_goals > away_goals)),
-        "draw": float(np.mean(home_goals == away_goals)),
-        "away_win": float(np.mean(home_goals < away_goals)),
+        "home_win": float(
+            np.mean(home_goals > away_goals)
+        ),
+        "draw": float(
+            np.mean(home_goals == away_goals)
+        ),
+        "away_win": float(
+            np.mean(home_goals < away_goals)
+        ),
     }
 
 
@@ -1005,8 +1227,10 @@ def basketball_expected_points(
         away["conceded_mean"],
     )
 
-    if any(x is None for x in values):
-        raise ValueError("Basketbol istatistikleri eksik.")
+    if any(value is None for value in values):
+        raise ValueError(
+            "Basketbol istatistikleri eksik."
+        )
 
     home_expected = math.sqrt(
         max(1.0, home["scored_mean"])
@@ -1033,26 +1257,36 @@ def basketball_monte_carlo(
 
     home = np.maximum(
         0,
-        np.rint(rng.normal(
-            home_expected,
-            max(5.0, home_sd),
-            MONTE_CARLO_RUNS,
-        )),
+        np.rint(
+            rng.normal(
+                home_expected,
+                max(5.0, home_sd),
+                MONTE_CARLO_RUNS,
+            )
+        ),
     )
 
     away = np.maximum(
         0,
-        np.rint(rng.normal(
-            away_expected,
-            max(5.0, away_sd),
-            MONTE_CARLO_RUNS,
-        )),
+        np.rint(
+            rng.normal(
+                away_expected,
+                max(5.0, away_sd),
+                MONTE_CARLO_RUNS,
+            )
+        ),
     )
 
     return {
-        "home_win_regulation": float(np.mean(home > away)),
-        "away_win_regulation": float(np.mean(away > home)),
-        "tie_regulation": float(np.mean(home == away)),
+        "home_win_regulation": float(
+            np.mean(home > away)
+        ),
+        "away_win_regulation": float(
+            np.mean(away > home)
+        ),
+        "tie_regulation": float(
+            np.mean(home == away)
+        ),
         "home_score_mean": float(np.mean(home)),
         "away_score_mean": float(np.mean(away)),
         "total_mean": float(np.mean(home + away)),
@@ -1066,17 +1300,29 @@ def basketball_stress_test(
     away_sd: float,
 ) -> dict:
 
-    home_factor = rng.uniform(0.90, 1.10, STRESS_RUNS)
-    away_factor = rng.uniform(0.90, 1.10, STRESS_RUNS)
+    home_factor = rng.uniform(
+        0.90,
+        1.10,
+        STRESS_RUNS,
+    )
 
+    away_factor = rng.uniform(
+        0.90,
+        1.10,
+        STRESS_RUNS,
+    )
+
+    # Her tekrar için bağımsız skor gürültüsü üretilir.
     home = rng.normal(
         home_expected * home_factor,
         max(5.0, home_sd),
+        size=STRESS_RUNS,
     )
 
     away = rng.normal(
         away_expected * away_factor,
         max(5.0, away_sd),
+        size=STRESS_RUNS,
     )
 
     return {
@@ -1085,31 +1331,47 @@ def basketball_stress_test(
     }
 
 
-def basketball_bootstrap(home: dict, away: dict) -> dict:
+def basketball_bootstrap(
+    home: dict,
+    away: dict,
+) -> dict:
+
     arrays = (
-        home["scored"], home["conceded"],
-        away["scored"], away["conceded"],
+        home["scored"],
+        home["conceded"],
+        away["scored"],
+        away["conceded"],
     )
 
-    if any(len(x) < 3 for x in arrays):
-        raise ValueError("Basketbol bootstrap için 3 gözlem gerekli.")
+    if any(len(array) < 3 for array in arrays):
+        raise ValueError(
+            "Basketbol bootstrap için 3 gözlem gerekli."
+        )
 
     hs, hc, aws, awc = arrays
 
     sampled_hs = rng.choice(
-        hs, size=(BOOTSTRAP_RUNS, len(hs)), replace=True
+        hs,
+        size=(BOOTSTRAP_RUNS, len(hs)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_hc = rng.choice(
-        hc, size=(BOOTSTRAP_RUNS, len(hc)), replace=True
+        hc,
+        size=(BOOTSTRAP_RUNS, len(hc)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_aws = rng.choice(
-        aws, size=(BOOTSTRAP_RUNS, len(aws)), replace=True
+        aws,
+        size=(BOOTSTRAP_RUNS, len(aws)),
+        replace=True,
     ).mean(axis=1)
 
     sampled_awc = rng.choice(
-        awc, size=(BOOTSTRAP_RUNS, len(awc)), replace=True
+        awc,
+        size=(BOOTSTRAP_RUNS, len(awc)),
+        replace=True,
     ).mean(axis=1)
 
     home_points = np.sqrt(
@@ -1123,12 +1385,14 @@ def basketball_bootstrap(home: dict, away: dict) -> dict:
     ) / 1.025
 
     home_noise = rng.normal(
-        0, max(5.0, float(np.std(hs, ddof=1))),
+        0,
+        max(5.0, float(np.std(hs, ddof=1))),
         BOOTSTRAP_RUNS,
     )
 
     away_noise = rng.normal(
-        0, max(5.0, float(np.std(aws, ddof=1))),
+        0,
+        max(5.0, float(np.std(aws, ddof=1))),
         BOOTSTRAP_RUNS,
     )
 
@@ -1136,8 +1400,12 @@ def basketball_bootstrap(home: dict, away: dict) -> dict:
     simulated_away = away_points + away_noise
 
     return {
-        "home_win": float(np.mean(simulated_home > simulated_away)),
-        "away_win": float(np.mean(simulated_away > simulated_home)),
+        "home_win": float(
+            np.mean(simulated_home > simulated_away)
+        ),
+        "away_win": float(
+            np.mean(simulated_away > simulated_home)
+        ),
     }
 
 
@@ -1155,7 +1423,8 @@ def analyze_match(
     fixture = prepare_fixture(raw_match, sport)
 
     home_history = fetch_team_history(
-        client, sport,
+        client,
+        sport,
         fixture["home_name"],
         fixture["home_slug"],
         fixture["home_team_id"],
@@ -1163,7 +1432,8 @@ def analyze_match(
     )
 
     away_history = fetch_team_history(
-        client, sport,
+        client,
+        sport,
         fixture["away_name"],
         fixture["away_slug"],
         fixture["away_team_id"],
@@ -1174,7 +1444,9 @@ def analyze_match(
     away = summarize_history(away_history)
 
     quality, notes, breakdown = calculate_data_quality(
-        fixture, home, away
+        fixture,
+        home,
+        away,
     )
 
     result = {
@@ -1196,26 +1468,34 @@ def analyze_match(
 
     if quality < MIN_DATA_QUALITY:
         result["decision"] = "VERİ KALİTESİ YETERSİZ"
+
         result["limitations"].append(
             f"Veri kalitesi {quality}/100. "
             f"Gerekli eşik {MIN_DATA_QUALITY}/100."
         )
+
         return result
 
     if sport == "football":
         home_lambda, away_lambda = football_expected_goals(
-            home, away
+            home,
+            away,
         )
 
         mc = football_monte_carlo(
-            home_lambda, away_lambda
+            home_lambda,
+            away_lambda,
         )
 
         stress = football_stress_test(
-            home_lambda, away_lambda
+            home_lambda,
+            away_lambda,
         )
 
-        bootstrap = football_bootstrap(home, away)
+        bootstrap = football_bootstrap(
+            home,
+            away,
+        )
 
         result["model"] = {
             "type": "Temel Poisson",
@@ -1233,8 +1513,8 @@ def analyze_match(
         ])
 
     elif sport == "basketball":
-        home_expected, away_expected = basketball_expected_points(
-            home, away
+        home_expected, away_expected = (
+            basketball_expected_points(home, away)
         )
 
         home_sd = (
@@ -1248,16 +1528,23 @@ def analyze_match(
         )
 
         mc = basketball_monte_carlo(
-            home_expected, away_expected,
-            home_sd, away_sd,
+            home_expected,
+            away_expected,
+            home_sd,
+            away_sd,
         )
 
         stress = basketball_stress_test(
-            home_expected, away_expected,
-            home_sd, away_sd,
+            home_expected,
+            away_expected,
+            home_sd,
+            away_sd,
         )
 
-        bootstrap = basketball_bootstrap(home, away)
+        bootstrap = basketball_bootstrap(
+            home,
+            away,
+        )
 
         result["model"] = {
             "type": "Temel basketbol skor dağılımı",
@@ -1277,7 +1564,9 @@ def analyze_match(
         ])
 
     else:
-        raise ValueError(f"Desteklenmeyen spor: {sport}")
+        raise ValueError(
+            f"Desteklenmeyen spor: {sport}"
+        )
 
     result["monte_carlo"] = {
         "runs": MONTE_CARLO_RUNS,
@@ -1295,11 +1584,106 @@ def analyze_match(
     }
 
     result["decision"] = "İSTATİSTİKSEL TAHMİN HAZIR"
+
     return result
 
 
 # ============================================================
-# AI ANALYSIS
+# AI INPUT
+# ============================================================
+
+def build_ai_brief(
+    football_results: list[dict],
+    basketball_results: list[dict],
+) -> str:
+
+    lines = [
+        f"ENGINE VERSION: {ENGINE_VERSION}",
+        f"REPORT TIME: {utc_iso()}",
+        "AI ROLE: Statistical report critic only.",
+        "AI MUST NOT alter Python calculations.",
+        "AI MUST NOT invent odds or missing data.",
+        "AI MUST NOT claim independent statistical validation.",
+        "",
+        "SIMULATION TARGETS:",
+        f"Monte Carlo: {MONTE_CARLO_RUNS}",
+        f"Stress test: {STRESS_RUNS}",
+        f"Bootstrap: {BOOTSTRAP_RUNS}",
+        "",
+        "IMPORTANT: These are configured targets. "
+        "Only results with recorded simulation objects "
+        "represent completed match simulations.",
+        "",
+    ]
+
+    for sport, results in (
+        ("FOOTBALL", football_results),
+        ("BASKETBALL", basketball_results),
+    ):
+        lines.append(f"## {sport}")
+
+        selected = [
+            item for item in results
+            if item.get("monte_carlo") is not None
+        ]
+
+        lines.append(
+            f"Total fixtures: {len(results)}"
+        )
+
+        lines.append(
+            f"Completed statistical analyses: {len(selected)}"
+        )
+
+        lines.append("")
+
+        for result in selected[:AI_MAX_MATCHES_PER_SPORT]:
+            fixture = result["fixture"]
+
+            lines.extend([
+                (
+                    f"### {fixture['home_name']} "
+                    f"- {fixture['away_name']}"
+                ),
+                f"Competition: {fixture['competition']}",
+                f"Kickoff: {fixture['kickoff']}",
+                f"Data quality: {result['quality']}/100",
+                f"Model: {result['model']}",
+                f"Monte Carlo: {result['monte_carlo']}",
+                f"Stress test: {result['stress_test']}",
+                f"Bootstrap: {result['bootstrap']}",
+                f"Limitations: {result['limitations']}",
+                "",
+            ])
+
+        if len(selected) > AI_MAX_MATCHES_PER_SPORT:
+            lines.append(
+                f"{len(selected) - AI_MAX_MATCHES_PER_SPORT} "
+                "additional completed analyses omitted "
+                "from the AI brief."
+            )
+
+        lines.append("")
+
+    lines.extend([
+        "USER ODDS: Not supplied.",
+        "EXPECTED VALUE: Not calculated.",
+        "BETTING RECOMMENDATION: Do not invent one.",
+        "",
+        "Evaluate:",
+        "1. Model limitations.",
+        "2. Data quality and sample size.",
+        "3. Implausible or inconsistent outputs.",
+        "4. Risks of overconfidence.",
+        "5. Whether the report makes unsupported claims.",
+        "6. Improvements that can be made without inventing data.",
+    ])
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# GEMINI
 # ============================================================
 
 def call_gemini(
@@ -1324,12 +1708,13 @@ ZORUNLU KURALLAR:
 2. Olmayan veri, sakatlık, kadro veya oran uydurma.
 3. Yapılmayan analizleri yapılmış gibi gösterme.
 4. Gerçek simülasyon tekrar sayılarını kullan.
-5. Veri kalitesi 80 altındaki maçı önerme.
+5. Veri kalitesi 80 altındaki maçı destekleme.
 6. Kullanıcı oran sağlamadıysa EV hesaplama.
 7. Tahmin olasılığı ile bahis önerisini ayır.
 8. Model sınırlamalarını açıkça belirt.
 9. SportScore fikstür kapsamının sınırlı olduğunu belirt.
 10. Kesin kazanç garantisi verme.
+11. AI yorumunu bağımsız istatistiksel doğrulama sayma.
 
 PYTHON RAPORU:
 {statistical_report}
@@ -1337,11 +1722,13 @@ PYTHON RAPORU:
 
     payload = {
         "contents": [{
-            "parts": [{"text": instruction}]
+            "parts": [{
+                "text": instruction
+            }]
         }],
         "generationConfig": {
             "temperature": 0.2,
-            "maxOutputTokens": 5000,
+            "maxOutputTokens": 4000,
         },
     }
 
@@ -1352,12 +1739,14 @@ PYTHON RAPORU:
             json=payload,
             timeout=REQUEST_TIMEOUT,
         )
+
         response.raise_for_status()
 
         data = response.json()
         candidates = data.get("candidates", [])
 
         if not candidates:
+            log("Gemini boş yanıt döndürdü.")
             return None
 
         parts = (
@@ -1374,13 +1763,39 @@ PYTHON RAPORU:
 
         return answer or None
 
+    except requests.HTTPError as exc:
+        response = exc.response
+
+        status = (
+            response.status_code
+            if response is not None else "?"
+        )
+
+        detail = (
+            response.text[:400]
+            if response is not None else ""
+        )
+
+        log(
+            f"Gemini HTTP hatası: {status} | {detail}"
+        )
+
     except requests.RequestException as exc:
-        log(f"Gemini bağlantı hatası: {type(exc).__name__}")
+        log(
+            f"Gemini bağlantı hatası: {type(exc).__name__}"
+        )
+
     except (ValueError, KeyError, TypeError) as exc:
-        log(f"Gemini yanıt hatası: {type(exc).__name__}")
+        log(
+            f"Gemini yanıt hatası: {type(exc).__name__}"
+        )
 
     return None
 
+
+# ============================================================
+# OPENROUTER SECONDARY CRITIC
+# ============================================================
 
 def call_openrouter(
     statistical_report: str,
@@ -1393,13 +1808,16 @@ def call_openrouter(
         return None
 
     critic_prompt = f"""
-Sen QUANTITATIVE RISK ENGINE sisteminin eleştiri katmanısın.
+Sen QUANTITATIVE RISK ENGINE sisteminin ikincil eleştiri
+katmanısın.
 
 Python hesaplamalarını yeniden yapma veya değiştirme.
 Gemini görüşünü bağımsız istatistiksel doğrulama sayma.
-Veri uydurma, oran üretme, EV hesaplanmadıysa kârlılık iddiası kurma.
+Veri uydurma, oran üretme, EV hesaplanmadıysa
+kârlılık iddiası kurma.
 Veri kalitesi 80 altındaki maçı destekleme.
-Gerçekten çalıştırılmayan simülasyonları yapılmış gibi gösterme.
+Gerçekten çalıştırılmayan simülasyonları yapılmış
+gibi gösterme.
 
 SİSTEM PROMPT'U:
 {prompt}
@@ -1426,11 +1844,13 @@ GEMINI RAPORU:
             "content": critic_prompt,
         }],
         "temperature": 0.2,
-        "max_tokens": 4000,
+        "max_tokens": 3000,
     }
 
     headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Authorization": (
+            f"Bearer {OPENROUTER_API_KEY}"
+        ),
         "Content-Type": "application/json",
     }
 
@@ -1441,16 +1861,20 @@ GEMINI RAPORU:
             json=payload,
             timeout=REQUEST_TIMEOUT,
         )
+
         response.raise_for_status()
 
         data = response.json()
         choices = data.get("choices", [])
 
         if not choices:
+            log("OpenRouter boş yanıt döndürdü.")
             return None
 
         content = (
-            choices[0].get("message", {}).get("content")
+            choices[0]
+            .get("message", {})
+            .get("content")
         )
 
         if isinstance(content, list):
@@ -1466,16 +1890,38 @@ GEMINI RAPORU:
             else None
         )
 
+    except requests.HTTPError as exc:
+        response = exc.response
+
+        status = (
+            response.status_code
+            if response is not None else "?"
+        )
+
+        detail = (
+            response.text[:400]
+            if response is not None else ""
+        )
+
+        log(
+            f"OpenRouter HTTP hatası: {status} | {detail}"
+        )
+
     except requests.RequestException as exc:
-        log(f"OpenRouter bağlantı hatası: {type(exc).__name__}")
+        log(
+            f"OpenRouter bağlantı hatası: {type(exc).__name__}"
+        )
+
     except (ValueError, KeyError, TypeError) as exc:
-        log(f"OpenRouter yanıt hatası: {type(exc).__name__}")
+        log(
+            f"OpenRouter yanıt hatası: {type(exc).__name__}"
+        )
 
     return None
 
 
 # ============================================================
-# REPORT
+# REPORT FORMATTING
 # ============================================================
 
 def percentage(value: Any) -> str:
@@ -1499,14 +1945,21 @@ def format_match(result: dict) -> str:
         f"- Gerçek maç kimliği: {fixture['real_id'] or 'Yok'}",
         f"- Veri kalitesi: {result['quality']}/100",
         f"- Karar: {result['decision']}",
-        f"- Ev sahibi geçmiş maç: "
-        f"{result['history'].get('home_matches', 0)}",
-        f"- Deplasman geçmiş maç: "
-        f"{result['history'].get('away_matches', 0)}",
+        (
+            "- Ev sahibi geçmiş maç: "
+            f"{result['history'].get('home_matches', 0)}"
+        ),
+        (
+            "- Deplasman geçmiş maç: "
+            f"{result['history'].get('away_matches', 0)}"
+        ),
     ]
 
     if result.get("quality_breakdown"):
-        lines.extend(["", "### Veri kalite dağılımı"])
+        lines.extend([
+            "",
+            "### Veri kalite dağılımı",
+        ])
 
         for key, value in result["quality_breakdown"].items():
             lines.append(f"- {key}: {value}")
@@ -1514,12 +1967,18 @@ def format_match(result: dict) -> str:
     model = result.get("model")
 
     if model:
-        lines.extend(["", f"### Model: {model['type']}"])
+        lines.extend([
+            "",
+            f"### Model: {model['type']}",
+        ])
 
         for key, value in model.items():
             if key == "type":
                 continue
-            lines.append(f"- {key}: {value:.3f}")
+
+            lines.append(
+                f"- {key}: {value:.3f}"
+            )
 
     for section, title in (
         ("monte_carlo", "Monte Carlo"),
@@ -1541,26 +2000,41 @@ def format_match(result: dict) -> str:
                 continue
 
             if key.endswith("_mean"):
-                lines.append(f"- {key}: {value:.2f}")
+                lines.append(
+                    f"- {key}: {value:.2f}"
+                )
+
             else:
-                lines.append(f"- {key}: {percentage(value)}")
+                lines.append(
+                    f"- {key}: {percentage(value)}"
+                )
 
     if result.get("quality_notes"):
-        lines.extend(["", "### Veri kalite uyarıları"])
+        lines.extend([
+            "",
+            "### Veri kalite uyarıları",
+        ])
+
         lines.extend(
-            f"- {note}" for note in result["quality_notes"]
+            f"- {note}"
+            for note in result["quality_notes"]
         )
 
     if result.get("limitations"):
-        lines.extend(["", "### Model sınırlamaları"])
+        lines.extend([
+            "",
+            "### Model sınırlamaları",
+        ])
+
         lines.extend(
-            f"- {item}" for item in result["limitations"]
+            f"- {item}"
+            for item in result["limitations"]
         )
 
     lines.extend([
         "",
-        "**Bahis kararı:** Kullanıcı Misli oranı sağlamadığı "
-        "için EV ve değer bahsi hesaplanmadı.",
+        "**Bahis kararı:** Kullanıcı Misli oranı "
+        "sağlamadığı için EV ve değer bahsi hesaplanmadı.",
         "",
         "---",
         "",
@@ -1575,8 +2049,37 @@ def build_report(
     discovery: dict,
 ) -> str:
 
+    all_results = (
+        football_results + basketball_results
+    )
+
+    completed_mc = sum(
+        1 for item in all_results
+        if item.get("monte_carlo") is not None
+    )
+
+    completed_stress = sum(
+        1 for item in all_results
+        if item.get("stress_test") is not None
+    )
+
+    completed_bootstrap = sum(
+        1 for item in all_results
+        if item.get("bootstrap") is not None
+    )
+
+    blocked = sum(
+        1 for item in all_results
+        if item.get("decision") == "VERİ KALİTESİ YETERSİZ"
+    )
+
+    errors = sum(
+        1 for item in all_results
+        if item.get("decision") == "ANALİZ HATASI"
+    )
+
     lines = [
-        "# QUANTITATIVE RISK ENGINE V7.1",
+        f"# QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}",
         "",
         f"Rapor zamanı: {utc_iso()}",
         "",
@@ -1591,10 +2094,27 @@ def build_report(
         "- Bağımsız kaynak doğrulaması: Yapılmadı",
         "- Kullanıcı oranı: Sağlanmadı",
         "",
+        "## Gerçekleşen analiz kayıtları",
+        "",
+        f"- Toplam bulunan fikstür: {len(all_results)}",
+        f"- Monte Carlo tamamlanan: {completed_mc}",
+        f"- Stres testi tamamlanan: {completed_stress}",
+        f"- Bootstrap tamamlanan: {completed_bootstrap}",
+        f"- Veri kalitesi nedeniyle engellenen: {blocked}",
+        f"- Analiz hatası: {errors}",
+        "",
+        (
+            "Not: Tekrar sayıları analiz fonksiyonlarında "
+            "oluşturulan gerçek NumPy dizilerinin boyutlarıdır. "
+            "Hedef değerler tek başına çalıştırma kanıtı değildir."
+        ),
+        "",
         "## Fikstür keşfi",
         "",
-        "Tarih bazlı fixtures endpoint'i kullanılmıştır. "
-        "API'nin kapsamı tüm ligleri kapsamayabilir.",
+        (
+            "Tarih bazlı fixtures endpoint'i kullanılmıştır. "
+            "API'nin kapsamı tüm ligleri kapsamayabilir."
+        ),
         "",
     ]
 
@@ -1608,31 +2128,55 @@ def build_report(
             "",
         ])
 
-    lines.extend(["## Futbol analizleri", ""])
+    lines.extend([
+        "## Futbol analizleri",
+        "",
+    ])
 
     if football_results:
-        lines.extend(format_match(x) for x in football_results)
-    else:
-        lines.extend(["Analiz edilebilir maç bulunamadı.", ""])
+        lines.extend(
+            format_match(item)
+            for item in football_results
+        )
 
-    lines.extend(["## Basketbol analizleri", ""])
+    else:
+        lines.extend([
+            "Analiz edilebilir maç bulunamadı.",
+            "",
+        ])
+
+    lines.extend([
+        "## Basketbol analizleri",
+        "",
+    ])
 
     if basketball_results:
-        lines.extend(format_match(x) for x in basketball_results)
+        lines.extend(
+            format_match(item)
+            for item in basketball_results
+        )
+
     else:
-        lines.extend(["Analiz edilebilir maç bulunamadı.", ""])
+        lines.extend([
+            "Analiz edilebilir maç bulunamadı.",
+            "",
+        ])
 
     lines.extend([
         "## Genel sistem uyarıları",
         "",
         "- Veri kalitesi 80 altındaki maçta simülasyon yapılmaz.",
+        "- Gerçek maç kimliği olmayan maçta tahmin kapısı kapalıdır.",
         "- Tek sağlayıcı bağımsız doğrulama değildir.",
         "- Monte Carlo model doğruluğu garantilemez.",
         "- Bootstrap bütün model belirsizliklerini kapsamaz.",
         "- Kullanıcı oranı olmadan EV hesaplanmaz.",
         "- AI yorumları Python hesaplamalarının yerine geçmez.",
         "- Tahmin olasılıkları kesin sonuç değildir.",
-        "- xG, PPDA, kadro ve sakatlık verileri bu sürümde kullanılmıyor.",
+        (
+            "- xG, PPDA, kadro ve sakatlık verileri "
+            "bu sürümde kullanılmıyor."
+        ),
         "",
         "Veri kaynağı: https://sportscore.com/",
         "",
@@ -1652,17 +2196,26 @@ def load_existing_prediction_ids() -> set[str]:
         return existing
 
     try:
-        with PREDICTIONS_FILE.open("r", encoding="utf-8") as file:
+        with PREDICTIONS_FILE.open(
+            "r",
+            encoding="utf-8",
+        ) as file:
+
             for line in file:
                 try:
                     item = json.loads(line)
                     key = item.get("fixture_id")
+
                     if key:
                         existing.add(str(key))
+
                 except json.JSONDecodeError:
                     continue
+
     except OSError as exc:
-        log(f"Tahmin geçmişi okunamadı: {type(exc).__name__}")
+        log(
+            f"Tahmin geçmişi okunamadı: {type(exc).__name__}"
+        )
 
     return existing
 
@@ -1670,6 +2223,7 @@ def load_existing_prediction_ids() -> set[str]:
 def save_predictions(results: list[dict]) -> int:
     saved = 0
     now = utc_now()
+
     existing = load_existing_prediction_ids()
 
     for result in results:
@@ -1681,10 +2235,18 @@ def save_predictions(results: list[dict]) -> int:
         if result.get("monte_carlo") is None:
             continue
 
+        if result.get("stress_test") is None:
+            continue
+
+        if result.get("bootstrap") is None:
+            continue
+
         if not fixture.get("real_id"):
             continue
 
-        kickoff = parse_datetime(fixture.get("kickoff"))
+        kickoff = parse_datetime(
+            fixture.get("kickoff")
+        )
 
         if kickoff is None or kickoff <= now:
             continue
@@ -1715,7 +2277,11 @@ def save_predictions(results: list[dict]) -> int:
             "result_status": "PENDING",
         }
 
-        append_jsonl(PREDICTIONS_FILE, prediction)
+        append_jsonl(
+            PREDICTIONS_FILE,
+            prediction,
+        )
+
         existing.add(key)
         saved += 1
 
@@ -1741,7 +2307,10 @@ def update_memory(
         "last_run": None,
     }
 
-    memory = safe_json_load(MEMORY_FILE, default)
+    memory = safe_json_load(
+        MEMORY_FILE,
+        default,
+    )
 
     if not isinstance(memory, dict):
         memory = default.copy()
@@ -1749,53 +2318,124 @@ def update_memory(
     def nonnegative_int(value: Any) -> int:
         try:
             return max(0, int(value))
-        except (ValueError, TypeError, OverflowError):
+
+        except (
+            ValueError,
+            TypeError,
+            OverflowError,
+        ):
             return 0
 
     memory["engine_version"] = ENGINE_VERSION
-    memory["runs"] = nonnegative_int(memory.get("runs")) + 1
+
+    memory["runs"] = (
+        nonnegative_int(memory.get("runs")) + 1
+    )
 
     memory["football_matches_seen"] = (
-        nonnegative_int(memory.get("football_matches_seen"))
+        nonnegative_int(
+            memory.get("football_matches_seen")
+        )
         + football_count
     )
 
     memory["basketball_matches_seen"] = (
-        nonnegative_int(memory.get("basketball_matches_seen"))
+        nonnegative_int(
+            memory.get("basketball_matches_seen")
+        )
         + basketball_count
     )
 
     memory["predictions_saved"] = (
-        nonnegative_int(memory.get("predictions_saved"))
+        nonnegative_int(
+            memory.get("predictions_saved")
+        )
         + prediction_count
     )
 
     memory["last_run"] = utc_iso()
-    atomic_json_save(MEMORY_FILE, memory)
+
+    atomic_json_save(
+        MEMORY_FILE,
+        memory,
+    )
 
 
 # ============================================================
 # TELEGRAM
 # ============================================================
 
-def split_telegram_message(message: str) -> list[str]:
+def split_telegram_message(
+    message: str,
+) -> list[str]:
+
     chunks = []
 
     while len(message) > MAX_TELEGRAM_LENGTH:
         split_at = message.rfind(
-            "\n", 0, MAX_TELEGRAM_LENGTH
+            "\n",
+            0,
+            MAX_TELEGRAM_LENGTH,
         )
 
         if split_at <= 0:
             split_at = MAX_TELEGRAM_LENGTH
 
-        chunks.append(message[:split_at])
+        chunks.append(
+            message[:split_at]
+        )
+
         message = message[split_at:].lstrip()
 
     if message:
         chunks.append(message)
 
     return chunks
+
+
+def build_telegram_summary(
+    football_results: list[dict],
+    basketball_results: list[dict],
+    saved_predictions: int,
+) -> str:
+
+    all_results = (
+        football_results + basketball_results
+    )
+
+    ready = sum(
+        1 for item in all_results
+        if item.get("monte_carlo") is not None
+    )
+
+    blocked = sum(
+        1 for item in all_results
+        if item.get("decision") == "VERİ KALİTESİ YETERSİZ"
+    )
+
+    errors = sum(
+        1 for item in all_results
+        if item.get("decision") == "ANALİZ HATASI"
+    )
+
+    return "\n".join([
+        f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}",
+        "",
+        f"Futbol fikstürü: {len(football_results)}",
+        f"Basketbol fikstürü: {len(basketball_results)}",
+        f"Simülasyonu tamamlanan: {ready}",
+        f"Veri nedeniyle engellenen: {blocked}",
+        f"Analiz hatası: {errors}",
+        f"Kaydedilen tahmin: {saved_predictions}",
+        "",
+        "Misli oranı olmadığı için EV hesaplanmadı.",
+        "",
+        "Tam rapor:",
+        (
+            "https://github.com/yusuftaskin0/"
+            "Para-Kazanma/blob/main/reports/latest.md"
+        ),
+    ])
 
 
 def send_telegram(message: str) -> bool:
@@ -1808,9 +2448,15 @@ def send_telegram(message: str) -> bool:
         f"bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     )
 
+    chunks = split_telegram_message(message)
+
+    log(
+        f"Telegram gönderim parçası: {len(chunks)}"
+    )
+
     success = True
 
-    for chunk in split_telegram_message(message):
+    for index, chunk in enumerate(chunks, start=1):
         try:
             response = HTTP.post(
                 url,
@@ -1823,19 +2469,62 @@ def send_telegram(message: str) -> bool:
             )
 
             response.raise_for_status()
+
             data = response.json()
 
             if not data.get("ok", False):
                 success = False
-                log("Telegram mesajı kabul etmedi.")
+
+                log(
+                    f"Telegram {index}. mesaj kabul edilmedi."
+                )
+
+                break
+
+        except requests.HTTPError as exc:
+            success = False
+
+            response = exc.response
+
+            status = (
+                response.status_code
+                if response is not None else "?"
+            )
+
+            detail = (
+                response.text[:400]
+                if response is not None else ""
+            )
+
+            log(
+                f"Telegram HTTP hatası: {status} | {detail}"
+            )
+
+            if (
+                isinstance(status, int)
+                and 400 <= status < 500
+                and status != 429
+            ):
+                break
 
         except requests.RequestException as exc:
             success = False
-            log(f"Telegram bağlantı hatası: {type(exc).__name__}")
+
+            log(
+                f"Telegram bağlantı hatası: "
+                f"{type(exc).__name__}"
+            )
+
+            break
 
         except (ValueError, TypeError):
             success = False
-            log("Telegram yanıtı çözümlenemedi.")
+
+            log(
+                "Telegram yanıtı çözümlenemedi."
+            )
+
+            break
 
         time.sleep(0.3)
 
@@ -1863,7 +2552,9 @@ def run_sport(
     try:
         fixtures, api_count, team_count = (
             discover_upcoming_fixtures(
-                client, sport, cache
+                client,
+                sport,
+                cache,
             )
         )
 
@@ -1875,12 +2566,20 @@ def run_sport(
         info["error"] = (
             f"{type(exc).__name__}: {str(exc)[:300]}"
         )
-        log(f"{sport.upper()} fikstür keşfi başarısız.")
+
+        log(
+            f"{sport.upper()} fikstür keşfi başarısız: "
+            f"{type(exc).__name__}"
+        )
+
         return [], info
 
     results = []
 
-    for index, item in enumerate(fixtures, start=1):
+    for index, item in enumerate(
+        fixtures,
+        start=1,
+    ):
         try:
             result = analyze_match(
                 client,
@@ -1906,7 +2605,7 @@ def run_sport(
                 f"Maç analiz hatası: "
                 f"{fixture['home_name']} - "
                 f"{fixture['away_name']} | "
-                f"{type(exc).__name__}"
+                f"{type(exc).__name__}: {str(exc)[:200]}"
             )
 
             results.append({
@@ -1923,7 +2622,10 @@ def run_sport(
                 "bootstrap": None,
                 "decision": "ANALİZ HATASI",
                 "limitations": [
-                    f"{type(exc).__name__}: {str(exc)[:300]}"
+                    (
+                        f"{type(exc).__name__}: "
+                        f"{str(exc)[:300]}"
+                    )
                 ],
             })
 
@@ -1940,7 +2642,9 @@ def main() -> int:
         exist_ok=True,
     )
 
-    log(f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION} başladı.")
+    log(
+        f"QUANTITATIVE RISK ENGINE V{ENGINE_VERSION} başladı."
+    )
 
     log(
         f"Monte Carlo={MONTE_CARLO_RUNS:,} | "
@@ -1954,17 +2658,21 @@ def main() -> int:
 
     with SportScoreClient() as client:
         football_results, football_info = run_sport(
-            client, "football"
+            client,
+            "football",
         )
 
         basketball_results, basketball_info = run_sport(
-            client, "basketball"
+            client,
+            "basketball",
         )
 
     discovery["football"] = football_info
     discovery["basketball"] = basketball_info
 
-    all_results = football_results + basketball_results
+    all_results = (
+        football_results + basketball_results
+    )
 
     statistical_report = build_report(
         football_results,
@@ -1972,12 +2680,20 @@ def main() -> int:
         discovery,
     )
 
+    # AI'ya tüm binlerce satırlık raporu göndermek yerine
+    # sınırlı ve özetlenmiş bir değerlendirme girdisi gönderilir.
+    ai_brief = build_ai_brief(
+        football_results,
+        basketball_results,
+    )
+
     gemini_report = call_gemini(
-        statistical_report, prompt
+        ai_brief,
+        prompt,
     )
 
     openrouter_report = call_openrouter(
-        statistical_report,
+        ai_brief,
         gemini_report,
         prompt,
     )
@@ -1991,13 +2707,21 @@ def main() -> int:
         "",
         "## OPENROUTER İKİNCİL ELEŞTİRİ",
         "",
-        openrouter_report or "OpenRouter yanıtı alınamadı.",
+        (
+            openrouter_report
+            or "OpenRouter yanıtı alınamadı."
+        ),
         "",
     ])
 
-    timestamp = utc_now().strftime("%Y-%m-%d_%H-%M-%S")
+    timestamp = utc_now().strftime(
+        "%Y-%m-%d_%H-%M-%S"
+    )
 
-    report_path = REPORTS_DIR / f"analysis_{timestamp}.md"
+    report_path = (
+        REPORTS_DIR / f"analysis_{timestamp}.md"
+    )
+
     latest_path = REPORTS_DIR / "latest.md"
 
     report_path.write_text(
@@ -2010,7 +2734,9 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    saved_predictions = save_predictions(all_results)
+    saved_predictions = save_predictions(
+        all_results
+    )
 
     update_memory(
         football_count=len(football_results),
@@ -2018,12 +2744,39 @@ def main() -> int:
         prediction_count=saved_predictions,
     )
 
-    telegram_sent = send_telegram(final_report)
+    telegram_message = build_telegram_summary(
+        football_results,
+        basketball_results,
+        saved_predictions,
+    )
 
-    log(f"Rapor kaydedildi: {report_path.name}")
-    log(f"Toplam maç: {len(all_results)}")
-    log(f"Yeni tahmin kaydı: {saved_predictions}")
-    log(f"Telegram gönderildi: {telegram_sent}")
+    telegram_sent = send_telegram(
+        telegram_message
+    )
+
+    log(
+        f"Rapor kaydedildi: {report_path.name}"
+    )
+
+    log(
+        f"Toplam maç: {len(all_results)}"
+    )
+
+    log(
+        f"Yeni tahmin kaydı: {saved_predictions}"
+    )
+
+    log(
+        f"Gemini yanıtı: {gemini_report is not None}"
+    )
+
+    log(
+        f"OpenRouter yanıtı: {openrouter_report is not None}"
+    )
+
+    log(
+        f"Telegram gönderildi: {telegram_sent}"
+    )
 
     both_sources_failed = (
         bool(football_info["error"])
@@ -2031,10 +2784,28 @@ def main() -> int:
     )
 
     if both_sources_failed:
-        log("İki spor dalında da veri kaynağı başarısız.")
+        log(
+            "İki spor dalında da veri kaynağı başarısız."
+        )
+
         return 1
 
-    log("Analiz süreci tamamlandı.")
+    successful_analyses = sum(
+        1 for item in all_results
+        if item.get("monte_carlo") is not None
+    )
+
+    if successful_analyses == 0:
+        log(
+            "Hiçbir maçta istatistiksel analiz tamamlanamadı."
+        )
+
+        return 1
+
+    log(
+        "İstatistiksel analiz süreci tamamlandı."
+    )
+
     return 0
 
 
@@ -2043,7 +2814,10 @@ if __name__ == "__main__":
         raise SystemExit(main())
 
     except KeyboardInterrupt:
-        log("Program kullanıcı tarafından durduruldu.")
+        log(
+            "Program kullanıcı tarafından durduruldu."
+        )
+
         raise SystemExit(130)
 
     except Exception as exc:
@@ -2051,4 +2825,5 @@ if __name__ == "__main__":
             f"Kritik sistem hatası: "
             f"{type(exc).__name__}: {str(exc)[:500]}"
         )
+
         raise SystemExit(1)
