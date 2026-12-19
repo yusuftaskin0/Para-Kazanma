@@ -11,7 +11,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                        settlement_count: int = 0,
                        performance: dict[str, Any] | None = None,
                        ai_reviews: dict[str, Any] | None = None,
-                       data_source_errors: list[str] | None = None) -> str:
+                       data_source_errors: list[str] | None = None,
+                       settlement_diagnostics: dict[str, Any] | None = None) -> str:
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{engine_version}",
         "",
@@ -36,8 +37,25 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         lines.append("- Veri kaynağı uyarısı yok.")
     lines.extend([
         "",
-        "## Performans değerlendirmesi",
+        "## Sonuçlandırma kapsamı",
     ])
+    if settlement_diagnostics:
+        lines.extend([
+            f"- Sonuç penceresi: {settlement_diagnostics.get('window_start')} → {settlement_diagnostics.get('window_end')}",
+            f"- Başlama zamanı geçmiş bekleyen tahmin: {settlement_diagnostics.get('pending_past_kickoff_predictions')}",
+            f"- Sağlayıcıdan alınan ham kayıt: {settlement_diagnostics.get('provider_raw_records')}",
+            f"- Tamamlanmış sonuç olarak kabul edilen: {settlement_diagnostics.get('accepted_finished_results')}",
+            f"- Tahminle eşleşen maç: {settlement_diagnostics.get('matched_prediction_fixtures')}",
+            f"- Eşleşmeyen tamamlanmış sonuç: {settlement_diagnostics.get('unmatched_finished_results')}",
+            f"- Sonuç akışında bulunmayan geçmiş tahmin: {settlement_diagnostics.get('past_predictions_without_result')}",
+        ])
+        for sport, stats in settlement_diagnostics.get("by_sport", {}).items():
+            lines.append(f"- {sport}: {stats}")
+    else:
+        lines.append("- Sonuçlandırma teşhis verisi mevcut değil.")
+    lines.extend([
+        "",
+        "## Performans değerlendirmesi",    ])
     if performance:
         overall = performance.get("overall", {})
         lines.extend([
