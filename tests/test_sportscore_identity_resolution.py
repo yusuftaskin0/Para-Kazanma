@@ -1,0 +1,121 @@
+"""Offline tests for resolving SportScore summary URLs to real match IDs."""
+import unittest
+
+from scripts.sportscore_client import SportScoreClient, SportScoreError
+
+
+class FixtureIdentityResolutionTests(unittest.TestCase):
+    def setUp(self):
+        self.client = SportScoreClient(max_retries=0)
+        self.calls = []
+
+    def tearDown(self):
+        self.client.close()
+
+    def fake_details(self, sport, match_id=None, slug=None):
+        self.calls.append((sport, match_id, slug))
+        candidate = match_id or slug
+        if sport == "football":
+            detail_id = candidate
+        else:
+            detail_id = "provider-basketball-id-991"
+        return {
+            "sport": sport,
+            "match": {
+                "id": detail_id,
+                "home": "Alpha Club",
+                "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-01T17:00:00Z",
+                "status": "notstarted",
+                "url": "https://sportscore.com/match/provider-detail",
+            },
+        }
+
+    def test_football_uses_url_tail_as_exact_provider_id(self):
+        self.client.get_match_details = self.fake_details
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T20:00:00+03:00",
+            "url": "https://sportscore.com/football/match/football-provider-id-123",
+        }
+        resolved = self.client.resolve_fixture_identities("football", [row])
+        self.assertEqual(resolved[0]["id"], "football-provider-id-123")
+        self.assertEqual(self.calls, [("football", "football-provider-id-123", None)])
+
+    def test_basketball_uses_url_tail_as_slug_and_reads_provider_id(self):
+        self.client.get_match_details = self.fake_details
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00+00:00",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        resolved = self.client.resolve_fixture_identities("basketball", [row])
+        self.assertEqual(resolved[0]["id"], "provider-basketball-id-991")
+        self.assertEqual(self.calls, [("basketball", None, "alpha-vs-beta-2027")])
+
+    def test_rejects_slug_result_for_a_different_kickoff(self):
+        self.client.get_match_details = self.fake_details
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-02T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        with self.assertRaises(SportScoreError):
+            self.client.resolve_fixture_identities("basketball", [row])
+
+    def test_rejects_detail_without_provider_identity(self):
+        def no_identity(sport, match_id=None, slug=None):
+            return {
+                "match": {
+                    "home": "Alpha Club",
+                    "away": "Beta Club",
+                    "competition": "Premier Competition",
+                    "time": "2027-01-01T17:00:00Z",
+                }
+            }
+
+        self.client.get_match_details = no_identity
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        with self.assertRaises(SportScoreError):
+            self.client.resolve_fixture_identities("basketball", [row])
+
+    def test_rejects_non_sportscore_urls(self):
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+            "url": "https://not-sportscore.example/basketball/game/alpha-vs-beta-2027",
+        }
+        with self.assertRaises(SportScoreError):
+            self.client.resolve_fixture_identities("basketball", [row])
+
+    def test_preserves_existing_provider_id_without_network_lookup(self):
+        row = {
+            "id": "already-issued-1",
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+        }
+        resolved = self.client.resolve_fixture_identities("football", [row, row])
+        self.assertEqual(len(resolved), 1)
+        self.assertEqual(resolved[0]["id"], "already-issued-1")
+        self.assertEqual(self.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
