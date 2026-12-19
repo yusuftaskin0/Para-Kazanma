@@ -1401,10 +1401,12 @@ def basketball_stress_test(
 
 
 
+
 def basketball_bootstrap(
     home: dict,
     away: dict,
 ) -> dict:
+    """Basketbol bootstrap simülasyonunu çalıştırır."""
 
     arrays = (
         home["scored"],
@@ -1469,7 +1471,18 @@ def basketball_bootstrap(
     simulated_home = home_points + home_noise
     simulated_away = away_points + away_noise
 
+    if len(simulated_home) != len(simulated_away):
+        raise ValueError(
+            "Basketbol bootstrap örnek sayıları eşleşmiyor."
+        )
+
+    if len(simulated_home) == 0:
+        raise ValueError(
+            "Basketbol bootstrap boş sonuç üretti."
+        )
+
     return {
+        "runs": int(len(simulated_home)),
         "home_win": float(
             np.mean(simulated_home > simulated_away)
         ),
@@ -1477,6 +1490,7 @@ def basketball_bootstrap(
             np.mean(simulated_away > simulated_home)
         ),
     }
+
 
 
 # ============================================================
