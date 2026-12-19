@@ -152,11 +152,11 @@ class V8DailyRunner:
         self.predictions = prediction_store or PredictionStore(PREDICTIONS_FILE)
         self.pipeline = integration_pipeline
 
-    def _analyze_sport(self, sport: str, client: Any, now: datetime) -> tuple[list[dict[str, Any]], int, int, int]:
+    def _analyze_sport(self, sport: str, client: Any, now: datetime) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = service.upcoming(now.date(), (now + timedelta(days=7)).date())
         results: list[dict[str, Any]] = []
-        blocked = errors = saved = 0
+        blocked = errors = saved = already_recorded = 0
         model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
@@ -213,6 +213,7 @@ class V8DailyRunner:
                     decision = "TAHMİN KAYDEDİLDİ"
                 except PersistenceError as exc:
                     if "zaten kayıtlı" in str(exc):
+                        already_recorded += 1
                         decision = "TAHMİN ZATEN KAYITLI"
                     else:
                         raise
@@ -229,7 +230,7 @@ class V8DailyRunner:
                 errors += 1
                 results.append({"fixture": fixture, "decision": "ANALİZ HATASI",
                                 "reason": f"{type(exc).__name__}: {str(exc)[:240]}"})
-        return results, len(fixtures), blocked, saved
+        return results, len(fixtures), blocked, saved, already_recorded
 
     @staticmethod
     def _statistical_report(football: list[dict[str, Any]], basketball: list[dict[str, Any]],
@@ -270,15 +271,16 @@ class V8DailyRunner:
         football: list[dict[str, Any]] = []
         basketball: list[dict[str, Any]] = []
         fixture_counts = {"football": 0, "basketball": 0}
-        blocked = errors = saved = 0
+        blocked = errors = saved = already_recorded = 0
         source_errors: list[str] = []
         try:
             for sport in ("football", "basketball"):
                 try:
-                    items, count, blocked_count, saved_count = self._analyze_sport(sport, client, now)
+                    items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(sport, client, now)
                     fixture_counts[sport] = count
                     blocked += blocked_count
                     saved += saved_count
+                    already_recorded += duplicate_count
                     errors += sum(1 for item in items if item.get("decision") == "ANALİZ HATASI")
                     (football if sport == "football" else basketball).extend(items)
                 except Exception as exc:
@@ -303,11 +305,21 @@ class V8DailyRunner:
                 basketball_fixtures=fixture_counts["basketball"],
                 eligible=sum(1 for item in football + basketball if item.get("probabilities")),
                 blocked_quality=blocked, analysis_errors=errors,
-                saved_predictions=saved, source_errors=source_errors,
+                saved_predictions=saved, already_recorded_predictions=already_recorded,
+                simulation_runs={
+                    "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
+                    "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
+                    "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
+                }, source_errors=source_errors,
             )
             return {"status": "SUCCEEDED", "fixtures": fixture_counts,
                     "blocked_quality": blocked, "analysis_errors": errors,
-                    "saved_predictions": saved, "source_errors": source_errors,
+                    "saved_predictions": saved, "already_recorded_predictions": already_recorded,
+                    "simulation_runs": {
+                        "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
+                        "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
+                        "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
+                    }, "source_errors": source_errors,
                     "integration": integration}
         finally:
             if own_client:
