@@ -41,6 +41,13 @@ until its replacement modules and integration tests are complete.
   basketball results through SportScore, matches them to pre-match predictions,
   records market outcomes and Brier-score observations, supports explicit VOID
   records, and keeps append-only settlement history.
+- `learning/metrics.py`: Brier score, log loss, threshold accuracy, calibration
+  bins, and breakdowns by sport, league, and market.
+- `learning/engine.py`: joins immutable predictions to settlements, writes
+  evaluation history, and gates bounded parameter candidates on a separate
+  holdout set. It supports versioned deployment and rollback; it never edits
+  Python source. Ten settled predictions are an early-warning window, not
+  sufficient evidence for automatic promotion.
 
 ## Local test command
 
