@@ -56,6 +56,7 @@ class DailyIntegrationPipeline:
             sportscore_client, start_date, end_date
         )
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
+        settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
         all_source_errors = [*(source_errors or []), *reconciliation_errors]
         performance = self.learning.append_evaluation()
         base_report = build_daily_report(
@@ -67,6 +68,7 @@ class DailyIntegrationPipeline:
             already_recorded_predictions=already_recorded_predictions,
             simulation_runs=simulation_runs, settlement_count=len(settled),
             performance=performance, data_source_errors=all_source_errors,
+            settlement_diagnostics=settlement_diagnostics,
         )
         reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
         final_report = build_daily_report(
@@ -79,6 +81,7 @@ class DailyIntegrationPipeline:
             simulation_runs=simulation_runs, settlement_count=len(settled),
             performance=performance, ai_reviews=reviews,
             data_source_errors=all_source_errors,
+            settlement_diagnostics=settlement_diagnostics,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         latest = self.reports_dir / "v8_latest.md"
@@ -88,6 +91,7 @@ class DailyIntegrationPipeline:
         telegram_result = self.telegram.send(final_report)
         return {
             "settled_count": len(settled),
+            "settlement_diagnostics": settlement_diagnostics,
             "source_errors": all_source_errors,
             "reconciliation_errors": reconciliation_errors,
             "performance": performance,
