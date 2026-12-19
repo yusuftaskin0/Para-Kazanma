@@ -1,0 +1,86 @@
+"""Coordinates settlement, learning, AI review, report persistence and Telegram delivery."""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from ..config import (
+    PREDICTIONS_FILE, SETTLEMENTS_FILE, PERFORMANCE_HISTORY_FILE,
+    MODEL_STATE_FILE, REPORTS_DIR,
+)
+from ..learning import LearningEngine
+from ..storage.settlements import SettlementStore
+from .ai import AIReviewService, GeminiClient, OpenRouterClient
+from .reporting import build_daily_report
+from .telegram import TelegramClient
+
+
+class DailyIntegrationPipeline:
+    """V8.0 post-analysis workflow; caller supplies the already-built Python report."""
+
+    def __init__(self, *, gemini_key: str | None, openrouter_key: str | None,
+                 telegram_token: str | None, telegram_chat_id: str | None,
+                 timeout: int = 20, gemini_model: str = "gemini-3.5-flash-lite",
+                 openrouter_model: str = "openrouter/free",
+                 predictions_path: str | Path = PREDICTIONS_FILE,
+                 settlements_path: str | Path = SETTLEMENTS_FILE,
+                 performance_path: str | Path = PERFORMANCE_HISTORY_FILE,
+                 state_path: str | Path = MODEL_STATE_FILE,
+                 reports_dir: str | Path = REPORTS_DIR,
+                 ai_service: AIReviewService | None = None,
+                 telegram: TelegramClient | None = None):
+        self.ai = ai_service or AIReviewService(
+            GeminiClient(gemini_key, model=gemini_model, timeout=timeout),
+            OpenRouterClient(openrouter_key, model=openrouter_model, timeout=timeout),
+        )
+        self.telegram = telegram or TelegramClient(
+            telegram_token, telegram_chat_id, timeout=timeout
+        )
+        self.settlements = SettlementStore(predictions_path, settlements_path)
+        self.learning = LearningEngine(
+            predictions_path, settlements_path, performance_path, state_path
+        )
+        self.reports_dir = Path(reports_dir)
+
+    def run(self, *, statistical_report: str, sportscore_client: Any,
+            start_date: date | str, end_date: date | str,
+            generated_at: str, football_fixtures: int, basketball_fixtures: int,
+            eligible: int, blocked_quality: int, analysis_errors: int,
+            saved_predictions: int, instruction: str = "") -> dict[str, Any]:
+        if not isinstance(statistical_report, str) or not statistical_report.strip():
+            raise ValueError("Python istatistik raporu boş olamaz.")
+        settled = self.settlements.reconcile_provider(
+            sportscore_client, start_date, end_date
+        )
+        performance = self.learning.append_evaluation()
+        base_report = build_daily_report(
+            engine_version="8.0.0", generated_at=generated_at,
+            football_fixtures=football_fixtures,
+            basketball_fixtures=basketball_fixtures, eligible=eligible,
+            blocked_quality=blocked_quality, analysis_errors=analysis_errors,
+            saved_predictions=saved_predictions, settlement_count=len(settled),
+            performance=performance,
+        )
+        reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
+        final_report = build_daily_report(
+            engine_version="8.0.0", generated_at=generated_at,
+            football_fixtures=football_fixtures,
+            basketball_fixtures=basketball_fixtures, eligible=eligible,
+            blocked_quality=blocked_quality, analysis_errors=analysis_errors,
+            saved_predictions=saved_predictions, settlement_count=len(settled),
+            performance=performance, ai_reviews=reviews,
+        )
+        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        latest = self.reports_dir / "v8_latest.md"
+        temporary = latest.with_suffix(".md.tmp")
+        temporary.write_text(final_report, encoding="utf-8")
+        temporary.replace(latest)
+        telegram_result = self.telegram.send(final_report)
+        return {
+            "settled_count": len(settled),
+            "performance": performance,
+            "ai_reviews": reviews,
+            "telegram": telegram_result,
+            "report_path": str(latest),
+        }
