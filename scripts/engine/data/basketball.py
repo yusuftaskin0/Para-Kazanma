@@ -179,7 +179,7 @@ class BasketballDataService:
         try:
             payload = self.client.get_team_matches("basketball", team_slug.strip(), limit)
         except Exception as exc:
-            raise DataSourceError(f"SportScore basketbol takım geçmişi isteği başarısız: {type(exc).__name__}") from exc
+            raise DataSourceError(f"SportScore basketbol takım geçmişi isteği başarısız: {type(exc).__name__}: {str(exc)[:220]}") from exc
         if isinstance(payload, list):
             rows = payload
         elif isinstance(payload, Mapping):
