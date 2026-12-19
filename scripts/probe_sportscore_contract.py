@@ -1,4 +1,4 @@
-"""Safely inspect SportScore match identity contract without logging payload values."""
+"""Safely verify SportScore list URL -> detail lookup identity for both sports."""
 from __future__ import annotations
 
 import json
@@ -16,7 +16,7 @@ IDENTITY_KEYS = ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
 
 def describe(value: Any, depth: int = 0) -> Any:
     if isinstance(value, dict):
-        result = {"type": "object", "keys": sorted(str(k) for k in value.keys())}
+        result = {"type": "object", "keys": sorted(str(k) for k in value)}
         if depth < 2:
             result["fields"] = {
                 str(k): describe(v, depth + 1)
@@ -37,138 +37,93 @@ def describe(value: Any, depth: int = 0) -> Any:
     return {"type": "string"}
 
 
-def find_match_objects(value: Any) -> list[dict[str, Any]]:
-    found: list[dict[str, Any]] = []
-    if isinstance(value, dict):
-        if any(k in value for k in ("home", "away", "home_team", "away_team")):
-            found.append(value)
-        for child in value.values():
-            found.extend(find_match_objects(child))
-    elif isinstance(value, list):
-        for child in value[:10]:
-            found.extend(find_match_objects(child))
-    return found
-
-
-def inspect_detail_by_url_candidate(
-    session: requests.Session, sport: str, raw_url: Any
-) -> None:
-    if not isinstance(raw_url, str) or not raw_url:
-        return
-    parsed = urlsplit(raw_url if "://" in raw_url else BASE + raw_url)
-    parts = [part for part in parsed.path.split("/") if part]
-    if not parsed.netloc.endswith("sportscore.com") or not parts:
-        return
-    candidate = parts[-1]
-    if not re.fullmatch(r"[A-Za-z0-9_-]{6,80}", candidate):
-        return
+def detail_lookup(session: requests.Session, sport: str, candidate: str, mode: str) -> dict[str, Any]:
     try:
         response = session.get(
             BASE + "/api/widget/match/",
-            params={"sport": sport, "id": candidate},
+            params={"sport": sport, mode: candidate},
             timeout=TIMEOUT,
         )
-        response.raise_for_status()
+        status = response.status_code
+        if status != 200:
+            return {"sport": sport, "lookup_mode": mode, "http_status": status}
         payload = response.json()
-        matches = find_match_objects(payload)
-        echo = any(
-            str(obj.get("id", "")) == candidate
-            or str(obj.get("match_id", "")) == candidate
-            or str(obj.get("matchId", "")) == candidate
-            for obj in matches
-        )
-        identity_shapes = []
-        for obj in matches[:3]:
-            identity_shapes.append({
-                key: type(obj.get(key)).__name__
-                for key in IDENTITY_KEYS
-                if key in obj
-            })
-        print("DETAIL_LOOKUP_BY_URL_LAST_SEGMENT " + json.dumps({
+        match = payload.get("match") if isinstance(payload, dict) else None
+        if not isinstance(match, dict):
+            return {
+                "sport": sport, "lookup_mode": mode, "http_status": status,
+                "detail_match_object": False, "response_keys": sorted(payload) if isinstance(payload, dict) else [],
+            }
+        provider_id = match.get("id")
+        provider_slug = match.get("slug")
+        returned_url = match.get("url")
+        url_parts = [p for p in urlsplit(returned_url if isinstance(returned_url, str) else "").path.split("/") if p]
+        return {
             "sport": sport,
-            "http_status": response.status_code,
-            "response_shape": describe(payload),
-            "match_objects_found": len(matches),
-            "identity_field_types": identity_shapes,
-            "returned_identity_echoes_requested_candidate": echo,
-        }, ensure_ascii=False))
+            "lookup_mode": mode,
+            "http_status": status,
+            "detail_match_object": True,
+            "identity_field_types": {
+                key: type(match[key]).__name__
+                for key in IDENTITY_KEYS if key in match
+            },
+            "provider_id_present": provider_id is not None and str(provider_id).strip() != "",
+            "provider_slug_present": provider_slug is not None and str(provider_slug).strip() != "",
+            "provider_id_matches_candidate": mode == "id" and str(provider_id) == candidate,
+            "detail_url_final_segment_present": bool(url_parts),
+            "match_key_count": len(match),
+        }
     except Exception as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
-        print("DETAIL_LOOKUP_BY_URL_LAST_SEGMENT " + json.dumps({
-            "sport": sport,
-            "http_status": status,
-            "error_type": type(exc).__name__,
-        }, ensure_ascii=False))
+        return {"sport": sport, "lookup_mode": mode, "http_status": status, "error_type": type(exc).__name__}
 
 
-def inspect_match_urls(session: requests.Session, sport: str, payload: Any) -> None:
-    """Print URL structure and test whether its final segment resolves as a provider ID."""
-    if not isinstance(payload, dict):
-        return
-    matches = payload.get("matches")
-    if not isinstance(matches, list) or not matches:
-        return
-    samples = []
-    for match in matches[:3]:
-        if not isinstance(match, dict):
-            continue
-        raw_url = match.get("url")
-        if not isinstance(raw_url, str) or not raw_url:
-            samples.append({"url_field_type": type(raw_url).__name__})
-            continue
-        parsed = urlsplit(raw_url if "://" in raw_url else BASE + raw_url)
-        segments = [part for part in parsed.path.split("/") if part]
-        samples.append({
-            "url_field_type": "string",
-            "host_is_sportscore": parsed.netloc.endswith("sportscore.com"),
-            "path_segment_count": len(segments),
-            "path_segment_lengths": [len(part) for part in segments],
-            "last_segment_length": len(segments[-1]) if segments else 0,
-            "last_segment_is_alphanumeric": bool(
-                segments and re.fullmatch(r"[A-Za-z0-9_-]+", segments[-1])
-            ),
-            "query_present": bool(parsed.query),
-        })
-        inspect_detail_by_url_candidate(session, sport, raw_url)
-    print("URL_STRUCTURE_ONLY " + json.dumps(samples, ensure_ascii=False))
-
-
-def inspect_openapi(text: str) -> None:
-    lines = text.splitlines()
-    print("OPENAPI_SCHEMA_CONTEXT")
-    for start, end in ((35, 132), (195, 235)):
-        print(f"--- lines {start}-{end} ---")
-        print("\n".join(
-            f"{i + 1}: {line[:220]}"
-            for i, line in enumerate(lines[start - 1:end], start - 1)
-        ))
-
-
-def probe(
-    session: requests.Session, label: str, path: str, params: dict[str, Any],
-    sport: str | None = None,
-) -> None:
-    print(f"\n## {label}")
+def inspect_list(session: requests.Session, sport: str, path: str, params: dict[str, Any]) -> None:
+    print(f"\n## {sport}: {path}")
     try:
         response = session.get(BASE + path, params=params, timeout=TIMEOUT)
-        print(json.dumps({
-            "url_path": path,
-            "http_status": response.status_code,
-            "content_type": response.headers.get("content-type"),
-        }, ensure_ascii=False))
+        print(json.dumps({"http_status": response.status_code, "content_type": response.headers.get("content-type")}))
         response.raise_for_status()
-        if path.endswith(".yaml") or "yaml" in response.headers.get("content-type", ""):
-            inspect_openapi(response.text)
-            return
         payload = response.json()
-        print(json.dumps(describe(payload), ensure_ascii=False, indent=2))
-        if sport:
-            inspect_match_urls(session, sport, payload)
-    except Exception as exc:
+        matches = payload.get("matches", []) if isinstance(payload, dict) else []
         print(json.dumps({
-            "error_type": type(exc).__name__,
-            "message": str(exc).split("?", 1)[0][:240],
-        }, ensure_ascii=False))
+            "envelope_keys": sorted(payload) if isinstance(payload, dict) else [],
+            "sample_count": min(len(matches), 3) if isinstance(matches, list) else 0,
+            "first_record_keys": sorted(matches[0]) if isinstance(matches, list) and matches and isinstance(matches[0], dict) else [],
+        }))
+        for raw in matches[:3] if isinstance(matches, list) else []:
+            url = raw.get("url") if isinstance(raw, dict) else None
+            if not isinstance(url, str):
+                print(json.dumps({"sport": sport, "url_present": False}))
+                continue
+            parsed = urlsplit(url if "://" in url else BASE + url)
+            segments = [p for p in parsed.path.split("/") if p]
+            candidate = segments[-1] if segments else ""
+            if not parsed.netloc.endswith("sportscore.com") or not re.fullmatch(r"[A-Za-z0-9_-]{6,100}", candidate):
+                print(json.dumps({"sport": sport, "url_host_valid": parsed.netloc.endswith("sportscore.com"), "candidate_shape_valid": False}))
+                continue
+            # Check both officially documented query forms. Values are never printed.
+            by_id = detail_lookup(session, sport, candidate, "id")
+            by_slug = detail_lookup(session, sport, candidate, "slug")
+            print("DETAIL_LOOKUP " + json.dumps({
+                "sport": sport,
+                "url_candidate_length": len(candidate),
+                "id_lookup": by_id,
+                "slug_lookup": by_slug,
+            }, ensure_ascii=False))
+    except Exception as exc:
+        print(json.dumps({"sport": sport, "error_type": type(exc).__name__, "message": str(exc).split("?", 1)[0][:180]}))
+
+
+def inspect_openapi(session: requests.Session) -> None:
+    print("\n## Official OpenAPI contract")
+    try:
+        response = session.get(BASE + "/developers/openapi.yaml", timeout=TIMEOUT)
+        response.raise_for_status()
+        lines = response.text.splitlines()
+        print("\n".join(f"{i + 1}: {line[:220]}" for i, line in enumerate(lines[60:128], 60)))
+    except Exception as exc:
+        print(json.dumps({"error_type": type(exc).__name__}))
 
 
 def main() -> int:
@@ -178,19 +133,16 @@ def main() -> int:
         "Accept": "application/json",
         "User-Agent": "QuantitativeRiskEngine/8.0-provider-contract-probe",
     })
-
     for sport in ("football", "basketball"):
-        probe(
-            session, f"{sport}: fixtures endpoint", "/api/v1/fixtures/",
+        inspect_list(
+            session, sport, "/api/v1/fixtures/",
             {"sport": sport, "date": today, "status": "upcoming", "limit": 5},
-            sport,
         )
-        probe(
-            session, f"{sport}: widget matches endpoint", "/api/widget/matches/",
-            {"sport": sport, "limit": 5}, sport,
+        inspect_list(
+            session, sport, "/api/widget/matches/",
+            {"sport": sport, "limit": 5},
         )
-
-    probe(session, "official OpenAPI contract", "/developers/openapi.yaml", {})
+    inspect_openapi(session)
     session.close()
     return 0
 
