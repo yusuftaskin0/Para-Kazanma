@@ -2605,172 +2605,59 @@ def format_match(result: dict) -> str:
 
 
 
-def build_report(
-    football_results: list[dict],
-    basketball_results: list[dict],
-    discovery: dict,
-) -> str:
-    """Futbol ve basketbol analizlerini birleştirerek genel rapor üretir."""
 
-    if not isinstance(football_results, list):
-        football_results = []
+def load_existing_prediction_ids() -> set[str]:
+    """Kayıtlı tahmin geçmişinden geçerli fixture ID değerlerini yükler."""
 
-    if not isinstance(basketball_results, list):
-        basketball_results = []
+    existing: set[str] = set()
 
-    if not isinstance(discovery, dict):
-        discovery = {}
+    if not PREDICTIONS_FILE.exists():
+        return existing
 
-    football_results = [
-        item for item in football_results
-        if isinstance(item, dict)
-    ]
+    try:
+        with PREDICTIONS_FILE.open(
+            "r",
+            encoding="utf-8",
+        ) as file:
 
-    basketball_results = [
-        item for item in basketball_results
-        if isinstance(item, dict)
-    ]
+            for line_number, line in enumerate(file, start=1):
+                if not line.strip():
+                    continue
 
-    all_results = football_results + basketball_results
+                try:
+                    item = json.loads(line)
 
-    # GERÇEKLEŞEN İŞLEMLERİ SAY
-    completed_mc = sum(
-        1 for item in all_results
-        if isinstance(item.get("monte_carlo"), dict)
-    )
+                except json.JSONDecodeError:
+                    log(
+                        f"Tahmin geçmişinde geçersiz JSON satırı atlandı: "
+                        f"{line_number}"
+                    )
+                    continue
 
-    completed_stress = sum(
-        1 for item in all_results
-        if isinstance(item.get("stress_test"), dict)
-    )
+                if not isinstance(item, dict):
+                    log(
+                        f"Tahmin geçmişinde geçersiz kayıt türü atlandı: "
+                        f"{line_number}"
+                    )
+                    continue
 
-    completed_bootstrap = sum(
-        1 for item in all_results
-        if isinstance(item.get("bootstrap"), dict)
-    )
+                key = item.get("fixture_id")
 
-    blocked = sum(
-        1 for item in all_results
-        if item.get("decision") == "VERİ KALİTESİ YETERSİZ"
-    )
+                if key is None:
+                    continue
 
-    errors = sum(
-        1 for item in all_results
-        if item.get("decision") == "ANALİZ HATASI"
-    )
+                normalized_key = str(key).strip()
 
-    # SİSTEM RAPORU
-    lines = [
-        f"# QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}",
-        "",
-        f"Rapor zamanı: {utc_iso()}",
-        "",
-        "## Sistem ayarları",
-        "",
-        f"- Monte Carlo hedefi: {MONTE_CARLO_RUNS:,}",
-        f"- Stres testi hedefi: {STRESS_RUNS:,}",
-        f"- Bootstrap hedefi: {BOOTSTRAP_RUNS:,}",
-        f"- Minimum veri kalitesi: {MIN_DATA_QUALITY}/100",
-        f"- Fikstür ileri tarama: {FIXTURE_LOOKAHEAD_DAYS} gün",
-        "- Veri kaynağı: SportScore",
-        "- Bağımsız kaynak doğrulaması: Yapılmadı",
-        "- Kullanıcı oranı: Sağlanmadı",
-        "",
-        "## Gerçekleşen analiz kayıtları",
-        "",
-        f"- Toplam bulunan fikstür: {len(all_results)}",
-        f"- Monte Carlo tamamlanan: {completed_mc}",
-        f"- Stres testi tamamlanan: {completed_stress}",
-        f"- Bootstrap tamamlanan: {completed_bootstrap}",
-        f"- Veri kalitesi nedeniyle engellenen: {blocked}",
-        f"- Analiz hatası: {errors}",
-        "",
-        (
-            "Not: Tamamlanan işlem sayıları sonuç kayıtlarının "
-            "mevcudiyetini gösterir. Hedef tekrar sayıları, "
-            "tek başına simülasyonun başarıyla tamamlandığını kanıtlamaz."
-        ),
-        "",
-        "## Fikstür keşfi",
-        "",
-        (
-            "Tarih bazlı fixtures endpoint'i kullanılmıştır. "
-            "API kapsamı tüm ligleri kapsamayabilir."
-        ),
-        "",
-    ]
+                if normalized_key:
+                    existing.add(normalized_key)
 
-    # FİKSTÜR KEŞİF DETAYLARI
-    for sport, info in discovery.items():
-        if not isinstance(info, dict):
-            info = {}
+    except (OSError, UnicodeError) as exc:
+        log(
+            f"Tahmin geçmişi okunamadı: {type(exc).__name__}"
+        )
 
-        lines.extend([
-            f"### {str(sport).upper()}",
-            f"- API kayıt sayısı: {info.get('seed_matches', 0)}",
-            f"- Takım sayısı: {info.get('teams_scanned', 0)}",
-            f"- Bulunan yaklaşan maç: {info.get('upcoming_found', 0)}",
-            f"- Hata: {info.get('error') or 'Yok'}",
-            "",
-        ])
+    return existing
 
-    # FUTBOL ANALİZLERİ
-    lines.extend([
-        "## Futbol analizleri",
-        "",
-    ])
-
-    if football_results:
-        for item in football_results:
-            lines.append(format_match(item))
-
-    else:
-        lines.extend([
-            "Analiz edilebilir futbol maçı bulunamadı.",
-            "",
-        ])
-
-    # BASKETBOL ANALİZLERİ
-    lines.extend([
-        "## Basketbol analizleri",
-        "",
-    ])
-
-    if basketball_results:
-        for item in basketball_results:
-            lines.append(format_match(item))
-
-    else:
-        lines.extend([
-            "Analiz edilebilir basketbol maçı bulunamadı.",
-            "",
-        ])
-
-    # GENEL SİSTEM UYARILARI
-    lines.extend([
-        "## Genel sistem uyarıları",
-        "",
-        (
-            f"- Veri kalitesi {MIN_DATA_QUALITY} altındaki "
-            "maçlarda simülasyon yapılmamalıdır."
-        ),
-        "- Gerçek maç kimliği olmayan maçta tahmin kapısı kapalıdır.",
-        "- Tek veri sağlayıcısı bağımsız doğrulama anlamına gelmez.",
-        "- Monte Carlo model doğruluğunu garanti etmez.",
-        "- Bootstrap bütün model belirsizliklerini kapsamaz.",
-        "- Kullanıcı oranı olmadan EV hesaplanmaz.",
-        "- AI yorumları Python hesaplamalarının yerine geçmez.",
-        "- Tahmin olasılıkları kesin sonuç değildir.",
-        (
-            "- xG, PPDA, kadro ve sakatlık verileri "
-            "bu sürümde kullanılmıyor."
-        ),
-        "",
-        "Veri kaynağı: https://sportscore.com/",
-        "",
-    ])
-
-    return "\n".join(lines)
 
 
 
