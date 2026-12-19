@@ -38,19 +38,19 @@ def describe(value: Any, depth: int = 0) -> Any:
 def inspect_openapi(text: str) -> None:
     lines = text.splitlines()
     patterns = (
-        re.compile(r"^\\s*/api/"),
-        re.compile(r"^\\s*(?:operationId|summary|properties|parameters|responses|schemas):"),
-        re.compile(r"^\\s*[\\w-]*(?:id|Id|ID)[\\w-]*:"),
+        re.compile(r"^\s*/api/"),
+        re.compile(r"^\s*(?:operationId|summary|properties|parameters|responses|schemas):"),
+        re.compile(r"^\s*[\w-]*(?:id|Id|ID)[\w-]*:"),
     )
     selected = []
     for index, line in enumerate(lines):
         if any(pattern.search(line) for pattern in patterns):
             selected.append(f"{index + 1}: {line[:180]}")
-    print("\\n".join(selected[:160]) if selected else "No endpoint/property declarations matched.")
+    print("\n".join(selected[:160]) if selected else "No endpoint/property declarations matched.")
 
 
 def probe(session: requests.Session, label: str, path: str, params: dict[str, Any]) -> None:
-    print(f"\\n## {label}")
+    print(f"\n## {label}")
     try:
         response = session.get(BASE + path, params=params, timeout=TIMEOUT)
         print(json.dumps({
