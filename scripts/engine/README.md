@@ -58,8 +58,16 @@ until its replacement modules and integration tests are complete.
 - `integrations/reporting.py`: deterministic daily reporting with AI commentary
   clearly separated from Python statistics.
 - `integrations/pipeline.py`: coordinates result reconciliation, learning
-  metrics, AI review, report persistence, and Telegram delivery. The V7.3
-  production runner is intentionally not switched over until Stage 12.
+  metrics, AI review, report persistence, and Telegram delivery.
+- `runner.py` and `scripts/run_v8.py`: V8 daily orchestration from SportScore
+  ingestion through quality gating, sport-specific models, simulations,
+  append-only prediction storage, settlement reconciliation, learning,
+  AI commentary, report writing, and Telegram notification.
+- `.github/workflows/v8-full-tests.yml`: compile and execute the complete
+  test suite on the V8 branch and PRs to main.
+- `.github/workflows/v8-manual-analysis.yml`: manual V8 end-to-end run. It is
+  deliberately separate from the scheduled V7.3 workflow until real provider
+  payload compatibility and the first manual report have been reviewed.
 
 ## Local test command
 
