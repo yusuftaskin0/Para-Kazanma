@@ -17,6 +17,15 @@ jobs:
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
+      - name: Restore V8 runtime state
+        run: |
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git fetch origin v8-runtime-state
+            git checkout FETCH_HEAD -- data reports 2>/dev/null || true
+            echo "Restored persisted V8 runtime data."
+          else
+            echo "No prior V8 runtime state exists yet."
+          fi
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
