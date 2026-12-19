@@ -47,7 +47,8 @@ class DailyIntegrationPipeline:
             start_date: date | str, end_date: date | str,
             generated_at: str, football_fixtures: int, basketball_fixtures: int,
             eligible: int, blocked_quality: int, analysis_errors: int,
-            saved_predictions: int, instruction: str = "",
+            saved_predictions: int, already_recorded_predictions: int = 0,
+            simulation_runs: dict[str, int] | None = None, instruction: str = "",
             source_errors: list[str] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
@@ -62,7 +63,9 @@ class DailyIntegrationPipeline:
             football_fixtures=football_fixtures,
             basketball_fixtures=basketball_fixtures, eligible=eligible,
             blocked_quality=blocked_quality, analysis_errors=analysis_errors,
-            saved_predictions=saved_predictions, settlement_count=len(settled),
+            saved_predictions=saved_predictions,
+            already_recorded_predictions=already_recorded_predictions,
+            simulation_runs=simulation_runs, settlement_count=len(settled),
             performance=performance, data_source_errors=all_source_errors,
         )
         reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
@@ -71,7 +74,9 @@ class DailyIntegrationPipeline:
             football_fixtures=football_fixtures,
             basketball_fixtures=basketball_fixtures, eligible=eligible,
             blocked_quality=blocked_quality, analysis_errors=analysis_errors,
-            saved_predictions=saved_predictions, settlement_count=len(settled),
+            saved_predictions=saved_predictions,
+            already_recorded_predictions=already_recorded_predictions,
+            simulation_runs=simulation_runs, settlement_count=len(settled),
             performance=performance, ai_reviews=reviews,
             data_source_errors=all_source_errors,
         )
