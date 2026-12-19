@@ -53,7 +53,7 @@ class EngineConfig:
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
-        quality = _positive_int("ENGINE_MIN_DATA_QUALITY", DEFAULT_MIN_DATA_QUALITY)
+        quality = _positive_int("ENGINE_MIN_DATA_QUALITY", DEFAULT_MIN_DATA_QUALITY, minimum=DEFAULT_MIN_DATA_QUALITY)
         if quality > 100:
             raise ConfigurationError("ENGINE_MIN_DATA_QUALITY 100 değerini aşamaz.")
 
