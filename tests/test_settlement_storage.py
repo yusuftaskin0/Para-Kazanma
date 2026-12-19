@@ -113,6 +113,11 @@ class SettlementStoreTests(unittest.TestCase):
         )
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["result_source"], "SportScore")
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["provider_raw_records"], 1)
+        self.assertEqual(stats["accepted_finished_results"], 1)
+        self.assertEqual(stats["matched_prediction_fixtures"], 1)
+        self.assertEqual(stats["settled_predictions"], 1)
 
     def test_provider_reconciliation_keeps_football_when_basketball_feed_fails(self):
         fixture, _ = self.add_prediction("football")
