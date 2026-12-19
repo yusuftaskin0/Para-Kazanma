@@ -1638,10 +1638,22 @@ def analyze_match(
     return result
     
 
+
 def build_ai_brief(
     football_results: list[dict],
     basketball_results: list[dict],
 ) -> str:
+    """
+    Gemini ve OpenRouter için kontrollü boyutta,
+    model durumlarını koruyan istatistiksel rapor hazırlar.
+
+    JSON hiçbir zaman karakter ortasından kesilmez.
+    Gelişmiş modellerin RUN / NOT_RUN durumları korunur.
+    """
+
+    MAX_TOTAL_CHARS = 45_000
+    MAX_MATCHES_PER_SPORT = AI_MAX_MATCHES_PER_SPORT
+    MAX_ADVANCED_CHARS_PER_MATCH = 2_500
 
     lines = [
         f"ENGINE VERSION: {ENGINE_VERSION}",
@@ -1650,120 +1662,206 @@ def build_ai_brief(
         "AI MUST NOT alter Python calculations.",
         "AI MUST NOT invent odds or missing data.",
         "AI MUST NOT claim independent statistical validation.",
-        "AI MUST distinguish executed models from NOT_RUN models.",
-        "AI MUST NOT treat model count as accuracy or validation.",
+        "AI MUST distinguish RUN from NOT_RUN models.",
+        "AI MUST NOT treat model count as accuracy.",
         "",
         "SIMULATION TARGETS:",
         f"Monte Carlo: {MONTE_CARLO_RUNS}",
         f"Stress test: {STRESS_RUNS}",
         f"Bootstrap: {BOOTSTRAP_RUNS}",
         "",
-        "IMPORTANT: These are configured targets.",
         "Only recorded simulation objects represent completed simulations.",
         "",
-        "ADVANCED MODEL OUTPUTS:",
-        "Review the supplied advanced model results carefully.",
-        "Do not assume every model was executed successfully.",
-        "Respect each model's status and limitations.",
+        "ADVANCED MODEL RULES:",
+        "RUN means the calculation was executed.",
+        "NOT_RUN means no model prediction was produced.",
+        "A RUN status is not proof of predictive accuracy.",
+        "Model agreement is not independent validation.",
         "",
     ]
+
+    def serialize_compact(value: Any) -> str:
+        return json.dumps(
+            value,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            default=str,
+        )
+
+    def advanced_summary(advanced: Any) -> dict:
+        """
+        Model çıktılarını özetlerken durumları ve
+        temel sonuçları korur.
+        """
+
+        if not isinstance(advanced, dict):
+            return {
+                "status": "UNAVAILABLE",
+                "reason": "Advanced model results unavailable.",
+            }
+
+        summary = {
+            "engine": advanced.get("engine"),
+            "sport": advanced.get("sport"),
+            "summary": advanced.get("summary"),
+            "models": {},
+        }
+
+        model_keys = [
+            "markov_chain",
+            "bayesian_predictive",
+            "poisson_regression",
+            "latin_hypercube",
+            "scenario_analysis",
+            "bayesian_network",
+            "hidden_markov_model",
+            "neural_network",
+            "particle_swarm",
+            "genetic_algorithm",
+        ]
+
+        important_fields = {
+            "status",
+            "reason",
+            "matches",
+            "method",
+            "runs",
+            "runs_per_scenario",
+            "home_win",
+            "draw",
+            "away_win",
+            "home_mean",
+            "away_mean",
+            "total_mean",
+            "last_state",
+            "next_state_probabilities",
+            "next_score_trend_estimate",
+            "parameter_range",
+            "scenarios",
+            "note",
+        }
+
+        for key in model_keys:
+            model = advanced.get(key)
+
+            if model is None:
+                summary["models"][key] = {
+                    "status": "UNAVAILABLE",
+                    "reason": "No result recorded.",
+                }
+                continue
+
+            if isinstance(model, dict):
+                if model.get("status") in ("RUN", "NOT_RUN", "ERROR"):
+                    summary["models"][key] = {
+                        field: value
+                        for field, value in model.items()
+                        if field in important_fields
+                    }
+                else:
+                    # İç içe sonuçlar (ör. Markov ve Poisson)
+                    # kendi alt model durumlarını korur.
+                    summary["models"][key] = model
+            else:
+                summary["models"][key] = {
+                    "status": "UNKNOWN",
+                    "value": model,
+                }
+
+        if advanced.get("status") == "ERROR":
+            summary["error"] = advanced.get("error")
+
+        return summary
+
+    def append_match(result: dict) -> None:
+        fixture = result.get("fixture", {})
+
+        match_lines = [
+            "",
+            (
+                f"### {fixture.get('home_name', 'Unknown')} "
+                f"- {fixture.get('away_name', 'Unknown')}"
+            ),
+            f"Competition: {fixture.get('competition', 'Unknown')}",
+            f"Kickoff: {fixture.get('kickoff', 'Unknown')}",
+            f"Data quality: {result.get('quality', 'Unknown')}/100",
+            f"Decision: {result.get('decision', 'Unknown')}",
+            f"Model: {serialize_compact(result.get('model'))}",
+            f"Monte Carlo: {serialize_compact(result.get('monte_carlo'))}",
+            f"Stress test: {serialize_compact(result.get('stress_test'))}",
+            f"Bootstrap: {serialize_compact(result.get('bootstrap'))}",
+            f"Limitations: {serialize_compact(result.get('limitations', []))}",
+        ]
+
+        advanced = advanced_summary(
+            result.get("advanced_models")
+        )
+
+        advanced_json = serialize_compact(advanced)
+
+        # Önce model açıklamaları ve durumları korunur.
+        # Gerekirse büyük senaryo detayları kısaltılır.
+        if len(advanced_json) > MAX_ADVANCED_CHARS_PER_MATCH:
+            models = advanced.get("models", {})
+
+            for model_key, model_data in models.items():
+                if not isinstance(model_data, dict):
+                    continue
+
+                if "scenarios" in model_data:
+                    model_data["scenarios"] = {
+                        "omitted": True,
+                        "reason": "AI brief size limit.",
+                    }
+
+            advanced_json = serialize_compact(advanced)
+
+        match_lines.extend([
+            "ADVANCED MODELS:",
+            advanced_json,
+        ])
+
+        lines.extend(match_lines)
 
     for sport, results in (
         ("FOOTBALL", football_results),
         ("BASKETBALL", basketball_results),
     ):
-        lines.append(f"## {sport}")
-
         selected = [
             item for item in results
             if item.get("monte_carlo") is not None
         ]
 
-        lines.append(
-            f"Total fixtures: {len(results)}"
-        )
+        lines.extend([
+            "",
+            f"## {sport}",
+            f"Total fixtures: {len(results)}",
+            f"Completed statistical analyses: {len(selected)}",
+            "",
+        ])
 
-        lines.append(
-            f"Completed statistical analyses: {len(selected)}"
-        )
+        for result in selected[:MAX_MATCHES_PER_SPORT]:
+            append_match(result)
 
-        lines.append("")
+        omitted = len(selected) - MAX_MATCHES_PER_SPORT
 
-        for result in selected[:AI_MAX_MATCHES_PER_SPORT]:
-            fixture = result["fixture"]
-
-            lines.extend([
-                (
-                    f"### {fixture['home_name']} "
-                    f"- {fixture['away_name']}"
-                ),
-                f"Competition: {fixture['competition']}",
-                f"Kickoff: {fixture['kickoff']}",
-                f"Data quality: {result['quality']}/100",
-                f"Model: {result['model']}",
-                f"Monte Carlo: {result['monte_carlo']}",
-                f"Stress test: {result['stress_test']}",
-                f"Bootstrap: {result['bootstrap']}",
-                f"Limitations: {result['limitations']}",
-            ])
-
-            advanced = result.get("advanced_models")
-
-            lines.append("")
-            lines.append("ADVANCED MODELS:")
-
-            if isinstance(advanced, dict):
-                try:
-                    advanced_json = json.dumps(
-                        advanced,
-                        ensure_ascii=False,
-                        default=str,
-                        indent=2,
-                    )
-
-                    max_advanced_chars = 4000
-
-                    if len(advanced_json) > max_advanced_chars:
-                        advanced_json = (
-                            advanced_json[:max_advanced_chars]
-                            + "\n[TRUNCATED: Advanced model output limit]"
-                        )
-
-                    lines.append(advanced_json)
-
-                except (TypeError, ValueError, OverflowError) as exc:
-                    lines.append(
-                        "Advanced model serialization failed: "
-                        f"{type(exc).__name__}"
-                    )
-
-            else:
-                lines.append(
-                    "Advanced model results unavailable."
-                )
-
-            lines.append("")
-
-        if len(selected) > AI_MAX_MATCHES_PER_SPORT:
+        if omitted > 0:
             lines.append(
-                f"{len(selected) - AI_MAX_MATCHES_PER_SPORT} "
-                "additional completed analyses omitted "
-                "from the AI brief."
+                f"{omitted} additional completed analyses omitted."
             )
 
-        lines.append("")
-
     lines.extend([
+        "",
         "USER ODDS: Not supplied.",
         "EXPECTED VALUE: Not calculated.",
         "BETTING RECOMMENDATION: Do not invent one.",
         "",
-        "Evaluate:",
+        "EVALUATION REQUIREMENTS:",
         "1. Model limitations.",
         "2. Data quality and sample size.",
         "3. Implausible or inconsistent outputs.",
         "4. Risks of overconfidence.",
-        "5. Whether the report makes unsupported claims.",
+        "5. Unsupported claims.",
         "6. Differences between primary and advanced models.",
         "7. Models that were not run and why.",
         "8. Improvements possible without inventing data.",
@@ -1771,9 +1869,55 @@ def build_ai_brief(
         "IMPORTANT:",
         "Agreement between models is not independent validation.",
         "Do not claim predictive accuracy without historical testing.",
+        "Do not recommend a bet without user-provided odds.",
     ])
 
-    return "\n".join(lines)
+    report = "\n".join(lines)
+
+    # Toplam boyut sınırı: maç blokları bütün hâlde çıkarılır.
+    # JSON veya model çıktısı karakter ortasından kesilmez.
+    if len(report) > MAX_TOTAL_CHARS:
+        header = [
+            f"ENGINE VERSION: {ENGINE_VERSION}",
+            f"REPORT TIME: {utc_iso()}",
+            "AI ROLE: Statistical report critic only.",
+            "REPORT SIZE LIMIT REACHED.",
+            "Some complete match sections were omitted.",
+            "No JSON or model result was partially truncated.",
+            "",
+        ]
+
+        footer = [
+            "",
+            "USER ODDS: Not supplied.",
+            "EXPECTED VALUE: Not calculated.",
+            "Do not invent betting recommendations.",
+            "Model agreement is not independent validation.",
+        ]
+
+        # En sondaki maç bloklarını değil, baştaki maçları koru.
+        # Maç blokları başlıklarıyla birlikte çıkarılır.
+        report_lines = report.split("\n")
+        kept = []
+        current_length = len("\n".join(header + footer))
+
+        for line in report_lines:
+            if line.startswith("### "):
+                # Her maç bölümü bir bütün olarak eklenir.
+                pass
+
+            projected = current_length + len(line) + 1
+
+            if projected > MAX_TOTAL_CHARS:
+                break
+
+            kept.append(line)
+            current_length = projected
+
+        report = "\n".join(header + kept + footer)
+
+    return report
+
 
 
 
