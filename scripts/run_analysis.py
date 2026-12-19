@@ -3177,10 +3177,12 @@ def send_telegram(message: str) -> bool:
 # SPORT EXECUTION
 # ============================================================
 
+
 def run_sport(
     client: SportScoreClient,
     sport: str,
 ) -> tuple[list[dict], dict]:
+    """Bir spor dalının fikstürlerini güvenli şekilde analiz eder."""
 
     cache = {}
 
@@ -3191,6 +3193,16 @@ def run_sport(
         "error": None,
     }
 
+    if sport not in ("football", "basketball"):
+        info["error"] = f"Desteklenmeyen spor: {sport}"
+
+        log(
+            f"Spor analizi başlatılamadı: "
+            f"desteklenmeyen spor ({sport})."
+        )
+
+        return [], info
+
     try:
         fixtures, api_count, team_count = (
             discover_upcoming_fixtures(
@@ -3199,6 +3211,11 @@ def run_sport(
                 cache,
             )
         )
+
+        if not isinstance(fixtures, list):
+            raise TypeError(
+                "Fikstür keşfi liste döndürmedi."
+            )
 
         info["seed_matches"] = api_count
         info["teams_scanned"] = team_count
@@ -3218,43 +3235,30 @@ def run_sport(
 
     results = []
 
-    for index, item in enumerate(
-        fixtures,
-        start=1,
-    ):
-        try:
-            result = analyze_match(
-                client,
-                item["raw"],
-                sport,
-                cache,
-            )
-
-            results.append(result)
-
+    for index, item in enumerate(fixtures, start=1):
+        if not isinstance(item, dict):
             log(
                 f"{sport.upper()} {index}/{len(fixtures)}: "
-                f"{result['fixture']['home_name']} - "
-                f"{result['fixture']['away_name']} | "
-                f"{result['decision']} | "
-                f"{result['quality']}/100"
+                "Geçersiz fikstür kaydı atlandı."
             )
+            continue
 
-        except Exception as exc:
-            fixture = item["fixture"]
+        fixture = item.get("fixture")
+        raw_match = item.get("raw")
 
+        if not isinstance(fixture, dict):
             log(
-                f"Maç analiz hatası: "
-                f"{fixture['home_name']} - "
-                f"{fixture['away_name']} | "
-                f"{type(exc).__name__}: {str(exc)[:200]}"
+                f"{sport.upper()} {index}/{len(fixtures)}: "
+                "Fikstür bilgisi geçersiz, kayıt atlandı."
             )
+            continue
 
-            results.append({
+        if not isinstance(raw_match, dict):
+            result = {
                 "fixture": fixture,
                 "quality": 0,
                 "quality_notes": [
-                    "Analiz sırasında hata oluştu."
+                    "Ham maç verisi geçersiz."
                 ],
                 "quality_breakdown": {},
                 "history": {},
@@ -3262,16 +3266,96 @@ def run_sport(
                 "monte_carlo": None,
                 "stress_test": None,
                 "bootstrap": None,
+                "advanced_models": None,
                 "decision": "ANALİZ HATASI",
                 "limitations": [
-                    (
-                        f"{type(exc).__name__}: "
-                        f"{str(exc)[:300]}"
-                    )
+                    "Ham maç verisi sözlük biçiminde değil."
                 ],
-            })
+            }
+
+        else:
+            try:
+                result = analyze_match(
+                    client,
+                    raw_match,
+                    sport,
+                    cache,
+                )
+
+                if not isinstance(result, dict):
+                    raise TypeError(
+                        "Maç analizi sözlük döndürmedi."
+                    )
+
+                if not isinstance(result.get("fixture"), dict):
+                    raise ValueError(
+                        "Analiz sonucunda fikstür bilgisi eksik."
+                    )
+
+                if not isinstance(result.get("decision"), str):
+                    raise ValueError(
+                        "Analiz karar bilgisi geçersiz."
+                    )
+
+            except Exception as exc:
+                result = {
+                    "fixture": fixture,
+                    "quality": 0,
+                    "quality_notes": [
+                        "Analiz sırasında hata oluştu."
+                    ],
+                    "quality_breakdown": {},
+                    "history": {},
+                    "model": None,
+                    "monte_carlo": None,
+                    "stress_test": None,
+                    "bootstrap": None,
+                    "advanced_models": None,
+                    "decision": "ANALİZ HATASI",
+                    "limitations": [
+                        (
+                            f"{type(exc).__name__}: "
+                            f"{str(exc)[:300]}"
+                        )
+                    ],
+                }
+
+        # Her fikstür sonucu yalnızca bir kez eklenir.
+        results.append(result)
+
+        # Loglama hatası analiz sonucunu değiştirmemelidir.
+        try:
+            result_fixture = result.get("fixture", {})
+
+            home_name = result_fixture.get(
+                "home_name",
+                fixture.get("home_name", "Bilinmiyor"),
+            )
+
+            away_name = result_fixture.get(
+                "away_name",
+                fixture.get("away_name", "Bilinmiyor"),
+            )
+
+            decision = result.get(
+                "decision",
+                "BİLİNMİYOR",
+            )
+
+            quality = result.get("quality", 0)
+
+            log(
+                f"{sport.upper()} {index}/{len(fixtures)}: "
+                f"{home_name} - {away_name} | "
+                f"{decision} | "
+                f"{quality}/100"
+            )
+
+        except Exception:
+            pass
 
     return results, info
+
 
 
 # ============================================================
