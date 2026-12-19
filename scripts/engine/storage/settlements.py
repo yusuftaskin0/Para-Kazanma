@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from ..errors import DataValidationError, PersistenceError
-from ..data.football import FootballResult
-from ..data.basketball import BasketballResult
+from ..data.football import FootballDataService, FootballResult
+from ..data.basketball import BasketballDataService, BasketballResult
 from .predictions import PredictionStore
 
 
@@ -211,3 +211,28 @@ class SettlementStore:
         for result in results:
             created.extend(self.settle(result, settled_at=settled_at))
         return created
+
+    def reconcile_provider(
+        self,
+        client: Any,
+        start_date: Any,
+        end_date: Any,
+        *,
+        limit_per_day: int = 100,
+        settled_at: datetime | None = None,
+    ) -> list[dict[str, Any]]:
+        """Fetch explicitly finished football and basketball results, then settle.
+
+        Provider/data-source errors propagate; an API failure is never
+        represented as a successful zero-result reconciliation.
+        """
+        football_results = FootballDataService(client).finished(
+            start_date, end_date, limit_per_day=limit_per_day
+        )
+        basketball_results = BasketballDataService(client).finished(
+            start_date, end_date, limit_per_day=limit_per_day
+        )
+        return self.reconcile(
+            [*football_results, *basketball_results],
+            settled_at=settled_at,
+        )
