@@ -37,7 +37,26 @@ def describe(value: Any, depth: int = 0) -> Any:
     return {"type": "string"}
 
 
-def detail_lookup(session: requests.Session, sport: str, candidate: str, mode: str) -> dict[str, Any]:
+def clean_text(value: Any) -> str | None:
+    return value.strip().casefold() if isinstance(value, str) and value.strip() else None
+
+
+def normalized_time(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(timezone.utc).isoformat()
+    except ValueError:
+        return None
+
+
+def detail_lookup(
+    session: requests.Session, sport: str, candidate: str, mode: str,
+    summary: dict[str, Any],
+) -> dict[str, Any]:
     try:
         response = session.get(
             BASE + "/api/widget/match/",
@@ -72,6 +91,20 @@ def detail_lookup(session: requests.Session, sport: str, candidate: str, mode: s
             "provider_id_matches_candidate": mode == "id" and str(provider_id) == candidate,
             "detail_url_final_segment_present": bool(url_parts),
             "match_key_count": len(match),
+            "same_home_team": clean_text(summary.get("home")) == clean_text(match.get("home")),
+            "same_away_team": clean_text(summary.get("away")) == clean_text(match.get("away")),
+            "same_competition": clean_text(summary.get("competition")) == clean_text(match.get("competition")),
+            "same_kickoff": normalized_time(summary.get("time")) == normalized_time(match.get("time")),
+            "all_event_fields_match": all((
+                clean_text(summary.get("home")) is not None,
+                clean_text(summary.get("home")) == clean_text(match.get("home")),
+                clean_text(summary.get("away")) is not None,
+                clean_text(summary.get("away")) == clean_text(match.get("away")),
+                clean_text(summary.get("competition")) is not None,
+                clean_text(summary.get("competition")) == clean_text(match.get("competition")),
+                normalized_time(summary.get("time")) is not None,
+                normalized_time(summary.get("time")) == normalized_time(match.get("time")),
+            )),
         }
     except Exception as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
