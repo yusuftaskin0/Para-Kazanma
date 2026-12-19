@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-import os
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -35,17 +35,33 @@ def describe(value: Any, depth: int = 0) -> Any:
     return {"type": "string"}
 
 
+def inspect_openapi(text: str) -> None:
+    lines = text.splitlines()
+    patterns = (
+        re.compile(r"^\\s*/api/"),
+        re.compile(r"^\\s*(?:operationId|summary|properties|parameters|responses|schemas):"),
+        re.compile(r"^\\s*[\\w-]*(?:id|Id|ID)[\\w-]*:"),
+    )
+    selected = []
+    for index, line in enumerate(lines):
+        if any(pattern.search(line) for pattern in patterns):
+            selected.append(f"{index + 1}: {line[:180]}")
+    print("\\n".join(selected[:160]) if selected else "No endpoint/property declarations matched.")
+
+
 def probe(session: requests.Session, label: str, path: str, params: dict[str, Any]) -> None:
-    url = BASE + path
     print(f"\\n## {label}")
     try:
-        response = session.get(url, params=params, timeout=TIMEOUT)
+        response = session.get(BASE + path, params=params, timeout=TIMEOUT)
         print(json.dumps({
             "url_path": path,
             "http_status": response.status_code,
             "content_type": response.headers.get("content-type"),
         }, ensure_ascii=False))
         response.raise_for_status()
+        if path.endswith(".yaml") or "yaml" in response.headers.get("content-type", ""):
+            inspect_openapi(response.text)
+            return
         payload = response.json()
         print(json.dumps(describe(payload), ensure_ascii=False, indent=2))
     except Exception as exc:
@@ -72,7 +88,6 @@ def main() -> int:
               "/api/widget/matches/", {"sport": sport, "limit": 5})
 
     probe(session, "official OpenAPI contract", "/developers/openapi.yaml", {})
-
     session.close()
     return 0
 
