@@ -2090,61 +2090,140 @@ PYTHON RAPORU:
 # OPENROUTER SECONDARY CRITIC
 # ============================================================
 
+
 def call_openrouter(
     statistical_report: str,
     gemini_report: Optional[str],
     prompt: str,
 ) -> Optional[str]:
+    """
+    OpenRouter üzerinden ikincil AI eleştirisi gerçekleştirir.
+
+    Python hesaplamalarını değiştirmez.
+    Gemini değerlendirmesini bağımsız doğrulama saymaz.
+    API ve yanıt hatalarını kontrollü şekilde yönetir.
+    """
 
     if not OPENROUTER_API_KEY:
         log("OpenRouter API anahtarı tanımlı değil.")
         return None
 
-    critic_prompt = f"""
-Sen QUANTITATIVE RISK ENGINE sisteminin ikincil eleştiri
-katmanısın.
+    if not isinstance(statistical_report, str) or not statistical_report.strip():
+        log("OpenRouter: İstatistiksel rapor boş veya geçersiz.")
+        return None
 
-Python hesaplamalarını yeniden yapma veya değiştirme.
-Gemini görüşünü bağımsız istatistiksel doğrulama sayma.
-Veri uydurma, oran üretme, EV hesaplanmadıysa
-kârlılık iddiası kurma.
-Veri kalitesi 80 altındaki maçı destekleme.
-Gerçekten çalıştırılmayan simülasyonları yapılmış
-gibi gösterme.
+    if not isinstance(prompt, str):
+        prompt = ""
 
-SİSTEM PROMPT'U:
+    if gemini_report is not None and not isinstance(gemini_report, str):
+        gemini_report = str(gemini_report)
+
+    system_prompt = f"""
+Sen QUANTITATIVE RISK ENGINE sisteminin
+ikincil ve eleştirel AI değerlendirme katmanısın.
+
+GÖREVİN:
+Python tarafından üretilen istatistiksel raporu
+ve Gemini değerlendirmesini eleştirel biçimde incelemek.
+
+TEMEL KURALLAR:
+
+1. Python hesaplamalarını yeniden yapma veya değiştirme.
+2. Python tarafından üretilmeyen sonuçları gerçekmiş gibi gösterme.
+3. Gemini görüşünü bağımsız istatistiksel doğrulama sayma.
+4. Eksik veri, oran, sakatlık veya kadro bilgisi uydurma.
+5. Gerçekleştirilmemiş simülasyonları yapılmış gibi gösterme.
+6. RUN ve NOT_RUN durumlarını birbirinden ayır.
+7. Model sayısını doğruluk veya güvenilirlik kanıtı sayma.
+8. Veri kalitesi 80/100 altındaki maçları destekleme.
+9. Kullanıcı oran sağlamadıysa beklenen değer veya
+   bahis kârlılığı iddiasında bulunma.
+10. Tahmin olasılığı ile bahis önerisini birbirinden ayır.
+11. Kesin kazanç garantisi verme.
+12. Eksik verileri açıkça belirt.
+13. Birbirleriyle çelişen model sonuçlarını gizleme.
+14. Tarihsel performans testi olmadan tahmin doğruluğu
+    hakkında kesin iddiada bulunma.
+15. Güvenilir fırsat bulunmuyorsa bahis yapılmamasını belirt.
+
+SİSTEMİN ANA ANALİZ PROMPT'U:
+
 {prompt}
 
-PYTHON RAPORU:
+DEĞERLENDİRME YAKLAŞIMI:
+
+Python raporu temel referanstır.
+Gemini raporu yalnızca ikinci bir AI yorumudur.
+İki AI modelinin aynı sonuca ulaşması bağımsız
+istatistiksel doğrulama anlamına gelmez.
+
+Python verileriyle çelişen AI yorumlarını açıkça belirt.
+"""
+
+    user_prompt = f"""
+Aşağıdaki verileri eleştirel olarak değerlendir.
+
+==============================
+PYTHON İSTATİSTİKSEL RAPORU
+==============================
+
 {statistical_report}
 
-GEMINI RAPORU:
+==============================
+GEMINI DEĞERLENDİRMESİ
+==============================
+
 {gemini_report or "Gemini yanıtı alınamadı."}
 
-Şunları değerlendir:
-1. Kritik hata ve tutarsızlıklar.
-2. Model sınırlamaları.
-3. Veri kalitesi sorunları.
-4. Gemini yorumundaki aşırı iddialar.
-5. Python raporuyla uyuşmayan noktalar.
-6. Genel güvenilirlik.
+==============================
+ZORUNLU DEĞERLENDİRME
+==============================
+
+1. Kritik hesaplama veya mantık tutarsızlıkları.
+2. Veri kalitesi ve örneklem yeterliliği.
+3. Model sınırlamaları.
+4. Monte Carlo, stres testi ve bootstrap sonuçlarının
+   raporla tutarlılığı.
+5. RUN / NOT_RUN / ERROR durumlarının doğruluğu.
+6. Gelişmiş modeller arasındaki farklılıklar.
+7. Gemini yorumundaki hatalar veya aşırı iddialar.
+8. Python raporuyla uyuşmayan noktalar.
+9. Eksik veri kaynaklı belirsizlikler.
+10. Aşırı güven ve yanlış pozitif riskleri.
+11. Veri uydurmadan yapılabilecek iyileştirmeler.
+12. Genel değerlendirme ve güvenilirlik.
+
+SONUÇ:
+
+Python hesaplamalarını değiştirmeden,
+raporun güvenilirliğini ve sınırlamalarını açıkla.
+
+Kullanıcı oran sağlamadıysa bahis önerisi üretme.
+Güvenilir bir fırsat yoksa bunu açıkça belirt.
 """
 
     payload = {
         "model": OPENROUTER_MODEL,
-        "messages": [{
-            "role": "user",
-            "content": critic_prompt,
-        }],
+        "messages": [
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
+            {
+                "role": "user",
+                "content": user_prompt,
+            },
+        ],
         "temperature": 0.2,
-        "max_tokens": 3000,
+        "max_tokens": 8000,
     }
 
     headers = {
-        "Authorization": (
-            f"Bearer {OPENROUTER_API_KEY}"
-        ),
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
+        "Accept": "application/json",
+        "HTTP-Referer": "https://github.com/yusuftaskin0/Para-Kazanma",
+        "X-OpenRouter-Title": "Quantitative Risk Engine",
     }
 
     try:
@@ -2158,56 +2237,117 @@ GEMINI RAPORU:
         response.raise_for_status()
 
         data = response.json()
-        choices = data.get("choices", [])
 
-        if not choices:
-            log("OpenRouter boş yanıt döndürdü.")
+        if not isinstance(data, dict):
+            log("OpenRouter geçersiz JSON yanıtı döndürdü.")
             return None
 
-        content = (
-            choices[0]
-            .get("message", {})
-            .get("content")
-        )
+        choices = data.get("choices")
+
+        if not isinstance(choices, list) or not choices:
+            error = data.get("error")
+
+            if isinstance(error, dict):
+                error_message = error.get(
+                    "message",
+                    "Bilinmeyen API hatası.",
+                )
+                log(f"OpenRouter API hatası: {error_message}")
+            else:
+                log("OpenRouter boş veya geçersiz choices döndürdü.")
+
+            return None
+
+        first_choice = choices[0]
+
+        if not isinstance(first_choice, dict):
+            log("OpenRouter geçersiz choice nesnesi döndürdü.")
+            return None
+
+        message = first_choice.get("message")
+
+        if not isinstance(message, dict):
+            log("OpenRouter message alanı bulunamadı.")
+            return None
+
+        content = message.get("content")
 
         if isinstance(content, list):
-            content = "\n".join(
-                item.get("text", "")
-                for item in content
-                if isinstance(item, dict)
+            text_parts = []
+
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+
+                if item.get("type") == "text":
+                    text_value = item.get("text")
+
+                    if isinstance(text_value, str) and text_value.strip():
+                        text_parts.append(text_value.strip())
+
+            content = "\n".join(text_parts)
+
+        if not isinstance(content, str) or not content.strip():
+            finish_reason = first_choice.get("finish_reason")
+
+            log(
+                "OpenRouter yanıt içeriği boş veya geçersiz. "
+                f"Finish reason: {finish_reason}"
             )
 
-        return (
-            content.strip()
-            if isinstance(content, str)
-            else None
+            return None
+
+        content = content.strip()
+
+        log(
+            "OpenRouter değerlendirmesi başarıyla alındı. "
+            f"Model: {OPENROUTER_MODEL} | "
+            f"Yanıt uzunluğu: {len(content)} karakter."
         )
+
+        return content
 
     except requests.HTTPError as exc:
         response = exc.response
 
         status = (
             response.status_code
-            if response is not None else "?"
+            if response is not None
+            else "?"
         )
 
         detail = (
             response.text[:400]
-            if response is not None else ""
+            if response is not None
+            else ""
         )
 
         log(
             f"OpenRouter HTTP hatası: {status} | {detail}"
         )
 
+    except requests.Timeout:
+        log("OpenRouter zaman aşımı hatası.")
+
+    except requests.ConnectionError:
+        log("OpenRouter bağlantı hatası.")
+
     except requests.RequestException as exc:
         log(
-            f"OpenRouter bağlantı hatası: {type(exc).__name__}"
+            "OpenRouter istek hatası: "
+            f"{type(exc).__name__}"
         )
 
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, IndexError) as exc:
         log(
-            f"OpenRouter yanıt hatası: {type(exc).__name__}"
+            "OpenRouter yanıt işleme hatası: "
+            f"{type(exc).__name__}"
+        )
+
+    except Exception as exc:
+        log(
+            "OpenRouter beklenmeyen hata: "
+            f"{type(exc).__name__}"
         )
 
     return None
