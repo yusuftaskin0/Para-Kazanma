@@ -2883,25 +2883,45 @@ def update_memory(
 # TELEGRAM
 # ============================================================
 
+
 def split_telegram_message(
     message: str,
 ) -> list[str]:
+    """Mesajı Telegram uzunluk sınırına uygun parçalara böler."""
+
+    if not isinstance(message, str):
+        return []
+
+    message = message.strip()
+
+    if not message:
+        return []
+
+    if (
+        not isinstance(MAX_TELEGRAM_LENGTH, int)
+        or isinstance(MAX_TELEGRAM_LENGTH, bool)
+        or MAX_TELEGRAM_LENGTH <= 0
+    ):
+        log("Telegram mesaj uzunluğu ayarı geçersiz.")
+        return [message]
 
     chunks = []
 
     while len(message) > MAX_TELEGRAM_LENGTH:
+
         split_at = message.rfind(
             "\n",
             0,
-            MAX_TELEGRAM_LENGTH,
+            MAX_TELEGRAM_LENGTH + 1,
         )
 
         if split_at <= 0:
             split_at = MAX_TELEGRAM_LENGTH
 
-        chunks.append(
-            message[:split_at]
-        )
+        chunk = message[:split_at].strip()
+
+        if chunk:
+            chunks.append(chunk)
 
         message = message[split_at:].lstrip()
 
@@ -2909,6 +2929,7 @@ def split_telegram_message(
         chunks.append(message)
 
     return chunks
+
 
 
 def build_telegram_summary(
