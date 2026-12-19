@@ -3363,6 +3363,7 @@ def run_sport(
 # ============================================================
 
 
+
 def main() -> int:
     """Analiz motorunun tüm çalışma sürecini yönetir."""
 
@@ -3455,7 +3456,10 @@ def main() -> int:
             basketball_results,
         )
 
-        if not isinstance(ai_brief, str) or not ai_brief.strip():
+        if (
+            not isinstance(ai_brief, str)
+            or not ai_brief.strip()
+        ):
             raise ValueError(
                 "AI değerlendirme girdisi boş."
             )
@@ -3652,22 +3656,88 @@ def main() -> int:
         )
         return 1
 
-    # Gerçek simülasyon çıktıları kontrol edilir.
-    successful_analyses = sum(
-        1
-        for item in all_results
-        if (
-            isinstance(item, dict)
-            and isinstance(item.get("monte_carlo"), dict)
-            and isinstance(item.get("stress_test"), dict)
-            and isinstance(item.get("bootstrap"), dict)
+    # Simülasyonların gerçek çalıştırma sayıları doğrulanır.
+    successful_analyses = 0
+
+    invalid_simulation_results = 0
+
+    for item in all_results:
+        if not isinstance(item, dict):
+            invalid_simulation_results += 1
+            continue
+
+        monte_carlo = item.get("monte_carlo")
+        stress_test = item.get("stress_test")
+        bootstrap = item.get("bootstrap")
+
+        if not all(
+            isinstance(result, dict)
+            for result in (
+                monte_carlo,
+                stress_test,
+                bootstrap,
+            )
+        ):
+            invalid_simulation_results += 1
+            continue
+
+        monte_carlo_runs = monte_carlo.get("runs")
+        stress_runs = stress_test.get("runs")
+        bootstrap_runs = bootstrap.get("runs")
+
+        monte_carlo_valid = (
+            type(monte_carlo_runs) is int
+            and monte_carlo_runs == MONTE_CARLO_RUNS
         )
+
+        stress_valid = (
+            type(stress_runs) is int
+            and stress_runs == STRESS_RUNS
+        )
+
+        bootstrap_valid = (
+            type(bootstrap_runs) is int
+            and bootstrap_runs == BOOTSTRAP_RUNS
+        )
+
+        if (
+            monte_carlo_valid
+            and stress_valid
+            and bootstrap_valid
+        ):
+            successful_analyses += 1
+        else:
+            invalid_simulation_results += 1
+
+    log(
+        f"Doğrulanan Monte Carlo hedefi: "
+        f"{MONTE_CARLO_RUNS:,}"
+    )
+
+    log(
+        f"Doğrulanan stres testi hedefi: "
+        f"{STRESS_RUNS:,}"
+    )
+
+    log(
+        f"Doğrulanan bootstrap hedefi: "
+        f"{BOOTSTRAP_RUNS:,}"
+    )
+
+    log(
+        f"Tamamlanan simülasyon analizleri: "
+        f"{successful_analyses}"
+    )
+
+    log(
+        f"Geçersiz veya eksik simülasyon sonuçları: "
+        f"{invalid_simulation_results}"
     )
 
     if successful_analyses == 0:
         log(
-            "Hiçbir maçta üç temel simülasyon "
-            "çıktısının tamamı oluşturulamadı."
+            "Hiçbir maçta üç simülasyonun da "
+            "hedef çalıştırma sayısı doğrulanamadı."
         )
         return 1
 
@@ -3679,15 +3749,11 @@ def main() -> int:
         return 1
 
     log(
-        f"Tamamlanan istatistiksel analiz: "
-        f"{successful_analyses}"
-    )
-
-    log(
         "İstatistiksel analiz süreci tamamlandı."
     )
 
     return 0
+
 
 
 
