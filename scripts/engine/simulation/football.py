@@ -76,16 +76,26 @@ class FootballSimulationEngine:
         awc_b = rng_boot.choice(awc, size=(n, len(awc)), replace=True).mean(axis=1)
         home_rate_b = np.maximum(0.05, ((hs_b + awc_b) / 2.0) * (home_rate / max(0.05, (np.mean(hs) + np.mean(awc)) / 2.0)))
         away_rate_b = np.maximum(0.05, ((aws_b + hc_b) / 2.0) * (away_rate / max(0.05, (np.mean(aws) + np.mean(hc)) / 2.0)))
-        boot_home = rng_boot.poisson(home_rate_b)
-        boot_away = rng_boot.poisson(away_rate_b)
-        boot_probs = football_outcome_probabilities(boot_home, boot_away)
-        boot_probs["over_2_5"] = float(np.mean(boot_home + boot_away >= 3))
+        # Approximate each resampled parameter set's conditional probabilities
+        # using a continuity-corrected normal approximation to the Skellam
+        # goal difference; this yields a distribution of probabilities rather
+        # than misleading percentiles of single binary match outcomes.
+        def normal_cdf_array(z: np.ndarray) -> np.ndarray:
+            return 0.5 * (1.0 + np.fromiter((np.math.erf(float(v) / np.sqrt(2.0)) for v in z), dtype=float, count=len(z)))
+
+        total_rate_b = home_rate_b + away_rate_b
+        margin_sd_b = np.sqrt(np.maximum(total_rate_b, 1e-9))
+        home_win_b = 1.0 - normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
+        draw_b = normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b) - normal_cdf_array((-0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
+        away_win_b = np.clip(1.0 - home_win_b - draw_b, 0.0, 1.0)
+        over_b = 1.0 - np.exp(-total_rate_b) * (1.0 + total_rate_b + (total_rate_b ** 2) / 2.0)
         boot_samples = {
-            "home_win": (boot_home > boot_away).astype(float),
-            "draw": (boot_home == boot_away).astype(float),
-            "away_win": (boot_home < boot_away).astype(float),
-            "over_2_5": (boot_home + boot_away >= 3).astype(float),
+            "home_win": home_win_b,
+            "draw": draw_b,
+            "away_win": away_win_b,
+            "over_2_5": over_b,
         }
+        boot_probs = {key: float(np.mean(values)) for key, values in boot_samples.items()}
         bootstrap = SimulationResult(
             "nonparametric_history_bootstrap_predictive", bootstrap_runs,
             boot_probs, percentile_intervals(boot_samples),
