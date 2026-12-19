@@ -129,6 +129,9 @@ class FootballDataService:
                 sport="football", start_date=start_date, end_date=end_date,
                 status=status, limit_per_day=limit_per_day,
             )
+            resolver = getattr(self.client, "resolve_fixture_identities", None)
+            if callable(resolver):
+                rows = resolver("football", rows)
         except Exception as exc:
             raise DataSourceError(f"SportScore futbol fikstür isteği başarısız: {type(exc).__name__}") from exc
         return self.normalize_many(rows)
