@@ -37,9 +37,10 @@ until its replacement modules and integration tests are complete.
 - `simulation/`: Monte Carlo, stress testing, and bootstrap engines.
 - `storage/predictions.py`: immutable pre-match JSONL persistence with a
   provider identity, idempotency key, simulation metadata, and optional odds.
-- `storage/settlements.py`: result-to-prediction matching, market outcomes,
-  Brier-score observations, explicit VOID records, and append-only settlement
-  history.
+- `storage/settlements.py`: fetches explicitly finished football and
+  basketball results through SportScore, matches them to pre-match predictions,
+  records market outcomes and Brier-score observations, supports explicit VOID
+  records, and keeps append-only settlement history.
 
 ## Local test command
 
