@@ -2604,29 +2604,49 @@ def format_match(result: dict) -> str:
 
 
 
+
 def build_report(
     football_results: list[dict],
     basketball_results: list[dict],
     discovery: dict,
 ) -> str:
+    """Futbol ve basketbol analizlerini birleştirerek genel rapor üretir."""
 
-    all_results = (
-        football_results + basketball_results
-    )
+    if not isinstance(football_results, list):
+        football_results = []
 
+    if not isinstance(basketball_results, list):
+        basketball_results = []
+
+    if not isinstance(discovery, dict):
+        discovery = {}
+
+    football_results = [
+        item for item in football_results
+        if isinstance(item, dict)
+    ]
+
+    basketball_results = [
+        item for item in basketball_results
+        if isinstance(item, dict)
+    ]
+
+    all_results = football_results + basketball_results
+
+    # GERÇEKLEŞEN İŞLEMLERİ SAY
     completed_mc = sum(
         1 for item in all_results
-        if item.get("monte_carlo") is not None
+        if isinstance(item.get("monte_carlo"), dict)
     )
 
     completed_stress = sum(
         1 for item in all_results
-        if item.get("stress_test") is not None
+        if isinstance(item.get("stress_test"), dict)
     )
 
     completed_bootstrap = sum(
         1 for item in all_results
-        if item.get("bootstrap") is not None
+        if isinstance(item.get("bootstrap"), dict)
     )
 
     blocked = sum(
@@ -2639,6 +2659,7 @@ def build_report(
         if item.get("decision") == "ANALİZ HATASI"
     )
 
+    # SİSTEM RAPORU
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{ENGINE_VERSION}",
         "",
@@ -2665,71 +2686,77 @@ def build_report(
         f"- Analiz hatası: {errors}",
         "",
         (
-            "Not: Tekrar sayıları analiz fonksiyonlarında "
-            "oluşturulan gerçek NumPy dizilerinin boyutlarıdır. "
-            "Hedef değerler tek başına çalıştırma kanıtı değildir."
+            "Not: Tamamlanan işlem sayıları sonuç kayıtlarının "
+            "mevcudiyetini gösterir. Hedef tekrar sayıları, "
+            "tek başına simülasyonun başarıyla tamamlandığını kanıtlamaz."
         ),
         "",
         "## Fikstür keşfi",
         "",
         (
             "Tarih bazlı fixtures endpoint'i kullanılmıştır. "
-            "API'nin kapsamı tüm ligleri kapsamayabilir."
+            "API kapsamı tüm ligleri kapsamayabilir."
         ),
         "",
     ]
 
+    # FİKSTÜR KEŞİF DETAYLARI
     for sport, info in discovery.items():
+        if not isinstance(info, dict):
+            info = {}
+
         lines.extend([
-            f"### {sport.upper()}",
-            f"- API kayıt sayısı: {info['seed_matches']}",
-                        f"- Takım sayısı: {info['teams_scanned']}",
-            f"- Bulunan yaklaşan maç: {info['upcoming_found']}",
-            f"- Hata: {info['error'] or 'Yok'}",
+            f"### {str(sport).upper()}",
+            f"- API kayıt sayısı: {info.get('seed_matches', 0)}",
+            f"- Takım sayısı: {info.get('teams_scanned', 0)}",
+            f"- Bulunan yaklaşan maç: {info.get('upcoming_found', 0)}",
+            f"- Hata: {info.get('error') or 'Yok'}",
             "",
         ])
 
+    # FUTBOL ANALİZLERİ
     lines.extend([
         "## Futbol analizleri",
         "",
     ])
 
     if football_results:
-        lines.extend(
-            format_match(item)
-            for item in football_results
-        )
+        for item in football_results:
+            lines.append(format_match(item))
 
     else:
         lines.extend([
-            "Analiz edilebilir maç bulunamadı.",
+            "Analiz edilebilir futbol maçı bulunamadı.",
             "",
         ])
 
+    # BASKETBOL ANALİZLERİ
     lines.extend([
         "## Basketbol analizleri",
         "",
     ])
 
     if basketball_results:
-        lines.extend(
-            format_match(item)
-            for item in basketball_results
-        )
+        for item in basketball_results:
+            lines.append(format_match(item))
 
     else:
         lines.extend([
-            "Analiz edilebilir maç bulunamadı.",
+            "Analiz edilebilir basketbol maçı bulunamadı.",
             "",
         ])
 
+    # GENEL SİSTEM UYARILARI
     lines.extend([
         "## Genel sistem uyarıları",
         "",
-        "- Veri kalitesi 80 altındaki maçta simülasyon yapılmaz.",
+        (
+            f"- Veri kalitesi {MIN_DATA_QUALITY} altındaki "
+            "maçlarda simülasyon yapılmamalıdır."
+        ),
         "- Gerçek maç kimliği olmayan maçta tahmin kapısı kapalıdır.",
-        "- Tek sağlayıcı bağımsız doğrulama değildir.",
-        "- Monte Carlo model doğruluğu garantilemez.",
+        "- Tek veri sağlayıcısı bağımsız doğrulama anlamına gelmez.",
+        "- Monte Carlo model doğruluğunu garanti etmez.",
         "- Bootstrap bütün model belirsizliklerini kapsamaz.",
         "- Kullanıcı oranı olmadan EV hesaplanmaz.",
         "- AI yorumları Python hesaplamalarının yerine geçmez.",
@@ -2744,6 +2771,7 @@ def build_report(
     ])
 
     return "\n".join(lines)
+
 
 
 # ============================================================
