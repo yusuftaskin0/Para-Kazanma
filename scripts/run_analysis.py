@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import hashlib
@@ -57,8 +56,9 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
+# Önceki gemini-2.5-flash modeli için 404 alındı.
 GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL", "gemini-2.5-flash"
+    "GEMINI_MODEL", "gemini-3.5-flash-lite"
 ).strip()
 
 OPENROUTER_MODEL = os.getenv(
@@ -463,11 +463,13 @@ def competition_name(match: dict) -> str:
 
 
 def real_match_id(match: dict) -> Optional[str]:
+    # SportScore bazı maç kayıtlarında kimliği "pk" alanında döndürüyor.
     for key in (
         "id",
         "match_id",
         "matchId",
         "fixture_id",
+        "pk",
     ):
         value = match.get(key)
 
@@ -706,7 +708,7 @@ def parse_team_history(
             continue
 
         home_score = score_value(match, "home")
-        away_score = score_value(match, "away")
+                away_score = score_value(match, "away")
 
         if home_score is None or away_score is None:
             continue
@@ -1414,7 +1416,7 @@ def basketball_bootstrap(
 # ============================================================
 
 def analyze_match(
-    client: SportScoreClient,
+        client: SportScoreClient,
     raw_match: dict,
     sport: str,
     cache: dict,
@@ -2122,7 +2124,7 @@ def build_report(
         lines.extend([
             f"### {sport.upper()}",
             f"- API kayıt sayısı: {info['seed_matches']}",
-            f"- Takım sayısı: {info['teams_scanned']}",
+                        f"- Takım sayısı: {info['teams_scanned']}",
             f"- Bulunan yaklaşan maç: {info['upcoming_found']}",
             f"- Hata: {info['error'] or 'Yok'}",
             "",
