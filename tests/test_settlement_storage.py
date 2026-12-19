@@ -90,6 +90,30 @@ class SettlementStoreTests(unittest.TestCase):
         with self.assertRaises(PersistenceError):
             self.store.void(pred["prediction_id"], "İkinci kez", voided_at=self.now)
 
+    def test_provider_reconciliation_fetches_both_sports(self):
+        fixture, _ = self.add_prediction()
+
+        class FakeClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport != "football":
+                    return []
+                return [{
+                    "id": fixture.provider_match_id,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "kickoff": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "score": {"home": 2, "away": 1},
+                }]
+
+        rows = self.store.reconcile_provider(
+            FakeClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["result_source"], "SportScore")
+
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
         result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))
