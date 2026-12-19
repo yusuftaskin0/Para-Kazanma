@@ -160,6 +160,19 @@ class V8DailyRunner:
         model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
+        history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
+
+        def load_history(slug: str) -> list[dict[str, Any]]:
+            if slug not in history_cache:
+                try:
+                    history_cache[slug] = service.team_history(slug, limit=20)
+                except Exception as exc:
+                    history_cache[slug] = exc
+            cached = history_cache[slug]
+            if isinstance(cached, Exception):
+                raise cached
+            return cached
+
         for fixture in fixtures:
             if fixture.kickoff <= now:
                 continue
@@ -171,8 +184,8 @@ class V8DailyRunner:
                     results.append({"fixture": fixture, "decision": "VERİ KALİTESİ YETERSİZ",
                                     "reason": "Sağlayıcı takım geçmişi için gerekli slug alanını vermedi."})
                     continue
-                home_rows = service.team_history(home_slug, limit=20)
-                away_rows = service.team_history(away_slug, limit=20)
+                home_rows = load_history(home_slug)
+                away_rows = load_history(away_slug)
                 home_history, hs, hc = summarize_team_history(home_rows, fixture.home_name)
                 away_history, aws, awc = summarize_team_history(away_rows, fixture.away_name)
                 quality = assess_data_quality(
