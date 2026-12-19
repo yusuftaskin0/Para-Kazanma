@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
-from .config import DEFAULT_MIN_DATA_QUALITY
-from .errors import DataValidationError, IdentityError
-from .schemas import DataQuality, Fixture
+from ..config import DEFAULT_MIN_DATA_QUALITY
+from ..errors import DataValidationError, IdentityError
+from ..schemas import DataQuality, Fixture
 
 
 @dataclass(frozen=True, slots=True)
