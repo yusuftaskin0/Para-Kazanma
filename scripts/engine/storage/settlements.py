@@ -142,9 +142,14 @@ class SettlementStore:
                        if row.get("fixture_identity") == fixture.identity]
         if not predictions:
             return []
+        already_settled = {row["prediction_id"] for row in self._read_unlocked()}
         result_rows: list[dict[str, Any]] = []
         actual = _market_outcomes(result)
         for prediction in predictions:
+            # Re-running daily reconciliation is safe: an existing settlement
+            # or VOID record is left untouched and is not duplicated.
+            if prediction["prediction_id"] in already_settled:
+                continue
             if prediction.get("sport") != fixture.sport:
                 raise DataValidationError("Tahmin ve sonuç spor türleri eşleşmiyor.")
             if prediction.get("provider_match_id") != fixture.provider_match_id:
