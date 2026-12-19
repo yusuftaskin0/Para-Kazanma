@@ -151,13 +151,19 @@ class SportScoreClient:
     def _get(
         self,
         url: str,
-        params: Dict[str, Any]
+        params: Dict[str, Any],
+        *,
+        max_retries: Optional[int] = None,
     ) -> Any:
         self._ensure_open()
 
+        retry_count = self.max_retries if max_retries is None else max_retries
+        if isinstance(retry_count, bool) or not isinstance(retry_count, int) or not 0 <= retry_count <= 10:
+            raise ValueError("max_retries 0 ile 10 arasında olmalıdır.")
+
         last_error = None
 
-        for attempt in range(self.max_retries + 1):
+        for attempt in range(retry_count + 1):
             response = None
 
             try:
@@ -168,7 +174,7 @@ class SportScoreClient:
                 )
 
                 if response.status_code == 429 or response.status_code >= 500:
-                    if attempt < self.max_retries:
+                    if attempt < retry_count:
                         retry_after = self._retry_after(response)
 
                         delay = (
@@ -219,7 +225,7 @@ class SportScoreClient:
                 if response is not None:
                     response.close()
 
-            if attempt < self.max_retries:
+            if attempt < retry_count:
                 delay = min(
                     self.MAX_BACKOFF,
                     self.backoff_factor * (2 ** attempt)
@@ -329,7 +335,9 @@ class SportScoreClient:
         self,
         sport: str,
         match_id: Optional[str] = None,
-        slug: Optional[str] = None
+        slug: Optional[str] = None,
+        *,
+        max_retries: Optional[int] = None,
     ) -> Any:
 
         sport = self._validate_sport(sport)
@@ -351,7 +359,8 @@ class SportScoreClient:
 
         return self._get(
             f"{self.WIDGET_BASE_URL}/match/",
-            params
+            params,
+            max_retries=max_retries,
         )
 
     def get_basketball_leaders(
@@ -612,12 +621,13 @@ class SportScoreClient:
         rows: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
         """
-        Resolve list summaries to exact provider IDs via SportScore match details.
+        Resolve SportScore summaries to provider-issued IDs.
 
-        SportScore fixture-list responses omit the stable ID. Football URLs
-        resolve through the documented id parameter; basketball URLs resolve
-        through the documented slug parameter. A detail is accepted only when
-        it has a provider ID and teams, competition and kickoff exactly match.
+        Basketball slugs are not unique across season meetings. Therefore each
+        returned detail must match the exact teams, competition and kickoff.
+        A bad/ambiguous row is rejected individually; it must not discard other
+        valid fixtures. Detail lookups are cached per URL candidate and use a
+        short retry budget to avoid long serial retry storms.
         """
         sport = self._validate_sport(sport)
         if not isinstance(rows, list):
@@ -625,10 +635,15 @@ class SportScoreClient:
 
         resolved: List[Dict[str, Any]] = []
         seen_ids = set()
+        detail_cache: Dict[str, Any] = {}
+        rejected = 0
+        first_rejection: Optional[str] = None
 
         for row in rows:
             if not isinstance(row, dict):
-                raise SportScoreError("SportScore fikstür kaydı nesne olmalıdır.")
+                rejected += 1
+                first_rejection = first_rejection or "Kayıt nesne biçiminde değil."
+                continue
 
             existing_id = self._get_match_identity(row)
             if existing_id is not None:
@@ -637,38 +652,58 @@ class SportScoreClient:
                     resolved.append(dict(row))
                 continue
 
-            candidate = self._url_match_candidate(row.get("url"))
-            if sport == "football":
-                payload = self.get_match_details(sport, match_id=candidate)
-            else:
-                payload = self.get_match_details(sport, slug=candidate)
+            try:
+                candidate = self._url_match_candidate(row.get("url"))
+                if candidate not in detail_cache:
+                    if sport == "football":
+                        detail_cache[candidate] = self.get_match_details(
+                            sport, match_id=candidate, max_retries=1
+                        )
+                    else:
+                        detail_cache[candidate] = self.get_match_details(
+                            sport, slug=candidate, max_retries=1
+                        )
 
-            detail = payload.get("match") if isinstance(payload, dict) else None
-            if not isinstance(detail, dict):
-                raise SportScoreError(
-                    f"SportScore {sport} maç ayrıntısı geçerli bir match nesnesi döndürmedi."
-                )
+                payload = detail_cache[candidate]
+                detail = payload.get("match") if isinstance(payload, dict) else None
+                if not isinstance(detail, dict):
+                    raise SportScoreError("Maç ayrıntısı geçerli match nesnesi döndürmedi.")
 
-            provider_id = self._get_match_identity(detail)
-            if provider_id is None:
-                raise SportScoreError(
-                    f"SportScore {sport} maç ayrıntısında sağlayıcı kimliği bulunamadı."
-                )
+                provider_id = self._get_match_identity(detail)
+                if provider_id is None:
+                    raise SportScoreError("Maç ayrıntısında sağlayıcı kimliği yok.")
 
-            if not self._same_fixture_event(row, detail):
-                raise SportScoreError(
-                    f"SportScore {sport} URL çözümlemesi takım, lig veya başlama zamanı "
-                    "eşleşmediği için reddedildi."
-                )
+                if not self._same_fixture_event(row, detail):
+                    raise SportScoreError(
+                        "Slug çözümlemesi takım, lig veya başlama zamanı eşleşmedi."
+                    )
 
-            merged = dict(row)
-            merged.update(detail)
-            if self._get_match_identity(merged) != provider_id:
-                raise SportScoreError("SportScore gerçek maç kimliği birleştirme sonrası doğrulanamadı.")
+                merged = dict(row)
+                merged.update(detail)
+                if self._get_match_identity(merged) != provider_id:
+                    raise SportScoreError("Gerçek sağlayıcı kimliği birleştirme sonrası doğrulanamadı.")
 
-            if provider_id not in seen_ids:
-                seen_ids.add(provider_id)
-                resolved.append(merged)
+                if provider_id not in seen_ids:
+                    seen_ids.add(provider_id)
+                    resolved.append(merged)
+
+            except (SportScoreError, ValueError, TypeError) as exc:
+                rejected += 1
+                first_rejection = first_rejection or str(exc)[:180]
+                continue
+
+        if not resolved and rows:
+            raise SportScoreError(
+                f"{sport} fikstürlerinde doğrulanmış maç kimliği elde edilemedi; "
+                f"{rejected}/{len(rows)} kayıt reddedildi. İlk neden: "
+                f"{first_rejection or 'bilinmeyen doğrulama hatası'}"
+            )
+
+        if rejected:
+            print(
+                f"SportScore {sport}: {len(resolved)} doğrulanmış fikstür kabul edildi; "
+                f"{rejected} kayıt kimlik/eşleşme kontrolünde reddedildi."
+            )
 
         return resolved
 
