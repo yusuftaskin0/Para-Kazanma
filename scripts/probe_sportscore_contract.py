@@ -136,8 +136,8 @@ def inspect_list(session: requests.Session, sport: str, path: str, params: dict[
                 print(json.dumps({"sport": sport, "url_host_valid": parsed.netloc.endswith("sportscore.com"), "candidate_shape_valid": False}))
                 continue
             # Check both officially documented query forms. Values are never printed.
-            by_id = detail_lookup(session, sport, candidate, "id")
-            by_slug = detail_lookup(session, sport, candidate, "slug")
+            by_id = detail_lookup(session, sport, candidate, "id", raw)
+            by_slug = detail_lookup(session, sport, candidate, "slug", raw)
             print("DETAIL_LOOKUP " + json.dumps({
                 "sport": sport,
                 "url_candidate_length": len(candidate),
