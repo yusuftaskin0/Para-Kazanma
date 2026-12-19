@@ -72,15 +72,45 @@ jobs:
           set -o pipefail
           mkdir -p reports
           python scripts/run_v8.py 2>&1 | tee reports/v8_actions_latest.log
-      - name: Save V8 runtime state and reports
+      - name: Save V8 runtime state on dedicated branch
         if: always()
         run: |
+          set -euo pipefail
+          mkdir -p /tmp/v8-runtime-snapshot
+          if [ -d data ]; then cp -a data /tmp/v8-runtime-snapshot/; fi
+          if [ -d reports ]; then cp -a reports /tmp/v8-runtime-snapshot/; fi
+
           git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
-          git add -A -- data/ reports/ 2>/dev/null || true
+          git fetch origin v8-runtime-state || true
+
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git checkout -B v8-runtime-state origin/v8-runtime-state
+          else
+            git checkout --orphan v8-runtime-state
+            git rm -rf . >/dev/null 2>&1 || true
+            git clean -fd
+          fi
+
+          mkdir -p data reports
+          if [ -d /tmp/v8-runtime-snapshot/data ]; then cp -a /tmp/v8-runtime-snapshot/data/. data/; fi
+          if [ -d /tmp/v8-runtime-snapshot/reports ]; then cp -a /tmp/v8-runtime-snapshot/reports/. reports/; fi
+
+          git add -A -- data/ reports/
           if ! git diff --cached --quiet; then
-            git commit -m "QUANTITATIVE RISK ENGINE V8: manual run records"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            git commit -m "V8 runtime state: run ${GITHUB_RUN_ID}"
+            git push origin HEAD:v8-runtime-state
           else
             echo "No new V8 data or report files to save."
           fi
+
+      - name: Upload V8 run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v8-run-${{ github.run_number }}
+          path: |
+            data/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 30
