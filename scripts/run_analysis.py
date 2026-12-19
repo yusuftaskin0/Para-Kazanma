@@ -2670,73 +2670,127 @@ def load_existing_prediction_ids() -> set[str]:
 
 
 
+
 def save_predictions(results: list[dict]) -> int:
+    """Geçerli ve gelecekteki tahminleri JSONL dosyasına kaydeder."""
+
+    if not isinstance(results, list) or not results:
+        return 0
+
     saved = 0
     now = utc_now()
 
     existing = load_existing_prediction_ids()
 
     for result in results:
-        fixture = result["fixture"]
 
-        if result["quality"] < MIN_DATA_QUALITY:
+        if not isinstance(result, dict):
             continue
 
-        if result.get("monte_carlo") is None:
+        fixture = result.get("fixture")
+
+        if not isinstance(fixture, dict):
             continue
 
-        if result.get("stress_test") is None:
+        quality = result.get("quality")
+
+        if (
+            not isinstance(quality, (int, float))
+            or isinstance(quality, bool)
+            or quality < MIN_DATA_QUALITY
+        ):
             continue
 
-        if result.get("bootstrap") is None:
+        monte_carlo = result.get("monte_carlo")
+        stress_test = result.get("stress_test")
+        bootstrap = result.get("bootstrap")
+        model = result.get("model")
+        quality_breakdown = result.get("quality_breakdown")
+
+        if not isinstance(monte_carlo, dict):
             continue
 
-        if not fixture.get("real_id"):
+        if not isinstance(stress_test, dict):
             continue
 
-        kickoff = parse_datetime(
-            fixture.get("kickoff")
-        )
+        if not isinstance(bootstrap, dict):
+            continue
+
+        if not isinstance(model, dict):
+            continue
+
+        if not isinstance(quality_breakdown, dict):
+            continue
+
+        fixture_id = fixture.get("id")
+        real_match_id = fixture.get("real_id")
+
+        if fixture_id is None or real_match_id is None:
+            continue
+
+        key = str(fixture_id).strip()
+
+        if not key or key in existing:
+            continue
+
+        kickoff = parse_datetime(fixture.get("kickoff"))
 
         if kickoff is None or kickoff <= now:
             continue
 
-        key = fixture["id"]
+        required_fields = (
+            "sport",
+            "home_name",
+            "away_name",
+            "competition",
+        )
 
-        if key in existing:
+        if any(
+            not fixture.get(field)
+            for field in required_fields
+        ):
             continue
 
         prediction = {
             "engine_version": ENGINE_VERSION,
             "fixture_id": key,
-            "real_match_id": fixture["real_id"],
+            "real_match_id": real_match_id,
             "sport": fixture["sport"],
             "home": fixture["home_name"],
             "away": fixture["away_name"],
             "competition": fixture["competition"],
             "kickoff": kickoff.isoformat(),
             "recorded_at": now.isoformat(),
-            "data_quality": result["quality"],
-            "quality_breakdown": result["quality_breakdown"],
-            "model": result["model"],
-            "monte_carlo": result["monte_carlo"],
-            "stress_test": result["stress_test"],
-            "bootstrap": result["bootstrap"],
+            "data_quality": quality,
+            "quality_breakdown": quality_breakdown,
+            "model": model,
+            "monte_carlo": monte_carlo,
+            "stress_test": stress_test,
+            "bootstrap": bootstrap,
             "advanced_models": result.get("advanced_models"),
             "odds": None,
             "odds_note": "Kullanıcı oran sağlamadı.",
             "result_status": "PENDING",
         }
 
-        append_jsonl(
-            PREDICTIONS_FILE,
-            prediction,
-        )
+        try:
+            append_jsonl(
+                PREDICTIONS_FILE,
+                prediction,
+            )
+
+        except (OSError, TypeError, ValueError) as exc:
+            log(
+                f"Tahmin kaydedilemedi ({key}): "
+                f"{type(exc).__name__}"
+            )
+            continue
 
         existing.add(key)
         saved += 1
 
     return saved
+
 
 
 # ============================================================
