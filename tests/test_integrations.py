@@ -1,0 +1,71 @@
+"""Unit tests for external integration adapters using mocked HTTP sessions."""
+import unittest
+from unittest.mock import Mock
+
+from scripts.engine.integrations.ai import GeminiClient, OpenRouterClient, AIReviewService
+from scripts.engine.integrations.telegram import TelegramClient, split_message
+from scripts.engine.integrations.reporting import build_daily_report
+
+
+class IntegrationTests(unittest.TestCase):
+    def response(self, data, status=200):
+        response = Mock()
+        response.status_code = status
+        response.json.return_value = data
+        response.raise_for_status.return_value = None
+        return response
+
+    def test_openrouter_sets_bearer_auth_header(self):
+        session = Mock()
+        session.post.return_value = self.response({"choices": [{"message": {"content": "review"}}]})
+        result = OpenRouterClient("secret", session=session).review("report")
+        self.assertEqual(result.status, "SUCCEEDED")
+        self.assertEqual(session.post.call_args.kwargs["headers"]["Authorization"], "Bearer secret")
+
+    def test_openrouter_missing_key_is_skipped(self):
+        result = OpenRouterClient(None).review("report")
+        self.assertEqual(result.status, "SKIPPED")
+
+    def test_gemini_parses_text(self):
+        session = Mock()
+        session.post.return_value = self.response({"candidates": [{"content": {"parts": [{"text": "review"}]}}]})
+        result = GeminiClient("secret", session=session).review("report")
+        self.assertEqual(result.text, "review")
+
+    def test_ai_service_runs_secondary_even_if_primary_skipped(self):
+        gemini = Mock()
+        gemini.review.return_value = type("R", (), {"status": "SKIPPED", "text": None})()
+        router = Mock()
+        router.review.return_value = type("R", (), {"status": "SUCCEEDED", "text": "ok"})()
+        result = AIReviewService(gemini, router).review("report")
+        self.assertEqual(result["openrouter"].status, "SUCCEEDED")
+        router.review.assert_called_once()
+
+    def test_telegram_splits_long_messages(self):
+        chunks = split_message("x" * 850, 300)
+        self.assertEqual([len(x) for x in chunks], [300, 300, 250])
+
+    def test_telegram_requires_api_ok(self):
+        session = Mock()
+        session.post.return_value = self.response({"ok": False})
+        result = TelegramClient("token", "chat", session=session).send("hello")
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.error_code, "API_REJECTED")
+
+    def test_telegram_success(self):
+        session = Mock()
+        session.post.return_value = self.response({"ok": True})
+        result = TelegramClient("token", "chat", session=session).send("hello")
+        self.assertEqual(result.status, "SUCCEEDED")
+        self.assertEqual(result.sent_parts, 1)
+
+    def test_report_distinguishes_ai_commentary(self):
+        report = build_daily_report(engine_version="8.0", generated_at="now",
+            football_fixtures=1, basketball_fixtures=2, eligible=1,
+            blocked_quality=1, analysis_errors=0, saved_predictions=1)
+        self.assertIn("AI yorumları", report)
+        self.assertIn("NOT_RUN", report)
+
+
+if __name__ == "__main__":
+    unittest.main()
