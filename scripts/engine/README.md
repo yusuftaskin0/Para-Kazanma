@@ -14,7 +14,13 @@ until its replacement modules and integration tests are complete.
   must sum to 1.
 - Pre-match records are append-only, idempotent per fixture/profile/model
   version, and never silently overwritten.
-- Settlements are stored separately from pre-match predictions.
+- Settlements are stored separately from pre-match predictions; result records
+  require an explicit finished status and a verification timestamp no earlier
+  than kickoff.
+- Reconciliation is idempotent: already settled or voided predictions are not
+  settled a second time.
+- A result is joined only by the exact provider/sport/provider-match identity,
+  with matching teams and kickoff.
 - Secrets are read from environment variables and must never be logged.
 - The engine must distinguish a successful workflow execution from completed
   statistical analyses and simulations.
@@ -31,7 +37,9 @@ until its replacement modules and integration tests are complete.
 - `simulation/`: Monte Carlo, stress testing, and bootstrap engines.
 - `storage/predictions.py`: immutable pre-match JSONL persistence with a
   provider identity, idempotency key, simulation metadata, and optional odds.
-- Future stages add result settlement, learning, reporting, and integrations.
+- `storage/settlements.py`: result-to-prediction matching, market outcomes,
+  Brier-score observations, explicit VOID records, and append-only settlement
+  history.
 
 ## Local test command
 
