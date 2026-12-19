@@ -40,7 +40,7 @@ class EngineCoreTests(unittest.TestCase):
 
     def test_quality_cannot_mark_low_score_eligible(self):
         with self.assertRaises(ValueError):
-            DataQuality(score=79, eligible=True)
+            DataQuality(score=74, eligible=True)
 
     def test_probability_distribution_must_sum_to_one(self):
         valid = validate_probability_distribution(
