@@ -1,0 +1,100 @@
+"""Tests for result verification and append-only settlement storage."""
+from datetime import datetime, timedelta, timezone
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.engine.data.football import FootballResult
+from scripts.engine.data.basketball import BasketballResult
+from scripts.engine.errors import DataValidationError, PersistenceError
+from scripts.engine.models.common import ModelPrediction
+from scripts.engine.schemas import DataQuality, Fixture
+from scripts.engine.simulation.common import SimulationBundle, SimulationResult
+from scripts.engine.storage.predictions import PredictionStore
+from scripts.engine.storage.settlements import SettlementStore
+
+
+class SettlementStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.pred_path = root / "predictions.jsonl"
+        self.settle_path = root / "settlements.jsonl"
+        self.pred_store = PredictionStore(self.pred_path)
+        self.store = SettlementStore(self.pred_path, self.settle_path)
+        self.now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add_prediction(self, sport="football"):
+        fixture = Fixture(sport, "Home", "Away", "League", self.now + timedelta(hours=2), "SportScore", "id-77")
+        if sport == "football":
+            probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
+        else:
+            probs = {"home_win": .6, "away_win": .4, "over_220_5": .55, "under_220_5": .45}
+        prediction = ModelPrediction(sport, fixture.identity, "model-v1", 95, 1.5, 1.0, probs)
+        mc = SimulationResult("mc", 10, {"home_win": .5}, {}, 1)
+        stress = SimulationResult("stress", 10, {"home_win": .5}, {}, 2)
+        boot = SimulationResult("boot", 10, {"home_win": .5}, {}, 3)
+        bundle = SimulationBundle(sport, fixture.identity, mc, stress, boot, 4)
+        row = self.pred_store.save(fixture, DataQuality(95, True), prediction, bundle, recorded_at=self.now)
+        return fixture, row
+
+    def test_football_finished_result_settles_markets(self):
+        fixture, _ = self.add_prediction()
+        result = FootballResult(fixture, 2, 1, "finished", fixture.kickoff + timedelta(hours=2))
+        rows = self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "SETTLED")
+        self.assertTrue(rows[0]["actual_outcomes"]["home_win"])
+        self.assertTrue(rows[0]["actual_outcomes"]["btts_yes"])
+        self.assertIsNotNone(rows[0]["brier_score_mean_markets"])
+        self.assertEqual(len(self.store.list_records()), 1)
+        self.assertEqual(self.pred_store.list_records()[0]["status"], "PENDING")
+
+    def test_basketball_finished_result_settles_winner_and_total(self):
+        fixture, _ = self.add_prediction("basketball")
+        result = BasketballResult(fixture, 115, 110, "finished", fixture.kickoff + timedelta(hours=3))
+        rows = self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=3, minutes=1))
+        self.assertTrue(rows[0]["actual_outcomes"]["home_win"])
+        self.assertTrue(rows[0]["actual_outcomes"]["over_220_5"])
+
+    def test_repeated_reconciliation_is_idempotent(self):
+        fixture, _ = self.add_prediction()
+        result = FootballResult(fixture, 1, 0, "finished", fixture.kickoff + timedelta(hours=2))
+        settled_at = fixture.kickoff + timedelta(hours=2, minutes=1)
+        first = self.store.reconcile([result], settled_at=settled_at)
+        second = self.store.reconcile([result], settled_at=settled_at)
+        self.assertEqual(len(first), 1)
+        self.assertEqual(second, [])
+        self.assertEqual(len(self.store.list_records()), 1)
+
+    def test_result_before_kickoff_rejected(self):
+        fixture, _ = self.add_prediction()
+        result = FootballResult(fixture, 1, 0, "finished", fixture.kickoff - timedelta(seconds=1))
+        with self.assertRaises(DataValidationError):
+            self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=1))
+
+    def test_wrong_team_identity_rejected(self):
+        fixture, _ = self.add_prediction()
+        wrong = Fixture("football", "Other Home", "Away", "League", fixture.kickoff, "SportScore", fixture.provider_match_id)
+        result = FootballResult(wrong, 1, 0, "finished", fixture.kickoff + timedelta(hours=2))
+        with self.assertRaises(DataValidationError):
+            self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2))
+
+    def test_void_is_auditable_and_duplicate_is_rejected(self):
+        _, pred = self.add_prediction()
+        row = self.store.void(pred["prediction_id"], "Maç resmi olarak iptal edildi.", voided_at=self.now)
+        self.assertEqual(row["status"], "VOID")
+        with self.assertRaises(PersistenceError):
+            self.store.void(pred["prediction_id"], "İkinci kez", voided_at=self.now)
+
+    def test_no_matching_prediction_returns_empty(self):
+        fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
+        result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))
+        self.assertEqual(self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2)), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
