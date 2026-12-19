@@ -15,7 +15,6 @@ DATA_DIR = PROJECT_ROOT / "data"
 PREDICTIONS_FILE = DATA_DIR / "predictions.jsonl"
 SETTLEMENTS_FILE = DATA_DIR / "settlements.jsonl"
 MODEL_STATE_FILE = DATA_DIR / "model_state.json"
-PERFORMANCE_HISTORY_FILE = DATA_DIR / "performance_history.jsonl"
 
 DEFAULT_MIN_DATA_QUALITY = 80
 DEFAULT_MONTE_CARLO_RUNS = 500_000
