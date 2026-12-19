@@ -69,6 +69,20 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Veri kaynağı / sonuç doğrulama uyarıları", report)
         self.assertIn("basketball: SportScore result feed unavailable", report)
 
+    def test_report_separates_duplicate_predictions_and_actual_simulation_runs(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now", football_fixtures=3,
+            basketball_fixtures=0, eligible=2, blocked_quality=0,
+            analysis_errors=1, saved_predictions=1,
+            already_recorded_predictions=1,
+            simulation_runs={"monte_carlo": 100, "stress_test": 50, "bootstrap": 25},
+        )
+        self.assertIn("Yeni kaydedilen pre-match tahmin: 1", report)
+        self.assertIn("Zaten kayıtlı olduğu için atlanan: 1", report)
+        self.assertIn("Monte Carlo=100", report)
+        self.assertIn("Stres testi=50", report)
+        self.assertIn("Bootstrap=25", report)
+
     def test_report_distinguishes_ai_commentary(self):
         report = build_daily_report(engine_version="8.0", generated_at="now",
             football_fixtures=1, basketball_fixtures=2, eligible=1,
