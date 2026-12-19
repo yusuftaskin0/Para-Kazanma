@@ -1675,21 +1675,40 @@ def analyze_match(
             f"Desteklenmeyen spor: {sport}"
         )
 
-    # Ana motorun mevcut simülasyon sonuçları korunur.
-    result["monte_carlo"] = {
-        "runs": MONTE_CARLO_RUNS,
-        **mc,
-    }
+   
+    # Simülasyon sonuçlarının gerçek tekrar sayıları doğrulanır.
+    simulation_checks = (
+        ("Monte Carlo", mc, MONTE_CARLO_RUNS),
+        ("Stres testi", stress, STRESS_RUNS),
+        ("Bootstrap", bootstrap, BOOTSTRAP_RUNS),
+    )
 
-    result["stress_test"] = {
-        "runs": STRESS_RUNS,
-        **stress,
-    }
+    for name, simulation, expected_runs in simulation_checks:
+        if not isinstance(simulation, dict):
+            raise TypeError(
+                f"{name} sonucu sözlük formatında değil."
+            )
 
-    result["bootstrap"] = {
-        "runs": BOOTSTRAP_RUNS,
-        **bootstrap,
-    }
+        actual_runs = simulation.get("runs")
+
+        if (
+            isinstance(actual_runs, bool)
+            or not isinstance(actual_runs, int)
+        ):
+            raise ValueError(
+                f"{name} gerçek tekrar sayısı geçersiz."
+            )
+
+        if actual_runs != expected_runs:
+            raise ValueError(
+                f"{name} tekrar sayısı uyuşmuyor: "
+                f"{actual_runs}/{expected_runs}"
+            )
+
+    result["monte_carlo"] = mc
+    result["stress_test"] = stress
+    result["bootstrap"] = bootstrap
+
 
     # V7.3 gelişmiş model entegrasyonu.
     # Hata oluşursa ana analiz sonuçları korunur.
