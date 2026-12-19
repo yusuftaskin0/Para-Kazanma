@@ -5,12 +5,12 @@
   "wins": 0,
   "losses": 0,
   "void": 0,
-  "last_run": "2026-12-19T06:39:47.187127+00:00",
-  "runs": 3,
+  "last_run": "2026-12-19T12:34:45.284718+00:00",
+  "runs": 4,
   "last_status": "SUCCESS_BOTH",
   "last_run_utc": "2026-12-18T16:12:26.357258+00:00",
   "engine_version": "7.3",
-  "football_matches_seen": 2039,
-  "basketball_matches_seen": 1674,
+  "football_matches_seen": 2753,
+  "basketball_matches_seen": 2257,
   "predictions_saved": 0
 }
