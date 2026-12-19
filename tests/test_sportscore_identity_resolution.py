@@ -58,6 +58,51 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(resolved[0]["id"], "provider-basketball-id-991")
         self.assertEqual(self.calls, [("basketball", None, "alpha-vs-beta-2027")])
 
+    def test_rejects_one_ambiguous_row_but_keeps_other_valid_fixtures(self):
+        def mixed_details(sport, match_id=None, slug=None, max_retries=None):
+            self.calls.append((sport, match_id, slug))
+            if slug == "ambiguous-team-pair":
+                return {"match": {
+                    "id": "provider-id-other-season",
+                    "home": "Different Home",
+                    "away": "Different Away",
+                    "competition": "Premier Competition",
+                    "time": "2027-01-01T17:00:00Z",
+                }}
+            return {"match": {
+                "id": "provider-id-valid",
+                "home": "Alpha Club",
+                "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-01T17:00:00Z",
+            }}
+
+        self.client.get_match_details = mixed_details
+        valid = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/valid-team-pair",
+        }
+        ambiguous = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-02T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/ambiguous-team-pair",
+        }
+        resolved = self.client.resolve_fixture_identities("basketball", [valid, ambiguous])
+        self.assertEqual(len(resolved), 1)
+        self.assertEqual(resolved[0]["id"], "provider-id-valid")
+
+    def test_caches_detail_lookup_for_repeated_slug(self):
+        self.client.get_match_details = self.fake_details
+        row = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        resolved = self.client.resolve_fixture_identities("basketball", [row, dict(row)])
+        self.assertEqual(len(resolved), 1)
+        self.assertEqual(len(self.calls), 1)
+
     def test_rejects_slug_result_for_a_different_kickoff(self):
         self.client.get_match_details = self.fake_details
         row = {
