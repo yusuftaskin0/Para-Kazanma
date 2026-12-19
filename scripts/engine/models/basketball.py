@@ -24,8 +24,18 @@ class BasketballPredictionModel:
         require_sample(value.matches, label)
         scored = finite_nonnegative(value.scored_mean, f"{label}.scored_mean")
         conceded = finite_nonnegative(value.conceded_mean, f"{label}.conceded_mean")
-        scored_std = finite_nonnegative(value.scored_std, f"{label}.scored_std")
-        conceded_std = finite_nonnegative(value.conceded_std, f"{label}.conceded_std")
+        # If a provider does not expose dispersion, use a conservative,
+        # explicit fallback rather than blocking an otherwise eligible fixture.
+        scored_std = (
+            max(8.0, scored * 0.10)
+            if value.scored_std is None
+            else finite_nonnegative(value.scored_std, f"{label}.scored_std")
+        )
+        conceded_std = (
+            max(8.0, conceded * 0.10)
+            if value.conceded_std is None
+            else finite_nonnegative(value.conceded_std, f"{label}.conceded_std")
+        )
         return scored, conceded, scored_std, conceded_std
 
     @staticmethod
@@ -71,6 +81,7 @@ class BasketballPredictionModel:
 
         warnings = (
             "Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.",
+            "Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.",
             "Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.",
             "Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.",
         )
