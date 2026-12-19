@@ -59,6 +59,16 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result.status, "SUCCEEDED")
         self.assertEqual(result.sent_parts, 1)
 
+    def test_report_surfaces_partial_data_source_failures(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now",
+            football_fixtures=1, basketball_fixtures=0, eligible=1,
+            blocked_quality=0, analysis_errors=0, saved_predictions=1,
+            data_source_errors=["basketball: SportScore result feed unavailable"],
+        )
+        self.assertIn("Veri kaynağı / sonuç doğrulama uyarıları", report)
+        self.assertIn("basketball: SportScore result feed unavailable", report)
+
     def test_report_distinguishes_ai_commentary(self):
         report = build_daily_report(engine_version="8.0", generated_at="now",
             football_fixtures=1, basketball_fixtures=2, eligible=1,
