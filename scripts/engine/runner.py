@@ -269,7 +269,7 @@ class V8DailyRunner:
                     errors += sum(1 for item in items if item.get("decision") == "ANALİZ HATASI")
                     (football if sport == "football" else basketball).extend(items)
                 except Exception as exc:
-                    source_errors.append(f"{sport}: {type(exc).__name__}")
+                    source_errors.append(f"{sport}: {type(exc).__name__}: {str(exc)[:300]}")
             if len(source_errors) == 2:
                 raise RuntimeError("Her iki spor veri kaynağı da başarısız: " + ", ".join(source_errors))
             generated_at = now.isoformat()
