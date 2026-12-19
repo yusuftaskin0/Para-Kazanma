@@ -1,0 +1,1 @@
+V8.0 kritik hata: RuntimeError: Her iki spor veri kaynağı da başarısız: football: IdentityError, basketball: IdentityError
