@@ -1,0 +1,214 @@
+"""Strict append-only JSONL persistence for immutable pre-match predictions."""
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Mapping
+
+from ..errors import DataValidationError, PersistenceError
+from ..models.common import ModelPrediction
+from ..schemas import DataQuality, Fixture
+from ..simulation.common import SimulationBundle
+
+
+def _utc(value: datetime) -> datetime:
+    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise DataValidationError("Kayıt ve başlama zamanları saat dilimli olmalıdır.")
+    return value.astimezone(timezone.utc)
+
+
+def _probabilities(value: Mapping[str, float]) -> dict[str, float]:
+    if not isinstance(value, Mapping) or not value:
+        raise DataValidationError("Tahmin olasılıkları boş olamaz.")
+    result: dict[str, float] = {}
+    for key, raw in value.items():
+        if not isinstance(key, str) or not key.strip() or isinstance(raw, bool):
+            raise DataValidationError("Olasılık anahtarı/değeri geçersiz.")
+        try:
+            number = float(raw)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise DataValidationError(f"{key} olasılığı sayısal değil.") from exc
+        if not math.isfinite(number) or not 0.0 <= number <= 1.0:
+            raise DataValidationError(f"{key} olasılığı 0-1 aralığında olmalıdır.")
+        result[key] = number
+
+    # If a complete match-winner market is present, enforce its distribution.
+    if {"home_win", "draw", "away_win"}.issubset(result):
+        total = result["home_win"] + result["draw"] + result["away_win"]
+        if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-6):
+            raise DataValidationError("Futbol 1X2 olasılıkları toplamı 1 olmalıdır.")
+    elif {"home_win", "away_win"}.issubset(result):
+        total = result["home_win"] + result["away_win"]
+        if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-6):
+            raise DataValidationError("İkili maç sonucu olasılıkları toplamı 1 olmalıdır.")
+    return result
+
+
+def _safe_odds(odds: Mapping[str, float] | None) -> dict[str, float] | None:
+    if odds is None:
+        return None
+    if not isinstance(odds, Mapping):
+        raise DataValidationError("Oranlar bir pazar-değer eşlemesi olmalıdır.")
+    clean: dict[str, float] = {}
+    for market, raw in odds.items():
+        if not isinstance(market, str) or not market.strip() or isinstance(raw, bool):
+            raise DataValidationError("Oran pazar/değer alanı geçersiz.")
+        try:
+            number = float(raw)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise DataValidationError(f"{market} oranı sayısal değil.") from exc
+        if not math.isfinite(number) or number <= 1.0:
+            raise DataValidationError(f"{market} decimal oranı 1'den büyük olmalıdır.")
+        clean[market] = number
+    return clean
+
+
+class PredictionStore:
+    """Stores one immutable pre-match record per fixture/profile/model version.
+
+    Settlements are intentionally outside this class and belong in the separate
+    settlements.jsonl stream introduced in the next stage.
+    """
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+
+    @staticmethod
+    def _record_id(fixture_identity: str, profile: str, model_version: str) -> str:
+        raw = f"{fixture_identity}|{profile}|{model_version}".encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()
+
+    def _read_unlocked(self) -> list[dict[str, Any]]:
+        if not self.path.exists():
+            return []
+        records: list[dict[str, Any]] = []
+        try:
+            with self.path.open("r", encoding="utf-8") as handle:
+                for line_number, line in enumerate(handle, start=1):
+                    if not line.strip():
+                        continue
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise PersistenceError(f"JSONL bozuk; satır {line_number}.") from exc
+                    if not isinstance(row, dict) or row.get("status") != "PENDING":
+                        raise PersistenceError(f"Satır {line_number} tahmin kaydı şemasına uymuyor.")
+                    if not isinstance(row.get("prediction_id"), str) or not isinstance(row.get("fixture_identity"), str):
+                        raise PersistenceError(f"Satır {line_number} kimlik alanları eksik.")
+                    records.append(row)
+        except OSError as exc:
+            raise PersistenceError("Tahmin dosyası okunamadı.") from exc
+        return records
+
+    def list_records(self) -> list[dict[str, Any]]:
+        """Return validated stored records without modifying the file."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.path.with_suffix(self.path.suffix + ".lock")
+        try:
+            with lock_path.open("a+", encoding="utf-8") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_SH)
+                try:
+                    return self._read_unlocked()
+                finally:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except OSError as exc:
+            raise PersistenceError("Tahmin kayıtları güvenli biçimde okunamadı.") from exc
+
+    def save(
+        self,
+        fixture: Fixture,
+        quality: DataQuality,
+        prediction: ModelPrediction,
+        simulation: SimulationBundle,
+        *,
+        odds: Mapping[str, float] | None = None,
+        profile: str = "default",
+        recorded_at: datetime | None = None,
+    ) -> dict[str, Any]:
+        if not isinstance(fixture, Fixture) or not fixture.provider_match_id.strip():
+            raise DataValidationError("Gerçek sağlayıcı maç kimliği olan Fixture zorunludur.")
+        if not isinstance(quality, DataQuality) or not quality.eligible or quality.score < 80:
+            raise DataValidationError("Veri kalitesi 80/100 altında; tahmin kaydedilemez.")
+        if not isinstance(prediction, ModelPrediction):
+            raise DataValidationError("ModelPrediction nesnesi zorunludur.")
+        if prediction.sport != fixture.sport or prediction.fixture_identity != fixture.identity:
+            raise DataValidationError("Model tahmini fikstürle aynı spor ve maç kimliğine ait olmalıdır.")
+        if prediction.data_quality_score != quality.score:
+            raise DataValidationError("Tahminin kalite puanı kayıt kalite nesnesiyle eşleşmiyor.")
+        if not isinstance(simulation, SimulationBundle):
+            raise DataValidationError("SimulationBundle nesnesi zorunludur.")
+        if simulation.sport != fixture.sport or simulation.fixture_identity != fixture.identity:
+            raise DataValidationError("Simülasyon fikstürle aynı spor ve maç kimliğine ait olmalıdır.")
+        if not isinstance(profile, str) or not profile.strip():
+            raise DataValidationError("Tahmin profili boş olamaz.")
+
+        now = _utc(recorded_at or datetime.now(timezone.utc))
+        kickoff = _utc(fixture.kickoff)
+        if kickoff <= now:
+            raise DataValidationError("Başlamış veya başlama anına gelmiş maç için pre-match tahmin kaydedilemez.")
+
+        probabilities = _probabilities(prediction.probabilities)
+        clean_odds = _safe_odds(odds)
+        prediction_id = self._record_id(fixture.identity, profile.strip(), prediction.model_version)
+        record = {
+            "schema_version": 1,
+            "prediction_id": prediction_id,
+            "idempotency_key": prediction_id,
+            "fixture_identity": fixture.identity,
+            "fixture": fixture.to_dict(),
+            "sport": fixture.sport,
+            "competition": fixture.competition,
+            "home_name": fixture.home_name,
+            "away_name": fixture.away_name,
+            "provider": fixture.provider,
+            "provider_match_id": fixture.provider_match_id,
+            "recorded_at": now.isoformat(),
+            "kickoff": kickoff.isoformat(),
+            "status": "PENDING",
+            "profile": profile.strip(),
+            "engine_version": "8.0.0",
+            "model_version": prediction.model_version,
+            "data_quality": {"score": quality.score, "eligible": quality.eligible, "notes": list(quality.notes), "breakdown": dict(quality.breakdown)},
+            "expected_home": float(prediction.expected_home),
+            "expected_away": float(prediction.expected_away),
+            "probabilities": probabilities,
+            "model_warnings": list(prediction.warnings),
+            "odds": clean_odds,
+            "simulations": {
+                "seed": simulation.seed,
+                "monte_carlo": {"method": simulation.monte_carlo.method, "runs": simulation.monte_carlo.runs, "seed": simulation.monte_carlo.seed, "probabilities": dict(simulation.monte_carlo.probabilities)},
+                "stress_test": {"method": simulation.stress_test.method, "runs": simulation.stress_test.runs, "seed": simulation.stress_test.seed, "probabilities": dict(simulation.stress_test.probabilities)},
+                "bootstrap": {"method": simulation.bootstrap.method, "runs": simulation.bootstrap.runs, "seed": simulation.bootstrap.seed, "probabilities": dict(simulation.bootstrap.probabilities), "intervals_95": {k: list(v) for k, v in simulation.bootstrap.intervals_95.items()}},
+            },
+        }
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            lock_path = self.path.with_suffix(self.path.suffix + ".lock")
+            with lock_path.open("a+", encoding="utf-8") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                try:
+                    existing = self._read_unlocked()
+                    if any(row["prediction_id"] == prediction_id for row in existing):
+                        raise PersistenceError("Bu maç/profil/model sürümü için tahmin zaten kayıtlı; üzerine yazılmadı.")
+                    payload = json.dumps(record, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")) + "\n"
+                    fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+                    try:
+                        with os.fdopen(fd, "a", encoding="utf-8") as output:
+                            output.write(payload)
+                            output.flush()
+                            os.fsync(output.fileno())
+                    except Exception:
+                        # fdopen owns fd after successful construction.
+                        raise
+                finally:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except PersistenceError:
+            raise
+        except (OSError, TypeError, ValueError) as exc:
+            raise PersistenceError("Tahmin kaydı diske güvenli biçimde yazılamadı.") from exc
+        return record
