@@ -557,6 +557,7 @@ def prepare_fixture(match: dict, sport: str) -> dict:
 # FIXTURE DISCOVERY
 # ============================================================
 
+
 def discover_upcoming_fixtures(
     client: SportScoreClient,
     sport: str,
@@ -581,6 +582,33 @@ def discover_upcoming_fixtures(
         status="upcoming",
         limit_per_day=100,
     )
+
+    # Tanılama: API'nin gerçek maç kimliği alanlarını tespit et.
+    for sample_index, raw_match in enumerate(raw_matches[:3], start=1):
+        if not isinstance(raw_match, dict):
+            continue
+
+        log(
+            f"{sport.upper()} TANILAMA {sample_index}: "
+            f"üst alanlar={list(raw_match.keys())}"
+        )
+
+        nodes = extract_match_nodes(raw_match)
+
+        if (
+            not nodes
+            and side_object(raw_match, "home") is not None
+            and side_object(raw_match, "away") is not None
+        ):
+            nodes = [raw_match]
+
+        for node_index, node in enumerate(nodes[:3], start=1):
+            log(
+                f"{sport.upper()} TANILAMA "
+                f"{sample_index}.{node_index}: "
+                f"maç alanları={list(node.keys())}, "
+                f"algılanan kimlik={real_match_id(node) or 'YOK'}"
+            )
 
     now = utc_now()
     fixtures = {}
@@ -643,6 +671,7 @@ def discover_upcoming_fixtures(
     )
 
     return results, len(raw_matches), len(discovered_teams)
+
 
 
 def get_team_schedule(
