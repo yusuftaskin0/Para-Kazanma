@@ -655,16 +655,24 @@ class SportScoreClient:
             try:
                 candidate = self._url_match_candidate(row.get("url"))
                 if candidate not in detail_cache:
-                    if sport == "football":
-                        detail_cache[candidate] = self.get_match_details(
-                            sport, match_id=candidate, max_retries=1
-                        )
-                    else:
-                        detail_cache[candidate] = self.get_match_details(
-                            sport, slug=candidate, max_retries=1
-                        )
+                    try:
+                        if sport == "football":
+                            detail_cache[candidate] = self.get_match_details(
+                                sport, match_id=candidate, max_retries=1
+                            )
+                        else:
+                            detail_cache[candidate] = self.get_match_details(
+                                sport, slug=candidate, max_retries=1
+                            )
+                    except SportScoreError as exc:
+                        # Cache failures too: repeated fixtures with the same slug
+                        # must not trigger another retry storm against the provider.
+                        detail_cache[candidate] = exc
 
-                payload = detail_cache[candidate]
+                cached_detail = detail_cache[candidate]
+                if isinstance(cached_detail, SportScoreError):
+                    raise SportScoreError(str(cached_detail))
+                payload = cached_detail
                 detail = payload.get("match") if isinstance(payload, dict) else None
                 if not isinstance(detail, dict):
                     raise SportScoreError("Maç ayrıntısı geçerli match nesnesi döndürmedi.")
