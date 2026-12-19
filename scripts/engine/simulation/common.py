@@ -1,0 +1,107 @@
+"""Shared simulation validation and immutable result records."""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Mapping, Sequence
+
+import numpy as np
+
+from ..errors import DataValidationError
+from ..models.common import ModelPrediction
+
+
+@dataclass(frozen=True, slots=True)
+class SimulationResult:
+    method: str
+    runs: int
+    probabilities: Mapping[str, float]
+    intervals_95: Mapping[str, tuple[float, float]]
+    seed: int
+    assumptions: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.runs <= 0:
+            raise DataValidationError("Simülasyon tekrar sayısı pozitif olmalıdır.")
+        if not self.method:
+            raise DataValidationError("Simülasyon yöntemi boş olamaz.")
+        for key, value in self.probabilities.items():
+            if not math.isfinite(float(value)) or not 0 <= value <= 1:
+                raise DataValidationError(f"{key} simülasyon olasılığı geçersiz.")
+        for key, bounds in self.intervals_95.items():
+            if len(bounds) != 2 or not 0 <= bounds[0] <= bounds[1] <= 1:
+                raise DataValidationError(f"{key} güven aralığı geçersiz.")
+
+
+@dataclass(frozen=True, slots=True)
+class SimulationBundle:
+    sport: str
+    fixture_identity: str
+    monte_carlo: SimulationResult
+    stress_test: SimulationResult
+    bootstrap: SimulationResult
+    seed: int
+
+    def __post_init__(self) -> None:
+        if self.sport not in {"football", "basketball"}:
+            raise DataValidationError("Simülasyon spor türü geçersiz.")
+        if not self.fixture_identity.strip():
+            raise DataValidationError("Simülasyon fikstür kimliği boş olamaz.")
+
+
+def validate_prediction(prediction: ModelPrediction, sport: str) -> None:
+    if not isinstance(prediction, ModelPrediction) or prediction.sport != sport:
+        raise DataValidationError(f"{sport} simülasyonu için aynı sporun ModelPrediction çıktısı gerekli.")
+    if prediction.data_quality_score < 80:
+        raise DataValidationError("Kalite puanı 80 altında; simülasyon çalıştırılmadı.")
+
+
+def validate_counts(monte_carlo_runs: int, stress_runs: int, bootstrap_runs: int) -> None:
+    for name, value in (
+        ("monte_carlo_runs", monte_carlo_runs),
+        ("stress_runs", stress_runs),
+        ("bootstrap_runs", bootstrap_runs),
+    ):
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise DataValidationError(f"{name} pozitif tam sayı olmalıdır.")
+
+
+def history_array(values: Sequence[float], name: str, minimum: int = 3) -> np.ndarray:
+    if isinstance(values, (str, bytes)) or not isinstance(values, Sequence):
+        raise DataValidationError(f"{name} geçmiş değer dizisi olmalıdır.")
+    try:
+        array = np.asarray(values, dtype=float)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise DataValidationError(f"{name} sayısal geçmiş içermelidir.") from exc
+    if array.ndim != 1 or len(array) < minimum:
+        raise DataValidationError(f"{name} en az {minimum} gözlem içermelidir.")
+    if not np.all(np.isfinite(array)) or np.any(array < 0):
+        raise DataValidationError(f"{name} negatif olmayan sonlu değerler içermelidir.")
+    return array
+
+
+def binary_outcome_probabilities(home: np.ndarray, away: np.ndarray) -> dict[str, float]:
+    if len(home) == 0 or len(home) != len(away):
+        raise DataValidationError("Simülasyon skor dizileri boş veya uyumsuz.")
+    if np.any(home == away):
+        raise DataValidationError("Nihai skor simülasyonunda beraberlik bulunamaz; spor modelini kontrol edin.")
+    home_win = float(np.mean(home > away))
+    return {"home_win": home_win, "away_win": 1.0 - home_win}
+
+
+def football_outcome_probabilities(home: np.ndarray, away: np.ndarray) -> dict[str, float]:
+    if len(home) == 0 or len(home) != len(away):
+        raise DataValidationError("Simülasyon skor dizileri boş veya uyumsuz.")
+    home_win = float(np.mean(home > away))
+    draw = float(np.mean(home == away))
+    away_win = float(np.mean(home < away))
+    total = home_win + draw + away_win
+    return {"home_win": home_win / total, "draw": draw / total, "away_win": away_win / total}
+
+
+def percentile_intervals(samples: Mapping[str, np.ndarray]) -> dict[str, tuple[float, float]]:
+    result = {}
+    for key, values in samples.items():
+        low, high = np.percentile(values, [2.5, 97.5])
+        result[key] = (float(low), float(high))
+    return result
