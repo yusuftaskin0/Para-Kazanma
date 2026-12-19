@@ -290,7 +290,7 @@ class V8DailyRunner:
                 basketball_fixtures=fixture_counts["basketball"],
                 eligible=sum(1 for item in football + basketball if item.get("probabilities")),
                 blocked_quality=blocked, analysis_errors=errors,
-                saved_predictions=saved,
+                saved_predictions=saved, source_errors=source_errors,
             )
             return {"status": "SUCCEEDED", "fixtures": fixture_counts,
                     "blocked_quality": blocked, "analysis_errors": errors,
