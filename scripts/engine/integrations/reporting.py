@@ -8,7 +8,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                        eligible: int, blocked_quality: int, analysis_errors: int,
                        saved_predictions: int, settlement_count: int = 0,
                        performance: dict[str, Any] | None = None,
-                       ai_reviews: dict[str, Any] | None = None) -> str:
+                       ai_reviews: dict[str, Any] | None = None,
+                       data_source_errors: list[str] | None = None) -> str:
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{engine_version}",
         "",
@@ -20,6 +21,14 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analiz hatası: {analysis_errors}",
         f"- Kaydedilen pre-match tahmin: {saved_predictions}",
         f"- Sonuçlandırılan tahmin: {settlement_count}",
+        "",
+        "## Veri kaynağı / sonuç doğrulama uyarıları",
+    ]
+    if data_source_errors:
+        lines.extend(f"- {error}" for error in data_source_errors)
+    else:
+        lines.append("- Veri kaynağı uyarısı yok.")
+    lines.extend([
         "",
         "## Performans değerlendirmesi",
     ]
