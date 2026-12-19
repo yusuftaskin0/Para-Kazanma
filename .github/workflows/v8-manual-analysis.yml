@@ -1,0 +1,68 @@
+name: QUANTITATIVE RISK ENGINE V8 manual analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quantitative-risk-engine-v8-manual
+  cancel-in-progress: false
+
+jobs:
+  run-v8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      ENGINE_MIN_DATA_QUALITY: "80"
+      ENGINE_MONTE_CARLO_RUNS: "500000"
+      ENGINE_STRESS_RUNS: "250000"
+      ENGINE_BOOTSTRAP_RUNS: "50000"
+      ENGINE_RANDOM_SEED: "731"
+      ENGINE_API_TIMEOUT_SECONDS: "20"
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile and test before live analysis
+        run: |
+          python -m compileall -q scripts tests
+          python -m pytest -q
+      - name: Run V8.0
+        env:
+          SPORT_SCORE_API_KEY: ${{ secrets.SPORT_SCORE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+          OPENROUTER_MODEL: openrouter/free
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          python scripts/run_v8.py 2>&1 | tee reports/v8_actions_latest.log
+      - name: Save V8 runtime state and reports
+        if: always()
+        run: |
+          git config user.name "quantitative-risk-engine"
+          git config user.email "actions@github.com"
+          git add -A -- data/ reports/ 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "QUANTITATIVE RISK ENGINE V8: manual run records"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          else
+            echo "No new V8 data or report files to save."
+          fi
