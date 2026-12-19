@@ -17,7 +17,7 @@ def provider_match_id(record: Mapping[str, Any]) -> str:
         value = record.get(key)
         if value is not None and str(value).strip():
             return str(value).strip()
-    raise IdentityError("Sağlayıcı tarafından verilmiş gerçek maç kimliği bulunamadı.")
+    # Log field names only: never expose provider payload values or secrets.\n    available = ", ".join(sorted(str(key) for key in record.keys())[:40]) or "(kayıt boş)"\n    raise IdentityError(\n        "Sağlayıcı tarafından verilmiş gerçek maç kimliği bulunamadı. "\n        f"Gelen kayıt alanları: {available}"\n    )
 
 
 def finite_number(value: Any, field_name: str) -> float:
