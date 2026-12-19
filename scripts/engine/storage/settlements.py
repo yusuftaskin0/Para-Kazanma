@@ -61,6 +61,7 @@ class SettlementStore:
     def __init__(self, predictions_path: str | Path, settlements_path: str | Path):
         self.predictions = PredictionStore(predictions_path)
         self.path = Path(settlements_path)
+        self.last_reconciliation_errors: list[str] = []
 
     def _read_unlocked(self) -> list[dict[str, Any]]:
         if not self.path.exists():
@@ -221,18 +222,26 @@ class SettlementStore:
         limit_per_day: int = 100,
         settled_at: datetime | None = None,
     ) -> list[dict[str, Any]]:
-        """Fetch explicitly finished football and basketball results, then settle.
+        """Reconcile each sport independently; one provider failure cannot abort V8.
 
-        Provider/data-source errors propagate; an API failure is never
-        represented as a successful zero-result reconciliation.
+        Failed result feeds are surfaced in last_reconciliation_errors and
+        are never misrepresented as verified zero-result feeds.
         """
-        football_results = FootballDataService(client).finished(
-            start_date, end_date, limit_per_day=limit_per_day
-        )
-        basketball_results = BasketballDataService(client).finished(
-            start_date, end_date, limit_per_day=limit_per_day
-        )
-        return self.reconcile(
-            [*football_results, *basketball_results],
-            settled_at=settled_at,
-        )
+        self.last_reconciliation_errors = []
+        all_results: list[_Result] = []
+
+        for sport, service_type in (
+            ("football", FootballDataService),
+            ("basketball", BasketballDataService),
+        ):
+            try:
+                results = service_type(client).finished(
+                    start_date, end_date, limit_per_day=limit_per_day
+                )
+                all_results.extend(results)
+            except Exception as exc:
+                message = f"{sport}: {type(exc).__name__}: {str(exc)[:240]}"
+                self.last_reconciliation_errors.append(message)
+                print(f"V8 settlement reconciliation warning: {message}")
+
+        return self.reconcile(all_results, settled_at=settled_at)
