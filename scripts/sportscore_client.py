@@ -238,7 +238,7 @@ class SportScoreClient:
 
         raise SportScoreError(
             f"API isteği başarısız oldu. "
-            f"Deneme sayısı: {self.max_retries + 1}. "
+            f"Deneme sayısı: {retry_count + 1}. "
             f"Son hata: {last_error}"
         )
 
