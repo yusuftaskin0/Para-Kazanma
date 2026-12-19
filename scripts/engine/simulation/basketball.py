@@ -14,6 +14,17 @@ from .common import (
 class BasketballSimulationEngine:
     """Normal-score simulations with separate independent random streams."""
 
+    @staticmethod
+    def _resolve_overtime_ties(home: np.ndarray, away: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+        # Regulation ties are resolved by a simplified one-point overtime
+        # winner draw; final basketball results cannot remain tied.
+        tied = np.flatnonzero(home == away)
+        if len(tied):
+            home_wins = rng.integers(0, 2, size=len(tied)).astype(bool)
+            home[tied[home_wins]] += 1
+            away[tied[~home_wins]] += 1
+        return home, away
+
     def run(
         self,
         prediction: ModelPrediction,
@@ -45,6 +56,7 @@ class BasketballSimulationEngine:
         # 1) Baseline Monte Carlo.
         mc_home = np.maximum(0, np.rint(rng_mc.normal(prediction.expected_home, home_sd, monte_carlo_runs)))
         mc_away = np.maximum(0, np.rint(rng_mc.normal(prediction.expected_away, away_sd, monte_carlo_runs)))
+        mc_home, mc_away = self._resolve_overtime_ties(mc_home, mc_away, rng_mc)
         mc_probs = binary_outcome_probabilities(mc_home, mc_away)
         mc_probs["over_220_5"] = float(np.mean(mc_home + mc_away > 220.5))
         mc = SimulationResult(
@@ -58,6 +70,7 @@ class BasketballSimulationEngine:
         away_factor = rng_stress.uniform(0.90, 1.10, stress_runs)
         stress_home = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_home * home_factor, home_sd)))
         stress_away = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_away * away_factor, away_sd)))
+        stress_home, stress_away = self._resolve_overtime_ties(stress_home, stress_away, rng_stress)
         stress_probs = binary_outcome_probabilities(stress_home, stress_away)
         stress_probs["over_220_5"] = float(np.mean(stress_home + stress_away > 220.5))
         stress = SimulationResult(
@@ -72,12 +85,14 @@ class BasketballSimulationEngine:
         hc_b = rng_boot.choice(hc, size=(n, len(hc)), replace=True)
         aws_b = rng_boot.choice(aws, size=(n, len(aws)), replace=True)
         awc_b = rng_boot.choice(awc, size=(n, len(awc)), replace=True)
-        home_mean_b = np.maximum(0.0, (hs_b.mean(axis=1) + awc_b.mean(axis=1)) / 2.0 + 2.5)
+        home_advantage = prediction.expected_home - (float(np.mean(hs)) + float(np.mean(awc))) / 2.0
+        home_mean_b = np.maximum(0.0, (hs_b.mean(axis=1) + awc_b.mean(axis=1)) / 2.0 + home_advantage)
         away_mean_b = np.maximum(0.0, (aws_b.mean(axis=1) + hc_b.mean(axis=1)) / 2.0)
         boot_home_sd = np.maximum(6.0, np.sqrt((hs_b.var(axis=1, ddof=1) + awc_b.var(axis=1, ddof=1)) / 2.0))
         boot_away_sd = np.maximum(6.0, np.sqrt((aws_b.var(axis=1, ddof=1) + hc_b.var(axis=1, ddof=1)) / 2.0))
         boot_home = np.maximum(0, np.rint(rng_boot.normal(home_mean_b, boot_home_sd)))
         boot_away = np.maximum(0, np.rint(rng_boot.normal(away_mean_b, boot_away_sd)))
+        boot_home, boot_away = self._resolve_overtime_ties(boot_home, boot_away, rng_boot)
         boot_probs = binary_outcome_probabilities(boot_home, boot_away)
         boot_probs["over_220_5"] = float(np.mean(boot_home + boot_away > 220.5))
         boot_samples = {
