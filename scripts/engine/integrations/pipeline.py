@@ -75,7 +75,11 @@ class DailyIntegrationPipeline:
             analysis_error_details=analysis_error_details,
             include_ai_section=False,
         )
-        reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
+        reviews = self.ai.review(
+            statistical_report + "\n\n" + base_report,
+            instruction,
+            minimum_data_quality=minimum_data_quality,
+        )
         final_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
             football_fixtures=football_fixtures,
