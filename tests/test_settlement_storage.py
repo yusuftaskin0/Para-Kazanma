@@ -147,6 +147,24 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertIn("basketball", self.store.last_reconciliation_errors[0])
         self.assertIn("simulated basketball provider outage", self.store.last_reconciliation_errors[0])
 
+    def test_strict_event_fallback_settles_when_provider_ids_differ(self):
+        fixture, _ = self.add_prediction()
+        result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, fixture.kickoff, fixture.provider, "different-provider-id",
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
+        self.assertEqual(rows[0]["fixture_identity"], fixture.identity)
+        self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
+        self.assertEqual(rows[0]["prediction_provider_match_id"], fixture.provider_match_id)
+
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
         result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))
