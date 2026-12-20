@@ -60,6 +60,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- Tahminle eşleşen maç: {settlement_diagnostics.get('matched_prediction_fixtures')}",
             f"- Eşleşmeyen tamamlanmış sonuç: {settlement_diagnostics.get('unmatched_finished_results')}",
             f"- Sonuç akışında bulunmayan geçmiş tahmin: {settlement_diagnostics.get('past_predictions_without_result')}",
+            f"- Eşleştiği hâlde sonuçlandırılamayan tahmin: {settlement_diagnostics.get('matched_but_not_settled')}",
+            f"- Henüz sonuçlandırılmamış geçmiş tahmin: {settlement_diagnostics.get('unsettled_past_predictions')}",
         ])
         for sport, stats in settlement_diagnostics.get("by_sport", {}).items():
             lines.extend(["", f"### {sport.title()}"])
@@ -78,6 +80,9 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("matched_prediction_fixtures", "Toplam eşleşen tahmin fikstürü"),
                 ("unmatched_finished_results", "Eşleşmeyen tamamlanmış sonuç"),
                 ("past_predictions_without_result", "Sonucu bulunmayan geçmiş tahmin"),
+                ("matched_but_not_settled", "Eşleştiği hâlde sonuçlandırılamayan tahmin"),
+                ("unsettled_past_predictions", "Henüz sonuçlandırılmamış geçmiş tahmin"),
+                ("settled_predictions", "Bu sporda yeni sonuçlandırılan tahmin"),
                 ("detail_lookup_attempted", "Detay araması denemesi"),
                 ("detail_lookup_matched", "Detay aramasıyla doğrulanan"),
                 ("detail_lookup_not_finished", "Tamamlanmamış/geçersiz detay yanıtı"),

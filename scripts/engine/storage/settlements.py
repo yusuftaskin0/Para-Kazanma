@@ -157,8 +157,43 @@ def _detail_result(service_type: Any, payload: Any) -> _Result | None:
         return None
 
 
+def _provider_identity_matches(prediction: dict[str, Any], fixture: Any) -> bool:
+    """Trust an exact provider-issued identity, not display metadata."""
+    provider = prediction.get("provider")
+    provider_match_id = prediction.get("provider_match_id")
+    return (
+        prediction.get("sport") == getattr(fixture, "sport", None)
+        and isinstance(provider, str)
+        and provider.strip().casefold() == str(getattr(fixture, "provider", "")).strip().casefold()
+        and isinstance(provider_match_id, str)
+        and provider_match_id == getattr(fixture, "provider_match_id", None)
+        and prediction.get("fixture_identity") == getattr(fixture, "identity", None)
+    )
+
+
+def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[str]:
+    """Expose provider metadata drift without rejecting an exact provider ID."""
+    mismatches: list[str] = []
+    normalize = lambda value: " ".join(str(value).casefold().split())
+    for field, result_value in (
+        ("home_name", getattr(fixture, "home_name", "")),
+        ("away_name", getattr(fixture, "away_name", "")),
+        ("competition", getattr(fixture, "competition", "")),
+    ):
+        if normalize(prediction.get(field, "")) != normalize(result_value):
+            mismatches.append(field)
+    try:
+        saved = _aware_utc(datetime.fromisoformat(prediction["kickoff"]), "prediction.kickoff")
+        current = _aware_utc(fixture.kickoff, "result.kickoff")
+        if saved != current:
+            mismatches.append("kickoff")
+    except (KeyError, TypeError, ValueError, DataValidationError, AttributeError):
+        mismatches.append("kickoff")
+    return mismatches
+
+
 def _prediction_matches_fixture(prediction: dict[str, Any], fixture: Any) -> bool:
-    if prediction.get("fixture_identity") == getattr(fixture, "identity", None):
+    if _provider_identity_matches(prediction, fixture):
         return True
     try:
         name_key = _event_key(
@@ -177,7 +212,7 @@ def _prediction_matches_fixture(prediction: dict[str, Any], fixture: Any) -> boo
     return _prediction_slug_key(prediction) is not None and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
 
 
-def _market_outcomes(result: _Result) -> dict[str, bool]:
+def _market_outcomes(result: _Result, market_keys: Iterable[str] = ()) -> dict[str, bool]:
     home, away = result.home_score, result.away_score
     outcomes: dict[str, bool] = {
         "home_win": home > away,
@@ -205,6 +240,14 @@ def _market_outcomes(result: _Result) -> dict[str, bool]:
             key = str(line).replace(".", "_")
             outcomes[f"over_{key}"] = total > line
             outcomes[f"under_{key}"] = total < line
+        for market in market_keys:
+            if not isinstance(market, str):
+                continue
+            parts = market.split("_")
+            if len(parts) != 3 or parts[0] not in {"over", "under"} or not parts[1].isdigit() or parts[2] not in {"0", "5"}:
+                continue
+            line = float(f"{parts[1]}.{parts[2]}")
+            outcomes[market] = total > line if parts[0] == "over" else total < line
     return outcomes
 
 
@@ -294,8 +337,10 @@ class SettlementStore:
             raise DataValidationError("Tamamlanmış basketbol maçında beraberlik olamaz.")
 
         all_predictions = self.predictions.list_records()
-        exact_predictions = [row for row in all_predictions
-                             if row.get("fixture_identity") == fixture.identity]
+        exact_predictions = [
+            row for row in all_predictions
+            if _provider_identity_matches(row, fixture)
+        ]
         match_method = "provider_identity"
         predictions = exact_predictions
         if not predictions:
@@ -329,7 +374,6 @@ class SettlementStore:
             return []
         already_settled = {row["prediction_id"] for row in self.list_records()}
         result_rows: list[dict[str, Any]] = []
-        actual = _market_outcomes(result)
         for prediction in predictions:
             # Re-running daily reconciliation is safe: an existing settlement
             # or VOID record is left untouched and is not duplicated.
@@ -347,7 +391,11 @@ class SettlementStore:
                 sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
                 competition=fixture.competition, kickoff=kickoff,
             )
-            if prediction_key != result_key:
+            identity_match = (
+                match_method == "provider_identity"
+                and _provider_identity_matches(prediction, fixture)
+            )
+            if not identity_match and prediction_key != result_key:
                 slug_match = (
                     match_method == "strict_provider_slug_fallback"
                     and _prediction_slug_key(prediction) is not None
@@ -358,6 +406,7 @@ class SettlementStore:
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
                 raise PersistenceError("Tahmin kaydında olasılık haritası eksik.")
+            actual = _market_outcomes(result, probs.keys())
             evaluated = {market: {"probability": float(probability), "outcome": actual[market]}
                          for market, probability in probs.items() if market in actual}
             brier = None
@@ -373,6 +422,8 @@ class SettlementStore:
                 "identity_match_method": match_method,
                 "prediction_provider_match_id": prediction.get("provider_match_id"),
                 "result_provider_match_id": fixture.provider_match_id,
+                "provider_identity_verified": identity_match,
+                "event_field_mismatches": _event_field_mismatches(prediction, fixture) if identity_match else [],
                 "sport": fixture.sport,
                 "status": "SETTLED",
                 "settled_at": now.isoformat(),
@@ -432,6 +483,7 @@ class SettlementStore:
             "matched_prediction_fixtures": 0,
             "strict_event_fallback_fixtures": 0,
             "unmatched_finished_results": 0, "past_predictions_without_result": 0,
+            "matched_but_not_settled": 0, "unsettled_past_predictions": 0,
             "strict_provider_slug_fallback_fixtures": 0,
             "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
@@ -439,6 +491,8 @@ class SettlementStore:
             "settled_predictions": 0, "by_sport": {},
         }
         all_results: list[_Result] = []
+        pending_prediction_ids_by_sport: dict[str, set[str]] = {}
+        matched_prediction_ids_by_sport: dict[str, set[str]] = {}
         lookup_method = getattr(client, "get_match_details", None)
 
         for sport, service_type in (("football", FootballDataService), ("basketball", BasketballDataService)):
@@ -449,6 +503,10 @@ class SettlementStore:
                 and isinstance(row.get("kickoff"), str)
                 and _aware_utc(datetime.fromisoformat(row["kickoff"]), "prediction.kickoff") <= reference_time
             ]
+            pending_prediction_ids_by_sport[sport] = {
+                row["prediction_id"] for row in sport_predictions
+                if isinstance(row.get("prediction_id"), str)
+            }
             raw_count = 0
             detail_results_added = 0
             feed_result_count = 0
@@ -560,71 +618,67 @@ class SettlementStore:
                                 })
                             break
 
-                candidate_ids = {row.get("fixture_identity") for row in sport_predictions}
-                identity_matched_ids = candidate_ids.intersection(result_ids)
-                prediction_event_keys: set[tuple[str, str, str, str, str]] = set()
-                result_event_keys: set[tuple[str, str, str, str, str]] = set()
-                prediction_slug_keys: set[tuple[str, str, str, str, str]] = set()
-                result_slug_keys: set[tuple[str, str, str, str, str]] = set()
-                for row in sport_predictions:
-                    try:
-                        prediction_event_keys.add(_event_key(
-                            sport=row.get("sport", ""), home=row.get("home_name", ""),
-                            away=row.get("away_name", ""), competition=row.get("competition", ""),
-                            kickoff=datetime.fromisoformat(row["kickoff"]),
-                        ))
-                    except (KeyError, TypeError, ValueError, DataValidationError):
-                        continue
-                    slug_key = _prediction_slug_key(row)
-                    if slug_key is not None:
-                        prediction_slug_keys.add(slug_key)
-                for item in results:
-                    result_event_keys.add(_event_key(
-                        sport=item.fixture.sport, home=item.fixture.home_name,
-                        away=item.fixture.away_name, competition=item.fixture.competition,
-                        kickoff=item.fixture.kickoff,
-                    ))
-                    slug_key = _fixture_slug_key(item.fixture)
-                    if slug_key is not None:
-                        result_slug_keys.add(slug_key)
-
-                event_matched_keys = prediction_event_keys.intersection(result_event_keys)
-                slug_matched_keys = prediction_slug_keys.intersection(result_slug_keys)
-                matched_prediction_ids = set(identity_matched_ids)
-                for row in sport_predictions:
-                    event_key = None
-                    try:
-                        event_key = _event_key(
-                            sport=row.get("sport", ""), home=row.get("home_name", ""),
-                            away=row.get("away_name", ""), competition=row.get("competition", ""),
-                            kickoff=datetime.fromisoformat(row["kickoff"]),
-                        )
-                    except (KeyError, TypeError, ValueError, DataValidationError):
-                        pass
-                    slug_key = _prediction_slug_key(row)
-                    if event_key in event_matched_keys or (slug_key is not None and slug_key in slug_matched_keys):
-                        matched_prediction_ids.add(row.get("fixture_identity"))
-
-                identity_event_keys = {
-                    _event_key(
-                        sport=item.fixture.sport, home=item.fixture.home_name,
-                        away=item.fixture.away_name, competition=item.fixture.competition,
-                        kickoff=item.fixture.kickoff,
-                    )
-                    for item in results if item.fixture.identity in candidate_ids
+                candidate_ids = {
+                    row.get("fixture_identity") for row in sport_predictions
+                    if isinstance(row.get("fixture_identity"), str)
                 }
+                identity_matched_ids: set[str] = set()
+                event_matched_ids: set[str] = set()
+                slug_matched_ids: set[str] = set()
+                matched_prediction_ids: set[str] = set()
+                matched_fixture_ids: set[str] = set()
+                matched_result_ids: set[str] = set()
+                for item in results:
+                    result_fixture = item.fixture
+                    result_key = _event_key(
+                        sport=result_fixture.sport, home=result_fixture.home_name,
+                        away=result_fixture.away_name, competition=result_fixture.competition,
+                        kickoff=result_fixture.kickoff,
+                    )
+                    result_slug_key = _fixture_slug_key(result_fixture)
+                    for row in sport_predictions:
+                        method = None
+                        if _provider_identity_matches(row, result_fixture):
+                            method = "provider_identity"
+                        else:
+                            try:
+                                prediction_key = _event_key(
+                                    sport=row.get("sport", ""), home=row.get("home_name", ""),
+                                    away=row.get("away_name", ""), competition=row.get("competition", ""),
+                                    kickoff=datetime.fromisoformat(row["kickoff"]),
+                                )
+                            except (KeyError, TypeError, ValueError, DataValidationError):
+                                prediction_key = None
+                            if prediction_key == result_key:
+                                method = "strict_event_fallback"
+                            else:
+                                prediction_slug_key = _prediction_slug_key(row)
+                                if (
+                                    prediction_slug_key is not None
+                                    and result_slug_key is not None
+                                    and prediction_slug_key == result_slug_key
+                                ):
+                                    method = "strict_provider_slug_fallback"
+                        if method is None:
+                            continue
+                        prediction_id = row.get("prediction_id")
+                        fixture_identity = row.get("fixture_identity")
+                        if isinstance(prediction_id, str):
+                            matched_prediction_ids.add(prediction_id)
+                        if isinstance(fixture_identity, str):
+                            matched_fixture_ids.add(fixture_identity)
+                            if method == "provider_identity":
+                                identity_matched_ids.add(fixture_identity)
+                            elif method == "strict_event_fallback":
+                                event_matched_ids.add(fixture_identity)
+                            elif method == "strict_provider_slug_fallback":
+                                slug_matched_ids.add(fixture_identity)
+                        matched_result_ids.add(result_fixture.identity)
                 unmatched_results = [
                     item for item in results
-                    if _event_key(
-                        sport=item.fixture.sport, home=item.fixture.home_name,
-                        away=item.fixture.away_name, competition=item.fixture.competition,
-                        kickoff=item.fixture.kickoff,
-                    ) not in prediction_event_keys
-                    and (
-                        _fixture_slug_key(item.fixture) is None
-                        or _fixture_slug_key(item.fixture) not in prediction_slug_keys
-                    )
+                    if item.fixture.identity not in matched_result_ids
                 ]
+                matched_prediction_ids_by_sport[sport] = matched_prediction_ids
                 stats = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count,
@@ -634,11 +688,11 @@ class SettlementStore:
                     "duplicate_finished_result_event_records": max(0, len(results) - len(result_event_keys)),
                     "settlement_validation_errors": 0,
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
-                    "strict_event_fallback_fixtures": len(event_matched_keys - identity_event_keys),
-                    "strict_provider_slug_fallback_fixtures": len(slug_matched_keys - event_matched_keys),
-                    "matched_prediction_fixtures": len(matched_prediction_ids),
+                    "strict_event_fallback_fixtures": len(event_matched_ids),
+                    "strict_provider_slug_fallback_fixtures": len(slug_matched_ids),
+                    "matched_prediction_fixtures": len(matched_fixture_ids),
                     "unmatched_finished_results": len(unmatched_results),
-                    "past_predictions_without_result": max(0, len(candidate_ids) - len(matched_prediction_ids)),
+                    "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
                     "detail_lookup_attempted": detail_attempted,
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
@@ -713,6 +767,32 @@ class SettlementStore:
                 )
         self.last_reconciliation_stats["settlement_validation_errors"] = validation_errors
         self.last_reconciliation_stats["settled_predictions"] = len(settled)
+        newly_settled_ids_by_sport = {
+            sport: {
+                row["prediction_id"] for row in settled
+                if row.get("sport") == sport and isinstance(row.get("prediction_id"), str)
+            }
+            for sport in ("football", "basketball")
+        }
+        for sport, stats in self.last_reconciliation_stats["by_sport"].items():
+            if stats.get("feed_status") == "ERROR":
+                continue
+            pending_ids = pending_prediction_ids_by_sport.get(sport, set())
+            matched_ids = matched_prediction_ids_by_sport.get(sport, set())
+            settled_ids = newly_settled_ids_by_sport.get(sport, set())
+            stats["settled_predictions"] = len(settled_ids)
+            stats["matched_but_not_settled"] = len(matched_ids - settled_ids)
+            stats["unsettled_past_predictions"] = len(pending_ids - settled_ids)
+        self.last_reconciliation_stats["matched_but_not_settled"] = sum(
+            stats.get("matched_but_not_settled", 0)
+            for stats in self.last_reconciliation_stats["by_sport"].values()
+            if stats.get("feed_status") != "ERROR"
+        )
+        self.last_reconciliation_stats["unsettled_past_predictions"] = sum(
+            stats.get("unsettled_past_predictions", 0)
+            for stats in self.last_reconciliation_stats["by_sport"].values()
+            if stats.get("feed_status") != "ERROR"
+        )
         for sport, count in validation_errors_by_sport.items():
             if sport in self.last_reconciliation_stats["by_sport"]:
                 self.last_reconciliation_stats["by_sport"][sport]["settlement_validation_errors"] = count

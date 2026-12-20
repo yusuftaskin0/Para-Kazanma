@@ -39,6 +39,11 @@ class LearningEngine:
         self.batch_size = batch_size
         self.minimum_holdout = minimum_holdout
         self.minimum_improvement = float(minimum_improvement)
+        self.last_deduplication_stats: dict[str, int] = {
+            "duplicate_event_groups": 0,
+            "duplicate_prediction_records": 0,
+            "duplicate_settlements_ignored": 0,
+        }
         self.parameter_bounds = dict(parameter_bounds or {
             "football_home_advantage": (0.80, 1.30),
             "basketball_home_advantage": (0.0, 8.0),
@@ -73,35 +78,99 @@ class LearningEngine:
         by_id = {row.get("prediction_id"): row for row in predictions}
         if len(by_id) != len(predictions):
             raise PersistenceError("Tahmin dosyasında yinelenen prediction_id var.")
+
+        def event_key(row: dict[str, Any]) -> tuple[str, str, str, str, str, str, str]:
+            normalize = lambda value: " ".join(str(value).casefold().split())
+            kickoff = datetime.fromisoformat(row["kickoff"])
+            if kickoff.tzinfo is None or kickoff.utcoffset() is None:
+                raise ValueError("kickoff timezone missing")
+            return (
+                normalize(row.get("sport", "")),
+                normalize(row.get("home_name", "")),
+                normalize(row.get("away_name", "")),
+                normalize(row.get("competition", "")),
+                kickoff.astimezone(timezone.utc).isoformat(),
+                str(row.get("profile", "default")),
+                str(row.get("model_version", "")),
+            )
+
+        grouped: dict[tuple[str, str, str, str, str, str, str], list[dict[str, Any]]] = {}
+        keys_by_id: dict[str, tuple[str, str, str, str, str, str, str]] = {}
+        for prediction in predictions:
+            prediction_id = prediction.get("prediction_id")
+            try:
+                key = event_key(prediction)
+            except (KeyError, TypeError, ValueError):
+                key = ("invalid", str(prediction_id), "", "", "", "", "")
+            grouped.setdefault(key, []).append(prediction)
+            if isinstance(prediction_id, str):
+                keys_by_id[prediction_id] = key
+
+        canonical_by_event = {
+            key: min(
+                rows,
+                key=lambda row: (
+                    str(row.get("recorded_at", "")),
+                    str(row.get("prediction_id", "")),
+                ),
+            )
+            for key, rows in grouped.items()
+        }
+        self.last_deduplication_stats = {
+            "duplicate_event_groups": sum(1 for rows in grouped.values() if len(rows) > 1),
+            "duplicate_prediction_records": sum(max(0, len(rows) - 1) for rows in grouped.values()),
+            "duplicate_settlements_ignored": 0,
+        }
+
         observations: list[dict[str, Any]] = []
-        seen_settlements: set[str] = set()
-        for settlement in settlements:
+        seen_prediction_ids: set[str] = set()
+        seen_event_keys: set[tuple[str, str, str, str, str, str, str]] = set()
+        for settlement in sorted(settlements, key=lambda row: str(row.get("settled_at", ""))):
             if settlement.get("status") != "SETTLED":
                 continue
             prediction_id = settlement.get("prediction_id")
-            if prediction_id in seen_settlements:
+            if not isinstance(prediction_id, str):
+                raise PersistenceError("Sonuç kaydında prediction_id geçersiz.")
+            if prediction_id in seen_prediction_ids:
                 raise PersistenceError("Bir tahmin birden fazla kez sonuçlandırılmış.")
-            seen_settlements.add(prediction_id)
+            seen_prediction_ids.add(prediction_id)
             prediction = by_id.get(prediction_id)
             if prediction is None:
                 raise PersistenceError("Sonuç kaydının eşleşen tahmini bulunamadı.")
-            if prediction.get("fixture_identity") != settlement.get("fixture_identity") or prediction.get("sport") != settlement.get("sport"):
+            if (
+                prediction.get("fixture_identity") != settlement.get("fixture_identity")
+                or prediction.get("sport") != settlement.get("sport")
+            ):
                 raise PersistenceError("Tahmin ve sonuç kimlikleri uyuşmuyor.")
-            evaluated = settlement.get("evaluated_markets", {})
-            if not isinstance(evaluated, dict):
-                raise PersistenceError("Sonuç pazar değerlendirmesi geçersiz.")
-            for market, item in evaluated.items():
-                if not isinstance(item, dict) or "probability" not in item or "outcome" not in item:
-                    raise PersistenceError("Pazar değerlendirme alanları eksik.")
-                observations.append({
-                    "prediction_id": prediction_id,
-                    "sport": prediction.get("sport", "unknown"),
-                    "competition": prediction.get("competition", "unknown"),
-                    "market": market,
-                    "model_version": prediction.get("model_version", "unknown"),
-                    "probability": item["probability"],
-                    "outcome": item["outcome"],
-                })
+
+            key = keys_by_id[prediction_id]
+            if key in seen_event_keys:
+                self.last_deduplication_stats["duplicate_settlements_ignored"] += 1
+                continue
+            seen_event_keys.add(key)
+            canonical = canonical_by_event[key]
+            actual = settlement.get("actual_outcomes")
+            if not isinstance(actual, dict):
+                evaluated = settlement.get("evaluated_markets", {})
+                actual = {
+                    market: item.get("outcome")
+                    for market, item in evaluated.items()
+                    if isinstance(item, dict) and "outcome" in item
+                } if isinstance(evaluated, dict) else {}
+            probabilities = canonical.get("probabilities", {})
+            if not isinstance(actual, dict) or not isinstance(probabilities, dict):
+                raise PersistenceError("Sonuç veya tahmin pazar verisi geçersiz.")
+            for market, probability in probabilities.items():
+                if market in actual:
+                    observations.append({
+                        "prediction_id": canonical.get("prediction_id"),
+                        "sport": canonical.get("sport", "unknown"),
+                        "competition": canonical.get("competition", "unknown"),
+                        "market": market,
+                        "model_version": canonical.get("model_version", "unknown"),
+                        "probability": probability,
+                        "outcome": actual[market],
+                    })
         return observations
 
     def evaluate(self) -> dict[str, Any]:
@@ -113,6 +182,7 @@ class LearningEngine:
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "settled_prediction_count": len(prediction_order),
             "market_observation_count": len(observations),
+            "deduplication": dict(self.last_deduplication_stats),
             "overall": calculate_metrics(observations),
             "by_sport_league_market": grouped_metrics(observations),
             "early_warning": {

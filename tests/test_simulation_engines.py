@@ -46,13 +46,25 @@ def test_basketball_simulations_are_deterministic_and_separate():
     away = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 108, 109, 9, 8)
     prediction = BasketballPredictionModel().predict(fixture, home, away, q)
     engine = BasketballSimulationEngine()
-    kwargs = dict(home_scored=h[0], home_conceded=h[1], away_scored=h[2], away_conceded=h[3], seed=42, monte_carlo_runs=2000, stress_runs=1000, bootstrap_runs=500)
+    kwargs = dict(
+        home_scored=h[0], home_conceded=h[1], away_scored=h[2],
+        away_conceded=h[3], seed=42, monte_carlo_runs=2000,
+        stress_runs=1000, bootstrap_runs=500,
+    )
     first = engine.run(prediction, **kwargs)
     second = engine.run(prediction, **kwargs)
     assert first.monte_carlo.probabilities == second.monte_carlo.probabilities
     assert first.monte_carlo.runs == 2000
     assert first.stress_test.runs == 1000
     assert first.bootstrap.runs == 500
+    total_markets = [
+        key for key in prediction.probabilities
+        if key.startswith(("over_", "under_"))
+    ]
+    assert total_markets
+    assert all(key in first.monte_carlo.probabilities for key in total_markets)
+    assert all(key in first.stress_test.probabilities for key in total_markets)
+    assert all(key in first.bootstrap.probabilities for key in total_markets)
 
 
 def test_simulations_accept_exact_minimum_quality_75():

@@ -73,8 +73,17 @@ class BasketballPredictionModel:
             key = str(line).replace("-", "minus_").replace(".", "_")
             # P(home margin > line), the probability home covers that handicap.
             markets[f"home_margin_over_{key}"] = 1.0 - self._normal_cdf(line, margin_mean, margin_sd)
-        for line in (210.5, 220.5, 230.5, 240.5):
-            key = str(line).replace(".", "_")
+        # Competition scoring ranges differ. Anchor total markets to the
+        # fixture's expected combined score, not a universal NBA total range.
+        total_center = round(total_mean / 5.0) * 5.0
+        total_lines = sorted({
+            max(0.5, total_center - 10.5),
+            max(0.5, total_center - 5.5),
+            total_center + 5.5,
+            total_center + 10.5,
+        })
+        for line in total_lines:
+            key = f"{line:.1f}".replace(".", "_")
             under = self._normal_cdf(line, total_mean, total_sd)
             markets[f"under_{key}"] = under
             markets[f"over_{key}"] = 1.0 - under

@@ -64,6 +64,27 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertTrue(rows[0]["actual_outcomes"]["home_win"])
         self.assertTrue(rows[0]["actual_outcomes"]["over_220_5"])
 
+    def test_exact_provider_identity_accepts_display_metadata_drift(self):
+        fixture, _ = self.add_prediction()
+        changed = Fixture(
+            fixture.sport, "Renamed Home", fixture.away_name, "Renamed League",
+            fixture.kickoff + timedelta(minutes=3), fixture.provider,
+            fixture.provider_match_id,
+        )
+        result = FootballResult(
+            changed, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "provider_identity")
+        self.assertTrue(rows[0]["provider_identity_verified"])
+        self.assertEqual(
+            set(rows[0]["event_field_mismatches"]),
+            {"home_name", "competition", "kickoff"},
+        )
+
     def test_repeated_reconciliation_is_idempotent(self):
         fixture, _ = self.add_prediction()
         result = FootballResult(fixture, 1, 0, "finished", fixture.kickoff + timedelta(hours=2))
@@ -80,12 +101,13 @@ class SettlementStoreTests(unittest.TestCase):
         with self.assertRaises(DataValidationError):
             self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=1))
 
-    def test_wrong_team_identity_rejected(self):
+    def test_different_provider_id_and_wrong_team_does_not_match(self):
         fixture, _ = self.add_prediction()
-        wrong = Fixture("football", "Other Home", "Away", "League", fixture.kickoff, "SportScore", fixture.provider_match_id)
+        wrong = Fixture("football", "Other Home", "Away", "League", fixture.kickoff, "SportScore", "different-provider-id")
         result = FootballResult(wrong, 1, 0, "finished", fixture.kickoff + timedelta(hours=2))
-        with self.assertRaises(DataValidationError):
-            self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2))
+        rows = self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2))
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
 
     def test_void_is_auditable_and_duplicate_is_rejected(self):
         _, pred = self.add_prediction()
@@ -122,6 +144,8 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["accepted_finished_results"], 1)
         self.assertEqual(stats["matched_prediction_fixtures"], 1)
         self.assertEqual(stats["settled_predictions"], 1)
+        self.assertEqual(stats["unmatched_finished_results"], 0)
+        self.assertEqual(stats["past_predictions_without_result"], 0)
 
     def test_provider_reconciliation_keeps_football_when_basketball_feed_fails(self):
         fixture, _ = self.add_prediction("football")
@@ -223,6 +247,9 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["accepted_finished_results"], 1)
         self.assertEqual(stats["settled_predictions"], 1)
         self.assertEqual(stats["settlement_validation_errors"], 0)
+        self.assertEqual(stats["matched_prediction_fixtures"], 1)
+        self.assertEqual(stats["unmatched_finished_results"], 0)
+        self.assertEqual(stats["past_predictions_without_result"], 0)
 
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")

@@ -251,3 +251,25 @@ class IntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_report_exposes_matched_but_unsettled_predictions():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=1, basketball_fixtures=0, eligible=1,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        settlement_diagnostics={
+            "matched_but_not_settled": 2,
+            "unsettled_past_predictions": 3,
+            "by_sport": {
+                "football": {
+                    "matched_but_not_settled": 2,
+                    "unsettled_past_predictions": 3,
+                    "settled_predictions": 1,
+                }
+            },
+        },
+    )
+    assert "Eşleştiği hâlde sonuçlandırılamayan tahmin: 2" in report
+    assert "Henüz sonuçlandırılmamış geçmiş tahmin: 3" in report

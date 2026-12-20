@@ -22,7 +22,9 @@ def test_basketball_model_outputs_valid_markets():
     )
     assert result.sport == "basketball"
     assert abs(result.probabilities["home_win"] + result.probabilities["away_win"] - 1.0) < 1e-9
-    assert 0 <= result.probabilities["over_220_5"] <= 1
+    total_markets = [key for key in result.probabilities if key.startswith(("over_", "under_"))]
+    assert total_markets
+    assert all(0 <= result.probabilities[key] <= 1 for key in total_markets)
     assert result.expected_home > 0 and result.expected_away > 0
 
 
@@ -53,3 +55,12 @@ def test_basketball_uses_documented_fallback_when_variance_is_missing():
     )
     assert 0 <= result.probabilities["home_win"] <= 1
     assert any("Standart sapma eksikse" in warning for warning in result.warnings)
+
+
+def test_basketball_total_lines_scale_to_lower_scoring_competitions():
+    result = BasketballPredictionModel().predict(
+        fixture(), history(65, 68), history(62, 64), DataQuality(95, True)
+    )
+    assert "over_119_5" in result.probabilities
+    assert "under_140_5" in result.probabilities
+    assert "over_220_5" not in result.probabilities

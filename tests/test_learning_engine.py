@@ -1,5 +1,6 @@
 """Tests for learning metrics and guarded parameter promotion/rollback."""
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -67,6 +68,46 @@ class LearningEngineTests(unittest.TestCase):
             self.engine.promote_candidate({"football_home_advantage": 9.0},
                 baseline_holdout_log_loss=.6, candidate_holdout_log_loss=.5,
                 holdout_prediction_count=100, validation_note="Test")
+
+    def test_learning_metrics_count_duplicate_event_only_once(self):
+        prediction_one = {
+            "prediction_id": "prediction-one", "fixture_identity": "id-one",
+            "status": "PENDING", "sport": "football", "home_name": "Home",
+            "away_name": "Away", "competition": "League",
+            "kickoff": "2026-01-01T18:00:00+00:00",
+            "recorded_at": "2026-01-01T10:00:00+00:00",
+            "profile": "default", "model_version": "football-v1",
+            "probabilities": {"home_win": 0.65},
+        }
+        prediction_two = {
+            **prediction_one,
+            "prediction_id": "prediction-two", "fixture_identity": "id-two",
+            "recorded_at": "2026-01-01T10:05:00+00:00",
+            "probabilities": {"home_win": 0.91},
+        }
+        settlement = {
+            "prediction_id": "prediction-two", "fixture_identity": "id-two",
+            "sport": "football", "status": "SETTLED",
+            "settled_at": "2026-01-01T21:00:00+00:00",
+            "actual_outcomes": {"home_win": True},
+        }
+        self.engine.predictions_path.write_text(
+            json.dumps(prediction_one) + "\\n" + json.dumps(prediction_two) + "\\n",
+            encoding="utf-8",
+        )
+        self.engine.settlements_path.write_text(
+            json.dumps(settlement) + "\\n", encoding="utf-8"
+        )
+
+        report = self.engine.evaluate()
+        observations = self.engine.observations()
+
+        self.assertEqual(report["settled_prediction_count"], 1)
+        self.assertEqual(report["market_observation_count"], 1)
+        self.assertEqual(observations[0]["prediction_id"], "prediction-one")
+        self.assertEqual(observations[0]["probability"], 0.65)
+        self.assertEqual(report["deduplication"]["duplicate_event_groups"], 1)
+        self.assertEqual(report["deduplication"]["duplicate_prediction_records"], 1)
 
     def test_evaluation_without_records_is_empty_not_fake(self):
         report = self.engine.evaluate()
