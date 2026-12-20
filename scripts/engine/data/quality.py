@@ -189,6 +189,10 @@ def assess_data_quality(
         hard_failures.append("Kaynak verisi 7 günden eski veya zaman damgası geçersiz.")
     if not fixture_fields:
         hard_failures.append("Fikstür bütünlüğü doğrulanamadı.")
+    if home.matches < 3:
+        hard_failures.append(f"Ev sahibi için en az 3 tamamlanmış geçmiş maç gerekli (mevcut: {home.matches}).")
+    if away.matches < 3:
+        hard_failures.append(f"Deplasman için en az 3 tamamlanmış geçmiş maç gerekli (mevcut: {away.matches}).")
 
     eligible = score >= minimum_score and not hard_failures
     if score < minimum_score:
