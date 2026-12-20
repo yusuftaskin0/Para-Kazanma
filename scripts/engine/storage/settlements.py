@@ -495,21 +495,59 @@ class SettlementStore:
                                 kwargs = {"sport": sport, "max_retries": 0, "timeout": 8}
                                 kwargs["match_id" if mode == "id" else "slug"] = value
                                 payload = lookup_method(**kwargs)
-                            except Exception:
+                            except Exception as exc:
                                 detail_failed += 1
-                                    continue
+                                if len(detail_lookup_samples) < 5:
+                                    detail_lookup_samples.append({
+                                        "prediction_id": prediction.get("prediction_id"),
+                                        "lookup_mode": mode, "lookup_candidate": value,
+                                        "outcome": "request_failed",
+                                        "error": f"{type(exc).__name__}: {str(exc)[:140]}",
+                                    })
+                                continue
                             detail_result = _detail_result(service_type, payload)
                             if detail_result is None:
                                 detail_not_finished += 1
-                                    continue
+                                if len(detail_lookup_samples) < 5:
+                                    raw_detail = payload.get("match") if isinstance(payload, dict) else None
+                                    raw_status = (
+                                        raw_detail.get("status") or raw_detail.get("match_status")
+                                        if isinstance(raw_detail, dict) else None
+                                    )
+                                    if isinstance(raw_status, dict):
+                                        raw_status = raw_status.get("name") or raw_status.get("short") or raw_status.get("type")
+                                    raw_score = raw_detail.get("score") if isinstance(raw_detail, dict) else None
+                                    detail_lookup_samples.append({
+                                        "prediction_id": prediction.get("prediction_id"),
+                                        "lookup_mode": mode, "lookup_candidate": value,
+                                        "outcome": "not_finished_or_invalid_detail",
+                                        "status": raw_status,
+                                        "match_keys": sorted(raw_detail.keys())[:30] if isinstance(raw_detail, dict) else [],
+                                        "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
+                                    })
+                                continue
                             if not _prediction_matches_fixture(prediction, detail_result.fixture):
                                 detail_mismatch += 1
-                                    continue
+                                if len(detail_lookup_samples) < 5:
+                                    detail_lookup_samples.append({
+                                        "prediction_id": prediction.get("prediction_id"),
+                                        "lookup_mode": mode, "lookup_candidate": value,
+                                        "outcome": "event_identity_mismatch",
+                                        "result_event": _fixture_sample(detail_result.fixture),
+                                    })
+                                continue
                             if detail_result.fixture.identity not in result_ids:
                                 results.append(detail_result)
                                 result_ids.add(detail_result.fixture.identity)
                                 all_results.append(detail_result)
                             detail_matched += 1
+                            if len(detail_lookup_samples) < 5:
+                                detail_lookup_samples.append({
+                                    "prediction_id": prediction.get("prediction_id"),
+                                    "lookup_mode": mode, "lookup_candidate": value,
+                                    "outcome": "verified_match",
+                                    "result_event": _fixture_sample(detail_result.fixture),
+                                })
                             break
 
                 candidate_ids = {row.get("fixture_identity") for row in sport_predictions}
@@ -583,7 +621,7 @@ class SettlementStore:
                     "accepted_finished_results": len(results),
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
                     "strict_event_fallback_fixtures": len(event_matched_keys - identity_event_keys),
-                    "strict_provider_slug_fallback_fixtures": len(slug_matched_keys),
+                    "strict_provider_slug_fallback_fixtures": len(slug_matched_keys - event_matched_keys),
                     "matched_prediction_fixtures": len(matched_prediction_ids),
                     "unmatched_finished_results": len(unmatched_results),
                     "past_predictions_without_result": max(0, len(candidate_ids) - len(matched_prediction_ids)),
@@ -592,6 +630,7 @@ class SettlementStore:
                     "detail_lookup_not_finished": detail_not_finished,
                     "detail_lookup_mismatch": detail_mismatch,
                     "detail_lookup_failed": detail_failed,
+                    "detail_lookup_samples": detail_lookup_samples,
                     "pending_prediction_samples": [
                         {
                             "provider_match_id": row.get("provider_match_id"),
