@@ -107,8 +107,17 @@ def _scores(raw: Mapping[str, Any]) -> tuple[int, int] | None:
         return None
 
 
-def summarize_team_history(rows: list[dict[str, Any]], team_name: str) -> tuple[TeamHistoryQuality, list[float], list[float]]:
-    """Use only explicitly finished matches whose team identity is unambiguous."""
+def summarize_team_history(
+    rows: list[dict[str, Any]],
+    team_name: str,
+    *,
+    as_of: datetime | None = None,
+) -> tuple[TeamHistoryQuality, list[float], list[float]]:
+    """Use only finished, unambiguous team matches that occurred by the as-of time."""
+    cutoff = as_of or datetime.now(timezone.utc)
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise DataValidationError("Team-history as_of timestamp must include a timezone.")
+    cutoff = cutoff.astimezone(timezone.utc)
     scored: list[float] = []
     conceded: list[float] = []
     dates: list[datetime] = []
@@ -125,7 +134,7 @@ def summarize_team_history(rows: list[dict[str, Any]], team_name: str) -> tuple[
             continue
         result = _scores(row)
         kickoff = _aware_time(row)
-        if result is None or kickoff is None:
+        if result is None or kickoff is None or kickoff > cutoff:
             continue
         h, a = result
         scored.append(float(h if is_home else a))
@@ -187,8 +196,12 @@ class V8DailyRunner:
                     continue
                 home_rows = load_history(home_slug)
                 away_rows = load_history(away_slug)
-                home_history, hs, hc = summarize_team_history(home_rows, fixture.home_name)
-                away_history, aws, awc = summarize_team_history(away_rows, fixture.away_name)
+                home_history, hs, hc = summarize_team_history(
+                    home_rows, fixture.home_name, as_of=now
+                )
+                away_history, aws, awc = summarize_team_history(
+                    away_rows, fixture.away_name, as_of=now
+                )
                 quality = assess_data_quality(
                     fixture, home_history, away_history,
                     source_fetched_at=now, now=now,
