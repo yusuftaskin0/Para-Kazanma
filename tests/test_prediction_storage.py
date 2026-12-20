@@ -18,7 +18,12 @@ class PredictionStoreTests(unittest.TestCase):
         self.path = Path(self.temp.name) / "predictions.jsonl"
         self.store = PredictionStore(self.path)
         self.now = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        self.fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(days=1), "SportScore", "match-123")
+        self.fixture = Fixture(
+            "football", "Home", "Away", "League", self.now + timedelta(days=1),
+            "SportScore", "match-123",
+            {"home_slug": "home-fc", "away_slug": "away-fc",
+             "competition_slug": "league", "url": "/football/matches/home-fc-vs-away-fc"},
+        )
         self.quality = DataQuality(95, True)
         self.prediction = ModelPrediction("football", self.fixture.identity, "football-v1", 95, 1.5, 0.9,
             {"home_win": 0.5, "draw": 0.28, "away_win": 0.22})
@@ -38,6 +43,10 @@ class PredictionStoreTests(unittest.TestCase):
         row = self.save(odds={"home_win": 1.8})
         self.assertEqual(row["status"], "PENDING")
         self.assertEqual(row["fixture_identity"], self.fixture.identity)
+        self.assertEqual(row["provider_event"], {
+            "home_slug": "home-fc", "away_slug": "away-fc",
+            "competition_slug": "league", "lookup_slug": "home-fc-vs-away-fc",
+        })
         self.assertEqual(row["simulations"]["monte_carlo"]["runs"], 100)
         self.assertEqual(len(self.store.list_records()), 1)
         self.assertEqual(json.loads(self.path.read_text())["odds"]["home_win"], 1.8)
