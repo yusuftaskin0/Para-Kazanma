@@ -132,14 +132,14 @@ class AIReviewService:
         # Only inspect explicit threshold claims. Do not interpret unrelated
         # percentages or model scores near the words "quality" as thresholds.
         threshold_patterns = (
-            r"\\bminimum\\s+(?:data[-\\s]+)?quality(?:\\s+(?:score|threshold))?"
-            r"\\s*(?:threshold\\s*)?(?:is|of|:|=|must\\s+be|at\\s+least)?\\s*(\\d{1,3})",
-            r"\\b(?:data[-\\s]+quality|quality(?:\\s+score)?)\\s+threshold"
-            r"\\s*(?:is|of|:|=)?\\s*(\\d{1,3})",
-            r"\\b(?:data[-\\s]+quality|quality)\\s+(?:is\\s+)?"
-            r"(?:below|under|at\\s+least|above)\\s*(\\d{1,3})",
-            r"\\b(?:minimum|asgari|en\\s+az)\\s+veri\\s+kalitesi"
-            r"(?:\\s+e[ğg]i?ş?i?ği?)?\\s*(?:is|:|=)?\\s*(\\d{1,3})",
+            r"\bminimum\s+(?:data[-\s]+)?quality(?:\s+(?:score|threshold))?"
+            r"\s*(?:threshold\s*)?(?:is|of|:|=|must\s+be|at\s+least)?\s*(\d{1,3})",
+            r"\b(?:data[-\s]+quality|quality(?:\s+score)?)\s+threshold"
+            r"\s*(?:is|of|:|=)?\s*(\d{1,3})",
+            r"\b(?:data[-\s]+quality|quality)\s+(?:is\s+)?"
+            r"(?:below|under|at\s+least|above)\s*(\d{1,3})",
+            r"\b(?:minimum|asgari|en\s+az)\s+veri\s+kalitesi"
+            r"(?:\s+e[ğg]i?ş?i?ği?)?\s*(?:is|:|=)?\s*(\d{1,3})",
         )
         for pattern in threshold_patterns:
             for claim in re.finditer(pattern, body, re.IGNORECASE):
