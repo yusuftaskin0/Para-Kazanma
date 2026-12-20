@@ -23,6 +23,21 @@ def test_team_history_uses_finished_matches_and_correct_team_side():
     assert summary.latest_match_at == datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
 
 
+def test_team_history_excludes_future_finished_rows_as_of_run_time():
+    as_of = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+    rows = [
+        {"status": "finished", "home": {"name": "Home"}, "away": {"name": "Other"},
+         "score": {"home": 2, "away": 1}, "start_time": "2026-12-19T12:00:00Z"},
+        {"status": "finished", "home": {"name": "Other"}, "away": {"name": "Home"},
+         "score": {"home": 9, "away": 0}, "start_time": "2026-12-21T12:00:00Z"},
+    ]
+    summary, scored, conceded = summarize_team_history(rows, "Home", as_of=as_of)
+    assert summary.matches == 1
+    assert scored == [2.0]
+    assert conceded == [1.0]
+    assert summary.latest_match_at == datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
+
+
 def test_team_slug_requires_explicit_provider_slug():
     fixture = Fixture(
         "football", "Home", "Away", "League",
