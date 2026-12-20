@@ -491,30 +491,25 @@ class SettlementStore:
                                 continue
                             seen_lookup.add((mode, value))
                             detail_attempted += 1
-                            self.last_reconciliation_stats["detail_lookup_attempted"] += 1
                             try:
                                 kwargs = {"sport": sport, "max_retries": 0, "timeout": 8}
                                 kwargs["match_id" if mode == "id" else "slug"] = value
                                 payload = lookup_method(**kwargs)
                             except Exception:
                                 detail_failed += 1
-                                self.last_reconciliation_stats["detail_lookup_failed"] += 1
-                                continue
+                                    continue
                             detail_result = _detail_result(service_type, payload)
                             if detail_result is None:
                                 detail_not_finished += 1
-                                self.last_reconciliation_stats["detail_lookup_not_finished"] += 1
-                                continue
+                                    continue
                             if not _prediction_matches_fixture(prediction, detail_result.fixture):
                                 detail_mismatch += 1
-                                self.last_reconciliation_stats["detail_lookup_mismatch"] += 1
-                                continue
+                                    continue
                             if detail_result.fixture.identity not in result_ids:
                                 results.append(detail_result)
                                 result_ids.add(detail_result.fixture.identity)
                                 all_results.append(detail_result)
                             detail_matched += 1
-                            self.last_reconciliation_stats["detail_lookup_matched"] += 1
                             break
 
                 candidate_ids = {row.get("fixture_identity") for row in sport_predictions}
@@ -634,6 +629,14 @@ class SettlementStore:
                     "detail_lookup_mismatch": detail_mismatch,
                     "detail_lookup_failed": detail_failed,
                 }
+                for key, value in (
+                    ("detail_lookup_attempted", detail_attempted),
+                    ("detail_lookup_matched", detail_matched),
+                    ("detail_lookup_not_finished", detail_not_finished),
+                    ("detail_lookup_mismatch", detail_mismatch),
+                    ("detail_lookup_failed", detail_failed),
+                ):
+                    self.last_reconciliation_stats[key] += value
                 print(f"V8 settlement reconciliation warning: {message}")
 
         settled: list[dict[str, Any]] = []
