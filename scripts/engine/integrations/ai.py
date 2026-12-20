@@ -121,9 +121,9 @@ class AIReviewService:
         if re.search(r"\bNOT_RUN\b|\bnot\s+(?:run|executed|performed)\b", body, re.IGNORECASE):
             return AIReviewResult(result.provider, "FAILED", error_code="OUTPUT_STATUS_CONTRADICTION")
         threshold_claim = re.search(
-            r"(?:minimum\s+(?:data\s+)?quality|quality\s+threshold|data\s+quality\s+threshold|"
-            r"minimum\s+quality|veri\s+kalitesi\s+e\u015fi(?:k|\u011fi)|kalite\s+e\u015fi(?:k|\u011fi))"
-            r".{0,100}?(?:\b80(?:\s*/\s*100)?\b|<\s*80)",
+            r"(?:data[-\s]+quality|quality|veri\s+kalitesi)"
+            r".{0,100}?(?:<\s*80|below\s+80|under\s+80|"
+            r"\b80(?:\s*/\s*100|\s*%|\s+percent)?\b)",
             body,
             re.IGNORECASE | re.DOTALL,
         )
