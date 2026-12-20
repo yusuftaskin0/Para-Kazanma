@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,11 +14,13 @@ SCRIPTS_DIR = PROJECT_ROOT / "scripts"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 DATA_DIR = PROJECT_ROOT / "data"
 PREDICTIONS_FILE = DATA_DIR / "predictions.jsonl"
+MISLI_ODDS_FILE = DATA_DIR / "misli_odds.json"
 SETTLEMENTS_FILE = DATA_DIR / "settlements.jsonl"
 MODEL_STATE_FILE = DATA_DIR / "model_state.json"
 PERFORMANCE_HISTORY_FILE = DATA_DIR / "performance_history.jsonl"
 
 DEFAULT_MIN_DATA_QUALITY = 75
+DEFAULT_MIN_PICK_PROBABILITY = 0.70
 DEFAULT_MONTE_CARLO_RUNS = 500_000
 DEFAULT_STRESS_RUNS = 250_000
 DEFAULT_BOOTSTRAP_RUNS = 50_000
@@ -50,6 +53,7 @@ class EngineConfig:
     gemini_api_key: str | None = None
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
+    min_pick_probability: float = DEFAULT_MIN_PICK_PROBABILITY
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -59,6 +63,15 @@ class EngineConfig:
 
         timeout = _positive_int("ENGINE_API_TIMEOUT_SECONDS", 20)
         seed = _positive_int("ENGINE_RANDOM_SEED", 731, minimum=0)
+        raw_pick_probability = os.getenv(
+            "ENGINE_MIN_PICK_PROBABILITY", str(DEFAULT_MIN_PICK_PROBABILITY)
+        )
+        try:
+            min_pick_probability = float(raw_pick_probability)
+        except (TypeError, ValueError) as exc:
+            raise ConfigurationError("ENGINE_MIN_PICK_PROBABILITY sayısal olmalıdır.") from exc
+        if not math.isfinite(min_pick_probability) or not DEFAULT_MIN_PICK_PROBABILITY <= min_pick_probability <= 1.0:
+            raise ConfigurationError("ENGINE_MIN_PICK_PROBABILITY 0.70-1.00 arasında olmalıdır.")
 
         return cls(
             min_data_quality=quality,
@@ -73,6 +86,7 @@ class EngineConfig:
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
+            min_pick_probability=min_pick_probability,
         )
 
 

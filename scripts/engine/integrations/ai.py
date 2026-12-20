@@ -129,28 +129,26 @@ class AIReviewService:
                 "gemini", "FAILED", error_code="OUTPUT_STATUS_CONTRADICTION"
             )
 
-        # Reject any explicit quality threshold that contradicts the authoritative
-        # threshold, instead of hard-coding a stale 80/100 rule.
-        quality_terms = re.finditer(
-            r"(?:data[-\s]+quality|quality(?:\s+score|\s+threshold)?|veri\s+kalitesi)",
-            body,
-            re.IGNORECASE,
+        # Only inspect explicit threshold claims. Do not interpret unrelated
+        # percentages or model scores near the words "quality" as thresholds.
+        threshold_patterns = (
+            r"\\bminimum\\s+(?:data[-\\s]+)?quality(?:\\s+(?:score|threshold))?"
+            r"\\s*(?:threshold\\s*)?(?:is|of|:|=|must\\s+be|at\\s+least)?\\s*(\\d{1,3})",
+            r"\\b(?:data[-\\s]+quality|quality(?:\\s+score)?)\\s+threshold"
+            r"\\s*(?:is|of|:|=)?\\s*(\\d{1,3})",
+            r"\\b(?:data[-\\s]+quality|quality)\\s+(?:is\\s+)?"
+            r"(?:below|under|at\\s+least|above)\\s*(\\d{1,3})",
+            r"\\b(?:minimum|asgari|en\\s+az)\\s+veri\\s+kalitesi"
+            r"(?:\\s+e[ğg]i?ş?i?ği?)?\\s*(?:is|:|=)?\\s*(\\d{1,3})",
         )
-        for term in quality_terms:
-            window = body[term.end():term.end() + 120]
-            claim = re.search(
-                r"(?:<\s*|below\s+|under\s+|threshold\s*(?:is|:)?\s*|"
-                r"is\s+|at\s+least\s+|minimum\s+)?"
-                r"(\d{1,3})\s*(?:/\s*100|%|percent)?",
-                window,
-                re.IGNORECASE,
-            )
-            if claim and int(claim.group(1)) != minimum_data_quality:
-                return AIReviewResult(
-                    "gemini",
-                    "FAILED",
-                    error_code="OUTPUT_QUALITY_THRESHOLD_CONTRADICTION",
-                )
+        for pattern in threshold_patterns:
+            for claim in re.finditer(pattern, body, re.IGNORECASE):
+                if int(claim.group(1)) != minimum_data_quality:
+                    return AIReviewResult(
+                        "gemini",
+                        "FAILED",
+                        error_code="OUTPUT_QUALITY_THRESHOLD_CONTRADICTION",
+                    )
         return result
 
     def review(

@@ -6,10 +6,11 @@ import math
 from statistics import mean, stdev
 from typing import Any, Mapping
 
-from .config import EngineConfig, PREDICTIONS_FILE, ensure_runtime_directories
+from .config import EngineConfig, MISLI_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
+from .data.odds import MisliOddsSnapshot, MisliOddsStore
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
 from .models.basketball import BasketballPredictionModel
@@ -164,7 +165,10 @@ class V8DailyRunner:
         self.pipeline = integration_pipeline
         self.analysis_error_details: list[dict[str, str]] = []
 
-    def _analyze_sport(self, sport: str, client: Any, now: datetime) -> tuple[list[dict[str, Any]], int, int, int, int]:
+    def _analyze_sport(
+        self, sport: str, client: Any, now: datetime,
+        odds_snapshot: MisliOddsSnapshot | None = None,
+    ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = service.upcoming(now.date(), (now + timedelta(days=7)).date())
         results: list[dict[str, Any]] = []
@@ -229,6 +233,7 @@ class V8DailyRunner:
                         "probabilities": dict(prediction.probabilities),
                         "model_version": prediction.model_version,
                         "simulation_skipped": "Aynı maç/profil/model tahmini daha önce kaydedilmiş.",
+                        "bet_assessment": {"status": "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"},
                         "warnings": list(prediction.warnings),
                     })
                     continue
@@ -242,9 +247,18 @@ class V8DailyRunner:
                     stress_runs=self.config.stress_runs,
                     bootstrap_runs=self.config.bootstrap_runs,
                 )
+                matching_odds = odds_snapshot.lookup(fixture) if odds_snapshot else None
+                saved_record: dict[str, Any] | None = None
                 try:
-                    self.predictions.save(
+                    saved_record = self.predictions.save(
                         fixture, quality, prediction, simulation,
+                        odds=matching_odds,
+                        odds_captured_at=(
+                            odds_snapshot.captured_at
+                            if odds_snapshot is not None and matching_odds is not None
+                            else None
+                        ),
+                        minimum_pick_probability=self.config.min_pick_probability,
                         profile=prediction_profile, recorded_at=now
                     )
                     saved += 1
@@ -266,6 +280,9 @@ class V8DailyRunner:
                     "stress_test": {"runs": simulation.stress_test.runs},
                     "bootstrap": {"runs": simulation.bootstrap.runs},
                     "model_version": prediction.model_version,
+                    "bet_assessment": (
+                        saved_record.get("bet_assessment") if saved_record else None
+                    ),
                     "warnings": list(prediction.warnings),
                 })
             except Exception as exc:
@@ -281,11 +298,25 @@ class V8DailyRunner:
         return results, len(fixtures), blocked, saved, already_recorded
 
     @staticmethod
-    def _statistical_report(football: list[dict[str, Any]], basketball: list[dict[str, Any]],
-                            generated_at: str, minimum_data_quality: int = 75) -> str:
-        lines = ["# QUANTITATIVE RISK ENGINE V8.0", "", f"- Zaman: {generated_at}",
-                 f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
-                 "- Oran verilmediği için EV hesaplanmadı.", ""]
+    def _statistical_report(
+        football: list[dict[str, Any]], basketball: list[dict[str, Any]],
+        generated_at: str, minimum_data_quality: int = 75,
+        minimum_pick_probability: float = 0.70,
+        odds_available: bool = False,
+    ) -> str:
+        odds_note = (
+            "Misli odds snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı."
+            if odds_available else
+            "Misli oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
+        )
+        lines = [
+            "# QUANTITATIVE RISK ENGINE V8.0", "",
+            f"- Zaman: {generated_at}",
+            f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
+            f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
+            f"- Misli oran durumu: {odds_note}",
+            "",
+        ]
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
             lines.extend([f"## {sport}", ""])
             if not items:
@@ -302,6 +333,16 @@ class V8DailyRunner:
                         lines.append(f"- {market}: {probability:.4f}")
                 if "reason" in item:
                     lines.append(f"- Açıklama: {item['reason']}")
+                if item.get("bet_assessment"):
+                    assessment = item["bet_assessment"]
+                    lines.append(
+                        "- Bahis filtresi: "
+                        f"{assessment.get('status')} | "
+                        f"Pazar={assessment.get('market')} | "
+                        f"Olasılık={assessment.get('probability')} | "
+                        f"Oran={assessment.get('decimal_odds')} | "
+                        f"EV={assessment.get('expected_value_per_unit')}"
+                    )
                 if "warnings" in item:
                     lines.extend(f"- Model uyarısı: {warning}" for warning in item["warnings"])
                 lines.append("")
@@ -323,10 +364,28 @@ class V8DailyRunner:
         fixture_counts = {"football": 0, "basketball": 0}
         blocked = errors = saved = already_recorded = 0
         source_errors: list[str] = []
+        odds_warning: str | None = None
+        odds_snapshot: MisliOddsSnapshot | None = None
         try:
+            try:
+                odds_snapshot = MisliOddsStore(MISLI_ODDS_FILE).load_optional(now=now)
+                if odds_snapshot is None:
+                    odds_warning = (
+                        "Misli oran snapshot bulunamadı; EV hesaplanmadı ve yeni kayıtlar ODDS_REQUIRED olarak işaretlendi."
+                    )
+                elif not odds_snapshot.fixtures:
+                    odds_warning = (
+                        "Misli oran snapshot dosyası boş; EV hesaplanmadı ve hiçbir maç için oran avantajı üretilmedi."
+                    )
+            except DataValidationError as exc:
+                odds_warning = f"Misli odds snapshot geçersiz: {str(exc)[:240]}"
+                odds_snapshot = None
+
             for sport in ("football", "basketball"):
                 try:
-                    items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(sport, client, now)
+                    items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(
+                        sport, client, now, odds_snapshot=odds_snapshot
+                    )
                     fixture_counts[sport] = count
                     blocked += blocked_count
                     saved += saved_count
@@ -339,7 +398,9 @@ class V8DailyRunner:
                 raise RuntimeError("Her iki spor veri kaynağı da başarısız: " + ", ".join(source_errors))
             generated_at = now.isoformat()
             statistical_report = self._statistical_report(
-                football, basketball, generated_at, self.config.min_data_quality
+                football, basketball, generated_at, self.config.min_data_quality,
+                self.config.min_pick_probability,
+                odds_available=bool(odds_snapshot and odds_snapshot.fixtures),
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
@@ -361,8 +422,12 @@ class V8DailyRunner:
                     "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
                     "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
                     "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
-                }, source_errors=source_errors,
+                }, source_errors=source_errors + ([odds_warning] if odds_warning else []),
                 minimum_data_quality=self.config.min_data_quality,
+                minimum_pick_probability=self.config.min_pick_probability,
+                odds_snapshot_captured_at=(
+                    odds_snapshot.captured_at.isoformat() if odds_snapshot else None
+                ),
                 analysis_error_details=self.analysis_error_details,
             )
             return {"status": "SUCCEEDED", "fixtures": fixture_counts,
@@ -372,7 +437,10 @@ class V8DailyRunner:
                         "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
                         "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
                         "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
-                    }, "source_errors": source_errors,
+                    }, "source_errors": source_errors + ([odds_warning] if odds_warning else []),
+                    "odds_snapshot_captured_at": (
+                        odds_snapshot.captured_at.isoformat() if odds_snapshot else None
+                    ),
                     "analysis_error_details": list(self.analysis_error_details),
                     "integration": integration}
         finally:

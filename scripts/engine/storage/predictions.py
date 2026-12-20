@@ -117,6 +117,96 @@ def _safe_odds(odds: Mapping[str, float] | None) -> dict[str, float] | None:
     return clean
 
 
+def _bet_assessment(
+    probabilities: Mapping[str, float],
+    odds: Mapping[str, float] | None,
+    minimum_pick_probability: float,
+) -> dict[str, Any]:
+    """Apply a distinct confidence gate and positive-EV check; never promise profit."""
+    if (
+        isinstance(minimum_pick_probability, bool)
+        or not isinstance(minimum_pick_probability, (int, float))
+        or not math.isfinite(float(minimum_pick_probability))
+        or not 0.70 <= float(minimum_pick_probability) <= 1.0
+    ):
+        raise DataValidationError("minimum_pick_probability 0.70-1.00 arasında olmalıdır.")
+    threshold = float(minimum_pick_probability)
+    best_model_market, best_model_probability = max(
+        probabilities.items(), key=lambda item: item[1]
+    )
+    probability_gate = (
+        "PASS" if best_model_probability >= threshold else "BELOW_THRESHOLD"
+    )
+    if not odds:
+        return {
+            "status": "ODDS_REQUIRED",
+            "minimum_probability": threshold,
+            "probability_gate": probability_gate,
+            "best_model_market": best_model_market,
+            "best_model_probability": best_model_probability,
+            "market": None,
+            "probability": None,
+            "decimal_odds": None,
+            "raw_implied_probability": None,
+            "edge": None,
+            "expected_value_per_unit": None,
+            "note": "Misli oranı bulunmadığı için EV ve value değerlendirmesi yapılmadı.",
+        }
+
+    priced = [
+        (market, probability, odds[market], probability * odds[market] - 1.0)
+        for market, probability in probabilities.items()
+        if market in odds
+    ]
+    if not priced:
+        status = "ODDS_REQUIRED"
+        probability_gate = (
+            "PASS" if best_model_probability >= threshold else "BELOW_THRESHOLD"
+        )
+        best = None
+    else:
+        best_priced_probability = max(item[1] for item in priced)
+        probability_gate = (
+            "PASS" if best_priced_probability >= threshold else "BELOW_THRESHOLD"
+        )
+        confident = [item for item in priced if item[1] >= threshold]
+        if not confident:
+            status, best = "BELOW_MINIMUM_CONFIDENCE", max(priced, key=lambda item: item[1])
+        else:
+            positive_ev = [item for item in confident if item[3] > 0.0]
+            if positive_ev:
+                status = "VALUE_CANDIDATE_REVIEW"
+                best = max(positive_ev, key=lambda item: (item[3], item[1]))
+            else:
+                status = "NO_POSITIVE_EXPECTED_VALUE"
+                best = max(confident, key=lambda item: (item[3], item[1]))
+
+    if best is None:
+        market = probability = decimal_odds = expected_value = implied = edge = None
+    else:
+        market, probability, decimal_odds, expected_value = best
+        implied = 1.0 / decimal_odds
+        edge = probability - implied
+    return {
+        "status": status,
+        "minimum_probability": threshold,
+        "probability_gate": probability_gate,
+        "best_model_market": best_model_market,
+        "best_model_probability": best_model_probability,
+        "market": market,
+        "probability": probability,
+        "decimal_odds": decimal_odds,
+        "raw_implied_probability": implied,
+        "edge": edge,
+        "expected_value_per_unit": expected_value,
+        "note": (
+            "Model olasılığı bağımsız kalibrasyon garantisi değildir; "
+            "aday manuel kontrol gerektirir."
+        ),
+    }
+
+
+
 class PredictionStore:
     """Stores one immutable pre-match record per fixture/profile/model version.
 
@@ -223,6 +313,8 @@ class PredictionStore:
         simulation: SimulationBundle,
         *,
         odds: Mapping[str, float] | None = None,
+        odds_captured_at: datetime | None = None,
+        minimum_pick_probability: float = 0.70,
         profile: str = "default",
         recorded_at: datetime | None = None,
     ) -> dict[str, Any]:
@@ -250,6 +342,10 @@ class PredictionStore:
 
         probabilities = _probabilities(prediction.probabilities)
         clean_odds = _safe_odds(odds)
+        bet_assessment = _bet_assessment(
+            probabilities, clean_odds, minimum_pick_probability
+        )
+        odds_time = _utc(odds_captured_at) if odds_captured_at is not None else None
         prediction_id = self._record_id(fixture.identity, profile.strip(), prediction.model_version)
         record = {
             "schema_version": 1,
@@ -276,6 +372,8 @@ class PredictionStore:
             "probabilities": probabilities,
             "model_warnings": list(prediction.warnings),
             "odds": clean_odds,
+            "odds_captured_at": odds_time.isoformat() if odds_time else None,
+            "bet_assessment": bet_assessment,
             "simulations": {
                 "seed": simulation.seed,
                 "monte_carlo": {"method": simulation.monte_carlo.method, "runs": simulation.monte_carlo.runs, "seed": simulation.monte_carlo.seed, "probabilities": dict(simulation.monte_carlo.probabilities)},

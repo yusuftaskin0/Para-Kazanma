@@ -85,6 +85,21 @@ class SettlementStoreTests(unittest.TestCase):
             {"home_name", "competition", "kickoff"},
         )
 
+    def test_provider_identity_cannot_settle_before_saved_prediction_kickoff(self):
+        fixture, _ = self.add_prediction()
+        earlier_result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, fixture.kickoff - timedelta(hours=1),
+            fixture.provider, fixture.provider_match_id,
+        )
+        verified_at = fixture.kickoff - timedelta(minutes=10)
+        result = FootballResult(
+            earlier_result_fixture, 2, 1, "finished", verified_at
+        )
+        with self.assertRaises(DataValidationError):
+            self.store.settle(result, settled_at=fixture.kickoff - timedelta(minutes=5))
+        self.assertEqual(self.store.list_records(), [])
+
     def test_repeated_reconciliation_is_idempotent(self):
         fixture, _ = self.add_prediction()
         result = FootballResult(fixture, 1, 0, "finished", fixture.kickoff + timedelta(hours=2))

@@ -102,6 +102,29 @@ class IntegrationTests(unittest.TestCase):
             result.error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION"
         )
 
+    def test_ai_output_ignores_unrelated_percentages_near_quality_word(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult(
+                "gemini", "SUCCEEDED",
+                "Data quality looks strong. The most likely outcome has 80% probability."
+            ),
+            75,
+        )
+        self.assertEqual(result.status, "SUCCEEDED")
+
+    def test_ai_output_rejects_explicit_minimum_quality_score(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult(
+                "gemini", "SUCCEEDED",
+                "Minimum quality score: 80/100."
+            ),
+            75,
+        )
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(
+            result.error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION"
+        )
+
     def test_ai_output_accepts_configured_quality_threshold(self):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(
@@ -247,10 +270,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(result["report_path"].endswith("v8_latest.md"))
         self.assertIn("Gemini", saved_report)
         self.assertIn("REVIEW_SERVICE_ERROR", saved_report)
-
-
-if __name__ == "__main__":
-    unittest.main()
+            match_report = (root / "reports" / "v8_matches_latest.md").read_text(encoding="utf-8")
+        self.assertEqual(match_report, "Python deterministic facts.")
+        self.assertTrue(result["matches_report_path"].endswith("v8_matches_latest.md"))
 
 
 
@@ -273,3 +295,20 @@ def test_report_exposes_matched_but_unsettled_predictions():
     )
     assert "Eşleştiği hâlde sonuçlandırılamayan tahmin: 2" in report
     assert "Henüz sonuçlandırılmamış geçmiş tahmin: 3" in report
+
+
+
+def test_summary_report_discloses_probability_gate_and_odds_snapshot():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        minimum_pick_probability=0.70,
+        odds_snapshot_captured_at="2026-12-20T18:00:00+00:00",
+    )
+    assert "Minimum model olasılığı eşiği: 70%" in report
+    assert "Misli oran snapshot zamanı: 2026-12-20T18:00:00+00:00" in report
+    assert "v8_matches_latest.md" in report
+
+if __name__ == "__main__":
+    unittest.main()

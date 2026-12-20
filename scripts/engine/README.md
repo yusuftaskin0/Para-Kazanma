@@ -40,7 +40,11 @@ until its replacement modules and integration tests are complete.
 - `models/`: separate sport-specific prediction models.
 - `simulation/`: Monte Carlo, stress testing, and bootstrap engines.
 - `storage/predictions.py`: immutable pre-match JSONL persistence with a
-  provider identity, idempotency key, simulation metadata, and optional odds.
+  provider identity, idempotency key, simulation metadata, optional Misli
+  decimal odds, an independent minimum-probability gate and EV review status.
+- `data/odds.py`: validated, fresh Misli odds snapshots joined only by exact
+  sport/provider/provider-issued match ID. Stale, malformed and duplicate IDs
+  are rejected; missing odds never produce an EV or value claim.
 - `storage/settlements.py`: fetches explicitly finished football and
   basketball results through SportScore, matches them to pre-match predictions,
   records market outcomes and Brier-score observations, supports explicit VOID
@@ -61,6 +65,8 @@ until its replacement modules and integration tests are complete.
   and explicit delivery status.
 - `integrations/reporting.py`: deterministic daily reporting with AI commentary
   clearly separated from Python statistics.
+- `reports/v8_matches_latest.md`: durable match-by-match deterministic output.
+  `reports/v8_latest.md` is the compact operational summary.
 - `integrations/pipeline.py`: coordinates result reconciliation, learning
   metrics, AI review, report persistence, and Telegram delivery.
 - `runner.py` and `scripts/run_v8.py`: V8 daily orchestration from SportScore
@@ -75,8 +81,10 @@ until its replacement modules and integration tests are complete.
 
 ## Local test command
 
-Install project dependencies from `requirements.txt`, then run:
+Install project dependencies from `requirements.txt`, then run the same suite as
+CI:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m compileall -q scripts tests
+python -m pytest -q
 ```

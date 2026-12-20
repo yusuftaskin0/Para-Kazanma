@@ -49,6 +49,8 @@ class DailyIntegrationPipeline:
             simulation_runs: dict[str, int] | None = None, instruction: str = "",
             source_errors: list[str] | None = None,
             minimum_data_quality: int = 75,
+            minimum_pick_probability: float = 0.70,
+            odds_snapshot_captured_at: str | None = None,
             analysis_error_details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
@@ -70,6 +72,8 @@ class DailyIntegrationPipeline:
             performance=performance, data_source_errors=all_source_errors,
             settlement_diagnostics=settlement_diagnostics,
             minimum_data_quality=minimum_data_quality,
+            minimum_pick_probability=minimum_pick_probability,
+            odds_snapshot_captured_at=odds_snapshot_captured_at,
             analysis_error_details=analysis_error_details,
             include_ai_section=False,
         )
@@ -99,9 +103,15 @@ class DailyIntegrationPipeline:
             data_source_errors=all_source_errors,
             settlement_diagnostics=settlement_diagnostics,
             minimum_data_quality=minimum_data_quality,
+            minimum_pick_probability=minimum_pick_probability,
+            odds_snapshot_captured_at=odds_snapshot_captured_at,
             analysis_error_details=analysis_error_details,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)
+        matches_latest = self.reports_dir / "v8_matches_latest.md"
+        matches_temporary = matches_latest.with_suffix(".md.tmp")
+        matches_temporary.write_text(statistical_report, encoding="utf-8")
+        matches_temporary.replace(matches_latest)
         latest = self.reports_dir / "v8_latest.md"
         temporary = latest.with_suffix(".md.tmp")
         temporary.write_text(final_report, encoding="utf-8")
@@ -120,4 +130,5 @@ class DailyIntegrationPipeline:
             "ai_reviews": reviews,
             "telegram": telegram_result,
             "report_path": str(latest),
+            "matches_report_path": str(matches_latest),
         }

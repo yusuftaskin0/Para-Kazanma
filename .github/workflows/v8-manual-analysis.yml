@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: quantitative-risk-engine-v8-manual
@@ -27,12 +27,15 @@ jobs:
         run: python scripts/probe_sportscore_contract.py
 
   run-v8:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONDONTWRITEBYTECODE: "1"
       ENGINE_MIN_DATA_QUALITY: "75"
+      ENGINE_MIN_PICK_PROBABILITY: "0.70"
       ENGINE_MONTE_CARLO_RUNS: "500000"
       ENGINE_STRESS_RUNS: "250000"
       ENGINE_BOOTSTRAP_RUNS: "50000"
@@ -67,7 +70,6 @@ jobs:
           python -m pytest -q
       - name: Run V8.0
         env:
-          SPORT_SCORE_API_KEY: ${{ secrets.SPORT_SCORE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

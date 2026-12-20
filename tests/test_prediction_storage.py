@@ -146,5 +146,58 @@ class PredictionStoreTests(unittest.TestCase):
             self.save(odds={"home_win": 1.0})
 
 
+    def _save_with_probabilities(self, probabilities, odds, **kwargs):
+        prediction = ModelPrediction(
+            "football", self.fixture.identity, "football-v1", 95,
+            1.5, 0.9, probabilities,
+        )
+        return self.store.save(
+            self.fixture, self.quality, prediction, self.simulation,
+            odds=odds, recorded_at=self.now, **kwargs,
+        )
+
+    def test_missing_misli_odds_never_creates_value_candidate(self):
+        row = self.save()
+        self.assertEqual(row["bet_assessment"]["status"], "ODDS_REQUIRED")
+        self.assertEqual(row["bet_assessment"]["probability_gate"], "BELOW_THRESHOLD")
+        self.assertEqual(row["bet_assessment"]["best_model_probability"], 0.5)
+        self.assertEqual(row["bet_assessment"]["best_model_market"], "home_win")
+        self.assertIsNone(row["bet_assessment"]["expected_value_per_unit"])
+
+    def test_70_percent_gate_and_positive_ev_create_review_candidate(self):
+        row = self._save_with_probabilities(
+            {"home_win": 0.75, "draw": 0.15, "away_win": 0.10},
+            {"home_win": 1.50},
+            minimum_pick_probability=0.70,
+            odds_captured_at=self.now,
+        )
+        assessment = row["bet_assessment"]
+        self.assertEqual(assessment["status"], "VALUE_CANDIDATE_REVIEW")
+        self.assertEqual(assessment["market"], "home_win")
+        self.assertAlmostEqual(assessment["expected_value_per_unit"], 0.125)
+        self.assertEqual(row["odds_captured_at"], self.now.isoformat())
+
+    def test_high_probability_without_positive_ev_is_not_candidate(self):
+        row = self._save_with_probabilities(
+            {"home_win": 0.75, "draw": 0.15, "away_win": 0.10},
+            {"home_win": 1.20},
+            minimum_pick_probability=0.70,
+        )
+        self.assertEqual(
+            row["bet_assessment"]["status"], "NO_POSITIVE_EXPECTED_VALUE"
+        )
+        self.assertLessEqual(row["bet_assessment"]["expected_value_per_unit"], 0)
+
+    def test_probability_below_70_percent_is_filtered_even_with_odds(self):
+        row = self.save(odds={"home_win": 2.0})
+        self.assertEqual(
+            row["bet_assessment"]["status"], "BELOW_MINIMUM_CONFIDENCE"
+        )
+
+    def test_pick_threshold_cannot_be_lowered_below_70_percent(self):
+        with self.assertRaises(DataValidationError):
+            self.save(minimum_pick_probability=0.69)
+
+
 if __name__ == "__main__":
     unittest.main()

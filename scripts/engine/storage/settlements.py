@@ -382,6 +382,10 @@ class SettlementStore:
             if prediction.get("sport") != fixture.sport:
                 raise DataValidationError("Tahmin ve sonuç spor türleri eşleşmiyor.")
             pred_kickoff = _aware_utc(datetime.fromisoformat(prediction["kickoff"]), "prediction.kickoff")
+            if verified_at < pred_kickoff or now < pred_kickoff:
+                raise DataValidationError(
+                    "Sonuç, tahmin kaydındaki maç başlama zamanından önce doğrulanamaz."
+                )
             prediction_key = _event_key(
                 sport=prediction.get("sport", ""), home=prediction.get("home_name", ""),
                 away=prediction.get("away_name", ""), competition=prediction.get("competition", ""),
