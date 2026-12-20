@@ -145,6 +145,7 @@ class AIReviewService:
                 window,
                 re.IGNORECASE,
             )
+            if claim and int(claim.group(1)) != minimum_data_quality:
                 return AIReviewResult(
                     "gemini",
                     "FAILED",
