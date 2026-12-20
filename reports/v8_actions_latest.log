@@ -1,11 +1,9 @@
-SportScore football: 732 doğrulanmış fikstür kabul edildi; 2 kayıt kimlik/eşleşme kontrolünde reddedildi.
-SportScore basketball: 281 doğrulanmış fikstür kabul edildi; 330 kayıt kimlik/eşleşme kontrolünde reddedildi.
-SportScore football: 796 doğrulanmış fikstür kabul edildi; 4 kayıt kimlik/eşleşme kontrolünde reddedildi.
-SportScore basketball: 733 doğrulanmış fikstür kabul edildi; 44 kayıt kimlik/eşleşme kontrolünde reddedildi.
+SportScore basketball: 219 doğrulanmış fikstür kabul edildi; 330 kayıt kimlik/eşleşme kontrolünde reddedildi.
+SportScore basketball: 734 doğrulanmış fikstür kabul edildi; 43 kayıt kimlik/eşleşme kontrolünde reddedildi.
 QUANTITATIVE RISK ENGINE V8.0
 Durum: SUCCEEDED
-Fikstürler: {'football': 732, 'basketball': 281}
-Kalite nedeniyle engellenen: 6
-Analiz hataları: 3
-Kaydedilen tahmin: 49
+Fikstürler: {'football': 695, 'basketball': 219}
+Kalite nedeniyle engellenen: 7
+Analiz hataları: 0
+Kaydedilen tahmin: 103
 Telegram: SUCCEEDED
