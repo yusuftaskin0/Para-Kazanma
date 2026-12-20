@@ -177,7 +177,7 @@ class SettlementStoreTests(unittest.TestCase):
         fixture, _ = self.add_prediction(source_payload=metadata)
         prediction = self.pred_store.list_records()[0]
         prediction["provider_event"] = dict(metadata)
-        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+        self.pred_path.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
         result_fixture = Fixture(
             "football", "Renamed Home", "Renamed Away", "Renamed League",
             fixture.kickoff, "SportScore", "different-provider-id",
