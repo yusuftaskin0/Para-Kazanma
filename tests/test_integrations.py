@@ -99,6 +99,19 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("AI yorumları", report)
         self.assertNotIn("NOT_RUN", report)
 
+    def test_report_includes_per_fixture_analysis_error_diagnostics(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now",
+            football_fixtures=1, basketball_fixtures=0, eligible=0,
+            blocked_quality=1, analysis_errors=1, saved_predictions=0,
+            analysis_error_details=[{
+                "sport": "football", "fixture": "Home - Away",
+                "reason": "DataSourceError: history timeout",
+            }],
+        )
+        self.assertIn("Analiz hatası ayrıntıları", report)
+        self.assertIn("football | Home - Away: DataSourceError: history timeout", report)
+
     def test_ai_review_rejects_generated_not_run_status_echo(self):
         gemini = Mock()
         gemini.review.return_value = AIReviewResult(
@@ -122,6 +135,21 @@ class IntegrationTests(unittest.TestCase):
         router = Mock()
         router.review.return_value = AIReviewResult(
             "openrouter", "SUCCEEDED", "The configured threshold is 75/100."
+        )
+        result = AIReviewService(gemini, router).review("report", minimum_data_quality=75)
+        self.assertEqual(result["gemini"].status, "FAILED")
+        self.assertEqual(result["gemini"].error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION")
+        self.assertEqual(result["openrouter"].status, "SUCCEEDED")
+
+    def test_ai_review_rejects_stale_quality_percentage_in_narrative(self):
+        gemini = Mock()
+        gemini.review.return_value = AIReviewResult(
+            "gemini", "SUCCEEDED",
+            "Three fixtures were blocked due to low data quality (<80/100).",
+        )
+        router = Mock()
+        router.review.return_value = AIReviewResult(
+            "openrouter", "SUCCEEDED", "The configured data quality is 75/100."
         )
         result = AIReviewService(gemini, router).review("report", minimum_data_quality=75)
         self.assertEqual(result["gemini"].status, "FAILED")
