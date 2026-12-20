@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -76,6 +76,15 @@ def detail_lookup(
         provider_id = match.get("id")
         provider_slug = match.get("slug")
         returned_url = match.get("url")
+        raw_status = match.get("status") or match.get("match_status") or match.get("matchStatus")
+        if isinstance(raw_status, dict):
+            raw_status = raw_status.get("name") or raw_status.get("short") or raw_status.get("type")
+        raw_score = match.get("score")
+        score_keys = sorted(raw_score.keys()) if isinstance(raw_score, dict) else []
+        direct_score_fields = [
+            key for key in ("home_score", "away_score", "homeScore", "awayScore", "score_home", "score_away")
+            if key in match
+        ]
         url_parts = [p for p in urlsplit(returned_url if isinstance(returned_url, str) else "").path.split("/") if p]
         return {
             "sport": sport,
@@ -91,6 +100,14 @@ def detail_lookup(
             "provider_id_matches_candidate": mode == "id" and str(provider_id) == candidate,
             "detail_url_final_segment_present": bool(url_parts),
             "match_key_count": len(match),
+            "detail_status": raw_status,
+            "detail_score_keys": score_keys,
+            "detail_direct_score_fields": direct_score_fields,
+            "has_both_scores": (
+                len(score_keys) >= 2 or {"home_score", "away_score"}.issubset(direct_score_fields)
+                or {"homeScore", "awayScore"}.issubset(direct_score_fields)
+                or {"score_home", "score_away"}.issubset(direct_score_fields)
+            ),
             "same_home_team": clean_text(summary.get("home")) == clean_text(match.get("home")),
             "same_away_team": clean_text(summary.get("away")) == clean_text(match.get("away")),
             "same_competition": clean_text(summary.get("competition")) == clean_text(match.get("competition")),
@@ -160,7 +177,9 @@ def inspect_openapi(session: requests.Session) -> None:
 
 
 def main() -> int:
-    today = datetime.now(timezone.utc).date().isoformat()
+    today_date = datetime.now(timezone.utc).date()
+    today = today_date.isoformat()
+    yesterday = (today_date - timedelta(days=1)).isoformat()
     session = requests.Session()
     session.headers.update({
         "Accept": "application/json",
@@ -170,6 +189,10 @@ def main() -> int:
         inspect_list(
             session, sport, "/api/v1/fixtures/",
             {"sport": sport, "date": today, "status": "upcoming", "limit": 5},
+        )
+        inspect_list(
+            session, sport, "/api/v1/fixtures/",
+            {"sport": sport, "date": yesterday, "status": "finished", "limit": 5},
         )
         inspect_list(
             session, sport, "/api/widget/matches/",
