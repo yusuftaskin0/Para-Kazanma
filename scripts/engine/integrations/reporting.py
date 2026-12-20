@@ -97,9 +97,12 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             body = getattr(item, "text", None)
             if body:
                 lines.extend(["", body])
+    lines.extend([""])
+    if include_ai_section:
+        lines.append("> AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir.")
+    else:
+        lines.append("> Bu bölüm yalnızca deterministik Python çıktısını içerir; AI sağlayıcı durumu henüz raporlanmamıştır.")
     lines.extend([
-        "",
-        "> AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir.",
         "> Misli oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.",
         "> Tahmin olasılığı kazanç garantisi değildir.",
     ])
