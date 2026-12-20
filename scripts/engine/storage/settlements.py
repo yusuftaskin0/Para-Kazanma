@@ -446,6 +446,7 @@ class SettlementStore:
             ]
             raw_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
+            detail_lookup_samples: list[dict[str, Any]] = []
             class CountingClient:
                 def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
                     nonlocal raw_count
