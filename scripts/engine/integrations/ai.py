@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+import re
 import requests
 
 
@@ -111,11 +112,45 @@ class AIReviewService:
     def __init__(self, gemini: GeminiClient, openrouter: OpenRouterClient):
         self.gemini, self.openrouter = gemini, openrouter
 
-    def review(self, statistical_report: str, instruction: str = "") -> dict[str, AIReviewResult]:
-        gemini = self.gemini.review(statistical_report, instruction)
-        openrouter = self.openrouter.review(
+    @staticmethod
+    def _validate_generated_status(result: AIReviewResult, minimum_data_quality: int) -> AIReviewResult:
+        """Reject commentary that contradicts deterministic run metadata."""
+        if result.status != "SUCCEEDED" or not result.text:
+            return result
+        body = result.text
+        if re.search(r"\bNOT_RUN\b|\bnot\s+(?:run|executed|performed)\b", body, re.IGNORECASE):
+            return AIReviewResult(result.provider, "FAILED", error_code="OUTPUT_STATUS_CONTRADICTION")
+        threshold_claim = re.search(
+            r"(?:minimum\s+(?:data\s+)?quality|quality\s+threshold|data\s+quality\s+threshold|"
+            r"minimum\s+quality|veri\s+kalitesi\s+e\u015fi(?:k|\u011fi)|kalite\s+e\u015fi(?:k|\u011fi))"
+            r".{0,100}?(?:\b80(?:\s*/\s*100)?\b|<\s*80)",
+            body,
+            re.IGNORECASE | re.DOTALL,
+        )
+        if threshold_claim and minimum_data_quality != 80:
+            return AIReviewResult(result.provider, "FAILED", error_code="OUTPUT_QUALITY_THRESHOLD_CONTRADICTION")
+        return result
+
+    def review(
+        self,
+        statistical_report: str,
+        instruction: str = "",
+        minimum_data_quality: int = 75,
+    ) -> dict[str, AIReviewResult]:
+        if isinstance(minimum_data_quality, bool) or not isinstance(minimum_data_quality, int) or not 75 <= minimum_data_quality <= 100:
+            raise ValueError("minimum_data_quality 75-100 arasında tam sayı olmalıdır.")
+        authoritative_instruction = (
+            f"Authoritative minimum data-quality threshold: {minimum_data_quality}/100. "
+            "Do not state a different threshold. The deterministic report metadata is authoritative. "
+            "Do not speculate about whether Gemini or OpenRouter ran; provider run status is supplied separately. "
+            + instruction.strip()
+        )
+        gemini_raw = self.gemini.review(statistical_report, authoritative_instruction)
+        gemini = self._validate_generated_status(gemini_raw, minimum_data_quality)
+        openrouter_raw = self.openrouter.review(
             statistical_report,
             gemini.text if gemini.status == "SUCCEEDED" else None,
-            instruction,
+            authoritative_instruction,
         )
+        openrouter = self._validate_generated_status(openrouter_raw, minimum_data_quality)
         return {"gemini": gemini, "openrouter": openrouter}
