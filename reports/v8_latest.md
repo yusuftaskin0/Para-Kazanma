@@ -1,144 +1,114 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-19T23:20:07.683700+00:00
-- Futbol fikstürü: 649
-- Basketbol fikstürü: 218
-- Analize uygun maç: 824
-- Kalite nedeniyle engellenen: 4
-- Analiz hatası: 7
-- Yeni kaydedilen pre-match tahmin: 0
-- Zaten kayıtlı olduğu için atlanan: 824
-- Simülasyon toplamları: Monte Carlo=412000000, Stres testi=206000000, Bootstrap=41200000
-- Sonuçlandırılan tahmin: 0
+- Oluşturulma zamanı: 2026-12-20T01:44:18.277685+00:00
+- Futbol fikstürü: 731
+- Basketbol fikstürü: 234
+- Analize uygun maç: 942
+- Kalite nedeniyle engellenen: 3
+- Analiz hatası: 11
+- Yeni kaydedilen pre-match tahmin: 152
+- Zaten kayıtlı olduğu için atlanan: 790
+- Simülasyon toplamları: Monte Carlo=471000000, Stres testi=235500000, Bootstrap=47100000
+- Sonuçlandırılan tahmin: 2
 
 ## Veri kaynağı / sonuç doğrulama uyarıları
 - Veri kaynağı uyarısı yok.
 
 ## Sonuçlandırma kapsamı
-- Sonuç penceresi: 2026-12-12 → 2026-12-19
-- Başlama zamanı geçmiş bekleyen tahmin: 146
-- Sağlayıcıdan alınan ham kayıt: 1589
-- Tamamlanmış sonuç olarak kabul edilen: 1520
-- Tahminle eşleşen maç: 0
-- Eşleşmeyen tamamlanmış sonuç: 1520
-- Sonuç akışında bulunmayan geçmiş tahmin: 146
-- football: {'pending_past_kickoff_predictions': 69, 'provider_raw_records': 800, 'accepted_finished_results': 800, 'matched_prediction_fixtures': 0, 'unmatched_finished_results': 800, 'past_predictions_without_result': 69}
-- basketball: {'pending_past_kickoff_predictions': 77, 'provider_raw_records': 789, 'accepted_finished_results': 720, 'matched_prediction_fixtures': 0, 'unmatched_finished_results': 720, 'past_predictions_without_result': 77}
+- Sonuç penceresi: 2026-12-13 → 2026-12-20
+- Başlama zamanı geçmiş bekleyen tahmin: 163
+- Sağlayıcıdan alınan ham kayıt: 1404
+- Tamamlanmış sonuç olarak kabul edilen: 1342
+- Tahminle eşleşen maç: 2
+- Eşleşmeyen tamamlanmış sonuç: 1336
+- Sonuç akışında bulunmayan geçmiş tahmin: 161
+- football: {'pending_past_kickoff_predictions': 77, 'provider_raw_records': 700, 'accepted_finished_results': 700, 'identity_matched_prediction_fixtures': 0, 'strict_event_fallback_fixtures': 0, 'matched_prediction_fixtures': 0, 'unmatched_finished_results': 696, 'past_predictions_without_result': 77}
+- basketball: {'pending_past_kickoff_predictions': 86, 'provider_raw_records': 704, 'accepted_finished_results': 642, 'identity_matched_prediction_fixtures': 2, 'strict_event_fallback_fixtures': 0, 'matched_prediction_fixtures': 2, 'unmatched_finished_results': 640, 'past_predictions_without_result': 84}
 
 ## Performans değerlendirmesi
-- Sonuçlandırılmış tahmin sayısı: 0
-- Pazar gözlemi: 0
-- Brier: None
-- Log-loss: None
-- Eşik 0.5 sınıflandırma doğruluğu: None
+- Sonuçlandırılmış tahmin sayısı: 2
+- Pazar gözlemi: 32
+- Brier: 0.2003193731427402
+- Log-loss: 0.547847693870692
+- Eşik 0.5 sınıflandırma doğruluğu: 0.625
 - 10 tahminlik erken uyarı penceresi hazır: False
 
 ## AI yorumları (istatistiksel doğrulama değildir)
 ### Gemini
 - Durum: SUCCEEDED
 
-Sunulan Kantitatif Risk Motoru (V8.0) raporunun eleştirel bir incelemesi aşağıdadır. İnceleme, paylaşılan sayısal verilere sadık kalınarak ve rapordaki kurallara tam uyularak yapılmıştır.
+### Quantitative Sports Report Review
 
-### 1. Veri Bütünlüğü ve Sistem Özeti
-- **Kapsam:** Rapor, toplam 867 fikstür (649 futbol, 218 basketbol) üzerinden işlem yapmıştır. 
-- **Durum Kodları:** Çoğu maçta "TAHMİN ZATEN KAYITLI" statüsü görülmektedir. Bazı müsabakalarda (örneğin *Chongqing U18 - Guangdong U18* veya *Fluminense RJ Youth - Team n54qllhd6eyqvy9*) `DataValidationError` nedeniyle analiz hatası alınmış veya veri kalitesi eşiğin altında kalmıştır (örn. *TTHL TDTT Gia Lai U19* ve *Halaba Ketema* maçlarında "VERİ KALİTESİ YETERSİZ" uyarısı verilmiştir).
-- **Zaman Damgası:** Rapor 2026-12-19T23:20:07.683700+00:00 zaman mühürüne sahiptir.
+#### 1. Executive Summary & Engine Health
+* **Timestamp & Version:** Generated on `2026-12-20T01:44:18.277685+00:00` via **Quantitative Risk Engine V8.0 / V8.0.0**.
+* **Fixtures & Throughput:** The engine processed **731 football** and **234 basketball** fixtures (Total: 965 raw listed). Out of these, 942 matches were deemed suitable for analysis.
+* **Exceptions/Errors:** 
+  * 3 matches were blocked due to low data quality (<80/100).
+  * 11 analysis errors occurred (e.g., `DataValidationError: home_history için en az 3 geçerli geçmiş maç gerekli`).
+* **Execution Status:** 152 new pre-match predictions were registered, while 790 were skipped because they were already recorded.
 
-### 2. İstatistiksel Kanıtlar vs. Model Sınırlamaları (Uyarılar)
-Rapor, kullanılan matematiksel metodolojinin doğası gereği önemli model uyarıları barındırmaktadır. Bu uyarılar **istatistiksel kanıt** niteliğindedir ve göz ardı edilmemelidir:
-- **Gol Oranları:** Futbol maçlarındaki gol olasılıkları, takımın attığı gol ile rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimiyle hesaplanmıştır.
-- **Eksik Düzeltmeler:** Temel sürüm olması sebebiyle lig ortalamaları, xG (beklenen gol), kadro/sakatlık raporları ve rakip gücü düzeltmeleri hesaplamalara dahil edilmemiştir.
-- **Dağılım Sınırları:** Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşımaktadır.
-- **Basketbol Yaklaşımı:** Basketbol maçlarında takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir. Standart sapma eksik olduğunda temkinli %10/8 sayı tabanı kullanılmış ve sabit 2.5 sayı saha avantajı varsayılmıştır.
+#### 2. Model Methodology & Constraints (Strict Compliance Check)
+Based on the multiple built-in model warnings present across the report, the quantitative outputs are generated under strict foundational assumptions:
+* **Goal/Score Probabilities:** Computed using an equal-weight combination of a team's goals scored and the opponent's goals conceded averages.
+* **Omissions:** League averages, Expected Goals (xG), squad/injury updates, and opponent strength adjustments are **explicitly excluded** from this basic version.
+* **Mathematical Assumptions:** Relies on Poisson distribution models with a 12-goal distribution limit, adding inherent model uncertainty. Normal distribution approaches are used for basketball alongside a flat 2.5-point home-court advantage and a minimum 6-point standard deviation base.
+* **Financial Data:** As explicitly stated in the report header and footer (*"Oran verilmediği için EV hesaplanmadı"*), **no betting odds were provided**, meaning Expected Value (EV) calculations and betting profitability could not and were not computed.
 
-### 3. Finansal ve Olasılıksal Değerlendirme
-- **Beklenen Değer (EV) Eksikliği:** Raporda oranlar (bahis oranları) sağlanmadığı için Expected Value (EV) hesaplaması yapılmamıştır.
-- **Bahis Kârlılığı:** Sistem kuralları gereği hiçbir bahis kârı vadedilmemekte ve olasılıkların bir kazanç garantisi taşımadığı açıkça belirtilmektedir.
+#### 3. Verification & Performance Scope
+* **Result Resolution Window:** 2026-12-13 to 2026-12-20.
+* **Evaluated Predictions:** Out of 1,404 raw provider records and 1,342 accepted finished results, only **2 predictions** were successfully matched and finalized in the database (0 in football, 2 in basketball). 
+* **Statistical Metrics (from 2 resolved predictions / 32 market observations):**
+  * **Brier Score:** `0.2003`
+  * **Log-loss:** `0.5478`
+  * **Classification Accuracy (at 0.5 threshold):** `62.5%`
+  * **Early Warning Window:** Not ready (`False`, as it requires a 10-prediction minimum threshold).
 
-### 4. Sonuçlandırma Kapsamı ve Performans
-- Sonuçlandırma penceresi 2026-12-12 ile 2026-12-19 arasını kapsamaktadır.
-- Sistemde tamamlanmış sonuç olarak kabul edilen 1520 ham kayıt bulunmasına rağmen, tahminle eşleşen maç sayısı 0'dır; dolayısıyla Brier skoru, Log-loss veya sınıflandırma doğruluğu gibi performans metrikleri `None` (hesaplanmamış/değersiz) olarak dönmüştür.
-- Yapay zeka yorum sağlayıcıları (Gemini ve Openrouter) `NOT_RUN` durumundadır.
-
-**Özet Değerlendirme:** Rapor, geniş bir fikstür havuzunda ham istatistiksel olasılık dağılımları sunmakta, ancak xG, sakatlık ve güncel oran verileri gibi gelişmiş düzeltmelerden yoksun temel bir Poisson/Normal dağılım motoru çalıştırmaktadır. Sayısal çıktılar modelin kendi kısıtları dahilinde tutarlıyken, dışsal bir doğrulama (kazanç veya performans başarısı açısından) henüz üretilmemiştir.
+#### 4. AI Opinion vs. Statistical Evidence Notice
+* The quantitative numbers (e.g., `home_win`, `btts_yes`, `over_2_5`, margins, and totals) are strictly raw outputs derived from the engine's internal mathematical formulas.
+* Both external AI evaluators (**Gemini** and **Openrouter**) returned a status of `NOT_RUN`. 
+* As a critical reviewer, I must emphasize that **statistical probabilities do not guarantee real-world match outcomes**, and no betting profit or financial return can be promised or inferred from these metrics.
 ### Openrouter
 - Durum: SUCCEEDED
 
-**Skeptical Secondary Review — Quantitative Risk Engine V8.0 Report**
+**Skeptical Secondary Reviewer Assessment**
 
-**Source of truth:** The supplied Python report is treated as the numerical authority. No external odds, results, or model code were independently verified.
+**1. Report Source & Engine Status**  
+The supplied Python report originates from *Quantitative Risk Engine V8.0* (timestamp: `2026-12-20T01:44:18.277685+00:00`). It is accepted here as the source of numerical output, but all values are explicitly conditional on the engine’s internal assumptions and data-filtering rules.
 
----
+**2. Explicit Report Disclaimers (Must Be Preserved)**  
+- **No Expected Value (EV):** `"Oran verilmediği için EV hesaplanmadı."` – Betting odds were not supplied, so EV or profitability cannot be computed.  
+- **AI Not Independent Validation:** The report states verbatim: `"AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir."` Both external AI evaluators (Gemini, Openrouter) returned `NOT_RUN`. No claim of independent statistical validation may be based on AI agreement.  
+- **Model Assumptions per Match:** Every fixture lists built-in warnings, e.g.:  
+  - Goal probabilities are an *"eşit ağırlıklı birleşim"* (equal-weight blend) of a team’s goals scored and the opponent’s goals conceded averages.  
+  - *"Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz."* – League averages, Expected Goals, squad/satellite status, and opponent-strength adjustments are **explicitly excluded** from this basic version.  
+  - Poisson distribution with a 12-goal distribution limit introduces *"model belirsizliği"* (model uncertainty).  
+  - Basketball uses normal-distribution approaches with a fixed 2.5-point home-court advantage and a minimum 6-point standard-deviation base; adjustments for tempo, injuries, and league context are likewise excluded.  
 
-### 1. Scope and fixture accounting
-- **Total fixtures:** 867 (649 football, 218 basketball).
-- **Analyzable matches:** 824.
-- **Blocked for data quality:** 4.
-- **Analysis errors:** 7 (e.g., insufficient home/away history for Chongqing U18–Guangdong U18, Van Xuan Dan Phuong U19–PVF-CAND U19, Thanh Hoa STC U19–Thể Công–Viettel U19 II, Naivas FC–Spitfire away_history; quality below 80/100 for Fluminense RJ Youth–Team n54qllhd6eyqvy9 and Vautour–AS Stade Mandji).
-- **Quality insufficient:** TTHL TDTT Gia Lai U19–HVBD Nutifood U19 (67/100); Halaba Ketema–Gamo Chencha (71/100).
-- **New pre-match predictions recorded:** 0.
-- **Skipped (already recorded):** 824.
-- **Finalized predictions:** 0.
+**3. Engine Throughput & Resolution Statistics**  
+- **Listed fixtures:** 965 total (731 football, 234 basketball).  
+- **Suitable for analysis:** 942.  
+- **Blocked:** 3 for low data quality (<80/100).  
+- **Analysis errors:** 11 (e.g., `DataValidationError: home_history için en az 3 geçerli geçmiş maç gerekli`).  
+- **Registered predictions:** 152 new pre-match entries; 790 skipped as already recorded.  
+- **Finalized predictions (matched to results):** **2** (0 football, 2 basketball).  
+- **Completed results without matching prediction:** 1,336.  
+- **Simulation volume:** Monte Carlo = 471,000,000; Stress test = 235,500,000; Bootstrap = 47,100,000.  
+- **Performance on the 2 resolved predictions:**  
+  - Brier score: `0.2003`  
+  - Log-loss: `0.5478`  
+  - 0.5-threshold classification accuracy: `62.5%`  
+  - Early-warning window: **Not ready** (requires a minimum of 10 predictions).  
 
-### 2. Model methodology and stated limitations (from report)
-Football:
-- Goal probabilities derived from an equal-weighted blend of team goals scored and goals conceded.
-- **No** league-average, xG, squad/injury, or opponent-strength adjustments in this basic version.
-- Poisson assumption and a 12-goal distribution cap are acknowledged as sources of model uncertainty.
+**4. Uncertainty & Limitations (As Required)**  
+- **Probabilities are model-conditioned, not certainties.** All `home_win`, `draw`, `away_win`, `over_2_5`, `btts_yes`, etc., are derived from the engine’s specified formulas under explicit exclusions. Real-match outcomes depend on factors the model deliberately omits.  
+- **No betting calculus.** Without odds, no EV, return-on-investment, or edge can be extracted or implied.  
+- **Structural exclusions.** The model does not incorporate xG, league-average baselines, current squad/satellite lists, injury reports, or opponent-strength corrections. Outputs should not be interpreted as reflecting actual team form or strength.  
+- **Low finalization rate.** Only 2 of 942 analyzed predictions resolved to a completed result; statistical metrics (Brier, Log-loss, accuracy) are based on this minimal subset and lack broader robustness.  
+- **Simulation scope.** Monte Carlo, stress-test, and bootstrap volumes are internal computational metrics; they do not guarantee predictive validity or real-world accuracy.  
+- **AI commentary.** Per report rule, even if both AI evaluators had agreed, that would not constitute independent statistical validation. Both returned `NOT_RUN` herein.  
 
-Basketball:
-- Team scoring averages blended equally with opponent points-allowed averages.
-- Normal-distribution approach with a fixed 2.5-point home advantage and a minimum 6-point standard-deviation base.
-- **No** overtime, tempo, roster, injury, or league-based adjustments.
-
-These are structural constraints of the model, not evidence of calibration or predictive accuracy.
-
-### 3. Odds and Expected Value
-- The report states: *“Oran verilmediği için EV hesaplanmadı”* (EV not calculated because odds were not provided).
-- No market prices, implied odds, or expected-value figures are present. Probabilities should not be interpreted as betting prices or profit guarantees.
-
-### 4. Outcome tracking and performance metrics
-- **Result window:** 2026-12-12 → 2026-12-19.
-- **Provider raw records:** 1,589.
-- **Accepted finished results:** 1,520 (football: 800; basketball: 720).
-- **Matched prediction fixtures:** 0.
-- **Unmatched finished results:** 1,520.
-- **Pending past kickoff predictions without result:** 146 (football: 69; basketball: 77).
-- **Performance metrics:** Brier = None; Log-loss = None; threshold 0.5 classification accuracy = None; early-warning window ready = False.
-
-**Implication:** Although 1,520 finished results exist in the provider feed, none were matched to a finalized prediction in this report. Therefore, no out-of-sample accuracy, calibration, or profitability can be assessed from this document.
-
-### 5. AI commentary status
-- Report header: Gemini = NOT_RUN; Openrouter = NOT_RUN.
-- An appended commentary block appears at the end of the text, but it is **not** independent statistical validation. It does not alter the numerical outputs, and no second AI provider confirmed the results.
-
-### 6. Data integrity observations
-Duplicate fixture blocks with identical probabilities appear in the report, including but not limited to:
-- Naivas FC – Spitfire (analysis error, listed twice)
-- Ethiopia Nigd Bank – Hadiya Hossana (listed twice, identical probabilities)
-- Fenerbahce U19 – Goztepe U19 (listed twice, identical probabilities)
-- Al-Kahraba Club – Mosul FC (listed twice)
-- Al-Mina'a SC – Al Jolan SC (listed twice)
-- Al Shorta – Al Quwa Al Jawiya (listed twice)
-- Al Talaba – Erbil SC (listed twice)
-- Al Zawraa SC – Al Karma (listed twice)
-- Ghaz Al Shamal – Al-Naft SC (listed twice)
-- Karbala'a – Diyala (listed twice)
-- Naft Missan – Al Gharraf (listed twice)
-- Newroz SC – Al Karkh (listed twice)
-- Zakho SC – Duhok SC (listed twice)
-- Sultanbeyli-Gucu W – Fenerbahce SK Women (listed twice)
-- FC MK Etancheite – Maniema Union (listed twice)
-
-These duplications may indicate a feed or logging issue, but no cause can be inferred from the report alone.
-
-### 7. Uncertainty and limitations
-- All probabilities are model outputs under the stated assumptions; they are not calibrated against market odds or verified historical outcomes in this report.
-- With zero finalized predictions and zero matched fixtures, there is **no performance evidence** (Brier, log-loss, accuracy, or ROI) available for review.
-- The absence of odds means expected value and stake sizing cannot be evaluated.
-- Duplicate entries and analysis errors reduce confidence in fixture completeness, though the magnitude of any impact cannot be quantified from this report alone.
-
-**Bottom line:** The report generates probability estimates for a large fixture set, but it provides no validated performance record, no expected-value calculation, and no independent AI confirmation. Any use of these outputs for wagering or risk decisions carries unquantified model and data-integrity risk.
+**5. Reviewer Conclusion**  
+The Python report provides a structured set of quantitative outputs generated under strict, documented assumptions. As a skeptical secondary reviewer, I do not alter any calculated values, invent new facts, or claim that AI consensus provides independent validation. I state the uncertainty and limitations extracted directly from the report and its operational constraints: the numbers are analytical derivatives of the engine’s internal model, not verified forecasts or financial advice; EV cannot be calculated; and the low resolution count (2/942) severely limits any claim of robust predictive performance. All users should treat these outputs as conditional analytical results under the engine’s defined parameter space, not as guaranteed match outcomes or betting edges.
 
 > AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir.
 > Misli oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.
