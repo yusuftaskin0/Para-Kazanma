@@ -1,5 +1,6 @@
 """Deterministic daily report composition; AI comments remain clearly separated."""
 from __future__ import annotations
+import json
 from typing import Any
 
 
@@ -54,7 +55,36 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- Sonuç akışında bulunmayan geçmiş tahmin: {settlement_diagnostics.get('past_predictions_without_result')}",
         ])
         for sport, stats in settlement_diagnostics.get("by_sport", {}).items():
-            lines.append(f"- {sport}: {stats}")
+            lines.extend(["", f"### {sport.title()}"])
+            labels = (
+                ("feed_status", "Sonuç akışı durumu"),
+                ("pending_past_kickoff_predictions", "Başlamış bekleyen tahmin"),
+                ("provider_raw_records", "Ham sonuç kaydı"),
+                ("accepted_finished_results", "Kabul edilen tamamlanmış sonuç"),
+                ("identity_matched_prediction_fixtures", "Sağlayıcı kimliğiyle eşleşen"),
+                ("strict_event_fallback_fixtures", "Kesin maç alanlarıyla eşleşen"),
+                ("strict_provider_slug_fallback_fixtures", "Sağlayıcı slug alanlarıyla eşleşen"),
+                ("matched_prediction_fixtures", "Toplam eşleşen tahmin fikstürü"),
+                ("unmatched_finished_results", "Eşleşmeyen tamamlanmış sonuç"),
+                ("past_predictions_without_result", "Sonucu bulunmayan geçmiş tahmin"),
+                ("detail_lookup_attempted", "Detay araması denemesi"),
+                ("detail_lookup_matched", "Detay aramasıyla doğrulanan"),
+                ("detail_lookup_not_finished", "Tamamlanmamış/geçersiz detay yanıtı"),
+                ("detail_lookup_mismatch", "Maç kimliği uyuşmazlığı"),
+                ("detail_lookup_failed", "Detay isteği hatası"),
+            )
+            for key, label in labels:
+                value = stats.get(key)
+                if value is not None:
+                    lines.append(f"- {label}: {value}")
+            for key, label in (
+                ("detail_lookup_samples", "Detay araması örneği"),
+                ("pending_prediction_samples", "Bekleyen tahmin örneği"),
+                ("unmatched_result_samples", "Eşleşmeyen sonuç örneği"),
+            ):
+                for sample in stats.get(key, [])[:5]:
+                    safe_sample = json.dumps(sample, ensure_ascii=False, sort_keys=True)
+                    lines.append(f"- {label}: {safe_sample}")
     else:
         lines.append("- Sonuçlandırma teşhis verisi mevcut değil.")
     if analysis_error_details:
