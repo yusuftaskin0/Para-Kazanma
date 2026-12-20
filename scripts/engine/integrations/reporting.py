@@ -12,7 +12,10 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                        performance: dict[str, Any] | None = None,
                        ai_reviews: dict[str, Any] | None = None,
                        data_source_errors: list[str] | None = None,
-                       settlement_diagnostics: dict[str, Any] | None = None) -> str:
+                       settlement_diagnostics: dict[str, Any] | None = None,
+                       minimum_data_quality: int = 75,
+                       analysis_error_details: list[dict[str, Any]] | None = None,
+                       include_ai_section: bool = True) -> str:
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{engine_version}",
         "",
@@ -20,6 +23,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Futbol fikstürü: {football_fixtures}",
         f"- Basketbol fikstürü: {basketball_fixtures}",
         f"- Analize uygun maç: {eligible}",
+        f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
         f"- Kalite nedeniyle engellenen: {blocked_quality}",
         f"- Analiz hatası: {analysis_errors}",
         f"- Yeni kaydedilen pre-match tahmin: {saved_predictions}",
@@ -53,6 +57,14 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             lines.append(f"- {sport}: {stats}")
     else:
         lines.append("- Sonuçlandırma teşhis verisi mevcut değil.")
+    if analysis_error_details:
+        lines.extend(["", "## Analiz hatası ayrıntıları"])
+        for item in analysis_error_details[:12]:
+            sport = item.get("sport", "unknown")
+            fixture = item.get("fixture", "unknown fixture")
+            reason = item.get("reason", "unknown error")
+            lines.append(f"- {sport} | {fixture}: {reason}")
+
     lines.extend([
         "",
         "## Performans değerlendirmesi",
@@ -70,20 +82,21 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         lines.append(f"- 10 tahminlik erken uyarı penceresi hazır: {warning.get('ready', False)}")
     else:
         lines.append("- Performans verisi henüz mevcut değil.")
-    lines.extend(["", "## AI yorumları (istatistiksel doğrulama değildir)"])
-    for provider in ("gemini", "openrouter"):
-        item = (ai_reviews or {}).get(provider)
-        if item is None:
-            lines.append(f"### {provider.title()}\n- Durum: NOT_RUN")
-            continue
-        status = getattr(item, "status", "UNKNOWN")
-        error = getattr(item, "error_code", None)
-        lines.append(f"### {provider.title()}\n- Durum: {status}")
-        if error:
-            lines.append(f"- Hata kodu: {error}")
-        body = getattr(item, "text", None)
-        if body:
-            lines.extend(["", body])
+    if include_ai_section:
+        lines.extend(["", "## AI yorumları (istatistiksel doğrulama değildir)"])
+        for provider in ("gemini", "openrouter"):
+            item = (ai_reviews or {}).get(provider)
+            if item is None:
+                lines.append(f"### {provider.title()}\n- Durum: NOT_RUN")
+                continue
+            status = getattr(item, "status", "UNKNOWN")
+            error = getattr(item, "error_code", None)
+            lines.append(f"### {provider.title()}\n- Durum: {status}")
+            if error:
+                lines.append(f"- Hata kodu: {error}")
+            body = getattr(item, "text", None)
+            if body:
+                lines.extend(["", body])
     lines.extend([
         "",
         "> AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir.",
