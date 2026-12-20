@@ -51,6 +51,21 @@ class PredictionStoreTests(unittest.TestCase):
         self.assertEqual(len(self.store.list_records()), 1)
         self.assertEqual(json.loads(self.path.read_text())["odds"]["home_win"], 1.8)
 
+    def test_external_provider_url_is_not_used_as_detail_lookup_slug(self):
+        fixture = Fixture(
+            "football", "Home", "Away", "League", self.now + timedelta(days=1),
+            "SportScore", "match-123",
+            {"home_slug": "home-fc", "away_slug": "away-fc",
+             "competition_slug": "league",
+             "url": "https://untrusted.example/matches/external-slug"},
+        )
+        row = self.store.save(
+            fixture, self.quality, self.prediction, self.simulation,
+            recorded_at=self.now,
+        )
+        self.assertIsNone(row["provider_event"]["lookup_slug"])
+        self.assertEqual(row["provider_event"]["home_slug"], "home-fc")
+
     def test_duplicate_is_rejected_without_overwrite(self):
         self.save()
         original = self.path.read_text()
