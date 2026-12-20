@@ -628,6 +628,7 @@ class SettlementStore:
                 matched_prediction_ids: set[str] = set()
                 matched_fixture_ids: set[str] = set()
                 matched_result_ids: set[str] = set()
+                result_event_keys: set[tuple[str, str, str, str, str]] = set()
                 for item in results:
                     result_fixture = item.fixture
                     result_key = _event_key(
@@ -635,6 +636,7 @@ class SettlementStore:
                         away=result_fixture.away_name, competition=result_fixture.competition,
                         kickoff=result_fixture.kickoff,
                     )
+                    result_event_keys.add(result_key)
                     result_slug_key = _fixture_slug_key(result_fixture)
                     for row in sport_predictions:
                         method = None

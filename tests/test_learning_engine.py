@@ -92,11 +92,11 @@ class LearningEngineTests(unittest.TestCase):
             "actual_outcomes": {"home_win": True},
         }
         self.engine.predictions_path.write_text(
-            json.dumps(prediction_one) + "\\n" + json.dumps(prediction_two) + "\\n",
+            json.dumps(prediction_one) + "\n" + json.dumps(prediction_two) + "\n",
             encoding="utf-8",
         )
         self.engine.settlements_path.write_text(
-            json.dumps(settlement) + "\\n", encoding="utf-8"
+            json.dumps(settlement) + "\n", encoding="utf-8"
         )
 
         report = self.engine.evaluate()
