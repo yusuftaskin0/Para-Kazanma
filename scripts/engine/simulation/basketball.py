@@ -24,6 +24,17 @@ def _total_market_line(market: str) -> tuple[str, float] | None:
     return parts[0], float(f"{parts[1]}.{parts[2]}")
 
 
+def _margin_market_line(market: str) -> float | None:
+    import re
+    match = re.fullmatch(
+        r"home_margin_over_(minus_)?(\d+)_(0|5)", market
+    )
+    if not match:
+        return None
+    value = float(f"{match.group(2)}.{match.group(3)}")
+    return -value if match.group(1) else value
+
+
 class BasketballSimulationEngine:
     """Normal-score simulations with separate independent random streams."""
 
@@ -72,12 +83,19 @@ class BasketballSimulationEngine:
         mc_home, mc_away = self._resolve_overtime_ties(mc_home, mc_away, rng_mc)
         mc_probs = binary_outcome_probabilities(mc_home, mc_away)
         mc_total = mc_home + mc_away
+        mc_margin = mc_home - mc_away
         for market in prediction.probabilities:
             parsed = _total_market_line(market)
-            if parsed is None:
+            if parsed is not None:
+                direction, line = parsed
+                mc_probs[market] = (
+                    float(np.mean(mc_total > line))
+                    if direction == "over" else float(np.mean(mc_total < line))
+                )
                 continue
-            direction, line = parsed
-            mc_probs[market] = float(np.mean(mc_total > line)) if direction == "over" else float(np.mean(mc_total < line))
+            margin_line = _margin_market_line(market)
+            if margin_line is not None:
+                mc_probs[market] = float(np.mean(mc_margin > margin_line))
         mc = SimulationResult(
             "monte_carlo_normal_score", monte_carlo_runs, mc_probs, {},
             int(streams[0].generate_state(1)[0]),
@@ -92,12 +110,19 @@ class BasketballSimulationEngine:
         stress_home, stress_away = self._resolve_overtime_ties(stress_home, stress_away, rng_stress)
         stress_probs = binary_outcome_probabilities(stress_home, stress_away)
         stress_total = stress_home + stress_away
+        stress_margin = stress_home - stress_away
         for market in prediction.probabilities:
             parsed = _total_market_line(market)
-            if parsed is None:
+            if parsed is not None:
+                direction, line = parsed
+                stress_probs[market] = (
+                    float(np.mean(stress_total > line))
+                    if direction == "over" else float(np.mean(stress_total < line))
+                )
                 continue
-            direction, line = parsed
-            stress_probs[market] = float(np.mean(stress_total > line)) if direction == "over" else float(np.mean(stress_total < line))
+            margin_line = _margin_market_line(market)
+            if margin_line is not None:
+                stress_probs[market] = float(np.mean(stress_margin > margin_line))
         stress = SimulationResult(
             "randomized_score_stress", stress_runs, stress_probs, {},
             int(streams[1].generate_state(1)[0]),
@@ -129,6 +154,18 @@ class BasketballSimulationEngine:
             "home_win": home_win_b,
             "away_win": 1.0 - home_win_b,
         }
+        for market in prediction.probabilities:
+            margin_line = _margin_market_line(market)
+            if margin_line is not None:
+                boot_samples[market] = 0.5 * (
+                    1.0 + np.fromiter(
+                        (
+                            math.erf(float(v) / math.sqrt(2.0))
+                            for v in (margin_mean_b - margin_line) / margin_sd_b
+                        ),
+                        dtype=float, count=n
+                    )
+                )
         for market in prediction.probabilities:
             parsed = _total_market_line(market)
             if parsed is None:

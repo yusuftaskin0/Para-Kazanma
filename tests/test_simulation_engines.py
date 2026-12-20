@@ -36,6 +36,10 @@ def test_football_simulations_are_deterministic_and_separate():
     assert first.monte_carlo.runs == 2000
     assert first.stress_test.runs == 1000
     assert first.bootstrap.runs == 500
+    for market in prediction.probabilities:
+        assert market in first.monte_carlo.probabilities
+        assert market in first.stress_test.probabilities
+        assert market in first.bootstrap.probabilities
 
 
 def test_basketball_simulations_are_deterministic_and_separate():
@@ -62,9 +66,10 @@ def test_basketball_simulations_are_deterministic_and_separate():
         if key.startswith(("over_", "under_"))
     ]
     assert total_markets
-    assert all(key in first.monte_carlo.probabilities for key in total_markets)
-    assert all(key in first.stress_test.probabilities for key in total_markets)
-    assert all(key in first.bootstrap.probabilities for key in total_markets)
+    for market in prediction.probabilities:
+        assert market in first.monte_carlo.probabilities
+        assert market in first.stress_test.probabilities
+        assert market in first.bootstrap.probabilities
 
 
 def test_simulations_accept_exact_minimum_quality_75():

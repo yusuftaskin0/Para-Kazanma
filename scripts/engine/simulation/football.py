@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import math
+from typing import Iterable
+
 import numpy as np
 
 from ..errors import DataValidationError
@@ -10,6 +12,59 @@ from .common import (
     SimulationBundle, SimulationResult, football_outcome_probabilities,
     history_array, percentile_intervals, validate_counts, validate_prediction,
 )
+
+
+def _total_market_line(market: str) -> tuple[str, float] | None:
+    parts = market.split("_")
+    if (
+        len(parts) != 3
+        or parts[0] not in {"over", "under"}
+        or not parts[1].isdigit()
+        or parts[2] not in {"0", "5"}
+    ):
+        return None
+    return parts[0], float(f"{parts[1]}.{parts[2]}")
+
+
+def _football_market_probabilities(
+    home: np.ndarray, away: np.ndarray, market_keys: Iterable[str]
+) -> dict[str, float]:
+    """Calculate every market requested by the football prediction model."""
+    outcomes = football_outcome_probabilities(home, away)
+    total = home + away
+    home_win = home > away
+    draw = home == away
+    away_win = away > home
+    btts = (home > 0) & (away > 0)
+    derived = {
+        "double_chance_1x": float(np.mean(home_win | draw)),
+        "double_chance_x2": float(np.mean(away_win | draw)),
+        "double_chance_12": float(np.mean(home_win | away_win)),
+        "btts_yes": float(np.mean(btts)),
+        "btts_no": float(np.mean(~btts)),
+    }
+    for market in market_keys:
+        if market in derived:
+            outcomes[market] = derived[market]
+            continue
+        parsed = _total_market_line(market) if isinstance(market, str) else None
+        if parsed is not None:
+            direction, line = parsed
+            outcomes[market] = (
+                float(np.mean(total > line))
+                if direction == "over" else float(np.mean(total < line))
+            )
+    return outcomes
+
+
+def _poisson_cdf_array(rate: np.ndarray, max_goals: int) -> np.ndarray:
+    """Vectorized P(Poisson(rate) <= max_goals)."""
+    cumulative = np.exp(-rate)
+    term = cumulative.copy()
+    for goals in range(1, max_goals + 1):
+        term = term * rate / goals
+        cumulative = cumulative + term
+    return np.clip(cumulative, 0.0, 1.0)
 
 
 class FootballSimulationEngine:
@@ -46,8 +101,9 @@ class FootballSimulationEngine:
         # 1) Baseline Monte Carlo: independent Poisson goal counts.
         mc_home = rng_mc.poisson(home_rate, monte_carlo_runs)
         mc_away = rng_mc.poisson(away_rate, monte_carlo_runs)
-        mc_probs = football_outcome_probabilities(mc_home, mc_away)
-        mc_probs["over_2_5"] = float(np.mean(mc_home + mc_away >= 3))
+        mc_probs = _football_market_probabilities(
+            mc_home, mc_away, prediction.probabilities.keys()
+        )
         mc = SimulationResult(
             "monte_carlo_poisson", monte_carlo_runs, mc_probs, {},
             int(streams[0].generate_state(1)[0]),
@@ -60,8 +116,9 @@ class FootballSimulationEngine:
         away_factor = rng_stress.uniform(0.85, 1.15, stress_runs)
         stress_home = rng_stress.poisson(np.maximum(0.05, home_rate * home_factor))
         stress_away = rng_stress.poisson(np.maximum(0.05, away_rate * away_factor))
-        stress_probs = football_outcome_probabilities(stress_home, stress_away)
-        stress_probs["over_2_5"] = float(np.mean(stress_home + stress_away >= 3))
+        stress_probs = _football_market_probabilities(
+            stress_home, stress_away, prediction.probabilities.keys()
+        )
         stress = SimulationResult(
             "randomized_rate_stress", stress_runs, stress_probs, {},
             int(streams[1].generate_state(1)[0]),
@@ -89,13 +146,37 @@ class FootballSimulationEngine:
         home_win_b = 1.0 - normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
         draw_b = normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b) - normal_cdf_array((-0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
         away_win_b = np.clip(1.0 - home_win_b - draw_b, 0.0, 1.0)
-        over_b = 1.0 - np.exp(-total_rate_b) * (1.0 + total_rate_b + (total_rate_b ** 2) / 2.0)
+        btts_b = (
+            (1.0 - np.exp(-home_rate_b))
+            * (1.0 - np.exp(-away_rate_b))
+        )
         boot_samples = {
             "home_win": home_win_b,
             "draw": draw_b,
             "away_win": away_win_b,
-            "over_2_5": over_b,
         }
+        for market in prediction.probabilities:
+            if market == "double_chance_1x":
+                boot_samples[market] = home_win_b + draw_b
+            elif market == "double_chance_x2":
+                boot_samples[market] = away_win_b + draw_b
+            elif market == "double_chance_12":
+                boot_samples[market] = home_win_b + away_win_b
+            elif market == "btts_yes":
+                boot_samples[market] = btts_b
+            elif market == "btts_no":
+                boot_samples[market] = 1.0 - btts_b
+            else:
+                parsed = _total_market_line(market) if isinstance(market, str) else None
+                if parsed is None:
+                    continue
+                direction, line = parsed
+                under_b = _poisson_cdf_array(
+                    total_rate_b, int(math.floor(line))
+                )
+                boot_samples[market] = (
+                    under_b if direction == "under" else 1.0 - under_b
+                )
         boot_probs = {key: float(np.mean(values)) for key, values in boot_samples.items()}
         bootstrap = SimulationResult(
             "nonparametric_history_bootstrap_predictive", bootstrap_runs,
