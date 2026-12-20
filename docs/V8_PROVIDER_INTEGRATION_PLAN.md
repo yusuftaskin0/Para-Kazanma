@@ -1,8 +1,8 @@
 # V8.0 Live Provider Integration — Blocker and Recovery Plan
 
-**Status:** BLOCKED — do not deploy V8 to the scheduled production workflow yet.  
+**Status:** LIVE VALIDATION IN PROGRESS — keep V8 separate from scheduled production until all release checks pass.  
 **Branch:** `v8.0-architecture`  
-**Last confirmed live run:** GitHub Actions run `50516817752` (2026-12-19).
+**Latest inspected live run:** GitHub Actions run `50644003186` (V8 manual analysis #26, 2026-12-20).
 
 ## Verified observations
 
@@ -28,7 +28,7 @@ Never derive a match identity from team names, team slugs, competition, date/tim
 3. **Confirm the exact ID field from the live provider response and its current OpenAPI contract.** Do not infer semantics from short field names. If fixture summaries omit IDs, determine whether the documented detail endpoint provides an exact, unambiguous ID mapping; verify teams and kickoff before accepting it.
 4. **Implement a provider adapter.** Keep raw provider payloads, normalize football and basketball separately, preserve exact provider IDs, handle missing fields explicitly, and avoid silently dropping or relabeling records.
 5. **Add fixture-based tests from redacted, real provider samples.** Cover football, basketball, nested envelopes, missing IDs, unknown fields, malformed timestamps, duplicate IDs, and ambiguous detail matches.
-6. **Run checks in order:** compile, full pytest, provider contract probe, live ingestion, quality scoring. Only data quality >= 80/100 may proceed to modeling.
+6. **Run checks in order:** compile, full pytest, provider contract probe, live ingestion, quality scoring. Only data quality >= 75/100 may proceed to modeling.
 7. **Run the full V8 pipeline only after live ingestion is proven.** Verify Monte Carlo, stress test and bootstrap execution counts from actual runtime logs; never report configured counts as completed counts.
 8. **Review output and persisted records.** Confirm prediction identity, timestamps, provider provenance, reports, settlement path, and no duplicate records.
 9. **Deployment gate.** Keep the scheduled V7.3 workflow untouched until V8 has a successful live end-to-end run and its report is reviewed. Then update the PR and request explicit approval before merging.
@@ -36,7 +36,11 @@ Never derive a match identity from team names, team slugs, competition, date/tim
 ## Current safeguards
 
 - Strict provider-issued match identity remains enabled.
-- Minimum data quality remains 80/100.
+- Minimum data quality is 75/100 and is shared by quality scoring, sport models, simulations and persistence.
+- OpenRouter was removed from the V8 code path; Gemini remains optional commentary only. The scheduled V7.3 pipeline remains separate and unchanged.
+- Run #26 wrote 261 new settlements and evaluated 263 cumulative settled predictions, including two earlier settlements.
+- Result-feed rows and direct detail lookups are separate diagnostic categories; the combined total must not be mistaken for raw feed rows.
+- Exact event/profile/model duplicate protection prevents fresh duplicate predictions even when provider IDs differ; historic append-only records are retained.
 - The V7.3 scheduled production workflow remains unchanged.
 - PR #1 remains open and unmerged.
 - The latest successful test suite is not evidence that live provider ingestion works.

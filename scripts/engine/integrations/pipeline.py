@@ -11,7 +11,7 @@ from ..config import (
 )
 from ..learning import LearningEngine
 from ..storage.settlements import SettlementStore
-from .ai import AIReviewService, GeminiClient, OpenRouterClient
+from .ai import AIReviewResult, AIReviewService, GeminiClient
 from .reporting import build_daily_report
 from .telegram import TelegramClient
 
@@ -19,10 +19,9 @@ from .telegram import TelegramClient
 class DailyIntegrationPipeline:
     """V8.0 post-analysis workflow; caller supplies the already-built Python report."""
 
-    def __init__(self, *, gemini_key: str | None, openrouter_key: str | None,
+    def __init__(self, *, gemini_key: str | None,
                  telegram_token: str | None, telegram_chat_id: str | None,
                  timeout: int = 20, gemini_model: str = "gemini-3.5-flash-lite",
-                 openrouter_model: str = "openrouter/free",
                  predictions_path: str | Path = PREDICTIONS_FILE,
                  settlements_path: str | Path = SETTLEMENTS_FILE,
                  performance_path: str | Path = PERFORMANCE_HISTORY_FILE,
@@ -31,8 +30,7 @@ class DailyIntegrationPipeline:
                  ai_service: AIReviewService | None = None,
                  telegram: TelegramClient | None = None):
         self.ai = ai_service or AIReviewService(
-            GeminiClient(gemini_key, model=gemini_model, timeout=timeout),
-            OpenRouterClient(openrouter_key, model=openrouter_model, timeout=timeout),
+            GeminiClient(gemini_key, model=gemini_model, timeout=timeout)
         )
         self.telegram = telegram or TelegramClient(
             telegram_token, telegram_chat_id, timeout=timeout
@@ -75,11 +73,20 @@ class DailyIntegrationPipeline:
             analysis_error_details=analysis_error_details,
             include_ai_section=False,
         )
-        reviews = self.ai.review(
-            statistical_report + "\n\n" + base_report,
-            instruction,
-            minimum_data_quality=minimum_data_quality,
-        )
+        try:
+            reviews = self.ai.review(
+                statistical_report + "\n\n" + base_report,
+                instruction,
+                minimum_data_quality=minimum_data_quality,
+            )
+        except Exception:
+            # AI is optional commentary. A provider/runtime failure must not
+            # discard deterministic analysis or prevent report persistence.
+            reviews = {
+                "gemini": AIReviewResult(
+                    "gemini", "FAILED", error_code="REVIEW_SERVICE_ERROR"
+                )
+            }
         final_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
             football_fixtures=football_fixtures,
@@ -99,7 +106,11 @@ class DailyIntegrationPipeline:
         temporary = latest.with_suffix(".md.tmp")
         temporary.write_text(final_report, encoding="utf-8")
         temporary.replace(latest)
-        telegram_result = self.telegram.send(final_report)
+        try:
+            telegram_result = self.telegram.send(final_report)
+        except Exception:
+            # Reporting is already persisted; notification outages are non-fatal.
+            telegram_result = {"status": "FAILED", "error_code": "UNEXPECTED_DELIVERY_ERROR"}
         return {
             "settled_count": len(settled),
             "settlement_diagnostics": settlement_diagnostics,

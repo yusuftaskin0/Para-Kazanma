@@ -1,9 +1,10 @@
-"""Fail-closed Gemini and OpenRouter clients; AI output is commentary, not evidence."""
+"""Single-provider Gemini commentary integration; Python remains the source of truth."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 import re
+
 import requests
 
 
@@ -16,9 +17,19 @@ class AIReviewResult:
 
 
 class GeminiClient:
-    def __init__(self, api_key: str | None, *, model: str = "gemini-3.5-flash-lite",
-                 timeout: int = 20, session: Any = None):
-        self.api_key, self.model, self.timeout = api_key, model, timeout
+    """Small, bounded Gemini client. Failures never replace deterministic results."""
+
+    def __init__(
+        self,
+        api_key: str | None,
+        *,
+        model: str = "gemini-3.5-flash-lite",
+        timeout: int = 20,
+        session: Any = None,
+    ):
+        self.api_key = api_key
+        self.model = model
+        self.timeout = timeout
         self.session = session or requests.Session()
 
     def review(self, report: str, instruction: str = "") -> AIReviewResult:
@@ -26,109 +37,119 @@ class GeminiClient:
             return AIReviewResult("gemini", "SKIPPED", error_code="MISSING_API_KEY")
         if not isinstance(report, str) or not report.strip():
             return AIReviewResult("gemini", "FAILED", error_code="EMPTY_REPORT")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.model}:generateContent"
+        )
         prompt = (
             "You are a critical reviewer of a quantitative sports report. "
-            "Do not invent facts, odds, injuries, simulations or results. "
-            "Do not modify numerical outputs. Distinguish statistical evidence from AI opinion. "
-            "Never promise betting profit.\n\n"
-            + instruction.strip() + "\n\nREPORT:\n" + report
+            "Do not invent facts, odds, injuries, simulations, results or data. "
+            "Do not modify numerical outputs. Distinguish statistical evidence "
+            "from AI commentary. Never promise betting profit.\n\n"
+            + instruction.strip()
+            + "\n\nREPORT:\n"
+            + report
         )
+
         try:
             response = self.session.post(
-                url, params={"key": self.api_key},
-                json={"contents": [{"parts": [{"text": prompt}]}],
-                      "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4000}},
+                url,
+                params={"key": self.api_key},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "temperature": 0.2,
+                        "maxOutputTokens": 4000,
+                    },
+                },
                 timeout=self.timeout,
             )
             response.raise_for_status()
             data = response.json()
-            candidates = data.get("candidates", [])
-            parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-            answer = "\n".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
-            return AIReviewResult("gemini", "SUCCEEDED", answer) if answer else AIReviewResult("gemini", "FAILED", error_code="EMPTY_RESPONSE")
+            if not isinstance(data, dict):
+                return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
+            candidates = data.get("candidates")
+            if not isinstance(candidates, list) or not candidates:
+                feedback = data.get("promptFeedback")
+                reason = feedback.get("blockReason") if isinstance(feedback, dict) else None
+                return AIReviewResult(
+                    "gemini",
+                    "FAILED",
+                    error_code=f"BLOCKED_{str(reason).upper()}" if reason else "EMPTY_RESPONSE",
+                )
+            candidate = candidates[0]
+            content = candidate.get("content") if isinstance(candidate, dict) else None
+            parts = content.get("parts", []) if isinstance(content, dict) else []
+            answer = "\n".join(
+                part.get("text", "")
+                for part in parts
+                if isinstance(part, dict) and isinstance(part.get("text"), str)
+            ).strip()
+            if not answer:
+                return AIReviewResult("gemini", "FAILED", error_code="EMPTY_RESPONSE")
+            return AIReviewResult("gemini", "SUCCEEDED", answer)
         except requests.Timeout:
             return AIReviewResult("gemini", "FAILED", error_code="TIMEOUT")
         except requests.HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else 0
             return AIReviewResult("gemini", "FAILED", error_code=f"HTTP_{status}")
-        except (requests.RequestException, ValueError, TypeError, KeyError, IndexError):
-            return AIReviewResult("gemini", "FAILED", error_code="REQUEST_OR_RESPONSE_ERROR")
-
-
-class OpenRouterClient:
-    def __init__(self, api_key: str | None, *, model: str = "openrouter/free",
-                 timeout: int = 20, session: Any = None,
-                 referer: str | None = None, app_title: str = "Quantitative Risk Engine V8"):
-        self.api_key, self.model, self.timeout = api_key, model, timeout
-        self.session = session or requests.Session()
-        self.referer, self.app_title = referer, app_title
-
-    def review(self, report: str, gemini_review: str | None = None,
-               instruction: str = "") -> AIReviewResult:
-        if not self.api_key:
-            return AIReviewResult("openrouter", "SKIPPED", error_code="MISSING_API_KEY")
-        if not isinstance(report, str) or not report.strip():
-            return AIReviewResult("openrouter", "FAILED", error_code="EMPTY_REPORT")
-        system = (
-            "You are a skeptical secondary reviewer. The supplied Python report is the source "
-            "of numerical truth. Do not invent facts, alter calculations, or claim that AI "
-            "agreement is independent statistical validation. State uncertainty and limitations."
-            + ("\n" + instruction.strip() if instruction.strip() else "")
-        )
-        user = "PYTHON REPORT:\n" + report + "\n\nGEMINI COMMENTARY (not independent evidence):\n" + (gemini_review or "Unavailable")
-        headers = {"Authorization": f"Bearer {self.api_key}",
-                   "Content-Type": "application/json", "HTTP-Referer": self.referer or "https://github.com/yusuftaskin0/Para-Kazanma",
-                   "X-Title": self.app_title}
-        try:
-            response = self.session.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers=headers,
-                json={"model": self.model, "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user}],
-                    "temperature": 0.2, "max_tokens": 4000},
-                timeout=self.timeout,
-            )
-            response.raise_for_status()
-            data = response.json()
-            choices = data.get("choices", [])
-            answer = choices[0].get("message", {}).get("content") if choices else None
-            if isinstance(answer, list):
-                answer = "\n".join(str(x.get("text", "")) for x in answer if isinstance(x, dict))
-            answer = answer.strip() if isinstance(answer, str) else ""
-            return AIReviewResult("openrouter", "SUCCEEDED", answer) if answer else AIReviewResult("openrouter", "FAILED", error_code="EMPTY_RESPONSE")
-        except requests.Timeout:
-            return AIReviewResult("openrouter", "FAILED", error_code="TIMEOUT")
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else 0
-            return AIReviewResult("openrouter", "FAILED", error_code=f"HTTP_{status}")
-        except (requests.RequestException, ValueError, TypeError, KeyError, IndexError):
-            return AIReviewResult("openrouter", "FAILED", error_code="REQUEST_OR_RESPONSE_ERROR")
+        except requests.RequestException:
+            return AIReviewResult("gemini", "FAILED", error_code="REQUEST_ERROR")
+        except (ValueError, TypeError, KeyError, IndexError):
+            return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
+        except Exception:
+            # Keep unexpected SDK/session errors from failing the Python pipeline.
+            return AIReviewResult("gemini", "FAILED", error_code="UNEXPECTED_CLIENT_ERROR")
 
 
 class AIReviewService:
-    """Runs both optional reviewers without allowing their failures to hide the Python report."""
-    def __init__(self, gemini: GeminiClient, openrouter: OpenRouterClient):
-        self.gemini, self.openrouter = gemini, openrouter
+    """Runs one optional AI reviewer; commentary cannot modify Python outputs."""
+
+    def __init__(self, gemini: GeminiClient):
+        self.gemini = gemini
 
     @staticmethod
-    def _validate_generated_status(result: AIReviewResult, minimum_data_quality: int) -> AIReviewResult:
-        """Reject commentary that contradicts deterministic run metadata."""
-        if result.status != "SUCCEEDED" or not result.text:
+    def _validate_generated_status(
+        result: AIReviewResult,
+        minimum_data_quality: int,
+    ) -> AIReviewResult:
+        if result.status != "SUCCEEDED":
             return result
+        if not isinstance(result.text, str) or not result.text.strip():
+            return AIReviewResult("gemini", "FAILED", error_code="EMPTY_RESPONSE")
+
         body = result.text
-        if re.search(r"\bNOT_RUN\b|\bnot\s+(?:run|executed|performed)\b", body, re.IGNORECASE):
-            return AIReviewResult(result.provider, "FAILED", error_code="OUTPUT_STATUS_CONTRADICTION")
-        threshold_claim = re.search(
-            r"(?:data[-\s]+quality|quality|veri\s+kalitesi)"
-            r".{0,100}?(?:<\s*80|below\s+80|under\s+80|"
-            r"\b80(?:\s*/\s*100|\s*%|\s+percent)?\b)",
+        if re.search(
+            r"\bNOT_RUN\b|\bnot\s+(?:run|executed|performed)\b",
             body,
-            re.IGNORECASE | re.DOTALL,
+            re.IGNORECASE,
+        ):
+            return AIReviewResult(
+                "gemini", "FAILED", error_code="OUTPUT_STATUS_CONTRADICTION"
+            )
+
+        # Reject any explicit quality threshold that contradicts the authoritative
+        # threshold, instead of hard-coding a stale 80/100 rule.
+        quality_terms = re.finditer(
+            r"(?:data[-\s]+quality|quality(?:\s+score|\s+threshold)?|veri\s+kalitesi)",
+            body,
+            re.IGNORECASE,
         )
-        if threshold_claim and minimum_data_quality != 80:
-            return AIReviewResult(result.provider, "FAILED", error_code="OUTPUT_QUALITY_THRESHOLD_CONTRADICTION")
+        for term in quality_terms:
+            window = body[term.end():term.end() + 120]
+            claim = re.search(
+                r"(?:<\s*|below\s+|under\s+|threshold\s*(?:is|:)?\s*|"
+                r"is\s+|at\s+least\s+|minimum\s+)?"
+                r"(\d{1,3})\s*(?:/\s*100|%|percent)?",
+                window,
+                re.IGNORECASE,
+            )
+                return AIReviewResult(
+                    "gemini",
+                    "FAILED",
+                    error_code="OUTPUT_QUALITY_THRESHOLD_CONTRADICTION",
+                )
         return result
 
     def review(
@@ -137,20 +158,26 @@ class AIReviewService:
         instruction: str = "",
         minimum_data_quality: int = 75,
     ) -> dict[str, AIReviewResult]:
-        if isinstance(minimum_data_quality, bool) or not isinstance(minimum_data_quality, int) or not 75 <= minimum_data_quality <= 100:
+        if (
+            isinstance(minimum_data_quality, bool)
+            or not isinstance(minimum_data_quality, int)
+            or not 75 <= minimum_data_quality <= 100
+        ):
             raise ValueError("minimum_data_quality 75-100 arasında tam sayı olmalıdır.")
+
         authoritative_instruction = (
             f"Authoritative minimum data-quality threshold: {minimum_data_quality}/100. "
-            "Do not state a different threshold. The deterministic report metadata is authoritative. "
-            "Do not speculate about whether Gemini or OpenRouter ran; provider run status is supplied separately. "
+            "Do not state a different threshold. Deterministic report metadata is authoritative. "
+            "The AI output is commentary only and must never change calculations, selections, "
+            "or the Python report. Do not speculate about provider run status. "
             + instruction.strip()
         )
-        gemini_raw = self.gemini.review(statistical_report, authoritative_instruction)
-        gemini = self._validate_generated_status(gemini_raw, minimum_data_quality)
-        openrouter_raw = self.openrouter.review(
-            statistical_report,
-            gemini.text if gemini.status == "SUCCEEDED" else None,
-            authoritative_instruction,
-        )
-        openrouter = self._validate_generated_status(openrouter_raw, minimum_data_quality)
-        return {"gemini": gemini, "openrouter": openrouter}
+        try:
+            raw = self.gemini.review(statistical_report, authoritative_instruction)
+        except Exception:
+            raw = AIReviewResult(
+                "gemini", "FAILED", error_code="REVIEW_SERVICE_ERROR"
+            )
+        return {
+            "gemini": self._validate_generated_status(raw, minimum_data_quality)
+        }

@@ -168,6 +168,53 @@ class PredictionStore:
         except OSError as exc:
             raise PersistenceError("Tahmin kayıtları güvenli biçimde okunamadı.") from exc
 
+
+    @staticmethod
+    def event_key_for_fixture(
+        fixture: Fixture, profile: str, model_version: str
+    ) -> tuple[str, str, str, str, str, str, str]:
+        """Exact event key for duplicate prevention; never used as provider identity."""
+        normalize = lambda value: " ".join(str(value).casefold().split())
+        return (
+            fixture.sport,
+            normalize(fixture.home_name),
+            normalize(fixture.away_name),
+            normalize(fixture.competition),
+            _utc(fixture.kickoff).isoformat(),
+            profile.strip(),
+            model_version.strip(),
+        )
+
+    def existing_prediction_keys(
+        self,
+    ) -> tuple[
+        set[tuple[str, str, str]],
+        set[tuple[str, str, str, str, str, str, str]],
+    ]:
+        """Snapshot identity and exact-event idempotency keys once per analysis batch."""
+        identity_keys = set()
+        event_keys = set()
+        for row in self.list_records():
+            profile = str(row.get("profile", "default"))
+            model_version = str(row.get("model_version", ""))
+            identity = row.get("fixture_identity")
+            if isinstance(identity, str):
+                identity_keys.add((identity, profile, model_version))
+            try:
+                normalize = lambda value: " ".join(str(value).casefold().split())
+                event_keys.add((
+                    str(row.get("sport", "")),
+                    normalize(row.get("home_name", "")),
+                    normalize(row.get("away_name", "")),
+                    normalize(row.get("competition", "")),
+                    _utc(datetime.fromisoformat(row["kickoff"])).isoformat(),
+                    profile,
+                    model_version,
+                ))
+            except (KeyError, TypeError, ValueError, DataValidationError):
+                continue
+        return identity_keys, event_keys
+
     def save(
         self,
         fixture: Fixture,
@@ -245,6 +292,26 @@ class PredictionStore:
                     existing = self._read_unlocked()
                     if any(row["prediction_id"] == prediction_id for row in existing):
                         raise PersistenceError("Bu maç/profil/model sürümü için tahmin zaten kayıtlı; üzerine yazılmadı.")
+                    target_event_key = self.event_key_for_fixture(
+                        fixture, profile.strip(), prediction.model_version
+                    )
+                    for row in existing:
+                        try:
+                            existing_event_key = (
+                                str(row["sport"]),
+                                " ".join(str(row["home_name"]).casefold().split()),
+                                " ".join(str(row["away_name"]).casefold().split()),
+                                " ".join(str(row["competition"]).casefold().split()),
+                                _utc(datetime.fromisoformat(row["kickoff"])).isoformat(),
+                                str(row.get("profile", "default")),
+                                str(row.get("model_version", "")),
+                            )
+                        except (KeyError, TypeError, ValueError, DataValidationError):
+                            continue
+                        if existing_event_key == target_event_key:
+                            raise PersistenceError(
+                                "Bu maç olayı aynı profil/model sürümüyle farklı sağlayıcı kimliği kullanılarak zaten kayıtlı."
+                            )
                     payload = json.dumps(record, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")) + "\n"
                     fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
                     try:

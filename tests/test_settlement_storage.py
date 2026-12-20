@@ -216,7 +216,13 @@ class SettlementStoreTests(unittest.TestCase):
         )
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
-        self.assertEqual(self.store.last_reconciliation_stats["detail_lookup_matched"], 1)
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["detail_lookup_matched"], 1)
+        self.assertEqual(stats["accepted_finished_feed_results"], 0)
+        self.assertEqual(stats["accepted_finished_detail_results"], 1)
+        self.assertEqual(stats["accepted_finished_results"], 1)
+        self.assertEqual(stats["settled_predictions"], 1)
+        self.assertEqual(stats["settlement_validation_errors"], 0)
 
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")

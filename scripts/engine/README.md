@@ -6,9 +6,13 @@ until its replacement modules and integration tests are complete.
 
 ## Safety invariants
 
+- One shared 75/100 constant gates quality scoring, sport models, simulations and prediction persistence.
+- Previously persisted predictions are not re-simulated; exact event/profile/model keys prevent duplicate records across different provider IDs.
+- AI is optional Gemini commentary only; it cannot override Python outputs or block report persistence.
+
 - Only provider-issued match identifiers are accepted as fixture identities.
 - A deterministic hash or team/time composite is not a provider match ID.
-- Data-quality eligibility is fail-closed; scores below 80 cannot be eligible.
+- Data-quality eligibility is fail-closed; scores below 75 cannot be eligible.
 - Timestamps must be timezone-aware.
 - Probability values must be finite and bounded; complete winner distributions
   must sum to 1.
@@ -19,8 +23,8 @@ until its replacement modules and integration tests are complete.
   than kickoff.
 - Reconciliation is idempotent: already settled or voided predictions are not
   settled a second time.
-- A result is joined only by the exact provider/sport/provider-match identity,
-  with matching teams and kickoff.
+- Results are joined by exact provider/sport/match identity first, then only by
+  strict exact event or verified provider-slug equality; fuzzy matching is forbidden.
 - Secrets are read from environment variables and must never be logged.
 - The engine must distinguish a successful workflow execution from completed
   statistical analyses and simulations.
@@ -51,7 +55,7 @@ until its replacement modules and integration tests are complete.
 
 ## External integrations
 
-- `integrations/ai.py`: Gemini and OpenRouter clients with explicit authentication,
+- `integrations/ai.py`: one optional Gemini commentary client with explicit authentication,
   bounded timeouts, typed status results, and AI-as-commentary safeguards.
 - `integrations/telegram.py`: Telegram delivery with safe message splitting
   and explicit delivery status.

@@ -173,6 +173,8 @@ class V8DailyRunner:
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
         history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
+        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys()
+        prediction_profile = "default"
 
         def load_history(slug: str) -> list[dict[str, Any]]:
             if slug not in history_cache:
@@ -215,6 +217,23 @@ class V8DailyRunner:
                                     "quality": quality.score, "quality_notes": list(quality.notes)})
                     continue
                 prediction = model.predict(fixture, home_history, away_history, quality)
+                identity_key = (fixture.identity, prediction_profile, prediction.model_version)
+                event_key = self.predictions.event_key_for_fixture(
+                    fixture, prediction_profile, prediction.model_version
+                )
+                if identity_key in existing_identity_keys or event_key in existing_event_keys:
+                    already_recorded += 1
+                    results.append({
+                        "fixture": fixture, "decision": "TAHMİN ZATEN KAYITLI",
+                        "quality": quality.score,
+                        "probabilities": dict(prediction.probabilities),
+                        "model_version": prediction.model_version,
+                        "simulation_skipped": "Aynı maç/profil/model tahmini daha önce kaydedilmiş.",
+                        "warnings": list(prediction.warnings),
+                    })
+                    continue
+
+                # Do not spend 800,000 simulation draws again on an immutable prediction.
                 simulation = simulator.run(
                     prediction, home_scored=hs, home_conceded=hc,
                     away_scored=aws, away_conceded=awc,
@@ -224,13 +243,20 @@ class V8DailyRunner:
                     bootstrap_runs=self.config.bootstrap_runs,
                 )
                 try:
-                    self.predictions.save(fixture, quality, prediction, simulation, recorded_at=now)
+                    self.predictions.save(
+                        fixture, quality, prediction, simulation,
+                        profile=prediction_profile, recorded_at=now
+                    )
                     saved += 1
                     decision = "TAHMİN KAYDEDİLDİ"
+                    existing_identity_keys.add(identity_key)
+                    existing_event_keys.add(event_key)
                 except PersistenceError as exc:
                     if "zaten kayıtlı" in str(exc):
                         already_recorded += 1
                         decision = "TAHMİN ZATEN KAYITLI"
+                        existing_identity_keys.add(identity_key)
+                        existing_event_keys.add(event_key)
                     else:
                         raise
                 results.append({
@@ -318,7 +344,6 @@ class V8DailyRunner:
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
                     gemini_key=self.config.gemini_api_key,
-                    openrouter_key=self.config.openrouter_api_key,
                     telegram_token=self.config.telegram_bot_token,
                     telegram_chat_id=self.config.telegram_chat_id,
                     timeout=self.config.api_timeout_seconds,

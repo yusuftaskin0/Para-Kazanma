@@ -78,6 +78,43 @@ class PredictionStoreTests(unittest.TestCase):
         with self.assertRaises(DataValidationError):
             self.store.save(started, self.quality, self.prediction, self.simulation, recorded_at=self.now)
 
+    def test_different_provider_id_for_same_event_is_rejected(self):
+        self.save()
+        alternate_fixture = Fixture(
+            "football", "Home", "Away", "League",
+            self.fixture.kickoff, "SportScore", "another-provider-id",
+            self.fixture.source_payload,
+        )
+        alternate_prediction = ModelPrediction(
+            "football", alternate_fixture.identity, "football-v1", 95,
+            1.5, 0.9,
+            {"home_win": 0.5, "draw": 0.28, "away_win": 0.22},
+        )
+        alternate_simulation = SimulationBundle(
+            "football", alternate_fixture.identity,
+            self.simulation.monte_carlo, self.simulation.stress_test,
+            self.simulation.bootstrap, 7,
+        )
+        with self.assertRaisesRegex(PersistenceError, "farklı sağlayıcı kimliği"):
+            self.store.save(
+                alternate_fixture, self.quality, alternate_prediction,
+                alternate_simulation, recorded_at=self.now,
+            )
+        self.assertEqual(len(self.store.list_records()), 1)
+
+    def test_existing_prediction_key_snapshot_contains_exact_event(self):
+        self.save()
+        identity_keys, event_keys = self.store.existing_prediction_keys()
+        self.assertIn(
+            (self.fixture.identity, "default", "football-v1"), identity_keys
+        )
+        self.assertIn(
+            self.store.event_key_for_fixture(
+                self.fixture, "default", "football-v1"
+            ),
+            event_keys,
+        )
+
     def test_quality_75_is_accepted_for_prediction_persistence(self):
         quality = DataQuality(75, True)
         prediction = ModelPrediction(

@@ -29,10 +29,11 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analiz hatası: {analysis_errors}",
         f"- Yeni kaydedilen pre-match tahmin: {saved_predictions}",
         f"- Zaten kayıtlı olduğu için atlanan: {already_recorded_predictions}",
+        "- Daha önce kaydedilmiş aynı maç/profil/model tahminlerinde simülasyonlar tekrar çalıştırılmaz.",
         f"- Simülasyon toplamları: Monte Carlo={((simulation_runs or {}).get('monte_carlo', 0))}, "
         f"Stres testi={((simulation_runs or {}).get('stress_test', 0))}, "
         f"Bootstrap={((simulation_runs or {}).get('bootstrap', 0))}",
-        f"- Sonuçlandırılan tahmin: {settlement_count}",
+        f"- Bu çalıştırmada yeni sonuçlandırılan tahmin: {settlement_count}",
         "",
         "## Veri kaynağı / sonuç doğrulama uyarıları",
     ]
@@ -47,6 +48,12 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     if settlement_diagnostics:
         lines.extend([
             f"- Sonuç penceresi: {settlement_diagnostics.get('window_start')} → {settlement_diagnostics.get('window_end')}",
+            f"- Sonuç akışından kabul edilen tamamlanmış kayıt: {settlement_diagnostics.get('accepted_finished_feed_results')}",
+            f"- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: {settlement_diagnostics.get('accepted_finished_detail_results')}",
+            f"- Toplam kabul edilen tamamlanmış kayıt: {settlement_diagnostics.get('accepted_finished_results')}",
+            f"- Yinelenen aynı-olay sonuç kayıtları: {settlement_diagnostics.get('duplicate_finished_result_event_records')}",
+            f"- Sonuçlandırma doğrulama hatası: {settlement_diagnostics.get('settlement_validation_errors')}",
+            f"- Bu çalıştırmada sonuçlandırılan tahmin: {settlement_diagnostics.get('settled_predictions')}",
             f"- Başlama zamanı geçmiş bekleyen tahmin: {settlement_diagnostics.get('pending_past_kickoff_predictions')}",
             f"- Sağlayıcıdan alınan ham kayıt: {settlement_diagnostics.get('provider_raw_records')}",
             f"- Tamamlanmış sonuç olarak kabul edilen: {settlement_diagnostics.get('accepted_finished_results')}",
@@ -60,7 +67,11 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("feed_status", "Sonuç akışı durumu"),
                 ("pending_past_kickoff_predictions", "Başlamış bekleyen tahmin"),
                 ("provider_raw_records", "Ham sonuç kaydı"),
-                ("accepted_finished_results", "Kabul edilen tamamlanmış sonuç"),
+                ("accepted_finished_feed_results", "Sonuç akışında kabul edilen tamamlanmış sonuç"),
+                ("accepted_finished_detail_results", "Detay sorgusuyla eklenen tamamlanmış sonuç"),
+                ("accepted_finished_results", "Toplam kabul edilen tamamlanmış sonuç"),
+                ("duplicate_finished_result_event_records", "Aynı olaya ait yinelenen sonuç kaydı"),
+                ("settlement_validation_errors", "Sonuçlandırma doğrulama hatası"),
                 ("identity_matched_prediction_fixtures", "Sağlayıcı kimliğiyle eşleşen"),
                 ("strict_event_fallback_fixtures", "Kesin maç alanlarıyla eşleşen"),
                 ("strict_provider_slug_fallback_fixtures", "Sağlayıcı slug alanlarıyla eşleşen"),
@@ -102,11 +113,11 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     if performance:
         overall = performance.get("overall", {})
         lines.extend([
-            f"- Sonuçlandırılmış tahmin sayısı: {performance.get('settled_prediction_count', 0)}",
+            f"- Toplam sonuçlandırılmış tahmin: {performance.get('settled_prediction_count', 0)}",
             f"- Pazar gözlemi: {performance.get('market_observation_count', 0)}",
             f"- Brier: {overall.get('brier')}",
             f"- Log-loss: {overall.get('log_loss')}",
-            f"- Eşik 0.5 sınıflandırma doğruluğu: {overall.get('accuracy')}",
+            f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
         ])
         warning = performance.get("early_warning", {})
         lines.append(f"- 10 tahminlik erken uyarı penceresi hazır: {warning.get('ready', False)}")
@@ -114,7 +125,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         lines.append("- Performans verisi henüz mevcut değil.")
     if include_ai_section:
         lines.extend(["", "## AI yorumları (istatistiksel doğrulama değildir)"])
-        for provider in ("gemini", "openrouter"):
+        for provider in ("gemini",):
             item = (ai_reviews or {}).get(provider)
             if item is None:
                 lines.append(f"### {provider.title()}\n- Durum: NOT_RUN")
@@ -129,7 +140,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 lines.extend(["", body])
     lines.extend([""])
     if include_ai_section:
-        lines.append("> AI yorumları Python hesaplamalarının yerine geçmez; iki sağlayıcının aynı görüşte olması bağımsız doğrulama değildir.")
+        lines.append("> Gemini yorumu Python hesaplamalarının veya bağımsız veri doğrulamasının yerine geçmez.")
     else:
         lines.append("> Bu bölüm yalnızca deterministik Python çıktısını içerir; AI sağlayıcı durumu henüz raporlanmamıştır.")
     lines.extend([

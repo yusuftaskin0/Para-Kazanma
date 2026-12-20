@@ -425,7 +425,12 @@ class SettlementStore:
         self.last_reconciliation_stats = {
             "window_start": str(start_date), "window_end": str(end_date),
             "pending_past_kickoff_predictions": 0, "provider_raw_records": 0,
-            "accepted_finished_results": 0, "matched_prediction_fixtures": 0,
+            "accepted_finished_feed_results": 0,
+            "accepted_finished_detail_results": 0,
+            "accepted_finished_results": 0,
+            "duplicate_finished_result_event_records": 0,
+            "matched_prediction_fixtures": 0,
+            "strict_event_fallback_fixtures": 0,
             "unmatched_finished_results": 0, "past_predictions_without_result": 0,
             "strict_provider_slug_fallback_fixtures": 0,
             "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
@@ -445,6 +450,8 @@ class SettlementStore:
                 and _aware_utc(datetime.fromisoformat(row["kickoff"]), "prediction.kickoff") <= reference_time
             ]
             raw_count = 0
+            detail_results_added = 0
+            feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
             detail_lookup_samples: list[dict[str, Any]] = []
             class CountingClient:
@@ -462,6 +469,7 @@ class SettlementStore:
                 results = service_type(CountingClient()).finished(
                     start_date, end_date, limit_per_day=limit_per_day
                 )
+                feed_result_count = len(results)
                 result_ids = {item.fixture.identity for item in results}
                 all_results.extend(results)
 
@@ -541,6 +549,7 @@ class SettlementStore:
                                 results.append(detail_result)
                                 result_ids.add(detail_result.fixture.identity)
                                 all_results.append(detail_result)
+                                detail_results_added += 1
                             detail_matched += 1
                             if len(detail_lookup_samples) < 5:
                                 detail_lookup_samples.append({
@@ -619,7 +628,11 @@ class SettlementStore:
                 stats = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count,
+                    "accepted_finished_feed_results": feed_result_count,
+                    "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": len(results),
+                    "duplicate_finished_result_event_records": max(0, len(results) - len(result_event_keys)),
+                    "settlement_validation_errors": 0,
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
                     "strict_event_fallback_fixtures": len(event_matched_keys - identity_event_keys),
                     "strict_provider_slug_fallback_fixtures": len(slug_matched_keys - event_matched_keys),
@@ -647,7 +660,9 @@ class SettlementStore:
                 self.last_reconciliation_stats["by_sport"][sport] = stats
                 for key in (
                     "pending_past_kickoff_predictions", "provider_raw_records",
-                    "accepted_finished_results", "matched_prediction_fixtures",
+                    "accepted_finished_feed_results", "accepted_finished_detail_results",
+                    "accepted_finished_results", "duplicate_finished_result_event_records",
+                    "matched_prediction_fixtures", "strict_event_fallback_fixtures",
                     "unmatched_finished_results", "past_predictions_without_result",
                     "strict_provider_slug_fallback_fixtures",
                     "detail_lookup_attempted", "detail_lookup_matched",
@@ -661,7 +676,12 @@ class SettlementStore:
                 self.last_reconciliation_stats["by_sport"][sport] = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count, "feed_status": "ERROR",
-                    "accepted_finished_results": None, "matched_prediction_fixtures": None,
+                    "accepted_finished_feed_results": None,
+                    "accepted_finished_detail_results": detail_results_added,
+                    "accepted_finished_results": None,
+                    "duplicate_finished_result_event_records": None,
+                    "settlement_validation_errors": None,
+                    "matched_prediction_fixtures": None,
                     "unmatched_finished_results": None, "past_predictions_without_result": None,
                     "detail_lookup_attempted": detail_attempted,
                     "detail_lookup_matched": detail_matched,
@@ -681,14 +701,22 @@ class SettlementStore:
 
         settled: list[dict[str, Any]] = []
         validation_errors = 0
+        validation_errors_by_sport = {"football": 0, "basketball": 0}
         for result in all_results:
             try:
                 settled.extend(self.settle(result, settled_at=reference_time))
             except DataValidationError as exc:
                 validation_errors += 1
+                validation_errors_by_sport[result.fixture.sport] += 1
                 self.last_reconciliation_errors.append(
                     f"{result.fixture.sport} {result.fixture.provider_match_id}: {str(exc)[:180]}"
                 )
         self.last_reconciliation_stats["settlement_validation_errors"] = validation_errors
         self.last_reconciliation_stats["settled_predictions"] = len(settled)
+        for sport, count in validation_errors_by_sport.items():
+            if sport in self.last_reconciliation_stats["by_sport"]:
+                self.last_reconciliation_stats["by_sport"][sport]["settlement_validation_errors"] = count
+        for sport, stats in self.last_reconciliation_stats["by_sport"].items():
+            if stats.get("feed_status") == "ERROR":
+                stats["settlement_validation_errors"] = validation_errors_by_sport.get(sport, 0)
         return settled

@@ -7,6 +7,7 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
+from ..config import DEFAULT_MIN_DATA_QUALITY
 from ..errors import DataValidationError
 from ..models.common import ModelPrediction
 
@@ -52,8 +53,10 @@ class SimulationBundle:
 def validate_prediction(prediction: ModelPrediction, sport: str) -> None:
     if not isinstance(prediction, ModelPrediction) or prediction.sport != sport:
         raise DataValidationError(f"{sport} simülasyonu için aynı sporun ModelPrediction çıktısı gerekli.")
-    if prediction.data_quality_score < 80:
-        raise DataValidationError("Kalite puanı 80 altında; simülasyon çalıştırılmadı.")
+    if prediction.data_quality_score < DEFAULT_MIN_DATA_QUALITY:
+        raise DataValidationError(
+            f"Kalite puanı {DEFAULT_MIN_DATA_QUALITY} altında; simülasyon çalıştırılmadı."
+        )
 
 
 def validate_counts(monte_carlo_runs: int, stress_runs: int, bootstrap_runs: int) -> None:

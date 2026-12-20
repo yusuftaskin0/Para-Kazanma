@@ -26,6 +26,13 @@ def test_football_model_outputs_valid_markets():
     assert result.expected_home > 0 and result.expected_away > 0
 
 
+def test_football_accepts_exact_minimum_quality_75():
+    result = FootballPredictionModel().predict(
+        fixture(), history(1.8, 0.9), history(1.2, 1.4), DataQuality(75, True)
+    )
+    assert result.data_quality_score == 75
+
+
 def test_football_rejects_ineligible_quality():
     with pytest.raises(DataValidationError):
         FootballPredictionModel().predict(

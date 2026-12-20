@@ -48,7 +48,6 @@ class EngineConfig:
     random_seed: int = 731
     allow_unverified_fixtures: bool = False
     gemini_api_key: str | None = None
-    openrouter_api_key: str | None = None
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
 
@@ -72,7 +71,6 @@ class EngineConfig:
             # for explicitly isolated tests, never for live prediction runs.
             allow_unverified_fixtures=False,
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-            openrouter_api_key=os.getenv("OPENROUTER_API_KEY") or None,
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
         )

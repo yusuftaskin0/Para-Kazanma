@@ -1,54 +1,120 @@
-"""Unit tests for external integration adapters using mocked HTTP sessions."""
+"""V8 integration tests: Gemini-only commentary, deterministic reporting and Telegram."""
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
+import requests
+
 from scripts.engine.integrations.ai import (
-    GeminiClient, OpenRouterClient, AIReviewService, AIReviewResult,
+    AIReviewResult,
+    AIReviewService,
+    GeminiClient,
 )
 from scripts.engine.integrations.pipeline import DailyIntegrationPipeline
-from scripts.engine.integrations.telegram import TelegramClient, split_message
 from scripts.engine.integrations.reporting import build_daily_report
+from scripts.engine.integrations.telegram import TelegramClient, split_message
 
 
 class IntegrationTests(unittest.TestCase):
-    def response(self, data, status=200):
+    @staticmethod
+    def response(data, status=200):
         response = Mock()
         response.status_code = status
         response.json.return_value = data
         response.raise_for_status.return_value = None
         return response
 
-    def test_openrouter_sets_bearer_auth_header(self):
-        session = Mock()
-        session.post.return_value = self.response({"choices": [{"message": {"content": "review"}}]})
-        result = OpenRouterClient("secret", session=session).review("report")
-        self.assertEqual(result.status, "SUCCEEDED")
-        self.assertEqual(session.post.call_args.kwargs["headers"]["Authorization"], "Bearer secret")
-
-    def test_openrouter_missing_key_is_skipped(self):
-        result = OpenRouterClient(None).review("report")
-        self.assertEqual(result.status, "SKIPPED")
-
     def test_gemini_parses_text(self):
         session = Mock()
-        session.post.return_value = self.response({"candidates": [{"content": {"parts": [{"text": "review"}]}}]})
+        session.post.return_value = self.response({
+            "candidates": [{"content": {"parts": [{"text": "review"}]}}]
+        })
         result = GeminiClient("secret", session=session).review("report")
+        self.assertEqual(result.status, "SUCCEEDED")
         self.assertEqual(result.text, "review")
 
-    def test_ai_service_runs_secondary_even_if_primary_skipped(self):
+    def test_gemini_missing_key_is_skipped(self):
+        result = GeminiClient(None).review("report")
+        self.assertEqual(result.status, "SKIPPED")
+        self.assertEqual(result.error_code, "MISSING_API_KEY")
+
+    def test_gemini_empty_response_is_failure(self):
+        session = Mock()
+        session.post.return_value = self.response({"candidates": []})
+        result = GeminiClient("secret", session=session).review("report")
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.error_code, "EMPTY_RESPONSE")
+
+    def test_gemini_http_error_is_reported_without_raising(self):
+        session = Mock()
+        response = self.response({}, status=503)
+        response.raise_for_status.side_effect = requests.HTTPError(response=response)
+        session.post.return_value = response
+        result = GeminiClient("secret", session=session).review("report")
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.error_code, "HTTP_503")
+
+    def test_gemini_timeout_is_reported_without_raising(self):
+        session = Mock()
+        session.post.side_effect = requests.Timeout()
+        result = GeminiClient("secret", session=session).review("report")
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.error_code, "TIMEOUT")
+
+    def test_ai_service_runs_only_gemini(self):
         gemini = Mock()
-        gemini.review.return_value = type("R", (), {"status": "SKIPPED", "text": None})()
-        router = Mock()
-        router.review.return_value = type("R", (), {"status": "SUCCEEDED", "text": "ok"})()
-        result = AIReviewService(gemini, router).review("report")
-        self.assertEqual(result["openrouter"].status, "SUCCEEDED")
-        router.review.assert_called_once()
+        gemini.review.return_value = AIReviewResult(
+            "gemini", "SUCCEEDED", "Gemini reviewed the report."
+        )
+        result = AIReviewService(gemini).review("report", minimum_data_quality=75)
+        self.assertEqual(set(result), {"gemini"})
+        self.assertEqual(result["gemini"].status, "SUCCEEDED")
+        gemini.review.assert_called_once()
+
+    def test_ai_service_keeps_gemini_failure_status(self):
+        gemini = Mock()
+        gemini.review.return_value = AIReviewResult(
+            "gemini", "FAILED", error_code="TIMEOUT"
+        )
+        result = AIReviewService(gemini).review("report")
+        self.assertEqual(result["gemini"].status, "FAILED")
+        self.assertEqual(result["gemini"].error_code, "TIMEOUT")
+
+    def test_ai_output_rejects_not_run_claim(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult("gemini", "SUCCEEDED", "The analysis was NOT_RUN."),
+            75,
+        )
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.error_code, "OUTPUT_STATUS_CONTRADICTION")
+
+    def test_ai_output_rejects_stale_quality_threshold(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult(
+                "gemini", "SUCCEEDED",
+                "The minimum data quality threshold is 80/100."
+            ),
+            75,
+        )
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(
+            result.error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION"
+        )
+
+    def test_ai_output_accepts_configured_quality_threshold(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult(
+                "gemini", "SUCCEEDED",
+                "The configured data quality threshold is 75/100."
+            ),
+            75,
+        )
+        self.assertEqual(result.status, "SUCCEEDED")
 
     def test_telegram_splits_long_messages(self):
         chunks = split_message("x" * 850, 300)
-        self.assertEqual([len(x) for x in chunks], [300, 300, 250])
+        self.assertEqual([len(item) for item in chunks], [300, 300, 250])
 
     def test_telegram_requires_api_ok(self):
         session = Mock()
@@ -64,135 +130,86 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result.status, "SUCCEEDED")
         self.assertEqual(result.sent_parts, 1)
 
-    def test_report_surfaces_partial_data_source_failures(self):
+    def test_report_separates_new_from_cumulative_settlements(self):
         report = build_daily_report(
             engine_version="8.0", generated_at="now",
             football_fixtures=1, basketball_fixtures=0, eligible=1,
             blocked_quality=0, analysis_errors=0, saved_predictions=1,
-            data_source_errors=["basketball: SportScore result feed unavailable"],
+            settlement_count=2,
+            performance={
+                "settled_prediction_count": 7,
+                "market_observation_count": 24,
+                "overall": {"accuracy": 0.7},
+            },
         )
-        self.assertIn("Veri kaynağı / sonuç doğrulama uyarıları", report)
-        self.assertIn("basketball: SportScore result feed unavailable", report)
-
-    def test_report_separates_duplicate_predictions_and_actual_simulation_runs(self):
-        report = build_daily_report(
-            engine_version="8.0", generated_at="now", football_fixtures=3,
-            basketball_fixtures=0, eligible=2, blocked_quality=0,
-            analysis_errors=1, saved_predictions=1,
-            already_recorded_predictions=1,
-            simulation_runs={"monte_carlo": 100, "stress_test": 50, "bootstrap": 25},
+        self.assertIn("Bu çalıştırmada yeni sonuçlandırılan tahmin: 2", report)
+        self.assertIn("Toplam sonuçlandırılmış tahmin: 7", report)
+        self.assertIn(
+            "0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7", report
         )
-        self.assertIn("Yeni kaydedilen pre-match tahmin: 1", report)
-        self.assertIn("Zaten kayıtlı olduğu için atlanan: 1", report)
-        self.assertIn("Monte Carlo=100", report)
-        self.assertIn("Stres testi=50", report)
-        self.assertIn("Bootstrap=25", report)
 
-    def test_report_can_omit_ai_placeholders_from_review_context(self):
-        report = build_daily_report(
-            engine_version="8.0", generated_at="now",
-            football_fixtures=1, basketball_fixtures=1, eligible=1,
-            blocked_quality=0, analysis_errors=0, saved_predictions=1,
-            minimum_data_quality=75, include_ai_section=False,
-        )
-        self.assertIn("Minimum veri kalitesi eşiği: 75/100", report)
-        self.assertNotIn("AI yorumları", report)
-        self.assertNotIn("NOT_RUN", report)
-
-    def test_report_includes_per_fixture_analysis_error_diagnostics(self):
-        report = build_daily_report(
-            engine_version="8.0", generated_at="now",
-            football_fixtures=1, basketball_fixtures=0, eligible=0,
-            blocked_quality=1, analysis_errors=1, saved_predictions=0,
-            analysis_error_details=[{
-                "sport": "football", "fixture": "Home - Away",
-                "reason": "DataSourceError: history timeout",
-            }],
-        )
-        self.assertIn("Analiz hatası ayrıntıları", report)
-        self.assertIn("football | Home - Away: DataSourceError: history timeout", report)
-
-    def test_report_renders_provider_detail_lookup_diagnostics(self):
+    def test_report_distinguishes_feed_and_detail_result_counts(self):
         report = build_daily_report(
             engine_version="8.0", generated_at="now",
             football_fixtures=1, basketball_fixtures=0, eligible=1,
             blocked_quality=0, analysis_errors=0, saved_predictions=1,
             settlement_diagnostics={
-                "window_start": "2026-12-19", "window_end": "2026-12-20",
-                "pending_past_kickoff_predictions": 1, "provider_raw_records": 10,
-                "accepted_finished_results": 10, "matched_prediction_fixtures": 0,
-                "unmatched_finished_results": 10, "past_predictions_without_result": 1,
-                "by_sport": {
-                    "football": {
-                        "feed_status": "OK", "detail_lookup_attempted": 1,
-                        "detail_lookup_matched": 0, "detail_lookup_failed": 1,
-                        "detail_lookup_samples": [{
-                            "outcome": "request_failed", "error": "HTTPError: 404",
-                        }],
-                    }
-                },
+                "window_start": "2026-12-19",
+                "window_end": "2026-12-20",
+                "accepted_finished_feed_results": 8,
+                "accepted_finished_detail_results": 2,
+                "accepted_finished_results": 10,
+                "duplicate_finished_result_event_records": 1,
+                "settlement_validation_errors": 0,
+                "settled_predictions": 2,
+                "by_sport": {"football": {
+                    "feed_status": "OK",
+                    "accepted_finished_feed_results": 8,
+                    "accepted_finished_detail_results": 2,
+                    "accepted_finished_results": 10,
+                    "duplicate_finished_result_event_records": 1,
+                    "settlement_validation_errors": 0,
+                }},
             },
         )
-        self.assertIn("Detay araması denemesi: 1", report)
-        self.assertIn("Detay isteği hatası: 1", report)
-        self.assertIn("request_failed", report)
-        self.assertIn("HTTPError: 404", report)
+        self.assertIn("Sonuç akışından kabul edilen tamamlanmış kayıt: 8", report)
+        self.assertIn("Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 2", report)
+        self.assertIn("Toplam kabul edilen tamamlanmış kayıt: 10", report)
 
-    def test_ai_review_rejects_generated_not_run_status_echo(self):
-        gemini = Mock()
-        gemini.review.return_value = AIReviewResult(
-            "gemini", "SUCCEEDED", "Both providers returned NOT_RUN."
+    def test_report_includes_per_fixture_analysis_errors(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now",
+            football_fixtures=1, basketball_fixtures=0, eligible=0,
+            blocked_quality=1, analysis_errors=1, saved_predictions=0,
+            analysis_error_details=[{
+                "sport": "football",
+                "fixture": "Home - Away",
+                "reason": "DataSourceError: history timeout",
+            }],
         )
-        router = Mock()
-        router.review.return_value = AIReviewResult(
-            "openrouter", "SUCCEEDED", "Both providers were not run."
+        self.assertIn("Analiz hatası ayrıntıları", report)
+        self.assertIn(
+            "football | Home - Away: DataSourceError: history timeout", report
         )
-        result = AIReviewService(gemini, router).review("report", minimum_data_quality=75)
-        self.assertEqual(result["gemini"].status, "FAILED")
-        self.assertEqual(result["gemini"].error_code, "OUTPUT_STATUS_CONTRADICTION")
-        self.assertEqual(result["openrouter"].status, "FAILED")
-        self.assertEqual(result["openrouter"].error_code, "OUTPUT_STATUS_CONTRADICTION")
 
-    def test_ai_review_rejects_stale_quality_threshold(self):
-        gemini = Mock()
-        gemini.review.return_value = AIReviewResult(
-            "gemini", "SUCCEEDED", "The minimum data quality threshold is 80/100."
+    def test_report_shows_only_gemini_provider(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now",
+            football_fixtures=0, basketball_fixtures=0, eligible=0,
+            blocked_quality=0, analysis_errors=0, saved_predictions=0,
+            ai_reviews={
+                "gemini": AIReviewResult(
+                    "gemini", "SKIPPED", error_code="MISSING_API_KEY"
+                )
+            },
         )
-        router = Mock()
-        router.review.return_value = AIReviewResult(
-            "openrouter", "SUCCEEDED", "The configured threshold is 75/100."
-        )
-        result = AIReviewService(gemini, router).review("report", minimum_data_quality=75)
-        self.assertEqual(result["gemini"].status, "FAILED")
-        self.assertEqual(result["gemini"].error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION")
-        self.assertEqual(result["openrouter"].status, "SUCCEEDED")
+        self.assertIn("Gemini", report)
+        self.assertNotIn("OpenRouter", report)
 
-    def test_ai_review_rejects_stale_quality_percentage_in_narrative(self):
-        gemini = Mock()
-        gemini.review.return_value = AIReviewResult(
-            "gemini", "SUCCEEDED",
-            "Three fixtures were blocked due to low data quality (<80/100).",
-        )
-        router = Mock()
-        router.review.return_value = AIReviewResult(
-            "openrouter", "SUCCEEDED", "The configured data quality is 75/100."
-        )
-        result = AIReviewService(gemini, router).review("report", minimum_data_quality=75)
-        self.assertEqual(result["gemini"].status, "FAILED")
-        self.assertEqual(result["gemini"].error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION")
-        self.assertEqual(result["openrouter"].status, "SUCCEEDED")
-
-    def test_pipeline_never_sends_ai_placeholders_to_reviewers(self):
-        captured = {}
-
-        class CaptureAI:
-            def review(self, report, instruction="", minimum_data_quality=75):
-                captured["report"] = report
-                captured["minimum_data_quality"] = minimum_data_quality
-                return {
-                    "gemini": AIReviewResult("gemini", "SUCCEEDED", "Gemini reviewed the report."),
-                    "openrouter": AIReviewResult("openrouter", "SUCCEEDED", "OpenRouter reviewed the report."),
-                }
+    def test_pipeline_saves_report_when_ai_provider_raises(self):
+        class RaisingAI:
+            def review(self, *args, **kwargs):
+                raise RuntimeError("simulated Gemini outage")
 
         class EmptySportScore:
             def get_fixtures_range(self, **kwargs):
@@ -200,38 +217,36 @@ class IntegrationTests(unittest.TestCase):
 
         class NoopTelegram:
             def send(self, message):
-                return None
+                return {"status": "SUCCEEDED"}
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pipeline = DailyIntegrationPipeline(
-                gemini_key=None, openrouter_key=None, telegram_token=None,
-                telegram_chat_id=None, ai_service=CaptureAI(), telegram=NoopTelegram(),
+                gemini_key=None,
+                telegram_token=None,
+                telegram_chat_id=None,
+                ai_service=RaisingAI(),
+                telegram=NoopTelegram(),
                 predictions_path=root / "predictions.jsonl",
                 settlements_path=root / "settlements.jsonl",
                 performance_path=root / "performance.jsonl",
                 state_path=root / "model-state.json",
                 reports_dir=root / "reports",
             )
-            pipeline.run(
+            result = pipeline.run(
                 statistical_report="Python deterministic facts.",
                 sportscore_client=EmptySportScore(),
                 start_date="2026-01-01", end_date="2026-01-01",
                 generated_at="now", football_fixtures=0, basketball_fixtures=0,
-                eligible=0, blocked_quality=0, analysis_errors=0, saved_predictions=0,
-                minimum_data_quality=75,
+                eligible=0, blocked_quality=0, analysis_errors=0,
+                saved_predictions=0, minimum_data_quality=75,
             )
-        self.assertNotIn("NOT_RUN", captured["report"])
-        self.assertNotIn("AI yorumları", captured["report"])
-        self.assertIn("Minimum veri kalitesi eşiği: 75/100", captured["report"])
-        self.assertEqual(captured["minimum_data_quality"], 75)
-
-    def test_report_distinguishes_ai_commentary(self):
-        report = build_daily_report(engine_version="8.0", generated_at="now",
-            football_fixtures=1, basketball_fixtures=2, eligible=1,
-            blocked_quality=1, analysis_errors=0, saved_predictions=1)
-        self.assertIn("AI yorumları", report)
-        self.assertIn("NOT_RUN", report)
+            saved_report = (root / "reports" / "v8_latest.md").read_text(
+                encoding="utf-8"
+            )
+        self.assertTrue(result["report_path"].endswith("v8_latest.md"))
+        self.assertIn("Gemini", saved_report)
+        self.assertIn("REVIEW_SERVICE_ERROR", saved_report)
 
 
 if __name__ == "__main__":

@@ -26,6 +26,13 @@ def test_basketball_model_outputs_valid_markets():
     assert result.expected_home > 0 and result.expected_away > 0
 
 
+def test_basketball_accepts_exact_minimum_quality_75():
+    result = BasketballPredictionModel().predict(
+        fixture(), history(112, 105), history(108, 110), DataQuality(75, True)
+    )
+    assert result.data_quality_score == 75
+
+
 def test_basketball_rejects_ineligible_quality():
     with pytest.raises(DataValidationError):
         BasketballPredictionModel().predict(

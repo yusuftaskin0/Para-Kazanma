@@ -55,9 +55,25 @@ def test_basketball_simulations_are_deterministic_and_separate():
     assert first.bootstrap.runs == 500
 
 
+def test_simulations_accept_exact_minimum_quality_75():
+    fixture = make_fixture("football")
+    home = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.2, 0.9, 1, 1)
+    away = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.1, 1.2, 1, 1)
+    prediction = FootballPredictionModel().predict(
+        fixture, home, away, DataQuality(75, True)
+    )
+    result = FootballSimulationEngine().run(
+        prediction,
+        home_scored=[1, 2, 1, 0], home_conceded=[1, 0, 2, 1],
+        away_scored=[1, 2, 0, 1], away_conceded=[0, 1, 2, 1],
+        seed=42, monte_carlo_runs=100, stress_runs=50, bootstrap_runs=25,
+    )
+    assert result.monte_carlo.runs == 100
+
+
 def test_simulations_reject_low_quality():
     from scripts.engine.models.common import ModelPrediction
-    bad = ModelPrediction("football", "p:football:1", "test", 79, 1.0, 1.0, {"home_win": 0.5})
+    bad = ModelPrediction("football", "p:football:1", "test", 74, 1.0, 1.0, {"home_win": 0.5})
     with pytest.raises(DataValidationError):
         FootballSimulationEngine().run(
             bad, home_scored=[1, 2, 1], home_conceded=[1, 0, 2],

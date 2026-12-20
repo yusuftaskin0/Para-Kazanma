@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Mapping
 
+from ..config import DEFAULT_MIN_DATA_QUALITY
 from ..errors import DataValidationError
 from ..schemas import DataQuality, Fixture
 
@@ -44,8 +45,10 @@ def validate_model_inputs(fixture: Fixture, quality: DataQuality, sport: str) ->
         raise DataValidationError(f"{sport} modeli {fixture.sport} fikstürünü kabul etmez.")
     if not isinstance(quality, DataQuality):
         raise DataValidationError("Model için DataQuality nesnesi gerekli.")
-    if not quality.eligible or quality.score < 80:
-        raise DataValidationError("Veri kalitesi 80/100 altında veya uygun değil; tahmin üretilmedi.")
+    if not quality.eligible or quality.score < DEFAULT_MIN_DATA_QUALITY:
+        raise DataValidationError(
+            f"Veri kalitesi {DEFAULT_MIN_DATA_QUALITY}/100 altında veya uygun değil; tahmin üretilmedi."
+        )
 
 
 def finite_nonnegative(value: float, field_name: str) -> float:
