@@ -24,6 +24,15 @@ def _aware_utc(value: datetime, label: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def _event_key(*, sport: str, home: str, away: str, competition: str, kickoff: datetime) -> tuple[str, str, str, str, str]:
+    """Strict cross-endpoint event key; never fuzzy-matches names or kickoff."""
+    normalize = lambda value: " ".join(str(value).casefold().split())
+    return (
+        normalize(sport), normalize(home), normalize(away),
+        normalize(competition), _aware_utc(kickoff, "kickoff").isoformat(),
+    )
+
+
 def _market_outcomes(result: _Result) -> dict[str, bool]:
     home, away = result.home_score, result.away_score
     outcomes: dict[str, bool] = {
@@ -140,8 +149,29 @@ class SettlementStore:
         if fixture.sport == "basketball" and result.home_score == result.away_score:
             raise DataValidationError("Tamamlanmış basketbol maçında beraberlik olamaz.")
 
-        predictions = [row for row in self.predictions.list_records()
-                       if row.get("fixture_identity") == fixture.identity]
+        all_predictions = self.predictions.list_records()
+        exact_predictions = [row for row in all_predictions
+                             if row.get("fixture_identity") == fixture.identity]
+        match_method = "provider_identity"
+        predictions = exact_predictions
+        if not predictions:
+            result_key = _event_key(
+                sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
+                competition=fixture.competition, kickoff=kickoff,
+            )
+            predictions = []
+            for row in all_predictions:
+                try:
+                    prediction_key = _event_key(
+                        sport=row.get("sport", ""), home=row.get("home_name", ""),
+                        away=row.get("away_name", ""), competition=row.get("competition", ""),
+                        kickoff=datetime.fromisoformat(row["kickoff"]),
+                    )
+                except (KeyError, TypeError, ValueError, DataValidationError):
+                    continue
+                if prediction_key == result_key:
+                    predictions.append(row)
+            match_method = "strict_event_fallback"
         if not predictions:
             return []
         already_settled = {row["prediction_id"] for row in self.list_records()}
@@ -154,13 +184,20 @@ class SettlementStore:
                 continue
             if prediction.get("sport") != fixture.sport:
                 raise DataValidationError("Tahmin ve sonuç spor türleri eşleşmiyor.")
-            if prediction.get("provider_match_id") != fixture.provider_match_id:
-                raise DataValidationError("Sağlayıcı maç kimliği eşleşmiyor.")
-            if prediction.get("home_name") != fixture.home_name or prediction.get("away_name") != fixture.away_name:
-                raise DataValidationError("Ev sahibi/deplasman takımları sonuç kaydıyla eşleşmiyor.")
+            if prediction.get("sport") != fixture.sport:
+                raise DataValidationError("Tahmin ve sonuç spor türleri eşleşmiyor.")
             pred_kickoff = _aware_utc(datetime.fromisoformat(prediction["kickoff"]), "prediction.kickoff")
-            if pred_kickoff != kickoff:
-                raise DataValidationError("Tahmin ve sonuç başlama zamanları eşleşmiyor.")
+            prediction_key = _event_key(
+                sport=prediction.get("sport", ""), home=prediction.get("home_name", ""),
+                away=prediction.get("away_name", ""), competition=prediction.get("competition", ""),
+                kickoff=pred_kickoff,
+            )
+            result_key = _event_key(
+                sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
+                competition=fixture.competition, kickoff=kickoff,
+            )
+            if prediction_key != result_key:
+                raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
                 raise PersistenceError("Tahmin kaydında olasılık haritası eksik.")
@@ -174,7 +211,11 @@ class SettlementStore:
             row = {
                 "schema_version": 1,
                 "prediction_id": prediction["prediction_id"],
-                "fixture_identity": fixture.identity,
+                "fixture_identity": prediction["fixture_identity"],
+                "result_fixture_identity": fixture.identity,
+                "identity_match_method": match_method,
+                "prediction_provider_match_id": prediction.get("provider_match_id"),
+                "result_provider_match_id": fixture.provider_match_id,
                 "sport": fixture.sport,
                 "status": "SETTLED",
                 "settled_at": now.isoformat(),
@@ -250,13 +291,46 @@ class SettlementStore:
                 all_results.extend(results)
                 result_ids = {item.fixture.identity for item in results}
                 candidate_ids = {row.get("fixture_identity") for row in sport_predictions}
-                matched_ids = candidate_ids.intersection(result_ids)
+                identity_matched_ids = candidate_ids.intersection(result_ids)
+                prediction_event_keys = set()
+                result_event_keys = set()
+                for row in sport_predictions:
+                    try:
+                        prediction_event_keys.add(_event_key(
+                            sport=row.get("sport", ""), home=row.get("home_name", ""),
+                            away=row.get("away_name", ""), competition=row.get("competition", ""),
+                            kickoff=datetime.fromisoformat(row["kickoff"]),
+                        ))
+                    except (KeyError, TypeError, ValueError, DataValidationError):
+                        continue
+                for item in results:
+                    result_event_keys.add(_event_key(
+                        sport=item.fixture.sport, home=item.fixture.home_name,
+                        away=item.fixture.away_name, competition=item.fixture.competition,
+                        kickoff=item.fixture.kickoff,
+                    ))
+                event_matched_keys = prediction_event_keys.intersection(result_event_keys)
+                matched_ids = identity_matched_ids | {
+                    row.get("fixture_identity") for row in sport_predictions
+                    if _event_key(
+                        sport=row.get("sport", ""), home=row.get("home_name", ""),
+                        away=row.get("away_name", ""), competition=row.get("competition", ""),
+                        kickoff=datetime.fromisoformat(row["kickoff"]),
+                    ) in event_matched_keys
+                }
                 stats = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count, "accepted_finished_results": len(results),
+                    "identity_matched_prediction_fixtures": len(identity_matched_ids),
+                    "strict_event_fallback_fixtures": len(event_matched_keys - {
+                        _event_key(sport=item.fixture.sport, home=item.fixture.home_name,
+                                   away=item.fixture.away_name, competition=item.fixture.competition,
+                                   kickoff=item.fixture.kickoff)
+                        for item in results if item.fixture.identity in result_ids & candidate_ids
+                    }),
                     "matched_prediction_fixtures": len(matched_ids),
                     "unmatched_finished_results": len(result_ids - candidate_ids),
-                    "past_predictions_without_result": len(candidate_ids - result_ids),
+                    "past_predictions_without_result": max(0, len(candidate_ids) - len(matched_ids)),
                 }
                 self.last_reconciliation_stats["by_sport"][sport] = stats
                 for key in ("pending_past_kickoff_predictions", "provider_raw_records",
