@@ -112,6 +112,32 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Analiz hatası ayrıntıları", report)
         self.assertIn("football | Home - Away: DataSourceError: history timeout", report)
 
+    def test_report_renders_provider_detail_lookup_diagnostics(self):
+        report = build_daily_report(
+            engine_version="8.0", generated_at="now",
+            football_fixtures=1, basketball_fixtures=0, eligible=1,
+            blocked_quality=0, analysis_errors=0, saved_predictions=1,
+            settlement_diagnostics={
+                "window_start": "2026-12-19", "window_end": "2026-12-20",
+                "pending_past_kickoff_predictions": 1, "provider_raw_records": 10,
+                "accepted_finished_results": 10, "matched_prediction_fixtures": 0,
+                "unmatched_finished_results": 10, "past_predictions_without_result": 1,
+                "by_sport": {
+                    "football": {
+                        "feed_status": "OK", "detail_lookup_attempted": 1,
+                        "detail_lookup_matched": 0, "detail_lookup_failed": 1,
+                        "detail_lookup_samples": [{
+                            "outcome": "request_failed", "error": "HTTPError: 404",
+                        }],
+                    }
+                },
+            },
+        )
+        self.assertIn("Detay araması denemesi: 1", report)
+        self.assertIn("Detay isteği hatası: 1", report)
+        self.assertIn("request_failed", report)
+        self.assertIn("HTTPError: 404", report)
+
     def test_ai_review_rejects_generated_not_run_status_echo(self):
         gemini = Mock()
         gemini.review.return_value = AIReviewResult(
