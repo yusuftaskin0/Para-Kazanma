@@ -267,10 +267,10 @@ class IntegrationTests(unittest.TestCase):
             saved_report = (root / "reports" / "v8_latest.md").read_text(
                 encoding="utf-8"
             )
+            match_report = (root / "reports" / "v8_matches_latest.md").read_text(encoding="utf-8")
         self.assertTrue(result["report_path"].endswith("v8_latest.md"))
         self.assertIn("Gemini", saved_report)
         self.assertIn("REVIEW_SERVICE_ERROR", saved_report)
-            match_report = (root / "reports" / "v8_matches_latest.md").read_text(encoding="utf-8")
         self.assertEqual(match_report, "Python deterministic facts.")
         self.assertTrue(result["matches_report_path"].endswith("v8_matches_latest.md"))
 
