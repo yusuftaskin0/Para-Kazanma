@@ -102,6 +102,19 @@ class IntegrationTests(unittest.TestCase):
             result.error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION"
         )
 
+    def test_ai_output_rejects_explicit_turkish_quality_threshold(self):
+        result = AIReviewService._validate_generated_status(
+            AIReviewResult(
+                "gemini", "SUCCEEDED",
+                "Minimum veri kalitesi eşiği: 80/100."
+            ),
+            75,
+        )
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(
+            result.error_code, "OUTPUT_QUALITY_THRESHOLD_CONTRADICTION"
+        )
+
     def test_ai_output_ignores_unrelated_percentages_near_quality_word(self):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(

@@ -139,7 +139,7 @@ class AIReviewService:
             r"\b(?:data[-\s]+quality|quality)\s+(?:is\s+)?"
             r"(?:below|under|at\s+least|above)\s*(\d{1,3})",
             r"\b(?:minimum|asgari|en\s+az)\s+veri\s+kalitesi"
-            r"(?:\s+e[ğg]i?ş?i?ği?)?\s*(?:is|:|=)?\s*(\d{1,3})",
+            r"(?:\s+(?:eşiği|esigi))?\s*(?::|=|is)?\s*(\d{1,3})",
         )
         for pattern in threshold_patterns:
             for claim in re.finditer(pattern, body, re.IGNORECASE):
