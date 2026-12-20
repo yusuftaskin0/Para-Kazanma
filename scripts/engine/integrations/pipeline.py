@@ -49,7 +49,9 @@ class DailyIntegrationPipeline:
             eligible: int, blocked_quality: int, analysis_errors: int,
             saved_predictions: int, already_recorded_predictions: int = 0,
             simulation_runs: dict[str, int] | None = None, instruction: str = "",
-            source_errors: list[str] | None = None) -> dict[str, Any]:
+            source_errors: list[str] | None = None,
+            minimum_data_quality: int = 75,
+            analysis_error_details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
         settled = self.settlements.reconcile_provider(
@@ -69,6 +71,9 @@ class DailyIntegrationPipeline:
             simulation_runs=simulation_runs, settlement_count=len(settled),
             performance=performance, data_source_errors=all_source_errors,
             settlement_diagnostics=settlement_diagnostics,
+            minimum_data_quality=minimum_data_quality,
+            analysis_error_details=analysis_error_details,
+            include_ai_section=False,
         )
         reviews = self.ai.review(statistical_report + "\n\n" + base_report, instruction)
         final_report = build_daily_report(
@@ -82,6 +87,8 @@ class DailyIntegrationPipeline:
             performance=performance, ai_reviews=reviews,
             data_source_errors=all_source_errors,
             settlement_diagnostics=settlement_diagnostics,
+            minimum_data_quality=minimum_data_quality,
+            analysis_error_details=analysis_error_details,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         latest = self.reports_dir / "v8_latest.md"
