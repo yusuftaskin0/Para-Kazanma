@@ -57,6 +57,21 @@ class DataQualityTests(unittest.TestCase):
         self.assertLess(result.score, 75)
         self.assertFalse(result.eligible)
 
+    def test_one_team_below_three_matches_is_hard_blocked_even_when_score_is_high(self):
+        weak_recent = TeamHistoryQuality(
+            matches=2, latest_match_at=NOW - timedelta(days=5),
+            scored_mean=1.4, conceded_mean=1.1,
+            scored_std=0.4, conceded_std=0.3,
+        )
+        result = assess_data_quality(
+            fixture(), strong_history(), weak_recent,
+            source_fetched_at=NOW - timedelta(hours=1), now=NOW,
+            independently_verified=False,
+        )
+        self.assertGreaterEqual(result.score, 75)
+        self.assertFalse(result.eligible)
+        self.assertTrue(any("en az 3 tamamlanmış geçmiş maç gerekli" in note for note in result.notes))
+
     def test_stale_source_is_hard_blocked(self):
         result = assess_data_quality(
             fixture(), strong_history(), strong_history(),
