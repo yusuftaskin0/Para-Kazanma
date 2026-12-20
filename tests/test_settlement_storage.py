@@ -1,5 +1,6 @@
 """Tests for result verification and append-only settlement storage."""
 from datetime import datetime, timedelta, timezone
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,8 +28,11 @@ class SettlementStoreTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def add_prediction(self, sport="football"):
-        fixture = Fixture(sport, "Home", "Away", "League", self.now + timedelta(hours=2), "SportScore", "id-77")
+    def add_prediction(self, sport="football", source_payload=None):
+        fixture = Fixture(
+            sport, "Home", "Away", "League", self.now + timedelta(hours=2),
+            "SportScore", "id-77", source_payload or {},
+        )
         if sport == "football":
             probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
         else:
@@ -164,6 +168,55 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["fixture_identity"], fixture.identity)
         self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
         self.assertEqual(rows[0]["prediction_provider_match_id"], fixture.provider_match_id)
+
+    def test_provider_slug_fallback_requires_exact_slug_tuple_and_kickoff(self):
+        metadata = {
+            "home_slug": "home-fc", "away_slug": "away-fc",
+            "competition_slug": "league-one",
+        }
+        fixture, _ = self.add_prediction(source_payload=metadata)
+        prediction = self.pred_store.list_records()[0]
+        prediction["provider_event"] = dict(metadata)
+        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+        result_fixture = Fixture(
+            "football", "Renamed Home", "Renamed Away", "Renamed League",
+            fixture.kickoff, "SportScore", "different-provider-id",
+            {"home_slug": "home-fc", "away_slug": "away-fc",
+             "competition_slug": "league-one"},
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_provider_slug_fallback")
+
+    def test_provider_detail_lookup_settles_when_range_feed_omits_prediction(self):
+        fixture, _ = self.add_prediction()
+
+        class DetailClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                if sport != "football" or match_id != fixture.provider_match_id:
+                    raise RuntimeError("detail not found")
+                return {"match": {
+                    "id": "detail-provider-id", "home": fixture.home_name,
+                    "away": fixture.away_name, "competition": fixture.competition,
+                    "time": fixture.kickoff.isoformat(), "status": "finished",
+                    "home_score": 2, "away_score": 1,
+                }}
+
+        rows = self.store.reconcile_provider(
+            DetailClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
+        self.assertEqual(self.store.last_reconciliation_stats["detail_lookup_matched"], 1)
 
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
