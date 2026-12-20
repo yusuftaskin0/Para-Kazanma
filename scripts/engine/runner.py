@@ -115,6 +115,8 @@ def summarize_team_history(
 ) -> tuple[TeamHistoryQuality, list[float], list[float]]:
     """Use only finished, unambiguous team matches that occurred by the as-of time."""
     cutoff = as_of or datetime.now(timezone.utc)
+    if not isinstance(cutoff, datetime):
+        raise DataValidationError("Team-history as_of timestamp must be a datetime.")
     if cutoff.tzinfo is None or cutoff.utcoffset() is None:
         raise DataValidationError("Team-history as_of timestamp must include a timezone.")
     cutoff = cutoff.astimezone(timezone.utc)
