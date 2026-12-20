@@ -35,6 +35,7 @@ def test_v8_has_one_shared_75_point_quality_gate():
 def test_openrouter_is_absent_from_v8_runtime_path_only():
     runtime_paths = (
         "scripts/engine/config.py",
+        "scripts/engine/integrations/__init__.py",
         "scripts/engine/integrations/ai.py",
         "scripts/engine/integrations/pipeline.py",
         "scripts/engine/integrations/reporting.py",
