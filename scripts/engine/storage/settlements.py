@@ -310,27 +310,32 @@ class SettlementStore:
                         kickoff=item.fixture.kickoff,
                     ))
                 event_matched_keys = prediction_event_keys.intersection(result_event_keys)
-                matched_ids = identity_matched_ids | {
-                    row.get("fixture_identity") for row in sport_predictions
-                    if _event_key(
-                        sport=row.get("sport", ""), home=row.get("home_name", ""),
-                        away=row.get("away_name", ""), competition=row.get("competition", ""),
-                        kickoff=datetime.fromisoformat(row["kickoff"]),
-                    ) in event_matched_keys
+                matched_prediction_ids = set(identity_matched_ids)
+                for row in sport_predictions:
+                    try:
+                        key = _event_key(
+                            sport=row.get("sport", ""), home=row.get("home_name", ""),
+                            away=row.get("away_name", ""), competition=row.get("competition", ""),
+                            kickoff=datetime.fromisoformat(row["kickoff"]),
+                        )
+                    except (KeyError, TypeError, ValueError, DataValidationError):
+                        continue
+                    if key in event_matched_keys:
+                        matched_prediction_ids.add(row.get("fixture_identity"))
+                identity_matched_event_keys = {
+                    _event_key(sport=item.fixture.sport, home=item.fixture.home_name,
+                               away=item.fixture.away_name, competition=item.fixture.competition,
+                               kickoff=item.fixture.kickoff)
+                    for item in results if item.fixture.identity in candidate_ids
                 }
                 stats = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count, "accepted_finished_results": len(results),
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
-                    "strict_event_fallback_fixtures": len(event_matched_keys - {
-                        _event_key(sport=item.fixture.sport, home=item.fixture.home_name,
-                                   away=item.fixture.away_name, competition=item.fixture.competition,
-                                   kickoff=item.fixture.kickoff)
-                        for item in results if item.fixture.identity in result_ids & candidate_ids
-                    }),
-                    "matched_prediction_fixtures": len(matched_ids),
-                    "unmatched_finished_results": len(result_ids - candidate_ids),
-                    "past_predictions_without_result": max(0, len(candidate_ids) - len(matched_ids)),
+                    "strict_event_fallback_fixtures": len(event_matched_keys - identity_matched_event_keys),
+                    "matched_prediction_fixtures": len(matched_prediction_ids),
+                    "unmatched_finished_results": len(result_event_keys - prediction_event_keys),
+                    "past_predictions_without_result": max(0, len(candidate_ids) - len(matched_prediction_ids)),
                 }
                 self.last_reconciliation_stats["by_sport"][sport] = stats
                 for key in ("pending_past_kickoff_predictions", "provider_raw_records",
