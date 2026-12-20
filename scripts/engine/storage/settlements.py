@@ -348,7 +348,13 @@ class SettlementStore:
                 competition=fixture.competition, kickoff=kickoff,
             )
             if prediction_key != result_key:
-                raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
+                slug_match = (
+                    match_method == "strict_provider_slug_fallback"
+                    and _prediction_slug_key(prediction) is not None
+                    and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
+                )
+                if not slug_match:
+                    raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
                 raise PersistenceError("Tahmin kaydında olasılık haritası eksik.")
