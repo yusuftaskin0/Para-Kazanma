@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
@@ -75,8 +76,17 @@ def _provider_event_metadata(fixture: Fixture) -> dict[str, str | None]:
     raw_url = source.get("url")
     if isinstance(raw_url, str) and raw_url.strip():
         try:
-            candidate = urlsplit(raw_url if raw_url.startswith("https://") else "https://sportscore.com" + (raw_url if raw_url.startswith("/") else "/" + raw_url)).path.rstrip("/").split("/")[-1]
-            if candidate:
+            parsed = urlsplit(raw_url.strip())
+            if raw_url.strip().startswith("/"):
+                trusted_path = parsed.path
+            elif parsed.scheme in {"http", "https"} and parsed.netloc.casefold().rstrip(".") in {
+                "sportscore.com", "www.sportscore.com",
+            }:
+                trusted_path = parsed.path
+            else:
+                trusted_path = ""
+            candidate = trusted_path.rstrip("/").split("/")[-1]
+            if re.fullmatch(r"[A-Za-z0-9_-]{6,100}", candidate):
                 lookup_slug = candidate.casefold()
         except ValueError:
             lookup_slug = None
