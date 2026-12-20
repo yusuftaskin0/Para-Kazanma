@@ -151,6 +151,7 @@ class V8DailyRunner:
         self.client = client
         self.predictions = prediction_store or PredictionStore(PREDICTIONS_FILE)
         self.pipeline = integration_pipeline
+        self.analysis_error_details: list[dict[str, str]] = []
 
     def _analyze_sport(self, sport: str, client: Any, now: datetime) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
@@ -228,14 +229,21 @@ class V8DailyRunner:
                 })
             except Exception as exc:
                 errors += 1
+                reason = f"{type(exc).__name__}: {str(exc)[:240]}"
+                self.analysis_error_details.append({
+                    "sport": sport,
+                    "fixture": f"{fixture.home_name} - {fixture.away_name}",
+                    "reason": reason,
+                })
                 results.append({"fixture": fixture, "decision": "ANALİZ HATASI",
-                                "reason": f"{type(exc).__name__}: {str(exc)[:240]}"})
+                                "reason": reason})
         return results, len(fixtures), blocked, saved, already_recorded
 
     @staticmethod
     def _statistical_report(football: list[dict[str, Any]], basketball: list[dict[str, Any]],
-                            generated_at: str) -> str:
+                            generated_at: str, minimum_data_quality: int = 75) -> str:
         lines = ["# QUANTITATIVE RISK ENGINE V8.0", "", f"- Zaman: {generated_at}",
+                 f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
                  "- Oran verilmediği için EV hesaplanmadı.", ""]
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
             lines.extend([f"## {sport}", ""])
@@ -261,6 +269,7 @@ class V8DailyRunner:
 
     def run(self) -> dict[str, Any]:
         ensure_runtime_directories()
+        self.analysis_error_details = []
         now = datetime.now(timezone.utc)
         own_client = self.client is None
         if own_client:
@@ -288,7 +297,9 @@ class V8DailyRunner:
             if len(source_errors) == 2:
                 raise RuntimeError("Her iki spor veri kaynağı da başarısız: " + ", ".join(source_errors))
             generated_at = now.isoformat()
-            statistical_report = self._statistical_report(football, basketball, generated_at)
+            statistical_report = self._statistical_report(
+                football, basketball, generated_at, self.config.min_data_quality
+            )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
                     gemini_key=self.config.gemini_api_key,
@@ -311,6 +322,8 @@ class V8DailyRunner:
                     "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
                     "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
                 }, source_errors=source_errors,
+                minimum_data_quality=self.config.min_data_quality,
+                analysis_error_details=self.analysis_error_details,
             )
             return {"status": "SUCCEEDED", "fixtures": fixture_counts,
                     "blocked_quality": blocked, "analysis_errors": errors,
@@ -320,6 +333,7 @@ class V8DailyRunner:
                         "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
                         "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
                     }, "source_errors": source_errors,
+                    "analysis_error_details": list(self.analysis_error_details),
                     "integration": integration}
         finally:
             if own_client:
