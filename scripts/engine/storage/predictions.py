@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -47,6 +48,44 @@ def _probabilities(value: Mapping[str, float]) -> dict[str, float]:
         if not math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-6):
             raise DataValidationError("İkili maç sonucu olasılıkları toplamı 1 olmalıdır.")
     return result
+
+
+def _provider_event_metadata(fixture: Fixture) -> dict[str, str | None]:
+    """Persist provider-issued event slugs needed for strict cross-feed matching."""
+    source = fixture.source_payload if isinstance(fixture.source_payload, Mapping) else {}
+
+    def slug_value(side: str) -> str | None:
+        direct = source.get(f"{side}_slug")
+        if isinstance(direct, str) and direct.strip():
+            return direct.strip().casefold()
+        nested = source.get(side) or source.get(f"{side}_team")
+        if isinstance(nested, Mapping):
+            value = nested.get("slug") or nested.get("team_slug") or nested.get("teamSlug")
+            if isinstance(value, str) and value.strip():
+                return value.strip().casefold()
+        return None
+
+    competition_slug = source.get("competition_slug") or source.get("league_slug")
+    if not isinstance(competition_slug, str) or not competition_slug.strip():
+        competition = source.get("competition") or source.get("league")
+        competition_slug = competition.get("slug") if isinstance(competition, Mapping) else None
+    if not isinstance(competition_slug, str) or not competition_slug.strip():
+        competition_slug = None
+    lookup_slug = None
+    raw_url = source.get("url")
+    if isinstance(raw_url, str) and raw_url.strip():
+        try:
+            candidate = urlsplit(raw_url if raw_url.startswith("https://") else "https://sportscore.com" + (raw_url if raw_url.startswith("/") else "/" + raw_url)).path.rstrip("/").split("/")[-1]
+            if candidate:
+                lookup_slug = candidate.casefold()
+        except ValueError:
+            lookup_slug = None
+    return {
+        "home_slug": slug_value("home"),
+        "away_slug": slug_value("away"),
+        "competition_slug": competition_slug.casefold() if competition_slug else None,
+        "lookup_slug": lookup_slug,
+    }
 
 
 def _safe_odds(odds: Mapping[str, float] | None) -> dict[str, float] | None:
@@ -167,6 +206,7 @@ class PredictionStore:
             "away_name": fixture.away_name,
             "provider": fixture.provider,
             "provider_match_id": fixture.provider_match_id,
+            "provider_event": _provider_event_metadata(fixture),
             "recorded_at": now.isoformat(),
             "kickoff": kickoff.isoformat(),
             "status": "PENDING",
