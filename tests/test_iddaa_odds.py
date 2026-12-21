@@ -52,6 +52,17 @@ class IddaaOddsStoreTests(unittest.TestCase):
         self.assertIsNotNone(snapshot)
         self.assertEqual(snapshot.lookup(self.fixture)["home_win"], 1.85)
 
+    def test_snapshot_freshness_accepts_exact_15_minute_boundary(self):
+        self.write(self.payload())
+        snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
+        self.assertTrue(snapshot.is_fresh(now=self.now))
+
+    def test_snapshot_freshness_rejects_older_or_future_capture(self):
+        self.write(self.payload())
+        snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
+        self.assertFalse(snapshot.is_fresh(now=self.now + timedelta(minutes=1)))
+        self.assertFalse(snapshot.is_fresh(now=self.now - timedelta(minutes=1)))
+
     def test_provider_match_id_is_not_fuzzy_matched(self):
         self.write(self.payload())
         snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
