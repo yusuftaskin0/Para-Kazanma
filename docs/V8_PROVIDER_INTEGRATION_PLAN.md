@@ -47,13 +47,13 @@ This is a measurable improvement, but not full odds coverage. The 9 matched even
 
 ## Verified settlement progress
 
-The append-only reconciliation workflow run `50833832164` verified and persisted 30 new football results:
-- 30/30 used exact provider identity.
+The append-only reconciliation workflows verified and persisted 31 new football results:
+- 31/31 used exact provider identity.
 - 0 used strict-name fallback.
-- 30 records appended to `data/settlements.jsonl`.
-- No basketball result was provider-confirmed as finished in that pass.
+- 31 records appended to `data/settlements.jsonl`.
+- No basketball result was provider-confirmed as finished in those passes.
 
-After that append, the runtime branch contained 464 total settlements and 55 past-kickoff predictions still awaiting verified results at the latest snapshot check. The unresolved queue is rechecked every six hours; no result is fabricated or force-settled.
+The runtime branch now contains 465 total settlements and 54 past-kickoff predictions still awaiting verified results (30 football, 24 basketball). The latest reconciliation checked all 54 and found no additional confirmed finishes. The unresolved queue is rechecked every six hours; no result is fabricated or force-settled.
 
 ## Latest full V8 live run before direct iddaa.com integration (21 Dec 2026)
 
