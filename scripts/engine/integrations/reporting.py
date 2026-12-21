@@ -70,6 +70,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     lines.extend([
         "",
         "## Veri kaynağı / sonuç doğrulama uyarıları",
+    ])
     if data_source_errors:
         lines.extend(f"- {error}" for error in data_source_errors)
     else:
