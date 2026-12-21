@@ -1,4 +1,4 @@
-name: V8 pending settlement read-only probe
+name: V8 verified pending settlement reconciliation
 
 on:
   push:
@@ -6,16 +6,16 @@ on:
       - v8.0-architecture
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: v8-pending-settlement-probe
   cancel-in-progress: false
 
 jobs:
-  probe:
+  reconcile:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       PYTHONUNBUFFERED: "1"
     steps:
@@ -25,6 +25,7 @@ jobs:
           fetch-depth: 0
       - name: Restore immutable V8 runtime snapshot
         run: |
+          set -euo pipefail
           if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
             git fetch origin v8-runtime-state
             git checkout FETCH_HEAD -- data
@@ -36,16 +37,34 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install requests
+      - name: Install engine dependencies
         run: python -m pip install -r requirements.txt
-      - name: Verify pending results without changing state
+      - name: Verify and append only exact finished results
         run: |
           mkdir -p reports
-          python scripts/probe_pending_settlements.py | tee reports/pending_settlement_probe.jsonl
-      - name: Upload read-only probe evidence
+          python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
+      - name: Persist append-only verified settlements
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v8-settlement-snapshot
+          cp -a data /tmp/v8-settlement-snapshot/data
+          git config user.name "quantitative-risk-engine"
+          git config user.email "actions@github.com"
+          git fetch origin v8-runtime-state
+          git checkout -B v8-runtime-state origin/v8-runtime-state
+          cp -a /tmp/v8-settlement-snapshot/data/. data/
+          git add data/settlements.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
+            git push origin HEAD:v8-runtime-state
+          else
+            echo "No newly verified settlements to persist."
+          fi
+      - name: Upload settlement evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v8-pending-settlement-probe
+          name: v8-verified-settlement-reconciliation
           path: reports/pending_settlement_probe.jsonl
           retention-days: 14
