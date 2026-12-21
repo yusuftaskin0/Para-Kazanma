@@ -208,6 +208,69 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
         self.assertEqual(rows[0]["prediction_provider_match_id"], fixture.provider_match_id)
 
+    def test_unique_exact_team_and_kickoff_fallback_allows_competition_label_drift(self):
+        fixture, _ = self.add_prediction()
+        changed_competition = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name, "Localized League",
+            fixture.kickoff, fixture.provider, "different-provider-id",
+        )
+        result = FootballResult(
+            changed_competition, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        self.assertFalse(rows[0]["provider_identity_verified"])
+        self.assertEqual(rows[0]["event_field_mismatches"], ["competition"])
+
+    def test_team_and_kickoff_fallback_is_rejected_when_not_unique(self):
+        fixture, _ = self.add_prediction()
+        second = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name, "Other League",
+            fixture.kickoff, fixture.provider, "id-88",
+        )
+        duplicate = dict(self.pred_store.list_records()[0])
+        duplicate["prediction_id"] = "other-prediction-id"
+        duplicate["fixture_identity"] = second.identity
+        duplicate["provider_match_id"] = second.provider_match_id
+        duplicate["competition"] = second.competition
+        with self.pred_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(duplicate) + "\n")
+        result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name, "Third League",
+            fixture.kickoff, fixture.provider, "different-provider-id",
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        self.assertEqual(
+            self.store.settle(result, settled_at=fixture.kickoff + timedelta(hours=2)),
+            [],
+        )
+
+    def test_provider_reconciliation_uses_unique_team_kickoff_when_competition_label_differs(self):
+        fixture, _ = self.add_prediction()
+        feed_row = {
+            "id": "different-provider-id", "home": fixture.home_name,
+            "away": fixture.away_name, "competition": "Localized League",
+            "start_time": fixture.kickoff.isoformat(), "status": "finished",
+            "score": {"home": 2, "away": 1},
+        }
+        class FakeClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return [feed_row] if sport == "football" else []
+        rows = self.store.reconcile_provider(
+            FakeClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["strict_team_kickoff_fallback_fixtures"], 1)
+        self.assertEqual(stats["settled_predictions"], 1)
+
     def test_provider_slug_fallback_requires_exact_slug_tuple_and_kickoff(self):
         metadata = {
             "home_slug": "home-fc", "away_slug": "away-fc",
