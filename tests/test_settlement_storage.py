@@ -136,33 +136,33 @@ class SettlementStoreTests(unittest.TestCase):
 
     def test_provider_reconciliation_fetches_both_sports(self):
         fixture, _ = self.add_prediction()
-        self.add_prediction("basketball")
+        basketball_fixture, _ = self.add_prediction("basketball")
 
         class FakeClient:
             def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
-                if sport != "football":
-                    return []
+                selected = fixture if sport == "football" else basketball_fixture
+                score = {"home": 2, "away": 1} if sport == "football" else {"home": 100, "away": 90}
                 return [{
-                    "id": fixture.provider_match_id,
-                    "home": fixture.home_name,
-                    "away": fixture.away_name,
-                    "competition": fixture.competition,
-                    "kickoff": fixture.kickoff.isoformat(),
+                    "id": selected.provider_match_id,
+                    "home": selected.home_name,
+                    "away": selected.away_name,
+                    "competition": selected.competition,
+                    "kickoff": selected.kickoff.isoformat(),
                     "status": "finished",
-                    "score": {"home": 2, "away": 1},
+                    "score": score,
                 }]
 
         rows = self.store.reconcile_provider(
             FakeClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
         )
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["result_source"], "SportScore")
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(row["result_source"] == "SportScore" for row in rows))
         stats = self.store.last_reconciliation_stats
-        self.assertEqual(stats["provider_raw_records"], 1)
-        self.assertEqual(stats["accepted_finished_results"], 1)
-        self.assertEqual(stats["matched_prediction_fixtures"], 1)
-        self.assertEqual(stats["settled_predictions"], 1)
+        self.assertEqual(stats["provider_raw_records"], 2)
+        self.assertEqual(stats["accepted_finished_results"], 2)
+        self.assertEqual(stats["matched_prediction_fixtures"], 2)
+        self.assertEqual(stats["settled_predictions"], 2)
         self.assertEqual(stats["unmatched_finished_results"], 0)
         self.assertEqual(stats["past_predictions_without_result"], 0)
 
