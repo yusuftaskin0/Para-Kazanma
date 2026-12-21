@@ -71,6 +71,13 @@ class IddaaOddsStoreTests(unittest.TestCase):
         with self.assertRaises(DataValidationError):
             IddaaOddsStore(self.path).load_optional(now=self.now)
 
+    def test_snapshot_older_than_15_minutes_is_rejected(self):
+        payload = self.payload()
+        payload["captured_at"] = (self.now - timedelta(minutes=16)).isoformat()
+        self.write(payload)
+        with self.assertRaises(DataValidationError):
+            IddaaOddsStore(self.path).load_optional(now=self.now)
+
     def test_future_snapshot_is_rejected(self):
         payload = self.payload()
         payload["captured_at"] = (self.now + timedelta(minutes=10)).isoformat()

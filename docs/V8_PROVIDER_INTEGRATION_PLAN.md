@@ -1,60 +1,65 @@
-# V8.0 provider integration — current implementation and release gates
+# V8.0 provider integration — implementation and release gates
 
 **Repository:** `yusuftaskin0/Para-Kazanma`  
 **Working branch:** `v8.0-architecture`  
 **Pull request:** #1 — draft/open, not merged.  
-**Production:** `main` and the scheduled V7.3 workflow remain untouched.
+**Runtime state:** `v8-runtime-state` (append-only).  
+**Production:** `main` remains unchanged.
 
-## Confirmed previous failures
-
-The earlier full-test run failed one stale assertion in `tests/test_integrations.py`: the test expected the old Misli label while the report emitted `iddaa.com`. The V8 manual workflow stopped at the compile/test gate and did not reach the live runner.
-
-The report assertion was aligned. Full V8 test suite run #142 (`50701327460`) completed successfully, including compile, pytest, and the Dino credentials/catalogue step. SportScore provider contract probe #107 (`50701327504`) also completed successfully.
-
-## Implemented provider path
+## Confirmed implementation
 
 1. SportScore fixture data is fetched once per sport and the same fixture records feed both odds matching and model analysis.
-2. Dino Markets API queries use only the `iddaa_tr` bookmaker key.
-3. `/books` and `/leagues` catalogues are checked before requesting event prices.
-4. League matching is exact by provider catalogue name or an explicit `DINO_LEAGUE_MAP_JSON` repository variable. Unknown competitions are skipped, not guessed.
-5. Event mapping requires sport, league, exact normalized home/away team names, and kickoff within 60 seconds. Fuzzy name matching is not used.
+2. Dino Markets queries use only the `iddaa_tr` bookmaker key.
+3. `/books` and `/leagues` catalogues are checked before event-price requests.
+4. League matching is exact against the live provider catalogue or a documented alias. The 21 Dec 2026 live catalogue verified these aliases:
+   - `Saudi Arabia Division 1` → `saudi_arabia_first_division`
+   - `Oman Professional League` → `oman_professional_league`
+   - `Tanzanian Premier League` → `tanzania_premier_league`
+   - `Kenyan Premier League` → `kenya_premier_league`
+5. Event mapping requires sport, league, exact normalized home/away names, and kickoff within 60 seconds. Fuzzy name matching is not used.
 6. Only `iddaa_tr`, game-period, main, unpaused and fresh markets are accepted.
-7. Price requests are bounded by the event budget and league-query budget. The current manual workflow uses 60 events and 20 league queries.
-8. API failures may fall back only to a fresh, validated manual `data/iddaa_odds.json` snapshot. A successful Dino response that lacks a fixture or market does not silently substitute an alternate bookmaker or stale price.
+7. Dino quote and response freshness are capped at 15 minutes. Manually captured iddaa.com snapshots are also capped at 15 minutes.
+8. Price requests are bounded by a 60-event budget and 20 league queries per run.
+9. API failures may fall back only to a fresh, validated manual `data/iddaa_odds.json` snapshot. A successful Dino response that lacks a fixture or market does not silently substitute another bookmaker or stale price.
+10. Live workflow runs are serialized without cancelling an in-progress analysis, preserving the append-only runtime-state write.
+
+## Catalogue coverage and unsupported leagues
+
+The zero-price Dino catalogue probe on 21 Dec 2026 confirmed 153 book entries, the `iddaa_tr` key, and 312 supported game-league entries. The previous live analysis reported 0 priced fixtures after 9 league queries. Inspection of the live catalogue confirmed exact codes for four of the previously unmapped competitions and those mappings are now covered by unit tests.
+
+The same catalogue did **not** provide a verified entry for Ethiopia Premier League, Ethiopian Higher League, SAR L, or UAE U19 Cup. Those competitions remain unmapped and are intentionally excluded from price matching. A similar-looking league code is not an acceptable substitute.
+
+## Latest full live run evidence (21 Dec 2026)
+
+Action #44 completed successfully:
+- Football fixtures: 750; basketball fixtures: 209.
+- New pre-match predictions: 7; quality-blocked fixtures: 6; analysis errors: 0.
+- New settlements: 20.
+- Dino odds coverage: 0 priced fixtures; 9 league queries; no usable odds snapshot.
+- EV/value was not calculated and no betting candidate was presented.
+- 49 past-kickoff predictions remained unsettled (23 football, 26 basketball).
+- Telegram delivery and append-only runtime-state persistence succeeded.
+
+This is a successful software execution, **not** proof that live odds coverage or predictions are complete. Subsequent changes add root-cause counters for unmapped leagues, event/team/kickoff mismatch, stale markets and unusable markets; those counters appear in the deterministic reports. The newly mapped leagues still need a future permitted live odds check to verify real prices and event matching.
 
 ## Price parity and value safety
 
-The presence of an `iddaa_tr` feed does not independently prove that every third-party quote equals the price shown in the iddaa.com app, including Kral Oran or special offers.
+The presence of `iddaa_tr` does not prove that every third-party quote equals the price shown in the iddaa.com app, including Kral Oran or special offers.
 
-The default is fail-closed:
+The default remains fail-closed:
 - Dino snapshots are tagged `dino.markets:iddaa_tr` and `parity_verified=false`.
 - Raw quotes and their source are persisted and displayed in match reports.
-- Until parity is verified, the assessment is `ODDS_SOURCE_PARITY_UNVERIFIED`; edge, expected value and `VALUE_CANDIDATE_REVIEW` remain disabled.
-- Directly captured manual iddaa.com snapshots retain their `manual_iddaa_com` verified default.
-- The manual workflow reads `IDDAA_DINO_PARITY_VERIFIED` from a repository variable; if it is not set, it defaults to `false`. Enable it only after comparing live sample prices against iddaa.com for the relevant sports and market types.
+- Until parity is verified, expected value and value-candidate review remain disabled.
+- Directly captured manual iddaa.com snapshots are treated as the manual source, but only while no older than 15 minutes.
+- `IDDAA_DINO_PARITY_VERIFIED` defaults to `false`; do not enable it until the same events and exact markets/prices have been directly compared against iddaa.com.
 
-## Credential and API verification evidence
+## CI and release gates
 
-- DINO authentication and availability of `iddaa_tr` passed in the zero-price catalogue step in run #142.
-- The probe used `/books` and `/leagues`; it did not request event prices or spend odds credits.
-- SportScore provider-contract probe #107 passed.
-- The full live V8 analysis workflow has not been run against current fixtures as part of this repair. Live odds coverage, market mapping, simulations, runtime-state persistence, and Telegram delivery therefore remain unverified until a separately approved manual analysis run.
-
-## Release gates
-
-- Full feature-branch CI must pass after each code change.
-- A manual live analysis is a separate operation and must be explicitly approved because it runs the full engine, writes persisted runtime state and may send Telegram messages; odds requests may consume provider credits.
-- Review fixture counts, exact odds matches, skipped leagues/markets, provider errors, data-quality gates, simulation totals, prediction records, settlement diagnostics, saved reports, and notification statuses.
-- Compare several real events and the same market prices against iddaa.com before enabling the parity variable.
-- No automatic betting, account login, coupon creation/submission, or schedule is added.
+- Python compilation and the complete test suite must pass on the feature branch and PR.
+- The push-time Dino catalogue probe checks authentication and league/book coverage without requesting prices.
+- The SportScore contract probe is read-only and tests current feed/identity fields.
+- A manual live V8 run is a separate operation. It may request prices, append runtime state and send Telegram messages; provider credits may be consumed.
+- After any permitted live run, review fixture counts, exact odds matches, skipped leagues/markets, provider errors, quality gates, simulation totals, prediction records, settlement diagnostics, saved reports and notification status.
+- Compare real same-event, same-market quotes with iddaa.com before enabling the parity flag.
+- No automatic betting, account login, coupon creation/submission or production deployment is performed.
 - Do not merge PR #1 or modify `main` without explicit user approval.
-
-## Workstream ownership map
-
-- **Provider/API:** credentials, provider catalogue, read-only odds client, retry and budget controls.
-- **Data integrity:** SportScore identity, exact league/team/kickoff matching, stale and ambiguous quote rejection.
-- **Model/storage:** odds provenance and fail-closed EV gating until parity is verified.
-- **CI/security:** compilation, unit tests, zero-price credential probe, secret-safe diagnostics.
-- **Operations/docs:** runbook, provider credit boundaries, live-test release gates.
-
-These are separate review workstreams. The connected GitHub tooling does not expose an autonomous agent-spawning runtime, so no claim is made that independent agents executed these tasks.

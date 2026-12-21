@@ -42,9 +42,10 @@ until its replacement modules and integration tests are complete.
 - `storage/predictions.py`: immutable pre-match JSONL persistence with a
   provider identity, idempotency key, simulation metadata, optional iddaa.com
   decimal odds, an independent minimum-probability gate and EV review status.
-- `data/odds.py`: validated, fresh iddaa.com odds snapshots joined only by exact
-  sport/provider/provider-issued match ID. Stale, malformed and duplicate IDs
-  are rejected; missing odds never produce an EV or value claim.
+- `data/odds.py`: validated iddaa.com odds snapshots joined only by exact
+  sport/provider/provider-issued match ID. Manual and Dino odds are limited to
+  15 minutes of age; stale, malformed and duplicate IDs are rejected; missing
+  odds never produce an EV or value claim.
 - `storage/settlements.py`: fetches explicitly finished football and
   basketball results through SportScore, matches them to pre-match predictions,
   records market outcomes and Brier-score observations, supports explicit VOID

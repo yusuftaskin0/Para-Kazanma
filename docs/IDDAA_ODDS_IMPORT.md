@@ -88,7 +88,7 @@ Market `updated_at` tazeliği 15 dakikayı aşarsa fiyat güvenlik gereği redde
 ## Manuel yedek ve hata davranışı
 
 Otomatik API anahtarı yoksa veya Dino isteği başarısız olursa, V8 yalnızca
-`data/iddaa_odds.json` içindeki 24 saatten yeni ve şeması doğrulanmış manuel
+`data/iddaa_odds.json` içindeki 15 dakikadan yeni ve şeması doğrulanmış manuel
 snapshot'ı yedek olarak kabul eder. Otomatik API başarılı olup bazı maçları veya
 pazarları döndürmezse eski manuel veriye sessizce geçmez; eşleşmeyenler
 `ODDS_REQUIRED` kalır. Bozuk veya süresi dolmuş manuel snapshot reddedilir.
@@ -103,7 +103,7 @@ Dino `iddaa_tr` kaynağı, iddaa.com web sitesi/uygulamasında görünen her fiy
 - Gerçek maçlarda aynı pazar ve aynı zaman aralığı için Dino fiyatları iddaa.com kupon ekranıyla karşılaştırılmadan bu ayar açılmamalıdır.
 - Doğrulamadan sonra Repository Variables içinde `IDDAA_DINO_PARITY_VERIFIED=true` ayarlanabilir. Değişken yoksa güvenli varsayılan `false` kalır.
 
-Doğrudan iddaa.com ekranından alınmış manuel `data/iddaa_odds.json` snapshot'ı `manual_iddaa_com` kaynağı olarak doğrulanmış kabul edilir. Dino API hata verirse yalnızca taze ve şeması geçerli manuel snapshot yedek olarak kullanılabilir. Dino başarılı olduğu hâlde bir maç/pazar fiyatı döndürmezse başka bahis şirketinin veya eski bir fiyatın yerine konması yapılmaz.
+Doğrudan iddaa.com ekranından alınmış manuel `data/iddaa_odds.json` snapshot'ı `manual_iddaa_com` kaynağı olarak doğrulanmış kabul edilir; snapshot en fazla 15 dakika yaşında olabilir. Dino API hata verirse yalnızca taze ve şeması geçerli manuel snapshot yedek olarak kullanılabilir. Dino başarılı olduğu hâlde bir maç/pazar fiyatı döndürmezse başka bahis şirketinin veya eski bir fiyatın yerine konması yapılmaz.
 
 V8 otomatik bahis yapmaz; son fiyat ve bahis kontrolü kullanıcı tarafından iddaa.com üzerinde yapılır.
 ## Kaynak fiyatı hakkında önemli not

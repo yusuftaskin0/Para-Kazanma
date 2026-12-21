@@ -35,11 +35,10 @@ class IddaaOddsSnapshot:
 class IddaaOddsStore:
     """Loads a fresh, manually supplied iddaa.com snapshot without guessing fixture identity."""
 
-    def __init__(self, path: str | Path, *, max_age: timedelta = timedelta(hours=24)):
+    MAX_AGE = timedelta(minutes=15)
+
+    def __init__(self, path: str | Path):
         self.path = Path(path)
-        if not isinstance(max_age, timedelta) or max_age <= timedelta(0):
-            raise DataValidationError("max_age pozitif bir timedelta olmalıdır.")
-        self.max_age = max_age
 
     def load_optional(self, *, now: datetime | None = None) -> IddaaOddsSnapshot | None:
         if not self.path.exists():
@@ -82,8 +81,8 @@ class IddaaOddsStore:
         reference = reference.astimezone(timezone.utc)
         if captured_at > reference + timedelta(minutes=5):
             raise DataValidationError("iddaa.com oran snapshot zamanı gelecekte.")
-        if reference - captured_at > self.max_age:
-            raise DataValidationError("iddaa.com oran snapshot süresi dolmuş; en fazla 24 saatlik veri kabul edilir.")
+        if reference - captured_at > self.MAX_AGE:
+            raise DataValidationError("iddaa.com oran snapshot süresi dolmuş; en fazla 15 dakikalık veri kabul edilir.")
 
         rows = payload.get("fixtures")
         if not isinstance(rows, list) or len(rows) > 2000:
