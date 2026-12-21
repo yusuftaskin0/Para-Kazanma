@@ -405,18 +405,30 @@ class IddaaComOddsProvider:
                         if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
                         <= self.KICKOFF_TOLERANCE.total_seconds()
                     ]
+                    same_competition_candidates = [
+                        fixture for fixture in time_candidates
+                        if self._normalize(self.league_map.get(fixture.competition, fixture.competition))
+                        == self._normalize(comp_name)
+                    ]
                     sample = {
                         "event_id": str(event.get("i")), "iddaa_home": event.get("hn"),
                         "iddaa_away": event.get("an"), "iddaa_competition": comp_name,
                         "kickoff_utc": kickoff.isoformat(),
+                        "same_time_fixture_candidate_count": len(time_candidates),
                         "same_time_fixture_candidates": [{
                             "home": fixture.home_name, "away": fixture.away_name,
                             "competition": fixture.competition,
-                        } for fixture in time_candidates[:3]],
+                            "home_name_exact": self._normalize(fixture.home_name) == self._normalize(home),
+                            "away_name_exact": self._normalize(fixture.away_name) == self._normalize(away),
+                        } for fixture in time_candidates[:10]],
+                        "same_competition_candidates": [{
+                            "home": fixture.home_name, "away": fixture.away_name,
+                            "competition": fixture.competition,
+                        } for fixture in same_competition_candidates[:10]],
                     }
-                    if len(stats["team_name_mismatch_samples"]) < 12:
+                    if len(stats["team_name_mismatch_samples"]) < 40:
                         stats["team_name_mismatch_samples"].append(sample)
-                    if len(stats["unmatched_mbs_one_samples"]) < 12:
+                    if len(stats["unmatched_mbs_one_samples"]) < 40:
                         stats["unmatched_mbs_one_samples"].append(sample)
                     continue
                 comp_matches = [
