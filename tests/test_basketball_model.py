@@ -28,11 +28,11 @@ def test_basketball_model_outputs_valid_markets():
     assert result.expected_home > 0 and result.expected_away > 0
 
 
-def test_basketball_accepts_exact_minimum_quality_75():
+def test_basketball_accepts_exact_minimum_quality_80():
     result = BasketballPredictionModel().predict(
-        fixture(), history(112, 105), history(108, 110), DataQuality(75, True)
+        fixture(), history(112, 105), history(108, 110), DataQuality(80, True)
     )
-    assert result.data_quality_score == 75
+    assert result.data_quality_score == 80
 
 
 def test_basketball_rejects_ineligible_quality():
