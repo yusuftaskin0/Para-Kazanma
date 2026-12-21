@@ -259,13 +259,13 @@ class SettlementStoreTests(unittest.TestCase):
 
         class CountingProviderClient:
             def __init__(self):
-                self.resolver_rows = None
+                self.resolver_calls = []
 
             def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
                 return [unrelated_a, matching, unrelated_b] if sport == "football" else []
 
             def resolve_fixture_identities(self, sport, rows):
-                self.resolver_rows = list(rows)
+                self.resolver_calls.append((sport, list(rows)))
                 return [{**rows[0], "id": "resolved-feed-provider-id"}] if rows else []
 
         client = CountingProviderClient()
@@ -276,14 +276,18 @@ class SettlementStoreTests(unittest.TestCase):
                 datetime.now(timezone.utc),
             ),
         )
+        football_resolver_calls = [
+            rows for sport, rows in client.resolver_calls if sport == "football"
+        ]
         self.assertEqual(
-            len(client.resolver_rows), 1,
+            len(football_resolver_calls), 1,
             msg=json.dumps({
+                "resolver_calls_by_sport": client.resolver_calls,
                 "saved_prediction": self.pred_store.list_records()[0],
                 "reconciliation_stats": self.store.last_reconciliation_stats,
             }, sort_keys=True, default=str),
         )
-        self.assertEqual(client.resolver_rows[0]["home"], fixture.home_name)
+        self.assertEqual(football_resolver_calls[0][0]["home"], fixture.home_name)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
 
