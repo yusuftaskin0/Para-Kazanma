@@ -147,7 +147,7 @@ def main() -> int:
             league,
             start_after=now.isoformat().replace("+00:00", "Z"),
             start_before=(now + timedelta(days=14)).isoformat().replace("+00:00", "Z"),
-            markets="moneyline_3way,total",
+            markets=os.getenv("DINO_PROBE_MARKETS", "moneyline,total"),
             limit=1,
         )
         result = inspect_live_odds_payload(
