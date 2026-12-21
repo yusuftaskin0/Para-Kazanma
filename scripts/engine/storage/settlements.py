@@ -752,12 +752,59 @@ class SettlementStore:
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
             detail_lookup_samples: list[dict[str, Any]] = []
+            feed_identity_diagnostics = {
+                "exact_team_kickoff_matches": 0,
+                "same_teams_same_competition": 0,
+                "same_teams_same_competition_within_5min": 0,
+                "same_teams_any_competition": 0,
+                "samples": [],
+            }
+            diagnostic_pairs: set[tuple[str, str]] = set()
             class CountingClient:
                 def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
                     nonlocal raw_count
                     rows = client.get_fixtures_range(**kwargs)
                     if isinstance(rows, list):
                         raw_count += len(rows)
+                        for raw in rows:
+                            raw_home = _raw_team_name(raw, "home") if isinstance(raw, dict) else None
+                            raw_away = _raw_team_name(raw, "away") if isinstance(raw, dict) else None
+                            raw_comp = _raw_name(_raw_first(raw, ("competition", "league", "tournament", "competition_name", "league_name"))) if isinstance(raw, dict) else None
+                            raw_time = _raw_kickoff(raw) if isinstance(raw, dict) else None
+                            if not raw_home or not raw_away:
+                                continue
+                            normalize = lambda value: " ".join(str(value).casefold().split())
+                            for prediction in sport_predictions:
+                                if normalize(raw_home) != normalize(prediction.get("home_name", "")) or normalize(raw_away) != normalize(prediction.get("away_name", "")):
+                                    continue
+                                prediction_id = str(prediction.get("prediction_id", ""))
+                                raw_id = _raw_provider_id(raw) or f"{normalize(raw_home)}|{normalize(raw_away)}|{raw_time}"
+                                pair = (prediction_id, raw_id)
+                                if pair in diagnostic_pairs:
+                                    continue
+                                diagnostic_pairs.add(pair)
+                                feed_identity_diagnostics["same_teams_any_competition"] += 1
+                                competition_matches = bool(raw_comp) and normalize(raw_comp) == normalize(prediction.get("competition", ""))
+                                if competition_matches:
+                                    feed_identity_diagnostics["same_teams_same_competition"] += 1
+                                if raw_time is None:
+                                    continue
+                                prediction_time = _raw_kickoff({"kickoff": prediction.get("kickoff")})
+                                if prediction_time is None:
+                                    continue
+                                delta_seconds = abs((raw_time - prediction_time).total_seconds())
+                                if delta_seconds == 0:
+                                    feed_identity_diagnostics["exact_team_kickoff_matches"] += 1
+                                if competition_matches and delta_seconds <= 300:
+                                    feed_identity_diagnostics["same_teams_same_competition_within_5min"] += 1
+                                if len(feed_identity_diagnostics["samples"]) < 10 and delta_seconds <= 86400:
+                                    feed_identity_diagnostics["samples"].append({
+                                        "prediction_id": prediction_id, "result_provider_id": _raw_provider_id(raw),
+                                        "home": raw_home, "away": raw_away, "result_competition": raw_comp,
+                                        "prediction_competition": prediction.get("competition"),
+                                        "result_kickoff": raw_time.isoformat(), "prediction_kickoff": prediction_time.isoformat(),
+                                        "kickoff_delta_minutes": round(delta_seconds / 60, 2),
+                                    })
                     return rows
                 def resolve_fixture_identities(inner_self, requested_sport: str, rows: Any) -> Any:
                     nonlocal relevant_count, irrelevant_skipped
@@ -976,6 +1023,7 @@ class SettlementStore:
                     "detail_lookup_mismatch": detail_mismatch,
                     "detail_lookup_failed": detail_failed,
                     "detail_lookup_samples": detail_lookup_samples,
+                    "result_feed_identity_diagnostics": feed_identity_diagnostics,
                     "pending_prediction_samples": [
                         {
                             "provider_match_id": row.get("provider_match_id"),
