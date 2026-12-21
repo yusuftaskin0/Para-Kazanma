@@ -704,21 +704,32 @@ class V8DailyRunner:
                     f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
                 )
 
+            odds_snapshot_used_any = False
             for sport in ("football", "basketball"):
                 fixtures_for_sport = upcoming_by_sport[sport]
                 if fixtures_for_sport is None:
                     continue
+                analysis_odds_snapshot = odds_snapshot
+                if analysis_odds_snapshot is not None and not analysis_odds_snapshot.is_fresh():
+                    analysis_odds_snapshot = None
+                    odds_warning = (
+                        (odds_warning + " | ") if odds_warning else ""
+                    ) + "iddaa.com snapshot 15 dakikalık gözlem süresini aştı; bu spor için odds/EV kapatıldı."
+                    _progress("odds_snapshot_expired", sport=sport)
+                if analysis_odds_snapshot is not None and analysis_odds_snapshot.fixtures:
+                    odds_snapshot_used_any = True
                 analysis_started = time.monotonic()
                 _progress(
                     "sport_analysis_dispatch", sport=sport,
                     fixtures=len(fixtures_for_sport),
+                    odds_available=bool(analysis_odds_snapshot and analysis_odds_snapshot.fixtures),
                 )
                 try:
                     items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(
                         sport,
                         client,
                         now,
-                        odds_snapshot=odds_snapshot,
+                        odds_snapshot=analysis_odds_snapshot,
                         fixtures=fixtures_for_sport,
                     )
                     fixture_counts[sport] = count
@@ -751,8 +762,8 @@ class V8DailyRunner:
                 generated_at,
                 self.config.min_data_quality,
                 self.config.min_pick_probability,
-                odds_available=bool(odds_snapshot and odds_snapshot.fixtures),
-                odds_source=odds_snapshot.source if odds_snapshot else None,
+                odds_available=odds_snapshot_used_any,
+                odds_source=odds_snapshot.source if odds_snapshot_used_any and odds_snapshot else None,
                 odds_parity_verified=(
                     odds_snapshot.parity_verified if odds_snapshot else None
                 ),
