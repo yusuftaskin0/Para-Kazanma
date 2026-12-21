@@ -25,7 +25,7 @@ def _get(session: requests.Session, path: str, params: Mapping[str, Any] | None 
     return payload
 
 
-def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competitions_payload: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
+def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competitions_payload: Mapping[str, Any], market_config_payload: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
     competitions = competitions_payload.get("data")
@@ -36,8 +36,13 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
         for row in competitions if isinstance(row, Mapping)
     }
     sport_counts = dict(Counter(row["sport_id"] for row in comp_map.values()))
+    config_data = market_config_payload.get("data")
+    market_config = config_data.get("m") if isinstance(config_data, Mapping) else None
+    if not isinstance(market_config, Mapping):
+        raise RuntimeError("iddaa.com market config schema is not valid")
     timestamp = now.astimezone(timezone.utc).timestamp()
     by_sport = {}
+    observed_market_codes = set()
     for sport_id, payload in events_by_sport.items():
         data = payload.get("data")
         events = data.get("events") if isinstance(data, Mapping) else None
@@ -55,6 +60,7 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
             upcoming.append(event)
             markets = event.get("m")
             if isinstance(markets, list) and markets:
+                observed_market_codes.update(str(m.get("t")) + "_" + str(m.get("st")) for m in markets if isinstance(m, Mapping))
                 with_markets += 1
                 for market in markets:
                     if not isinstance(market, Mapping) or not isinstance(market.get("o"), list):
@@ -83,7 +89,9 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
         "status": "CONTRACT_OK", "source": "sportsbookv2.iddaa.com",
         "captured_at": now.astimezone(timezone.utc).isoformat(),
         "competitions_returned": len(competitions),
-        "competition_sport_ids": sport_counts, "by_sport_query": by_sport,
+        "competition_sport_ids": sport_counts,
+        "market_catalog": {key: market_config.get(key, {}).get("n") if isinstance(market_config.get(key), Mapping) else None for key in sorted(observed_market_codes)},
+        "by_sport_query": by_sport,
     }
 
 
@@ -93,7 +101,8 @@ def main() -> int:
         session.headers.update({"Accept": "application/json", "User-Agent": "QuantitativeRiskEngine/8.0"})
         events = {str(sport_id): _get(session, "events", {"st": sport_id, "type": 0, "version": 0}) for sport_id in (1, 2)}
         competitions = _get(session, "competitions")
-    result = inspect_contract(events, competitions, now=now)
+        market_config = _get(session, "get_market_config")
+    result = inspect_contract(events, competitions, market_config, now=now)
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0
 
