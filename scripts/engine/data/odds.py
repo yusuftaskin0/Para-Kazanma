@@ -58,7 +58,7 @@ class IddaaOddsStore:
         ):
             raise DataValidationError("iddaa.com oran dosyası schema_version=1 olmalıdır.")
         bookmaker = payload.get("bookmaker")
-        if not isinstance(bookmaker, str) or bookmaker.strip().casefold() != "iddaa":
+        if not isinstance(bookmaker, str) or bookmaker.strip().casefold() != "iddaa.com":
             raise DataValidationError("Oran kaynağı iddaa.com olarak belirtilmelidir.")
 
         raw_captured_at = payload.get("captured_at")
