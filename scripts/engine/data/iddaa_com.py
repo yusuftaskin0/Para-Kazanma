@@ -139,6 +139,8 @@ class IddaaComOddsProvider:
         ("Portekiz Premier Lig", "A. de Viseu"): "Viseu",
         ("İspanya La Liga", "Athletic Bilbao"): "Athletic Club",
         ("İspanya La Liga 2", "Club Deportivo Eldense"): "Eldense",
+        ("ABD Amerika Basketbol Ligi", "Cleveland"): "Cleveland Cavaliers",
+        ("ABD Amerika Basketbol Ligi", "New York"): "New York Knicks",
     }
 
     def __init__(
