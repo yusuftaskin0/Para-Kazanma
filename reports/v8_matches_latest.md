@@ -1,157 +1,29 @@
 # QUANTITATIVE RISK ENGINE V8.0
 
-- Zaman: 2026-12-21T14:10:42.503722+00:00
+- Zaman: 2026-12-21T17:07:15.761625+00:00
 - Minimum veri kalitesi eşiği: 80/100
 - Minimum model olasılığı eşiği: 70%
-- Oran durumu: Dino iddaa_tr fiyatları alındı; iddaa.com uygulamasıyla parite doğrulanmadı, EV/value hesabı kapalı.
-- Oran verisi kaynağı: dino.markets:iddaa_tr
-- Dino/iddaa.com fiyat paritesi: DOĞRULANMADI — EV/value kapalı
+- Oran durumu: Oran snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı.
+- Oran verisi kaynağı: iddaa.com:sportsbookv2
+- Dino/iddaa.com fiyat paritesi: DOĞRULANDI
 
 ## DINO / iddaa_tr eşleştirme teşhisi
-- Değerlendirilen gelecek fikstür: 920
-- Eşlenen lig grubu: 12
-- Eşleşmeyen lig: 159
-- Sorgulanan lig: 12
-- Dönen etkinlik: 11
-- iddaa_tr fiyatı içeren etkinlik: 11
-- Takım/lig/saat ile kimliği eşleşen etkinlik: 2
-- Kullanılabilir fiyatı eşleşen fikstür: 1
-- Kullanılabilir pazar fiyatı: 5
-- Takım adı uyuşmazlığı: 9
+- Değerlendirilen gelecek fikstür: 887
+- Eşlenen lig grubu: 0
+- Eşleşmeyen lig: 0
+- Sorgulanan lig: 0
+- Dönen etkinlik: 262
+- iddaa_tr fiyatı içeren etkinlik: 0
+- Takım/lig/saat ile kimliği eşleşen etkinlik: 13
+- Kullanılabilir fiyatı eşleşen fikstür: 13
+- Kullanılabilir pazar fiyatı: 114
+- Takım adı uyuşmazlığı: 0
 - Başlama zamanı uyuşmazlığı: 0
-- Güncellik nedeniyle atlanan market: 2
-- Eşleşen etkinlikte kullanılabilir market bulunamadı: 1
-- Eşleşmeyen lig adları (ilk 8): ['football:Cameroon Elite One', 'football:Saudi Professional League', 'football:Ghana Division 1', 'football:Nigeria Premier League', 'football:Qatar League 2', "football:Jordan Women's League", 'football:Ethiopian Higher League', 'football:SAR L']
+- Güncellik nedeniyle atlanan market: 0
+- Eşleşen etkinlikte kullanılabilir market bulunamadı: 0
+- Eşleşmeyen lig adları (ilk 8): ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'Adriatic Basketball Association League', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Angolan Girabola League']
 
 ## FUTBOL
-
-### Aigle Royal du Moungo - Dynamo de Douala
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Riyadh - Al Hilal
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Ebony FC - Pac Academy
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Dormaa Unity SC - Wamanafo Mighty Royals FC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Ranchers Bees - Kun Khalifat FC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Bidda SC - Al Khor SC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Nashama Al-Mustaqbal（W） - Al Naser Women
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Melka Nono - Menge Belashangul
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al-Shabab SC (Seeb) - Saham SC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Fanja SC - Sur SC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Akhdoud U21 - Al-Taawoun U21
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Mesaimeer Club - Al-Arabi Sports Club
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Lusail City FC - Al-Gharafa Sports Club
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al-Ittifaq - Al Khaldiya
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al-Muharraq - Al-Ahli(Manama)
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Hilal Karima - Al Amal SC Atbarah
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al-Hilal Omdurman B - Al Rabita Al Silaim
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### AS Armee - AS Douanes Nouakchott
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### ASFA Dakar - Amitie FC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### TMT FA - Colley Stars
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Krasava ENY Ypsonas FC - Omonia Aradippou
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Olympiakos Nicosia FC - Pafos FC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Al Ittihad - Al Shabab
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Bristol City Women - Nottingham Forest Women
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Manisa Futbol Kulübü - Sariyer
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Trabzonspor - Kocaelispor
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Hapoel Kfar Shalem - Bnei Yehuda Tel Aviv
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Ironi Modiin - Hapoel Kfar Saba
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Maccabi Kabilio Jaffa - Ashdod MS
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### VfL Wolfsburg Women - Union Berlin Women
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Ham-Kam - Kongsvinger
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### ASC Police - ASC Snim
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### CS Universitatea Craiova - FC Otelul Galati
 - Karar: TAHMİN ZATEN KAYITLI
@@ -333,6 +205,28 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Sululta Ketema - Dire Dawa
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3139
+- draw: 0.2921
+- away_win: 0.3940
+- double_chance_1x: 0.6060
+- double_chance_x2: 0.6861
+- double_chance_12: 0.7079
+- btts_yes: 0.4373
+- btts_no: 0.5627
+- under_1_5: 0.3608
+- over_1_5: 0.6392
+- under_2_5: 0.6295
+- over_2_5: 0.3705
+- under_3_5: 0.8243
+- over_3_5: 0.1757
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Mes Kerman - Pars Jonoubi Jam
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -358,6 +252,10 @@
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Ninh Binh FC - The Cong Viettel
+- Karar: TAHMİN ZATEN KAYITLI
+- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Malole - Saint Eloi Lupopo
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -389,6 +287,50 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Dessie Ketema - Burayo Ketema
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5931
+- draw: 0.2467
+- away_win: 0.1603
+- double_chance_1x: 0.8397
+- double_chance_x2: 0.4069
+- double_chance_12: 0.7533
+- btts_yes: 0.4030
+- btts_no: 0.5970
+- under_1_5: 0.3282
+- over_1_5: 0.6718
+- under_2_5: 0.5929
+- over_2_5: 0.4071
+- under_3_5: 0.7970
+- over_3_5: 0.2030
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Homosha Shenga - Nib FC
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 92/100
+- home_win: 0.3766
+- draw: 0.2895
+- away_win: 0.3339
+- double_chance_1x: 0.6661
+- double_chance_x2: 0.6234
+- double_chance_12: 0.7105
+- btts_yes: 0.4486
+- btts_no: 0.5514
+- under_1_5: 0.3500
+- over_1_5: 0.6500
+- under_2_5: 0.6177
+- over_2_5: 0.3823
+- under_3_5: 0.8157
+- over_3_5: 0.1843
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Smail - Oman Club
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -418,10 +360,6 @@
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Uganda Police FC - URA Kampala
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Malole - Saint Eloi Lupopo
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -489,6 +427,10 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Mberi Sportif - Lozo
+- Karar: TAHMİN ZATEN KAYITLI
+- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
 ### Sumgayit FK - FK Kapaz Ganca
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -540,6 +482,28 @@
 ### Kilmarnock U20 - Hearts U20
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Yeka Sub City FC - Yirga Chefe Bunna
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5500
+- draw: 0.2660
+- away_win: 0.1841
+- double_chance_1x: 0.8159
+- double_chance_x2: 0.4500
+- double_chance_12: 0.7340
+- btts_yes: 0.3961
+- btts_no: 0.6039
+- under_1_5: 0.3568
+- over_1_5: 0.6432
+- under_2_5: 0.6252
+- over_2_5: 0.3748
+- under_3_5: 0.8212
+- over_3_5: 0.1788
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Jeddah Sports Club - Al-Anwar Club
 - Karar: TAHMİN ZATEN KAYITLI
@@ -629,11 +593,29 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Inter Milan - Lazio
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+### Falmouth Town AFC - Bristol Manor Farm
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5649
+- draw: 0.1916
+- away_win: 0.2435
+- double_chance_1x: 0.7565
+- double_chance_x2: 0.4351
+- double_chance_12: 0.8084
+- btts_yes: 0.7212
+- btts_no: 0.2788
+- under_1_5: 0.0925
+- over_1_5: 0.9075
+- under_2_5: 0.2399
+- over_2_5: 0.7601
+- under_3_5: 0.4359
+- over_3_5: 0.5641
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Sporting CP - Estoril
+### Inter Milan - Lazio
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -961,15 +943,7 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Pelican Lambarene - Mounana FC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### FC 105 Libreville - Oyem
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Mberi Sportif - Lozo
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1034,6 +1008,10 @@
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Al-Hussein SC (Irbid) - Shabab Al Ordon
+- Karar: TAHMİN ZATEN KAYITLI
+- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Alanyaspor - Hekimoglu Trabzon
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1513,6 +1491,28 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Al Raed U20 - Al-Fath Youth
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4396
+- draw: 0.2341
+- away_win: 0.3264
+- double_chance_1x: 0.6736
+- double_chance_x2: 0.5604
+- double_chance_12: 0.7659
+- btts_yes: 0.6259
+- btts_no: 0.3741
+- under_1_5: 0.1773
+- over_1_5: 0.8227
+- under_2_5: 0.3896
+- over_2_5: 0.6104
+- under_3_5: 0.6128
+- over_3_5: 0.3872
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Al-Ramtha SC - Al Wehdat
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -1608,6 +1608,28 @@
 ### Shabab Al Ahli - Al Wahda(UAE)
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Al Ettifaq Youth - Al-Orubah Youths
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5263
+- draw: 0.2116
+- away_win: 0.2621
+- double_chance_1x: 0.7379
+- double_chance_x2: 0.4737
+- double_chance_12: 0.7884
+- btts_yes: 0.6639
+- btts_no: 0.3361
+- under_1_5: 0.1359
+- over_1_5: 0.8641
+- under_2_5: 0.3208
+- over_2_5: 0.6792
+- under_3_5: 0.5366
+- over_3_5: 0.4634
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Al-Nasr(OMA) - Fanja SC
 - Karar: TAHMİN ZATEN KAYITLI
@@ -1816,6 +1838,50 @@
 ### YIbin Team - Suining Team
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Changjiang Team - Danzhou Team
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.2783
+- draw: 0.2562
+- away_win: 0.4655
+- double_chance_1x: 0.5345
+- double_chance_x2: 0.7217
+- double_chance_12: 0.7438
+- btts_yes: 0.5229
+- btts_no: 0.4771
+- under_1_5: 0.2628
+- over_1_5: 0.7372
+- under_2_5: 0.5124
+- over_2_5: 0.4876
+- under_3_5: 0.7308
+- over_3_5: 0.2692
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Baisha Team - Sanya Team
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3449
+- draw: 0.2675
+- away_win: 0.3876
+- double_chance_1x: 0.6124
+- double_chance_x2: 0.6551
+- double_chance_12: 0.7325
+- btts_yes: 0.5156
+- btts_no: 0.4844
+- under_1_5: 0.2802
+- over_1_5: 0.7198
+- under_2_5: 0.5349
+- over_2_5: 0.4651
+- under_3_5: 0.7501
+- over_3_5: 0.2499
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Port FC - Uthai Thani Forest
 - Karar: TAHMİN ZATEN KAYITLI
@@ -2065,14 +2131,6 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Maccabi Neve Shaanan Eldad - Hapoel Nof HaGalil
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Kfar Saba 1928 - Sport Club Dimona
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Melbourne City Women - Sydney FC Women
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2088,6 +2146,32 @@
 ### Melbourne City - Auckland FC
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Kowloon City U22 - Lee Man FC U22
+- Karar: TAHMİN ZATEN KAYITLI
+- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Ding an Team - Qiongzhong Team
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.2495
+- draw: 0.2387
+- away_win: 0.5118
+- double_chance_1x: 0.4882
+- double_chance_x2: 0.7505
+- double_chance_12: 0.7613
+- btts_yes: 0.5538
+- btts_no: 0.4462
+- under_1_5: 0.2243
+- over_1_5: 0.7757
+- under_2_5: 0.4599
+- over_2_5: 0.5401
+- under_3_5: 0.6830
+- over_3_5: 0.3170
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Bhayangkara Presisi Indonesia FC - Persatuan sepak bola Indonesia Kediri
 - Karar: TAHMİN ZATEN KAYITLI
@@ -2140,6 +2224,28 @@
 ### Jiulong Panda - Gaoxin Dianming Tech
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Sansha Team - Haikou Team
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3346
+- draw: 0.2224
+- away_win: 0.4430
+- double_chance_1x: 0.5570
+- double_chance_x2: 0.6654
+- double_chance_12: 0.7776
+- btts_yes: 0.6736
+- btts_no: 0.3264
+- under_1_5: 0.1403
+- over_1_5: 0.8597
+- under_2_5: 0.3286
+- over_2_5: 0.6714
+- under_3_5: 0.5456
+- over_3_5: 0.4544
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Al Hada - Al-Nojoom
 - Karar: TAHMİN ZATEN KAYITLI
@@ -2397,6 +2503,28 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Amal Tiznit - Raja Club Athletic
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3049
+- draw: 0.2807
+- away_win: 0.4144
+- double_chance_1x: 0.5856
+- double_chance_x2: 0.6951
+- double_chance_12: 0.7193
+- btts_yes: 0.4654
+- btts_no: 0.5346
+- under_1_5: 0.3284
+- over_1_5: 0.6716
+- under_2_5: 0.5932
+- over_2_5: 0.4068
+- under_3_5: 0.7972
+- over_3_5: 0.2028
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Al Khaldiya - Sitra
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2457,21 +2585,53 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Paruro five foot - Noia Portus Apostoli Futsal
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+### National Defense Forces - Trinidad Tobago Police FC
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3009
+- draw: 0.2359
+- away_win: 0.4632
+- double_chance_1x: 0.5368
+- double_chance_x2: 0.6991
+- double_chance_12: 0.7641
+- btts_yes: 0.6058
+- btts_no: 0.3942
+- under_1_5: 0.1907
+- over_1_5: 0.8093
+- under_2_5: 0.4104
+- over_2_5: 0.5896
+- under_3_5: 0.6343
+- over_3_5: 0.3657
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Peniscola Futsal - Manzanares FS Futsal
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+### Carnbee/Mt. Pleasant - FC Phoenix 1976
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 83/100
 
-### Xota Navarra Futsal - Peinsa F.S. Cartagena Futsal
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### DKV Seguros Zaragoza Indoor So - Palma Futsal
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+### Club Sando Moruga - Queen's Park
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5392
+- draw: 0.2282
+- away_win: 0.2326
+- double_chance_1x: 0.7674
+- double_chance_x2: 0.4608
+- double_chance_12: 0.7718
+- btts_yes: 0.5696
+- btts_no: 0.4304
+- under_1_5: 0.2037
+- over_1_5: 0.7963
+- under_2_5: 0.4301
+- over_2_5: 0.5699
+- under_3_5: 0.6541
+- over_3_5: 0.3459
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### WS Wanderers Women - Canberra United Women
 - Karar: TAHMİN ZATEN KAYITLI
@@ -2494,10 +2654,6 @@
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Borneo FC - Madura United
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Kowloon City U22 - Lee Man FC U22
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2528,6 +2684,28 @@
 ### NEC FC Bugolobi - Vipers
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Al-Arabi Sports Club - Lusail City FC
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3638
+- draw: 0.2457
+- away_win: 0.3905
+- double_chance_1x: 0.6095
+- double_chance_x2: 0.6362
+- double_chance_12: 0.7543
+- btts_yes: 0.5928
+- btts_no: 0.4072
+- under_1_5: 0.2083
+- over_1_5: 0.7917
+- under_2_5: 0.4368
+- over_2_5: 0.5632
+- under_3_5: 0.6607
+- over_3_5: 0.3393
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Al-Wahda Damascus - Al-Horiyah
 - Karar: TAHMİN ZATEN KAYITLI
@@ -2829,6 +3007,28 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Al-Shahaniya Sports Club - Al Mesaimeer Club
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3537
+- draw: 0.2239
+- away_win: 0.4224
+- double_chance_1x: 0.5776
+- double_chance_x2: 0.6463
+- double_chance_12: 0.7761
+- btts_yes: 0.6738
+- btts_no: 0.3262
+- under_1_5: 0.1415
+- over_1_5: 0.8585
+- under_2_5: 0.3306
+- over_2_5: 0.6694
+- under_3_5: 0.5480
+- over_3_5: 0.4520
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Al Gharraf - Al Karma
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2853,51 +3053,7 @@
 - Karar: TAHMİN ZATEN KAYITLI
 - Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Duhok SC - Al-Kahraba Club
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Ghaz Al Shamal - Diyala
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Naft Missan - Karbala'a
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Newroz SC - Erbil SC
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ## BASKETBOL
-
-### KK Dynamic - Borac Zemun
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Montana 2003 (W) - Rilski Sportist (W)
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### BK Olomoucko - Slavia Prague ERA NBK
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Radnicki Kragujevac - Tamis Petrohemija
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Gtk Gliwice - Anwil Wloclawek
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Proteas EKA AEL - Apollon Limassol B.C.
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Incarnate Word Cardinals - New Orleans Privateers
-- Karar: TAHMİN ZATEN KAYITLI
-- Bahis filtresi: EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Ilirija - SC Derby
 - Karar: TAHMİN ZATEN KAYITLI
