@@ -27,7 +27,7 @@ python -m pytest -q
 - Maç başına varsayılan simülasyon: Monte Carlo `500000`, stres testi `250000`, bootstrap `50000`.
 - Doğrudan iddaa.com futbol (`st=1`) ve basketbol (`st=2`) etkinlik akışları kullanılır; üçüncü taraf oran toplayıcısı kullanılmaz.
 - Yalnızca etkinlik düzeyindeki `mbc=1` kayıtları fiyat eşleştirmesine alınır. Akış ayrı market güncelleme zamanı vermediği için 15 dakikalık sınır, fiyatların V8 tarafından alındığı zamana uygulanır.
-- Takım ve lig adı tam eşleşmeli; lig farklı yazılıyorsa yalnızca doğrulanmış `IDDAA_COM_LEAGUE_MAP_JSON` alias'ı kullanılmalıdır. Başlama zamanı toleransı 60 saniyedir; belirsiz/çakışan eşleşmeler reddedilir.
+- Takım ve lig adı tam eşleşmeli; lig farklı yazılıyorsa yalnızca doğrulanmış `IDDAA_COM_LEAGUE_MAP_JSON` ve `IDDAA_COM_TEAM_MAP_JSON` alias'ları kullanılmalıdır. Başlama zamanı toleransı 60 saniyedir; belirsiz/çakışan eşleşmeler reddedilir.
 - Doğrudan akış eşleşme üretmezse yalnızca taze manuel `data/iddaa_odds.json` snapshot yedek olabilir.
 
 ### GitHub Actions
