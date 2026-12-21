@@ -115,7 +115,7 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             "no_lookup_candidate": sum(r["status"] == "NO_LOOKUP_CANDIDATE" for r in rows),
         }
     verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
-    return {"status": "SUCCEEDED", "read_only": True, "generated_at": reference.isoformat(),
+    return {"status": "SUCCEEDED", "read_only": not apply, "generated_at": reference.isoformat(),
             "pending_checked": len(output), "verified_finished": len(verified), "settled_count": settled_count, "apply_mode": bool(apply),
             "by_sport": by_sport, "verified_samples": verified[:100],
             "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:20]}
