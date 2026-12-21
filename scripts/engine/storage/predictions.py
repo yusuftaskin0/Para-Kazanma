@@ -150,7 +150,7 @@ def _bet_assessment(
             "raw_implied_probability": None,
             "edge": None,
             "expected_value_per_unit": None,
-            "note": "Misli oranı bulunmadığı için EV ve value değerlendirmesi yapılmadı.",
+            "note": "iddaa.com oranı bulunmadığı için EV ve value değerlendirmesi yapılmadı.",
         }
 
     priced = [
