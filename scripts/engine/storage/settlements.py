@@ -689,6 +689,7 @@ class SettlementStore:
             "unmatched_finished_results": 0, "past_predictions_without_result": 0,
             "matched_but_not_settled": 0, "unsettled_past_predictions": 0,
             "strict_provider_slug_fallback_fixtures": 0,
+            "strict_team_kickoff_fallback_fixtures": 0,
             "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
             "detail_lookup_failed": 0, "settlement_validation_errors": 0,
@@ -726,6 +727,18 @@ class SettlementStore:
                 key for row in sport_predictions
                 if (key := _prediction_slug_key(row)) is not None
             }
+            all_team_time_counts: dict[tuple[str, str, str, str], int] = {}
+            for row in predictions:
+                team_time_key = _prediction_team_time_key(row)
+                if team_time_key is not None and row.get("sport") == sport:
+                    all_team_time_counts[team_time_key] = all_team_time_counts.get(team_time_key, 0) + 1
+            unique_team_time_keys = {
+                key for key, count in all_team_time_counts.items() if count == 1
+            }
+            pending_team_time_keys = {
+                key for row in sport_predictions
+                if (key := _prediction_team_time_key(row)) is not None and key in unique_team_time_keys
+            }
             raw_count = 0
             relevant_count = 0
             irrelevant_skipped = 0
@@ -748,7 +761,7 @@ class SettlementStore:
                         row for row in rows
                         if _raw_result_matches_pending(
                             requested_sport, row, pending_provider_ids,
-                            pending_event_keys, pending_slug_keys,
+                            pending_event_keys, pending_slug_keys, pending_team_time_keys,
                         )
                     ]
                     relevant_count += len(candidates)
@@ -858,6 +871,7 @@ class SettlementStore:
                 identity_matched_ids: set[str] = set()
                 event_matched_ids: set[str] = set()
                 slug_matched_ids: set[str] = set()
+                team_time_matched_ids: set[str] = set()
                 matched_prediction_ids: set[str] = set()
                 matched_fixture_ids: set[str] = set()
                 matched_result_ids: set[str] = set()
@@ -887,6 +901,13 @@ class SettlementStore:
                             if prediction_key == result_key:
                                 method = "strict_event_fallback"
                             else:
+                                result_team_time_key = _fixture_team_time_key(result_fixture)
+                                if (
+                                    result_team_time_key is not None
+                                    and result_team_time_key in unique_team_time_keys
+                                    and _prediction_team_time_key(row) == result_team_time_key
+                                ):
+                                    method = "strict_team_kickoff_fallback"
                                 prediction_slug_key = _prediction_slug_key(row)
                                 if (
                                     prediction_slug_key is not None
@@ -908,6 +929,8 @@ class SettlementStore:
                                 event_matched_ids.add(fixture_identity)
                             elif method == "strict_provider_slug_fallback":
                                 slug_matched_ids.add(fixture_identity)
+                            elif method == "strict_team_kickoff_fallback":
+                                team_time_matched_ids.add(fixture_identity)
                         matched_result_ids.add(result_fixture.identity)
                 unmatched_results = [
                     item for item in results
@@ -927,6 +950,7 @@ class SettlementStore:
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
                     "strict_event_fallback_fixtures": len(event_matched_ids),
                     "strict_provider_slug_fallback_fixtures": len(slug_matched_ids),
+                    "strict_team_kickoff_fallback_fixtures": len(team_time_matched_ids),
                     "matched_prediction_fixtures": len(matched_fixture_ids),
                     "unmatched_finished_results": len(unmatched_results),
                     "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
@@ -957,7 +981,7 @@ class SettlementStore:
                     "accepted_finished_results", "duplicate_finished_result_event_records",
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
                     "unmatched_finished_results", "past_predictions_without_result",
-                    "strict_provider_slug_fallback_fixtures",
+                    "strict_provider_slug_fallback_fixtures", "strict_team_kickoff_fallback_fixtures",
                     "detail_lookup_attempted", "detail_lookup_matched",
                     "detail_lookup_not_finished", "detail_lookup_mismatch",
                     "detail_lookup_failed",
