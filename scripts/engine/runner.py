@@ -664,7 +664,8 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('team_aliases_applied', 0)} açık takım alias'ı kullanıldı. "
                     "Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. "
                     f"Örnek lig uyuşmazlıkları: {odds_provider_stats.get('competition_mismatch_samples', [])[:3]}; "
-                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:3]}."
+                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:3]}; "
+                    f"eşlenmeyen ligler: {odds_provider_stats.get('unmapped_competitions', [])[:8]}."
                 )
                 if not direct_snapshot.fixtures:
                     manual_snapshot = load_manual_snapshot()
