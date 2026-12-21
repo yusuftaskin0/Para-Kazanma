@@ -168,3 +168,12 @@ def test_live_verified_inter_team_and_supercup_aliases():
     snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
     assert snapshot.lookup(fixture)["home_win"] == 1.8
     assert stats["team_aliases_applied"] == 1
+
+
+def test_default_team_aliases_are_scoped_to_the_verified_competition():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    assert provider._normalize_team("Inter", "İtalya Süper Kupa") == ("inter milan", True)
+    assert provider._normalize_team("Inter", "Başka Lig") == ("inter", False)
+    assert provider._normalize_team("Braga", "Portekiz Premier Lig") == ("sporting braga", True)
+    assert provider._normalize_team("Braga", "Başka Lig") == ("braga", False)
