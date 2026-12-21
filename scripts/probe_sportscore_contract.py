@@ -179,8 +179,8 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
 
     client = SportScoreClient(
         timeout=TIMEOUT,
-        max_retries=0,
-        min_request_interval=0,
+        max_retries=2,
+        min_request_interval=1.0,
     )
     try:
         rows = client.get_fixtures(
@@ -189,7 +189,12 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
             status="upcoming",
             limit=5,
         )
-        resolved = client.resolve_fixture_identities(sport, rows)
+        resolver_error = None
+        try:
+            resolved = client.resolve_fixture_identities(sport, rows)
+        except Exception as exc:
+            resolver_error = type(exc).__name__
+            resolved = []
         # Basketball slugs can be shared across season meetings. Check whether
         # the documented team-schedule endpoint exposes an exact provider ID.
         team_cache = {}
@@ -214,14 +219,15 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
                     except Exception:
                         team_cache[cache_key] = []
                         team_schedule_errors += 1
+                found_exact = False
                 for scheduled in team_cache[cache_key]:
                     provider_id = client._get_match_identity(scheduled)
-                    if (
-                        provider_id is not None
-                        and client._same_fixture_event(row, scheduled)
-                    ):
+                    if provider_id is not None and client._same_fixture_event(row, scheduled):
                         team_schedule_exact_ids.add(provider_id)
+                        found_exact = True
                         break
+                if found_exact:
+                    break
         missing_ids = [
             row for row in resolved
             if not any(
@@ -240,6 +246,7 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
             "sport": sport,
             "source_rows": len(rows),
             "resolved_rows": len(resolved),
+            "resolver_error_type": resolver_error,
             "team_schedule_lookups": team_schedule_lookups,
             "team_schedule_errors": team_schedule_errors,
             "team_schedule_exact_ids_found": len(team_schedule_exact_ids),
