@@ -149,3 +149,22 @@ def test_explicit_team_alias_is_used_but_fuzzy_matching_is_not():
     assert snapshot.lookup(fixture) is not None
     assert stats["team_aliases_applied"] == 1
     assert IddaaComOddsProvider.parse_team_map('{"Home FC":"Home"}') == {"home fc": "Home"}
+
+def test_live_verified_premier_league_alias_prices_exact_fixture():
+    fixture = make_fixture(competition="English Premier League", home="Chelsea", away="Aston Villa")
+    event = football_event(home="Chelsea", away="Aston Villa", competition_id=30)
+    client = FakeIddaaClient([{"i": 30, "n": "İngiltere Premier Lig", "si": "1"}],
+                             football=[event])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+
+
+def test_live_verified_inter_team_and_supercup_aliases():
+    fixture = make_fixture(competition="EA SPORTS FC Supercup", home="Inter Milan", away="Lazio")
+    event = football_event(home="Inter", away="Lazio", competition_id=31)
+    client = FakeIddaaClient([{"i": 31, "n": "İtalya Süper Kupa", "si": "1"}],
+                             football=[event])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["team_aliases_applied"] == 1
