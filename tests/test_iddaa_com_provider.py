@@ -177,3 +177,29 @@ def test_default_team_aliases_are_scoped_to_the_verified_competition():
     assert provider._normalize_team("Inter", "Başka Lig") == ("inter", False)
     assert provider._normalize_team("Braga", "Portekiz Premier Lig") == ("sporting braga", True)
     assert provider._normalize_team("Braga", "Başka Lig") == ("braga", False)
+
+def test_live_verified_nba_aliases_map_direct_basketball_markets():
+    fixture = make_fixture(
+        sport="basketball", competition="National Basketball Association",
+        home="Cleveland Cavaliers", away="New York Knicks",
+    )
+    event = {
+        "i": 789, "d": fixture.kickoff.timestamp(), "ci": 40,
+        "hn": "Cleveland", "an": "New York", "mbc": 1,
+        "m": [
+            {"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.75}, {"n": "2", "odd": 2.05}]},
+            {"t": 2, "st": 113, "sov": "-5.5", "o": [{"n": "1", "odd": 1.91}, {"n": "2", "odd": 1.91}]},
+            {"t": 2, "st": 114, "sov": "220.5", "o": [{"n": "Alt", "odd": 1.9}, {"n": "Üst", "odd": 1.9}]},
+        ],
+    }
+    client = FakeIddaaClient(
+        [{"i": 40, "n": "ABD Amerika Basketbol Ligi", "si": "2"}],
+        basketball=[event],
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    prices = snapshot.lookup(fixture)
+    assert prices["home_win"] == 1.75
+    assert prices["away_win"] == 2.05
+    assert prices["home_margin_over_5_5"] == 1.91
+    assert prices["over_220_5"] == 1.9
+    assert stats["team_aliases_applied"] == 2
