@@ -2,6 +2,8 @@
 import unittest
 
 from scripts.sportscore_client import SportScoreClient, SportScoreError
+from scripts.engine.data.football import FootballDataService
+from scripts.engine.data.basketball import BasketballDataService
 
 
 class FixtureIdentityResolutionTests(unittest.TestCase):
@@ -175,6 +177,69 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(len(resolved), 1)
         self.assertEqual(resolved[0]["id"], "already-issued-1")
         self.assertEqual(self.calls, [])
+
+
+    def test_football_service_runs_production_resolver_before_normalizing(self):
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/football/match/football-provider-id-123",
+            "s": "provider-status-code",
+        }
+        self.client.get_fixtures_range = lambda **kwargs: [row]
+
+        def details(sport, match_id=None, slug=None, max_retries=None, timeout=None):
+            self.assertEqual(sport, "football")
+            self.assertEqual(match_id, "football-provider-id-123")
+            self.assertIsNone(slug)
+            return {"match": {
+                "id": "football-provider-id-123",
+                "home": "Alpha Club",
+                "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-01T17:00:00Z",
+            }}
+
+        self.client.get_match_details = details
+        fixtures = FootballDataService(self.client).upcoming(
+            "2027-01-01", "2027-01-01"
+        )
+        self.assertEqual(len(fixtures), 1)
+        self.assertEqual(fixtures[0].provider_match_id, "football-provider-id-123")
+        self.assertEqual(fixtures[0].source_payload["s"], "provider-status-code")
+
+    def test_basketball_service_resolves_slug_to_provider_issued_id(self):
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+            "s": "provider-status-code",
+        }
+        self.client.get_fixtures_range = lambda **kwargs: [row]
+
+        def details(sport, match_id=None, slug=None, max_retries=None, timeout=None):
+            self.assertEqual(sport, "basketball")
+            self.assertIsNone(match_id)
+            self.assertEqual(slug, "alpha-vs-beta-2027")
+            return {"match": {
+                "id": "basketball-provider-id-991",
+                "home": "Alpha Club",
+                "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-01T17:00:00Z",
+            }}
+
+        self.client.get_match_details = details
+        fixtures = BasketballDataService(self.client).upcoming(
+            "2027-01-01", "2027-01-01"
+        )
+        self.assertEqual(len(fixtures), 1)
+        self.assertEqual(fixtures[0].provider_match_id, "basketball-provider-id-991")
+        self.assertEqual(fixtures[0].source_payload["s"], "provider-status-code")
 
 
 if __name__ == "__main__":
