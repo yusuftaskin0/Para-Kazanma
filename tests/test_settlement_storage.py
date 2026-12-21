@@ -508,7 +508,7 @@ class SettlementStoreTests(unittest.TestCase):
         stats = self.store.last_reconciliation_stats
         self.assertEqual(stats["detail_lookup_not_finished"], 1)
         self.assertEqual(stats["detail_status_conflicts"], 1)
-        self.assertEqual(stats["detail_status_text_counts"], {"Finished": 1})
+        self.assertEqual(stats["by_sport"]["football"]["detail_status_text_counts"], {"Finished": 1})
         self.assertEqual(stats["settled_predictions"], 0)
 
     def test_provider_detail_lookup_rejects_wrong_future_event_identity(self):
