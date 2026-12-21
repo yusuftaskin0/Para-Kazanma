@@ -110,7 +110,37 @@ def main() -> int:
         events = {str(sport_id): _get(session, "events", {"st": sport_id, "type": 0, "version": 0}) for sport_id in (1, 2)}
         competitions = _get(session, "competitions")
         market_config = _get(session, "get_market_config")
+        event_type_probes = {}
+        comp_rows = competitions.get("data", [])
+        comp_by_id = {str(row.get("i")): row.get("n") for row in comp_rows if isinstance(row, Mapping)}
+        for sport_id in (1, 2):
+            for event_type in (1, 2):
+                payload = _get(session, "events", {"st": sport_id, "type": event_type, "version": 0})
+                data = payload.get("data")
+                rows = data.get("events") if isinstance(data, Mapping) else None
+                if not isinstance(rows, list):
+                    raise RuntimeError(f"iddaa.com event type schema invalid: sport={sport_id}, type={event_type}")
+                samples = []
+                for event in rows[:5]:
+                    if not isinstance(event, Mapping):
+                        continue
+                    kickoff = event.get("d")
+                    try:
+                        kickoff_utc = datetime.fromtimestamp(float(kickoff), tz=timezone.utc).isoformat()
+                    except (TypeError, ValueError, OverflowError, OSError):
+                        kickoff_utc = None
+                    samples.append({
+                        "event_id": str(event.get("i")), "home": event.get("hn"),
+                        "away": event.get("an"), "competition": comp_by_id.get(str(event.get("ci"))),
+                        "kickoff_utc": kickoff_utc, "mbc": event.get("mbc"),
+                        "score_fields": sorted(key for key in event if "score" in str(key).casefold()),
+                        "status_fields": sorted(key for key in event if "status" in str(key).casefold()),
+                    })
+                event_type_probes[f"{sport_id}:{event_type}"] = {
+                    "events_returned": len(rows), "sample_events": samples,
+                }
     result = inspect_contract(events, competitions, market_config, now=now)
+    result["event_type_probes"] = event_type_probes
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0
 
