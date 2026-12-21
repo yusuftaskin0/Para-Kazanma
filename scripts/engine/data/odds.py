@@ -17,6 +17,8 @@ class IddaaOddsSnapshot:
     bookmaker: str
     captured_at: datetime
     fixtures: Mapping[tuple[str, str, str], Mapping[str, float]]
+    source: str = "manual_iddaa_com"
+    parity_verified: bool = True
 
     def lookup(self, fixture: object) -> dict[str, float] | None:
         """Find odds only by exact sport/provider/provider-issued match ID."""

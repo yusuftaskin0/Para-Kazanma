@@ -85,6 +85,8 @@ class TestDinoOdds:
         }
         assert stats["fixtures_priced"] == 1
         assert stats["events_matched"] == 1
+        assert snapshot.source == "dino.markets:iddaa_tr"
+        assert snapshot.parity_verified is False
         # The adapter passes market filters to the client. The client itself
         # injects books=iddaa_tr into the actual HTTP query (tested below).
         assert client.calls[0][1]["markets"] == "moneyline_3way,total"
@@ -293,6 +295,28 @@ class TestDinoOdds:
         assert config.dino_api_key == "credential"
         assert config.dino_max_odds_events_per_run == 60
         assert config.dino_max_league_queries == 20
+
+    def test_dino_parity_flag_defaults_to_false_and_can_be_explicitly_enabled(self):
+        with patch.dict(os.environ, {}, clear=True):
+            config = EngineConfig.from_env()
+        assert config.dino_iddaa_parity_verified is False
+
+        with patch.dict(
+            os.environ, {"IDDAA_DINO_PARITY_VERIFIED": "true"}, clear=True
+        ):
+            config = EngineConfig.from_env()
+        assert config.dino_iddaa_parity_verified is True
+
+    def test_dino_parity_flag_rejects_ambiguous_values(self):
+        with patch.dict(
+            os.environ, {"IDDAA_DINO_PARITY_VERIFIED": "maybe"}, clear=True
+        ):
+            try:
+                EngineConfig.from_env()
+            except Exception as exc:
+                assert "IDDAA_DINO_PARITY_VERIFIED" in str(exc)
+            else:
+                raise AssertionError("Belirsiz fiyat paritesi ayarı reddedilmeliydi")
 
     def test_config_rejects_budget_above_limit(self):
         with patch.dict(os.environ, {

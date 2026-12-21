@@ -51,6 +51,8 @@ class DailyIntegrationPipeline:
             minimum_data_quality: int = 75,
             minimum_pick_probability: float = 0.70,
             odds_snapshot_captured_at: str | None = None,
+            odds_source: str | None = None,
+            odds_parity_verified: bool | None = None,
             analysis_error_details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
@@ -74,6 +76,8 @@ class DailyIntegrationPipeline:
             minimum_data_quality=minimum_data_quality,
             minimum_pick_probability=minimum_pick_probability,
             odds_snapshot_captured_at=odds_snapshot_captured_at,
+            odds_source=odds_source,
+            odds_parity_verified=odds_parity_verified,
             analysis_error_details=analysis_error_details,
             include_ai_section=False,
         )
@@ -105,6 +109,8 @@ class DailyIntegrationPipeline:
             minimum_data_quality=minimum_data_quality,
             minimum_pick_probability=minimum_pick_probability,
             odds_snapshot_captured_at=odds_snapshot_captured_at,
+            odds_source=odds_source,
+            odds_parity_verified=odds_parity_verified,
             analysis_error_details=analysis_error_details,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)

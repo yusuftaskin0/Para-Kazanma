@@ -65,6 +65,7 @@ class EngineConfig:
     dino_league_map_json: str | None = None
     dino_max_odds_events_per_run: int = 60
     dino_max_league_queries: int = 20
+    dino_iddaa_parity_verified: bool = False
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -83,6 +84,15 @@ class EngineConfig:
             raise ConfigurationError("ENGINE_MIN_PICK_PROBABILITY sayısal olmalıdır.") from exc
         if not math.isfinite(min_pick_probability) or not DEFAULT_MIN_PICK_PROBABILITY <= min_pick_probability <= 1.0:
             raise ConfigurationError("ENGINE_MIN_PICK_PROBABILITY 0.70-1.00 arasında olmalıdır.")
+
+        raw_dino_parity = os.getenv(
+            "IDDAA_DINO_PARITY_VERIFIED", "false"
+        ).strip().casefold()
+        if raw_dino_parity not in {"true", "false", "1", "0", "yes", "no"}:
+            raise ConfigurationError(
+                "IDDAA_DINO_PARITY_VERIFIED true/false biçiminde olmalıdır."
+            )
+        dino_parity_verified = raw_dino_parity in {"true", "1", "yes"}
 
         return cls(
             min_data_quality=quality,
@@ -106,6 +116,7 @@ class EngineConfig:
             dino_max_league_queries=_bounded_int(
                 "DINO_MAX_LEAGUE_QUERIES", 20, minimum=1, maximum=100
             ),
+            dino_iddaa_parity_verified=dino_parity_verified,
         )
 
 

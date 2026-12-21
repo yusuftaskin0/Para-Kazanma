@@ -183,6 +183,7 @@ class DinoIddaaOddsProvider:
         max_pages_per_league: int = 3,
         max_market_age: timedelta = DEFAULT_MAX_MARKET_AGE,
         league_map: Mapping[str, str] | None = None,
+        parity_verified: bool = False,
     ) -> None:
         if isinstance(max_odds_events, bool) or not isinstance(max_odds_events, int) or not 1 <= max_odds_events <= 1000:
             raise DataValidationError("DINO_MAX_ODDS_EVENTS_PER_RUN 1-1000 arasında olmalıdır.")
@@ -192,7 +193,10 @@ class DinoIddaaOddsProvider:
             raise DataValidationError("Dino sayfa sınırı 1-10 arasında olmalıdır.")
         if not isinstance(max_market_age, timedelta) or max_market_age <= timedelta(0):
             raise DataValidationError("Dino market yaş sınırı pozitif olmalıdır.")
+        if not isinstance(parity_verified, bool):
+            raise DataValidationError("parity_verified boolean olmalıdır.")
         self.client = client
+        self.parity_verified = parity_verified
         self.max_odds_events = max_odds_events
         self.max_league_queries = max_league_queries
         self.max_pages_per_league = max_pages_per_league
@@ -474,7 +478,11 @@ class DinoIddaaOddsProvider:
             "budget_exhausted": False,
         }
         if not upcoming:
-            return IddaaOddsSnapshot("iddaa.com", reference, {}), stats
+            return IddaaOddsSnapshot(
+                "iddaa.com", reference, {},
+                source="dino.markets:iddaa_tr",
+                parity_verified=self.parity_verified,
+            ), stats
 
         books = self.client.list_books()
         if not any(row.get("key") == self.BOOK_KEY for row in books):
@@ -618,5 +626,7 @@ class DinoIddaaOddsProvider:
             bookmaker="iddaa.com",
             captured_at=captured_at,
             fixtures=mapped,
+            source="dino.markets:iddaa_tr",
+            parity_verified=self.parity_verified,
         )
         return snapshot, stats

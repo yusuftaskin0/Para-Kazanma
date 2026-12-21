@@ -86,7 +86,20 @@ snapshot'ı yedek olarak kabul eder. Otomatik API başarılı olup bazı maçlar
 pazarları döndürmezse eski manuel veriye sessizce geçmez; eşleşmeyenler
 `ODDS_REQUIRED` kalır. Bozuk veya süresi dolmuş manuel snapshot reddedilir.
 
-## Önemli fiyat doğrulama sınırı
+## EV/value güvenlik kilidi — varsayılan kapalı
+
+Dino `iddaa_tr` kaynağı, iddaa.com web sitesi/uygulamasında görünen her fiyatın ve özellikle **Kral Oran** fiyatlarının birebir aynı olduğunu tek başına kanıtlamaz.
+
+- Dino fiyatları `dino.markets:iddaa_tr` kaynak bilgisiyle tahmin kaydına yazılır ve raporda gösterilir.
+- `IDDAA_DINO_PARITY_VERIFIED` ayarı varsayılan olarak `false` olur.
+- Parite doğrulanmadığında değerlendirme `ODDS_SOURCE_PARITY_UNVERIFIED` durumuna geçer; edge, EV ve `VALUE_CANDIDATE_REVIEW` kapalı kalır.
+- Gerçek maçlarda aynı pazar ve aynı zaman aralığı için Dino fiyatları iddaa.com kupon ekranıyla karşılaştırılmadan bu ayar açılmamalıdır.
+- Doğrulamadan sonra Repository Variables içinde `IDDAA_DINO_PARITY_VERIFIED=true` ayarlanabilir. Değişken yoksa güvenli varsayılan `false` kalır.
+
+Doğrudan iddaa.com ekranından alınmış manuel `data/iddaa_odds.json` snapshot'ı `manual_iddaa_com` kaynağı olarak doğrulanmış kabul edilir. Dino API hata verirse yalnızca taze ve şeması geçerli manuel snapshot yedek olarak kullanılabilir. Dino başarılı olduğu hâlde bir maç/pazar fiyatı döndürmezse başka bahis şirketinin veya eski bir fiyatın yerine konması yapılmaz.
+
+V8 otomatik bahis yapmaz; son fiyat ve bahis kontrolü kullanıcı tarafından iddaa.com üzerinde yapılır.
+## Kaynak fiyatı hakkında önemli not
 
 Dino, bu kaynağı iddaa fiyatı olarak tanımlar; ancak V8'in Dino fiyatlarının
 iddaa.com web sitesi/uygulamasında görünen fiyatlarla birebir eşitliğini veya

@@ -78,3 +78,15 @@ def test_reconciliation_report_separates_feed_and_detail_counts():
 
     assert "Bu çalıştırmada yeni sonuçlandırılan tahmin" in reporting_source
     assert "Toplam sonuçlandırılmış tahmin" in reporting_source
+
+
+def test_dino_prices_are_recorded_but_ev_is_blocked_until_parity_is_verified():
+    dino = read("scripts/engine/data/dino_markets.py")
+    runner = read("scripts/engine/runner.py")
+    storage = read("scripts/engine/storage/predictions.py")
+    config = read("scripts/engine/config.py")
+    assert 'source="dino.markets:iddaa_tr"' in dino
+    assert "parity_verified: bool = False" in dino
+    assert "IDDAA_DINO_PARITY_VERIFIED" in config
+    assert "ODDS_SOURCE_PARITY_UNVERIFIED" in storage
+    assert "parity_verified=self.config.dino_iddaa_parity_verified" in runner

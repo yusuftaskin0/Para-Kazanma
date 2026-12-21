@@ -41,6 +41,7 @@ jobs:
       ENGINE_BOOTSTRAP_RUNS: "50000"
       ENGINE_RANDOM_SEED: "731"
       ENGINE_API_TIMEOUT_SECONDS: "20"
+      IDDAA_DINO_PARITY_VERIFIED: ${{ vars.IDDAA_DINO_PARITY_VERIFIED || 'false' }}
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4

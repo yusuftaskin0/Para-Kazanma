@@ -156,7 +156,7 @@ class PredictionStoreTests(unittest.TestCase):
             odds=odds, recorded_at=self.now, **kwargs,
         )
 
-    def test_missing_misli_odds_never_creates_value_candidate(self):
+    def test_missing_iddaa_odds_never_creates_value_candidate(self):
         row = self.save()
         self.assertEqual(row["bet_assessment"]["status"], "ODDS_REQUIRED")
         self.assertEqual(row["bet_assessment"]["probability_gate"], "BELOW_THRESHOLD")
@@ -176,6 +176,23 @@ class PredictionStoreTests(unittest.TestCase):
         self.assertEqual(assessment["market"], "home_win")
         self.assertAlmostEqual(assessment["expected_value_per_unit"], 0.125)
         self.assertEqual(row["odds_captured_at"], self.now.isoformat())
+
+    def test_unverified_dino_prices_are_saved_but_never_create_ev_candidate(self):
+        row = self._save_with_probabilities(
+            {"home_win": 0.75, "draw": 0.15, "away_win": 0.10},
+            {"home_win": 2.10},
+            odds_captured_at=self.now,
+            odds_source="dino.markets:iddaa_tr",
+            odds_parity_verified=False,
+        )
+        self.assertEqual(row["odds"]["home_win"], 2.10)
+        self.assertEqual(row["odds_source"], "dino.markets:iddaa_tr")
+        self.assertFalse(row["odds_parity_verified"])
+        self.assertEqual(
+            row["bet_assessment"]["status"], "ODDS_SOURCE_PARITY_UNVERIFIED"
+        )
+        self.assertIsNone(row["bet_assessment"]["expected_value_per_unit"])
+        self.assertIsNone(row["bet_assessment"]["edge"])
 
     def test_high_probability_without_positive_ev_is_not_candidate(self):
         row = self._save_with_probabilities(

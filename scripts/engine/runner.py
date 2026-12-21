@@ -264,6 +264,14 @@ class V8DailyRunner:
                             if odds_snapshot is not None and matching_odds is not None
                             else None
                         ),
+                        odds_source=(
+                            odds_snapshot.source if odds_snapshot is not None
+                            else "no_odds"
+                        ),
+                        odds_parity_verified=(
+                            odds_snapshot.parity_verified
+                            if odds_snapshot is not None else False
+                        ),
                         minimum_pick_probability=self.config.min_pick_probability,
                         profile=prediction_profile, recorded_at=now
                     )
@@ -289,6 +297,11 @@ class V8DailyRunner:
                     "bet_assessment": (
                         saved_record.get("bet_assessment") if saved_record else None
                     ),
+                    "odds_quotes": matching_odds,
+                    "odds_source": odds_snapshot.source if odds_snapshot else None,
+                    "odds_parity_verified": (
+                        odds_snapshot.parity_verified if odds_snapshot else None
+                    ),
                     "warnings": list(prediction.warnings),
                 })
             except Exception as exc:
@@ -309,18 +322,30 @@ class V8DailyRunner:
         generated_at: str, minimum_data_quality: int = 75,
         minimum_pick_probability: float = 0.70,
         odds_available: bool = False,
+        odds_source: str | None = None,
+        odds_parity_verified: bool | None = None,
     ) -> str:
-        odds_note = (
-            "iddaa.com odds snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı."
-            if odds_available else
-            "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
-        )
+        if odds_available and odds_parity_verified is False:
+            odds_note = (
+                "Dino iddaa_tr fiyatları alındı; iddaa.com uygulamasıyla parite "
+                "doğrulanmadı, EV/value hesabı kapalı."
+            )
+        elif odds_available:
+            odds_note = (
+                "Oran snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı."
+            )
+        else:
+            odds_note = (
+                "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
+            )
         lines = [
             "# QUANTITATIVE RISK ENGINE V8.0", "",
             f"- Zaman: {generated_at}",
             f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
             f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
             f"- iddaa.com oran durumu: {odds_note}",
+            f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
+            f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
             "",
         ]
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
@@ -339,6 +364,8 @@ class V8DailyRunner:
                         lines.append(f"- {market}: {probability:.4f}")
                 if "reason" in item:
                     lines.append(f"- Açıklama: {item['reason']}")
+                if item.get("odds_quotes"):
+                    lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
                 if item.get("bet_assessment"):
                     assessment = item["bet_assessment"]
                     lines.append(
@@ -441,6 +468,7 @@ class V8DailyRunner:
                         max_odds_events=self.config.dino_max_odds_events_per_run,
                         max_league_queries=self.config.dino_max_league_queries,
                         league_map=league_map,
+                        parity_verified=self.config.dino_iddaa_parity_verified,
                     )
                     odds_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
                         all_fixtures, now=now
@@ -522,6 +550,10 @@ class V8DailyRunner:
                 self.config.min_data_quality,
                 self.config.min_pick_probability,
                 odds_available=bool(odds_snapshot and odds_snapshot.fixtures),
+                odds_source=odds_snapshot.source if odds_snapshot else None,
+                odds_parity_verified=(
+                    odds_snapshot.parity_verified if odds_snapshot else None
+                ),
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
@@ -566,6 +598,10 @@ class V8DailyRunner:
                     odds_snapshot.captured_at.isoformat()
                     if odds_snapshot else None
                 ),
+                odds_source=odds_snapshot.source if odds_snapshot else None,
+                odds_parity_verified=(
+                    odds_snapshot.parity_verified if odds_snapshot else None
+                ),
                 analysis_error_details=self.analysis_error_details,
             )
             return {
@@ -593,6 +629,10 @@ class V8DailyRunner:
                 "odds_snapshot_captured_at": (
                     odds_snapshot.captured_at.isoformat()
                     if odds_snapshot else None
+                ),
+                "odds_source": odds_snapshot.source if odds_snapshot else None,
+                "odds_parity_verified": (
+                    odds_snapshot.parity_verified if odds_snapshot else None
                 ),
                 "odds_provider_stats": odds_provider_stats,
                 "analysis_error_details": list(self.analysis_error_details),

@@ -121,6 +121,8 @@ def _bet_assessment(
     probabilities: Mapping[str, float],
     odds: Mapping[str, float] | None,
     minimum_pick_probability: float,
+    *,
+    odds_parity_verified: bool = True,
 ) -> dict[str, Any]:
     """Apply a distinct confidence gate and positive-EV check; never promise profit."""
     if (
@@ -151,6 +153,25 @@ def _bet_assessment(
             "edge": None,
             "expected_value_per_unit": None,
             "note": "iddaa.com oranı bulunmadığı için EV ve value değerlendirmesi yapılmadı.",
+        }
+
+    if not odds_parity_verified:
+        return {
+            "status": "ODDS_SOURCE_PARITY_UNVERIFIED",
+            "minimum_probability": threshold,
+            "probability_gate": probability_gate,
+            "best_model_market": best_model_market,
+            "best_model_probability": best_model_probability,
+            "market": None,
+            "probability": None,
+            "decimal_odds": None,
+            "raw_implied_probability": None,
+            "edge": None,
+            "expected_value_per_unit": None,
+            "note": (
+                "Dino iddaa_tr fiyatlarının iddaa.com uygulama fiyatlarıyla birebir "
+                "paritesi doğrulanmadı; fiyatlar kaydedildi ancak EV/value hesabı engellendi."
+            ),
         }
 
     priced = [
@@ -314,6 +335,8 @@ class PredictionStore:
         *,
         odds: Mapping[str, float] | None = None,
         odds_captured_at: datetime | None = None,
+        odds_source: str = "manual_iddaa_com",
+        odds_parity_verified: bool = True,
         minimum_pick_probability: float = 0.70,
         profile: str = "default",
         recorded_at: datetime | None = None,
@@ -342,8 +365,13 @@ class PredictionStore:
 
         probabilities = _probabilities(prediction.probabilities)
         clean_odds = _safe_odds(odds)
+        if not isinstance(odds_parity_verified, bool):
+            raise DataValidationError("odds_parity_verified boolean olmalıdır.")
+        if not isinstance(odds_source, str) or not odds_source.strip():
+            raise DataValidationError("odds_source boş olmayan metin olmalıdır.")
         bet_assessment = _bet_assessment(
-            probabilities, clean_odds, minimum_pick_probability
+            probabilities, clean_odds, minimum_pick_probability,
+            odds_parity_verified=odds_parity_verified,
         )
         odds_time = _utc(odds_captured_at) if odds_captured_at is not None else None
         prediction_id = self._record_id(fixture.identity, profile.strip(), prediction.model_version)
@@ -372,6 +400,10 @@ class PredictionStore:
             "probabilities": probabilities,
             "model_warnings": list(prediction.warnings),
             "odds": clean_odds,
+            "odds_source": odds_source.strip() if clean_odds is not None else None,
+            "odds_parity_verified": (
+                odds_parity_verified if clean_odds is not None else None
+            ),
             "odds_captured_at": odds_time.isoformat() if odds_time else None,
             "bet_assessment": bet_assessment,
             "simulations": {
