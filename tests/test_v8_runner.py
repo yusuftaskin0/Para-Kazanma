@@ -215,7 +215,7 @@ def test_existing_exact_event_skips_before_team_history_request():
 
 
 def test_existing_prediction_with_fresh_iddaa_price_is_fully_reanalysed():
-    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
 
     class GoodHistoryClient:
         def get_team_matches(self, sport, slug, limit):

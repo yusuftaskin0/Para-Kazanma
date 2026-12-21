@@ -278,7 +278,7 @@ class V8DailyRunner:
                 existing_live_odds = (
                     odds_snapshot.lookup(fixture)
                     if is_existing_prediction and odds_snapshot is not None
-                    and odds_snapshot.is_fresh(now=now)
+                    and odds_snapshot.is_fresh()
                     else None
                 )
                 if is_existing_prediction and not existing_live_odds:
