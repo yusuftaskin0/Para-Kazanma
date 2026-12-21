@@ -85,8 +85,9 @@ class TestDinoOdds:
         }
         assert stats["fixtures_priced"] == 1
         assert stats["events_matched"] == 1
-        assert client.calls[0][1]["books"] == "iddaa_tr"
-        assert client.calls[0][1]["status"] == "scheduled,delayed"
+        # The adapter passes market filters to the client. The client itself
+        # injects books=iddaa_tr into the actual HTTP query (tested below).
+        assert client.calls[0][1]["markets"] == "moneyline_3way,total"
 
     def test_fuzzy_team_name_match_is_never_used(self):
         event = self.event(home="Home F.C.")
@@ -225,6 +226,38 @@ class TestDinoOdds:
         assert "test-secret-never-log" not in url
         assert session.headers["Authorization"] == "Bearer test-secret-never-log"
         assert "test-secret-never-log" not in str(kwargs.get("params"))
+
+    def test_odds_request_always_selects_iddaa_tr_on_wire(self):
+        class Response:
+            status_code = 200
+            headers = {}
+            def json(self):
+                return {"events": [], "as_of": "2026-12-21T10:00:00Z"}
+            def close(self):
+                pass
+
+        class Session:
+            def __init__(self):
+                self.headers = {}
+                self.call = None
+            def get(self, url, **kwargs):
+                self.call = (url, kwargs)
+                return Response()
+
+        session = Session()
+        client = DinoMarketsClient("test-secret", session=session, max_retries=0)
+        client.get_odds(
+            "epl",
+            start_after="2026-12-21T10:00:00Z",
+            start_before="2026-12-22T10:00:00Z",
+            markets="moneyline_3way,total",
+            limit=20,
+        )
+        assert session.call is not None
+        assert session.call[1]["params"]["books"] == "iddaa_tr"
+        assert session.call[1]["params"]["league"] == "epl"
+        assert "test-secret" not in session.call[0]
+        assert "test-secret" not in str(session.call[1]["params"])
 
     def test_http_error_does_not_echo_api_key(self):
         class Response:
