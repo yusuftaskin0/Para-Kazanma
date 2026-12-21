@@ -83,16 +83,21 @@ def test_reconciliation_report_separates_feed_and_detail_counts():
     assert "Toplam sonuçlandırılmış tahmin" in reporting_source
 
 
-def test_dino_prices_are_recorded_but_ev_is_blocked_until_parity_is_verified():
-    dino = read("scripts/engine/data/dino_markets.py")
+def test_v8_uses_direct_iddaa_com_feed_and_requires_mbs_one():
+    direct = read("scripts/engine/data/iddaa_com.py")
     runner = read("scripts/engine/runner.py")
     storage = read("scripts/engine/storage/predictions.py")
     config = read("scripts/engine/config.py")
-    assert 'source="dino.markets:iddaa_tr"' in dino
-    assert "parity_verified: bool = False" in dino
-    assert "IDDAA_DINO_PARITY_VERIFIED" in config
+    workflow = read(".github/workflows/v8-manual-analysis.yml")
+    assert 'https://sportsbookv2.iddaa.com/sportsbook' in direct
+    assert 'source="iddaa.com:sportsbookv2"' in direct
+    assert 'mbs != 1' in direct
+    assert 'parity_verified=True' in direct
+    assert "IddaaComOddsProvider" in runner
+    assert "DinoIddaaOddsProvider" not in runner
+    assert "IDDAA_COM_LEAGUE_MAP_JSON" in config
+    assert "IDDAA_COM_LEAGUE_MAP_JSON" in workflow
     assert "ODDS_SOURCE_PARITY_UNVERIFIED" in storage
-    assert "parity_verified=self.config.dino_iddaa_parity_verified" in runner
 
 
 
