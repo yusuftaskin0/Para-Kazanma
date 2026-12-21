@@ -26,11 +26,11 @@ def test_football_model_outputs_valid_markets():
     assert result.expected_home > 0 and result.expected_away > 0
 
 
-def test_football_accepts_exact_minimum_quality_75():
+def test_football_accepts_exact_minimum_quality_80():
     result = FootballPredictionModel().predict(
-        fixture(), history(1.8, 0.9), history(1.2, 1.4), DataQuality(75, True)
+        fixture(), history(1.8, 0.9), history(1.2, 1.4), DataQuality(80, True)
     )
-    assert result.data_quality_score == 75
+    assert result.data_quality_score == 80
 
 
 def test_football_rejects_ineligible_quality():
