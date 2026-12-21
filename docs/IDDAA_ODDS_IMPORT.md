@@ -61,7 +61,8 @@ Canlı aynı-başlama-zamanı eşleşme denetiminde doğrulanan lig alias örnek
 `EA SPORTS FC Supercup` → `İtalya Süper Kupa`.
 Takım tarafında canlı eşleşmelerle doğrulanan açık ad örnekleri Inter → Inter Milan,
 Sporting Lizbon → Sporting CP, Estoril Praia → Estoril, Porto → FC Porto ve
-Famalicao → FC Famalicao'dur. Bunlar global isim benzerliği kuralı değildir;
+Famalicao → FC Famalicao ve NBA akışında Cleveland → Cleveland Cavaliers,
+New York → New York Knicks'tir. Bunlar global isim benzerliği kuralı değildir;
 yalnızca ilgili tam ad çiftleri için açık alias'tır.
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
 açık alias eklenebilir. Alias, takım adı veya başlama zamanı eşleşmesinin yerine
@@ -71,12 +72,15 @@ Takım alias örneği (yalnızca gerçek katalog farkı doğrulandıktan sonra):
 
 ```json
 {
-  "iddaa.com takım adı": "SportScore takım adı"
+  "ABD Amerika Basketbol Ligi::Cleveland": "Cleveland Cavaliers",
+  "ABD Amerika Basketbol Ligi::New York": "New York Knicks"
 }
 ```
 
 Takım alias anahtarı iddaa.com akışındaki tam takım adıdır; değer SportScore
-fikstüründeki tam takım adıdır. Alias uygulanmadığında takım adları tam
+fikstüründeki tam takım adıdır. Belirsiz kulüp adları için anahtarın başına
+`iddaa.com lig adı::` ekleyerek alias ligle sınırlandırılabilir; bu önerilen
+kullanımdır. Sadece takım adını yazmak alias'ı tüm liglerde uygular. Alias uygulanmadığında takım adları tam
 eşleşmelidir. Genel suffix silme, fuzzy eşleştirme veya benzerlik puanı yoktur.
 
 ## Eşleştirme ve MBS güvenliği
