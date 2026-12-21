@@ -1,0 +1,45 @@
+name: iddaa.com direct sportsbook and odds matching probe
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "31 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sportscore-provider-api
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+      IDDAA_COM_LEAGUE_MAP_JSON: ${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}
+      IDDAA_COM_TEAM_MAP_JSON: ${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Restore current V8 runtime snapshot
+        run: |
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git fetch origin v8-runtime-state
+            git checkout FETCH_HEAD -- data
+          else
+            echo "No V8 runtime state exists; direct API contract will still be checked."
+          fi
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install engine dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Inspect football, basketball and market contracts
+        run: python scripts/probe_iddaa_com_contract.py
+      - name: Measure exact matches against all live upcoming fixtures
+        run: python scripts/probe_iddaa_com_matching.py

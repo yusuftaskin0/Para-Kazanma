@@ -1,0 +1,119 @@
+name: QUANTITATIVE RISK ENGINE V8 manual analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize writes to the append-only runtime-state branch; queue rather than
+# cancel a running analysis so its final state and diagnostics are preserved.
+concurrency:
+  group: sportscore-provider-api
+  cancel-in-progress: false
+
+jobs:
+  run-v8:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      ENGINE_MIN_DATA_QUALITY: "80"
+      ENGINE_MIN_PICK_PROBABILITY: "0.70"
+      ENGINE_MONTE_CARLO_RUNS: "500000"
+      ENGINE_STRESS_RUNS: "250000"
+      ENGINE_BOOTSTRAP_RUNS: "50000"
+      ENGINE_RANDOM_SEED: "731"
+      ENGINE_API_TIMEOUT_SECONDS: "20"
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Restore V8 runtime state
+        run: |
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git fetch origin v8-runtime-state
+            git checkout FETCH_HEAD -- data reports 2>/dev/null || true
+            echo "Restored persisted V8 runtime data."
+          else
+            echo "No prior V8 runtime state exists yet."
+          fi
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile and test before live analysis
+        run: |
+          python -m compileall -q scripts tests
+          python -m pytest -q
+      - name: Run V8.0
+        env:
+          IDDAA_COM_LEAGUE_MAP_JSON: ${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}
+          IDDAA_COM_TEAM_MAP_JSON: ${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          echo "V8 hard runtime budget: 45 minutes; job budget: 60 minutes."
+          set +e
+          timeout --signal=TERM --kill-after=30s 45m python scripts/run_v8.py 2>&1 | tee reports/v8_actions_latest.log
+          run_exit_code=${PIPESTATUS[0]}
+          set -e
+          if [ "$run_exit_code" -eq 124 ]; then
+            echo "V8 reached its 45-minute runtime budget; preserving partial state and diagnostics." >&2
+          fi
+          exit "$run_exit_code"
+      - name: Save V8 runtime state on dedicated branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v8-runtime-snapshot
+          if [ -d data ]; then cp -a data /tmp/v8-runtime-snapshot/; fi
+          if [ -d reports ]; then cp -a reports /tmp/v8-runtime-snapshot/; fi
+
+          git config user.name "quantitative-risk-engine"
+          git config user.email "actions@github.com"
+          git fetch origin v8-runtime-state || true
+
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git checkout -B v8-runtime-state origin/v8-runtime-state
+          else
+            git checkout --orphan v8-runtime-state
+            git rm -rf . >/dev/null 2>&1 || true
+            git clean -fd
+          fi
+
+          mkdir -p data reports
+          if [ -d /tmp/v8-runtime-snapshot/data ]; then cp -a /tmp/v8-runtime-snapshot/data/. data/; fi
+          if [ -d /tmp/v8-runtime-snapshot/reports ]; then cp -a /tmp/v8-runtime-snapshot/reports/. reports/; fi
+
+          git add -A -- data/ reports/
+          if ! git diff --cached --quiet; then
+            git commit -m "V8 runtime state: run ${GITHUB_RUN_ID}"
+            git push origin HEAD:v8-runtime-state
+          else
+            echo "No new V8 data or report files to save."
+          fi
+
+      - name: Upload V8 run evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-run-${{ github.run_number }}
+          path: |
+            data/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 30
