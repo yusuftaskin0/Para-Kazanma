@@ -190,6 +190,38 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
             limit=5,
         )
         resolved = client.resolve_fixture_identities(sport, rows)
+        # Basketball slugs can be shared across season meetings. Check whether
+        # the documented team-schedule endpoint exposes an exact provider ID.
+        team_cache = {}
+        team_schedule_exact_ids = set()
+        team_schedule_lookups = 0
+        team_schedule_errors = 0
+        for row in rows:
+            for side in ("home", "away"):
+                team_slug = row.get(f"{side}_slug")
+                if not isinstance(team_slug, str) or not team_slug.strip():
+                    continue
+                cache_key = (sport, team_slug.strip())
+                if cache_key not in team_cache:
+                    team_schedule_lookups += 1
+                    try:
+                        payload = client.get_team_matches(
+                            sport, team_slug.strip(), limit=30
+                        )
+                        team_cache[cache_key] = client._extract_list(
+                            payload, ("matches", "fixtures", "results")
+                        )
+                    except Exception:
+                        team_cache[cache_key] = []
+                        team_schedule_errors += 1
+                for scheduled in team_cache[cache_key]:
+                    provider_id = client._get_match_identity(scheduled)
+                    if (
+                        provider_id is not None
+                        and client._same_fixture_event(row, scheduled)
+                    ):
+                        team_schedule_exact_ids.add(provider_id)
+                        break
         missing_ids = [
             row for row in resolved
             if not any(
@@ -208,6 +240,9 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
             "sport": sport,
             "source_rows": len(rows),
             "resolved_rows": len(resolved),
+            "team_schedule_lookups": team_schedule_lookups,
+            "team_schedule_errors": team_schedule_errors,
+            "team_schedule_exact_ids_found": len(team_schedule_exact_ids),
             "rejected_rows": len(rows) - len(resolved),
             "all_resolved_rows_have_provider_id": not missing_ids,
             "resolved_event_fields_complete": not incomplete,
