@@ -43,6 +43,21 @@ def test_probe_does_not_accept_upcoming_detail():
     assert report["unresolved_samples"][0]["provider_status_text"] == "Upcoming"
     assert report["unresolved_samples"][0]["provider_scores"] == {"home": 2, "away": 1}
 
+def test_probe_rejects_wrong_event_identity_even_when_not_finished():
+    row = make_prediction()
+    client = FakeClient({
+        ("football", None, "home-away-league"): detail(
+            "upcoming", home="Wrong", provider_id="different-id"
+        ),
+        ("football", "ss-1", None): detail(
+            "upcoming", home="Wrong", provider_id="different-id"
+        ),
+    })
+    report = probe_pending_results([row], [], client, now=NOW)
+    assert report["verified_finished"] == 0
+    assert report["by_sport"]["football"]["identity_mismatch"] == 1
+
+
 def test_probe_rejects_wrong_event_identity():
     row = make_prediction()
     client = FakeClient({("football", None, "home-away-league"): detail(home="Wrong", provider_id="different-id"),

@@ -298,6 +298,20 @@ def _fixture_sample(fixture: Any) -> dict[str, Any]:
     }
 
 
+def _detail_fixture(service_type: Any, payload: Any) -> Any | None:
+    """Normalize a provider detail event even when it is not finished yet."""
+    raw = payload.get("match") if isinstance(payload, dict) else None
+    if not isinstance(raw, dict) and isinstance(payload, dict):
+        nested = payload.get("data")
+        raw = nested.get("match") if isinstance(nested, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return service_type.normalize_fixture(raw)
+    except (DataValidationError, TypeError, ValueError, KeyError, OverflowError):
+        return None
+
+
 def _detail_result(service_type: Any, payload: Any) -> _Result | None:
     """Convert a provider detail response only when it contains a verified finished score."""
     raw = payload.get("match") if isinstance(payload, dict) else None
@@ -705,6 +719,7 @@ class SettlementStore:
             "strict_team_kickoff_fallback_fixtures": 0,
             "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
+            "detail_lookup_rescheduled": 0, "detail_nonstarted_statuses": 0,
             "detail_lookup_failed": 0, "settlement_validation_errors": 0,
             "settled_predictions": 0, "by_sport": {},
         }
@@ -760,6 +775,8 @@ class SettlementStore:
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
+            detail_rescheduled = detail_nonstarted_statuses = 0
+            detail_status_text_counts: dict[str, int] = {}
             detail_lookup_samples: list[dict[str, Any]] = []
             feed_identity_diagnostics = {
                 "exact_team_kickoff_matches": 0,
@@ -925,32 +942,95 @@ class SettlementStore:
                                         "error": f"{type(exc).__name__}: {str(exc)[:140]}",
                                     })
                                 continue
+                            raw_detail = payload.get("match") if isinstance(payload, dict) else None
+                            if not isinstance(raw_detail, dict) and isinstance(payload, dict):
+                                nested = payload.get("data")
+                                raw_detail = nested.get("match") if isinstance(nested, dict) else None
+                            raw_status = (
+                                raw_detail.get("status") or raw_detail.get("match_status") or raw_detail.get("matchStatus")
+                                if isinstance(raw_detail, dict) else None
+                            )
+                            if isinstance(raw_status, dict):
+                                raw_status = raw_status.get("name") or raw_status.get("short") or raw_status.get("type")
+                            raw_status_text = raw_detail.get("status_text") if isinstance(raw_detail, dict) else None
+                            if isinstance(raw_status_text, str) and raw_status_text.strip():
+                                detail_status_text_counts[raw_status_text.strip()] = (
+                                    detail_status_text_counts.get(raw_status_text.strip(), 0) + 1
+                                )
+
                             detail_result = _detail_result(service_type, payload)
                             if detail_result is None:
-                                detail_not_finished += 1
-                                if len(detail_lookup_samples) < 5:
-                                    raw_detail = payload.get("match") if isinstance(payload, dict) else None
-                                    raw_status = (
-                                        raw_detail.get("status") or raw_detail.get("match_status")
-                                        if isinstance(raw_detail, dict) else None
+                                detail_fixture = _detail_fixture(service_type, payload)
+                                identity_matches = detail_fixture is not None and (
+                                    _prediction_matches_fixture(prediction, detail_fixture)
+                                    or (
+                                        _prediction_team_time_key(prediction) in unique_team_time_keys
+                                        and _prediction_matches_fixture(
+                                            prediction, detail_fixture, allow_team_time=True
+                                        )
                                     )
-                                    if isinstance(raw_status, dict):
-                                        raw_status = raw_status.get("name") or raw_status.get("short") or raw_status.get("type")
+                                )
+                                if detail_fixture is not None and not identity_matches:
+                                    detail_mismatch += 1
+                                    if len(detail_lookup_samples) < 5:
+                                        detail_lookup_samples.append({
+                                            "prediction_id": prediction.get("prediction_id"),
+                                            "lookup_mode": mode, "lookup_candidate": value,
+                                            "outcome": "event_identity_mismatch_before_finish_check",
+                                            "status": raw_status, "status_text": raw_status_text,
+                                            "provider_id": detail_fixture.provider_match_id,
+                                            "provider_time": detail_fixture.kickoff.isoformat(),
+                                            "provider_home": detail_fixture.home_name,
+                                            "provider_away": detail_fixture.away_name,
+                                            "provider_competition": detail_fixture.competition,
+                                        })
+                                    continue
+
+                                detail_not_finished += 1
+                                if identity_matches and _provider_identity_matches(prediction, detail_fixture):
+                                    mismatches = _event_field_mismatches(prediction, detail_fixture)
+                                    if "kickoff" in mismatches:
+                                        detail_rescheduled += 1
+                                status_text_normalized = (
+                                    raw_status_text.strip().casefold()
+                                    if isinstance(raw_status_text, str) else ""
+                                )
+                                if any(term in status_text_normalized for term in (
+                                    "postponed", "delayed", "not started", "to be determined"
+                                )):
+                                    detail_nonstarted_statuses += 1
+                                if len(detail_lookup_samples) < 5:
                                     raw_score = raw_detail.get("score") if isinstance(raw_detail, dict) else None
                                     detail_lookup_samples.append({
                                         "prediction_id": prediction.get("prediction_id"),
                                         "lookup_mode": mode, "lookup_candidate": value,
                                         "outcome": "not_finished_or_invalid_detail",
                                         "status": raw_status,
-                                        "status_text": raw_detail.get("status_text") if isinstance(raw_detail, dict) else None,
-                                        "provider_time": raw_detail.get("time") if isinstance(raw_detail, dict) else None,
-                                        "provider_home": raw_detail.get("home") if isinstance(raw_detail, dict) else None,
-                                        "provider_away": raw_detail.get("away") if isinstance(raw_detail, dict) else None,
-                                        "provider_competition": raw_detail.get("competition") if isinstance(raw_detail, dict) else None,
+                                        "status_text": raw_status_text,
+                                        "provider_id": detail_fixture.provider_match_id if detail_fixture is not None else (
+                                            raw_detail.get("id") if isinstance(raw_detail, dict) else None
+                                        ),
+                                        "provider_time": detail_fixture.kickoff.isoformat() if detail_fixture is not None else (
+                                            raw_detail.get("time") if isinstance(raw_detail, dict) else None
+                                        ),
+                                        "provider_home": detail_fixture.home_name if detail_fixture is not None else (
+                                            raw_detail.get("home") if isinstance(raw_detail, dict) else None
+                                        ),
+                                        "provider_away": detail_fixture.away_name if detail_fixture is not None else (
+                                            raw_detail.get("away") if isinstance(raw_detail, dict) else None
+                                        ),
+                                        "provider_competition": detail_fixture.competition if detail_fixture is not None else (
+                                            raw_detail.get("competition") if isinstance(raw_detail, dict) else None
+                                        ),
                                         "provider_scores": {
                                             "home": raw_detail.get("home_score"),
                                             "away": raw_detail.get("away_score"),
                                         } if isinstance(raw_detail, dict) else None,
+                                        "event_field_mismatches": (
+                                            _event_field_mismatches(prediction, detail_fixture)
+                                            if detail_fixture is not None and _provider_identity_matches(prediction, detail_fixture)
+                                            else []
+                                        ),
                                         "match_keys": sorted(raw_detail.keys())[:30] if isinstance(raw_detail, dict) else [],
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })
@@ -1079,6 +1159,9 @@ class SettlementStore:
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
                     "detail_lookup_mismatch": detail_mismatch,
+                    "detail_lookup_rescheduled": detail_rescheduled,
+                    "detail_nonstarted_statuses": detail_nonstarted_statuses,
+                    "detail_status_text_counts": detail_status_text_counts,
                     "detail_lookup_failed": detail_failed,
                     "detail_lookup_samples": detail_lookup_samples,
                     "result_feed_identity_diagnostics": feed_identity_diagnostics,
@@ -1107,6 +1190,7 @@ class SettlementStore:
                     "strict_provider_slug_fallback_fixtures", "strict_team_kickoff_fallback_fixtures",
                     "detail_lookup_attempted", "detail_lookup_matched",
                     "detail_lookup_not_finished", "detail_lookup_mismatch",
+                    "detail_lookup_rescheduled", "detail_nonstarted_statuses",
                     "detail_lookup_failed",
                 ):
                     self.last_reconciliation_stats[key] += stats[key]
@@ -1132,6 +1216,9 @@ class SettlementStore:
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
                     "detail_lookup_mismatch": detail_mismatch,
+                    "detail_lookup_rescheduled": detail_rescheduled,
+                    "detail_nonstarted_statuses": detail_nonstarted_statuses,
+                    "detail_status_text_counts": detail_status_text_counts,
                     "detail_lookup_failed": detail_failed,
                 }
                 for key, value in (
@@ -1139,6 +1226,8 @@ class SettlementStore:
                     ("detail_lookup_matched", detail_matched),
                     ("detail_lookup_not_finished", detail_not_finished),
                     ("detail_lookup_mismatch", detail_mismatch),
+                    ("detail_lookup_rescheduled", detail_rescheduled),
+                    ("detail_nonstarted_statuses", detail_nonstarted_statuses),
                     ("detail_lookup_failed", detail_failed),
                 ):
                     self.last_reconciliation_stats[key] += value

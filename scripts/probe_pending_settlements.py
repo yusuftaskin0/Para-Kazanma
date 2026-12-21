@@ -13,7 +13,7 @@ from scripts.engine.config import PREDICTIONS_FILE, SETTLEMENTS_FILE
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.storage.predictions import PredictionStore
-from scripts.engine.storage.settlements import SettlementStore, _detail_result, _prediction_matches_fixture
+from scripts.engine.storage.settlements import SettlementStore, _detail_fixture, _detail_result, _prediction_matches_fixture
 
 
 def _status(payload: Any) -> str | None:
@@ -94,7 +94,11 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             service = FootballDataService if sport == "football" else BasketballDataService
             result = _detail_result(service, payload)
             if result is None:
-                item["status"] = "NOT_FINISHED_OR_INVALID_DETAIL"
+                detail_fixture = _detail_fixture(service, payload)
+                if detail_fixture is not None and not _prediction_matches_fixture(row, detail_fixture):
+                    item["status"] = "EVENT_IDENTITY_MISMATCH"
+                else:
+                    item["status"] = "NOT_FINISHED_OR_INVALID_DETAIL"
                 continue
             if not _prediction_matches_fixture(row, result.fixture):
                 item["status"] = "EVENT_IDENTITY_MISMATCH"

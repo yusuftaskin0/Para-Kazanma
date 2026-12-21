@@ -446,6 +446,70 @@ class SettlementStoreTests(unittest.TestCase):
         )
         self.assertEqual(stats["settled_predictions"], 1)
 
+    def test_provider_detail_lookup_classifies_same_id_future_kickoff_as_rescheduled(self):
+        fixture, _ = self.add_prediction()
+
+        class RescheduledClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                return {"match": {
+                    "id": fixture.provider_match_id,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": (fixture.kickoff + timedelta(days=30)).isoformat(),
+                    "status": "upcoming",
+                    "status_text": "To be determined",
+                    "home_score": None,
+                    "away_score": None,
+                }}
+
+        rows = self.store.reconcile_provider(
+            RescheduledClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(days=31),
+        )
+        self.assertEqual(rows, [])
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["detail_lookup_not_finished"], 1)
+        self.assertEqual(stats["detail_lookup_mismatch"], 0)
+        self.assertEqual(stats["detail_lookup_rescheduled"], 1)
+        self.assertEqual(stats["detail_nonstarted_statuses"], 1)
+        self.assertEqual(stats["by_sport"]["football"]["detail_status_text_counts"], {
+            "To be determined": 1,
+        })
+
+    def test_provider_detail_lookup_rejects_wrong_future_event_identity(self):
+        fixture, _ = self.add_prediction()
+
+        class WrongEventClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                return {"match": {
+                    "id": "different-provider-id",
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": (fixture.kickoff + timedelta(days=30)).isoformat(),
+                    "status": "upcoming",
+                    "status_text": "Not started",
+                    "home_score": None,
+                    "away_score": None,
+                }}
+
+        rows = self.store.reconcile_provider(
+            WrongEventClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(days=31),
+        )
+        self.assertEqual(rows, [])
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["detail_lookup_mismatch"], 1)
+        self.assertEqual(stats["detail_lookup_not_finished"], 0)
+        self.assertEqual(stats["detail_lookup_rescheduled"], 0)
+
     def test_provider_detail_lookup_settles_when_range_feed_omits_prediction(self):
         fixture, _ = self.add_prediction()
 
