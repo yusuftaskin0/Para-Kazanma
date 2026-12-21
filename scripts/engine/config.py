@@ -67,6 +67,7 @@ class EngineConfig:
     dino_max_league_queries: int = 20
     dino_iddaa_parity_verified: bool = False
     iddaa_com_league_map_json: str | None = None
+    iddaa_com_team_map_json: str | None = None
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -119,6 +120,7 @@ class EngineConfig:
             ),
             dino_iddaa_parity_verified=dino_parity_verified,
             iddaa_com_league_map_json=os.getenv("IDDAA_COM_LEAGUE_MAP_JSON") or None,
+            iddaa_com_team_map_json=os.getenv("IDDAA_COM_TEAM_MAP_JSON") or None,
         )
 
 
