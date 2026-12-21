@@ -172,6 +172,16 @@ class DinoIddaaOddsProvider:
         "Super Lig": "turkey_super_league",
         "Turkish Super Lig": "turkey_super_league",
         "Turkish Super League": "turkey_super_league",
+        # These codes were verified against the live /v2/leagues catalogue
+        # on 2026-12-21. They are exact source-name aliases, not fuzzy guesses.
+        "football:Saudi Arabia Division 1": "saudi_arabia_first_division",
+        "Saudi Arabia Division 1": "saudi_arabia_first_division",
+        "football:Oman Professional League": "oman_professional_league",
+        "Oman Professional League": "oman_professional_league",
+        "football:Tanzanian Premier League": "tanzania_premier_league",
+        "Tanzanian Premier League": "tanzania_premier_league",
+        "football:Kenyan Premier League": "kenya_premier_league",
+        "Kenyan Premier League": "kenya_premier_league",
     }
 
     def __init__(

@@ -208,6 +208,51 @@ class TestDinoOdds:
         assert stats["event_kickoff_mismatch_skipped"] == 1
         assert stats["events_identity_matched"] == 0
 
+    def test_catalog_verified_default_league_aliases_resolve_exact_codes(self):
+        catalog = [
+            {"league": "saudi_arabia_first_division", "sport": "soccer", "name": "First Division - Saudi Arabia", "kind": "game"},
+            {"league": "oman_professional_league", "sport": "soccer", "name": "Professional League - Oman", "kind": "game"},
+            {"league": "tanzania_premier_league", "sport": "soccer", "name": "Premier League - Tanzania", "kind": "game"},
+            {"league": "kenya_premier_league", "sport": "soccer", "name": "Premier League - Kenya", "kind": "game"},
+        ]
+        client = FakeDinoClient(leagues=catalog, as_of=self.now.isoformat())
+        provider = self.provider(client)
+        expected = (
+            ("Saudi Arabia Division 1", "saudi_arabia_first_division"),
+            ("Oman Professional League", "oman_professional_league"),
+            ("Tanzanian Premier League", "tanzania_premier_league"),
+            ("Kenyan Premier League", "kenya_premier_league"),
+        )
+        for index, (competition, league_code) in enumerate(expected):
+            fixture = Fixture(
+                "football", f"Home {index}", f"Away {index}", competition,
+                self.fixture.kickoff, "SportScore", f"alias-{index}",
+            )
+            snapshot, stats = provider.fetch_for_fixtures([fixture], now=self.now)
+            assert snapshot.lookup(fixture) is None
+            assert client.calls[-1][0] == league_code
+            assert stats["mapped_competition_count"] == 1
+            assert stats["unmapped_competition_count"] == 0
+
+    def test_unavailable_leagues_are_not_mapped_to_nearby_catalogue_entries(self):
+        unsupported = (
+            "Ethiopia Premier League",
+            "Ethiopian Higher League",
+            "SAR L",
+            "UAE U19 Cup",
+        )
+        client = FakeDinoClient(as_of=self.now.isoformat())
+        provider = self.provider(client)
+        for index, competition in enumerate(unsupported):
+            fixture = Fixture(
+                "football", f"Home {index}", f"Away {index}", competition,
+                self.fixture.kickoff, "SportScore", f"unsupported-{index}",
+            )
+            snapshot, stats = provider.fetch_for_fixtures([fixture], now=self.now)
+            assert snapshot.lookup(fixture) is None
+            assert client.calls == []
+            assert stats["unmapped_competitions"] == [f"football:{competition}"]
+
     def test_exact_league_override_is_supported(self):
         fixture = Fixture(
             "football", "Home FC", "Away FC", "My Local League",

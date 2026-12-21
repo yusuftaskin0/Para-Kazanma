@@ -42,8 +42,13 @@ eşleştirme yapılırken şu alanların hepsi doğrulanır:
 Dino'nun desteklediği lig listesi her çalıştırmada `/v2/leagues` üzerinden alınır.
 Fikstürdeki lig adı Dino kataloğundaki `name` ile tam olarak aynıysa otomatik
 eşleşir. Türkçe Süper Lig için yaygın adlar `turkey_super_league` koduna eşlenir.
-SportScore başka bir ad döndürürse tahmin ederek eşleştirme yapılmaz; yalnızca
-açık eşleme değişkeni kullanılır.
+Suudi Arabistan 1. Lig, Umman Profesyonel Lig, Tanzanya Premier Lig ve Kenya
+Premier Lig için 21 Aralık 2026 tarihli canlı katalogdan doğrulanmış tam kodlar
+yerleşik alias listesine eklenmiştir. SportScore başka bir ad döndürürse tahmin
+edilerek eşleştirme yapılmaz; yalnızca doğrulanmış alias veya açık eşleme
+değişkeni kullanılır. Katalogda bulunmayan ligler (ör. doğrulanamayan bölgesel
+ve gençlik kupaları) eşlenmeden bırakılır; yakın görünen başka bir lige
+yönlendirilmez.
 
 Örnek Repository variable:
 
