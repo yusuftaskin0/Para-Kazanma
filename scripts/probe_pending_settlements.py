@@ -69,7 +69,7 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             key = (sport, mode, candidate)
             try:
                 if key not in cache:
-                    kwargs = {"sport": sport, "max_retries": 0, "timeout": 8}
+                    kwargs = {"sport": sport, "max_retries": 1, "timeout": 10}
                     kwargs["match_id" if mode == "id" else "slug"] = candidate
                     cache[key] = client.get_match_details(**kwargs)
                 payload = cache[key]
