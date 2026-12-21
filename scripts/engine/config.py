@@ -66,6 +66,7 @@ class EngineConfig:
     dino_max_odds_events_per_run: int = 60
     dino_max_league_queries: int = 20
     dino_iddaa_parity_verified: bool = False
+    iddaa_com_league_map_json: str | None = None
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -117,6 +118,7 @@ class EngineConfig:
                 "DINO_MAX_LEAGUE_QUERIES", 20, minimum=1, maximum=100
             ),
             dino_iddaa_parity_verified=dino_parity_verified,
+            iddaa_com_league_map_json=os.getenv("IDDAA_COM_LEAGUE_MAP_JSON") or None,
         )
 
 
