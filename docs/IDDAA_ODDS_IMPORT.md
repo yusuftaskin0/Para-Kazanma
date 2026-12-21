@@ -45,6 +45,15 @@ Repository variable:
 ```
 
 Kodda yalnızca canlı iddaa.com kataloğunda görülen birkaç açık alias bulunur.
+Canlı aynı-başlama-zamanı eşleşme denetiminde doğrulanan lig alias örnekleri:
+`English Premier League` → `İngiltere Premier Lig`,
+`Turkish Super League` → `Türkiye Süper Lig`,
+`Portuguese Primeria Liga` → `Portekiz Premier Lig`,
+`EA SPORTS FC Supercup` → `İtalya Süper Kupa`.
+Takım tarafında canlı eşleşmelerle doğrulanan açık ad örnekleri Inter → Inter Milan,
+Sporting Lizbon → Sporting CP, Estoril Praia → Estoril, Porto → FC Porto ve
+Famalicao → FC Famalicao'dur. Bunlar global isim benzerliği kuralı değildir;
+yalnızca ilgili tam ad çiftleri için açık alias'tır.
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
 açık alias eklenebilir. Alias, takım adı veya başlama zamanı eşleşmesinin yerine
 geçmez.
