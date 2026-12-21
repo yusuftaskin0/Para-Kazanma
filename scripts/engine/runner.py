@@ -646,9 +646,10 @@ class V8DailyRunner:
     ) -> tuple[dict[str, int], list[dict[str, Any]]]:
         status_counts = {str(status): int(count) for status, count in (existing_review.get("status_counts") or {}).items()}
         candidates: list[dict[str, Any]] = []
-        def collect(fixture: Fixture, assessment: Mapping[str, Any], *, source: str, quality: Any, odds_source: Any, odds_captured_at: Any) -> None:
+        def collect(fixture: Fixture, assessment: Mapping[str, Any], *, source: str, quality: Any, odds_source: Any, odds_captured_at: Any, count_status: bool = True) -> None:
             status = str(assessment.get("status", "UNKNOWN"))
-            status_counts[status] = status_counts.get(status, 0) + 1
+            if count_status:
+                status_counts[status] = status_counts.get(status, 0) + 1
             probability = assessment.get("probability")
             decimal_odds = assessment.get("decimal_odds")
             expected_value = assessment.get("expected_value_per_unit")
@@ -672,7 +673,7 @@ class V8DailyRunner:
         for item in existing_review.get("reviews", []):
             fixture, assessment = item.get("fixture"), item.get("bet_assessment")
             if isinstance(fixture, Fixture) and isinstance(assessment, Mapping):
-                collect(fixture, assessment, source="existing_prediction_reassessed", quality=item.get("quality"), odds_source=item.get("odds_source"), odds_captured_at=item.get("odds_captured_at"))
+                collect(fixture, assessment, source="existing_prediction_reassessed", quality=item.get("quality"), odds_source=item.get("odds_source"), odds_captured_at=item.get("odds_captured_at"), count_status=False)
         candidates.sort(key=lambda row: (row["expected_value_per_unit"], row["probability"]), reverse=True)
         return status_counts, candidates
 
