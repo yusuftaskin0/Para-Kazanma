@@ -33,6 +33,40 @@ def _event_key(*, sport: str, home: str, away: str, competition: str, kickoff: d
     )
 
 
+def _event_team_time_key(*, sport: str, home: str, away: str, kickoff: datetime) -> tuple[str, str, str, str]:
+    """Exact sport/team-order/kickoff key used only as a unique fallback."""
+    normalize = lambda value: " ".join(str(value).casefold().split())
+    return (normalize(sport), normalize(home), normalize(away), _aware_utc(kickoff, "kickoff").isoformat())
+
+
+def _prediction_team_time_key(row: dict[str, Any]) -> tuple[str, str, str, str] | None:
+    try:
+        return _event_team_time_key(sport=row.get("sport", ""), home=row.get("home_name", ""),
+                                    away=row.get("away_name", ""), kickoff=datetime.fromisoformat(row["kickoff"]))
+    except (KeyError, TypeError, ValueError, DataValidationError):
+        return None
+
+
+def _fixture_team_time_key(fixture: Any) -> tuple[str, str, str, str] | None:
+    try:
+        return _event_team_time_key(sport=fixture.sport, home=fixture.home_name,
+                                    away=fixture.away_name, kickoff=fixture.kickoff)
+    except (AttributeError, TypeError, ValueError, DataValidationError):
+        return None
+
+
+def _raw_team_time_key(sport: str, raw: Any) -> tuple[str, str, str, str] | None:
+    if not isinstance(raw, dict):
+        return None
+    home, away, kickoff = _raw_team_name(raw, "home"), _raw_team_name(raw, "away"), _raw_kickoff(raw)
+    if not home or not away or kickoff is None:
+        return None
+    try:
+        return _event_team_time_key(sport=sport, home=home, away=away, kickoff=kickoff)
+    except DataValidationError:
+        return None
+
+
 def _source_slug(source: Any, side: str) -> str | None:
     if not isinstance(source, dict):
         return None
@@ -231,6 +265,7 @@ def _raw_result_matches_pending(
     provider_ids: set[str],
     event_keys: set[tuple[str, str, str, str, str]],
     slug_keys: set[tuple[str, str, str, str, str]],
+    team_time_keys: set[tuple[str, str, str, str]] | None = None,
 ) -> bool:
     provider_id = _raw_provider_id(raw)
     if provider_id is not None and provider_id in provider_ids:
@@ -239,7 +274,10 @@ def _raw_result_matches_pending(
     if event_key is not None and event_key in event_keys:
         return True
     slug_key = _raw_slug_event_key(sport, raw)
-    return slug_key is not None and slug_key in slug_keys
+    if slug_key is not None and slug_key in slug_keys:
+        return True
+    team_time_key = _raw_team_time_key(sport, raw)
+    return team_time_keys is not None and team_time_key is not None and team_time_key in team_time_keys
 
 
 def _fixture_sample(fixture: Any) -> dict[str, Any]:
