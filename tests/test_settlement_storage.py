@@ -28,10 +28,13 @@ class SettlementStoreTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def add_prediction(self, sport="football", source_payload=None):
+    def add_prediction(
+        self, sport="football", source_payload=None, *, kickoff=None,
+        provider_match_id="id-77", home="Home", away="Away",
+    ):
         fixture = Fixture(
-            sport, "Home", "Away", "League", self.now + timedelta(hours=2),
-            "SportScore", "id-77", source_payload or {},
+            sport, home, away, "League", kickoff or self.now + timedelta(hours=2),
+            "SportScore", provider_match_id, source_payload or {},
         )
         if sport == "football":
             probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
@@ -133,6 +136,7 @@ class SettlementStoreTests(unittest.TestCase):
 
     def test_provider_reconciliation_fetches_both_sports(self):
         fixture, _ = self.add_prediction()
+        self.add_prediction("basketball")
 
         class FakeClient:
             def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
@@ -164,6 +168,7 @@ class SettlementStoreTests(unittest.TestCase):
 
     def test_provider_reconciliation_keeps_football_when_basketball_feed_fails(self):
         fixture, _ = self.add_prediction("football")
+        self.add_prediction("basketball")
 
         class PartiallyFailingClient:
             def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
@@ -189,6 +194,50 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(len(self.store.last_reconciliation_errors), 1)
         self.assertIn("basketball", self.store.last_reconciliation_errors[0])
         self.assertIn("simulated basketball provider outage", self.store.last_reconciliation_errors[0])
+
+    def test_provider_reconciliation_queries_only_pending_prediction_dates(self):
+        first, _ = self.add_prediction()
+        second, _ = self.add_prediction(
+            provider_match_id="id-88",
+            kickoff=self.now + timedelta(days=5, hours=2),
+            home="Second Home",
+            away="Second Away",
+        )
+
+        class DateRecordingClient:
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                self.calls.append((sport, start_date, end_date))
+                return []
+
+        client = DateRecordingClient()
+        rows = self.store.reconcile_provider(
+            client,
+            "2026-01-01",
+            "2026-03-31",
+            settled_at=second.kickoff + timedelta(hours=3),
+        )
+
+        self.assertEqual(rows, [])
+        self.assertEqual(
+            client.calls,
+            [
+                ("football", first.kickoff.date().isoformat(), first.kickoff.date().isoformat()),
+                ("football", second.kickoff.date().isoformat(), second.kickoff.date().isoformat()),
+            ],
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["feed_date_queries"], 2)
+        self.assertEqual(stats["feed_dates_queried"], [
+            first.kickoff.date().isoformat(),
+            second.kickoff.date().isoformat(),
+        ])
+        self.assertEqual(
+            self.store.last_reconciliation_stats["by_sport"]["basketball"]["pending_past_kickoff_predictions"],
+            0,
+        )
 
     def test_strict_event_fallback_settles_when_provider_ids_differ(self):
         fixture, _ = self.add_prediction()

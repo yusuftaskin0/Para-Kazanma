@@ -754,6 +754,8 @@ class SettlementStore:
             raw_count = 0
             relevant_count = 0
             irrelevant_skipped = 0
+            feed_date_queries = 0
+            feed_dates_queried: list[str] = []
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
@@ -768,8 +770,46 @@ class SettlementStore:
             diagnostic_pairs: set[tuple[str, str]] = set()
             class CountingClient:
                 def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
-                    nonlocal raw_count
-                    rows = client.get_fixtures_range(**kwargs)
+                    nonlocal raw_count, feed_date_queries
+                    if not sport_predictions:
+                        return []
+
+                    range_start = str(kwargs.get("start_date", ""))
+                    range_end = str(kwargs.get("end_date", ""))
+                    pending_dates: set[str] = set()
+                    for prediction in sport_predictions:
+                        try:
+                            kickoff = _aware_utc(
+                                datetime.fromisoformat(str(prediction["kickoff"])),
+                                "prediction.kickoff",
+                            )
+                        except (KeyError, TypeError, ValueError, DataValidationError):
+                            continue
+                        day = kickoff.date().isoformat()
+                        if range_start <= day <= range_end:
+                            pending_dates.add(day)
+
+                    rows: list[dict[str, Any]] = []
+                    seen_provider_ids: set[str] = set()
+                    for feed_date in sorted(pending_dates):
+                        daily_kwargs = dict(kwargs)
+                        daily_kwargs["start_date"] = feed_date
+                        daily_kwargs["end_date"] = feed_date
+                        daily_rows = client.get_fixtures_range(**daily_kwargs)
+                        feed_date_queries += 1
+                        feed_dates_queried.append(feed_date)
+                        if not isinstance(daily_rows, list):
+                            raise DataValidationError(
+                                "SportScore finished feed list biçiminde olmalıdır."
+                            )
+                        for raw_row in daily_rows:
+                            provider_id = _raw_provider_id(raw_row)
+                            if provider_id is not None and provider_id in seen_provider_ids:
+                                continue
+                            if provider_id is not None:
+                                seen_provider_ids.add(provider_id)
+                            rows.append(raw_row)
+
                     if isinstance(rows, list):
                         raw_count += len(rows)
                         for raw in rows:
@@ -1011,6 +1051,8 @@ class SettlementStore:
                     "provider_raw_records": raw_count,
                     "provider_relevant_records": relevant_count,
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
+                    "feed_date_queries": feed_date_queries,
+                    "feed_dates_queried": feed_dates_queried,
                     "accepted_finished_feed_results": feed_result_count,
                     "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": len(results),
@@ -1047,6 +1089,7 @@ class SettlementStore:
                     "pending_past_kickoff_predictions", "provider_raw_records",
                     "provider_relevant_records",
                     "provider_irrelevant_records_skipped_before_identity_resolution",
+                    "feed_date_queries",
                     "accepted_finished_feed_results", "accepted_finished_detail_results",
                     "accepted_finished_results", "duplicate_finished_result_event_records",
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
@@ -1065,6 +1108,8 @@ class SettlementStore:
                     "provider_raw_records": raw_count,
                     "provider_relevant_records": relevant_count,
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
+                    "feed_date_queries": feed_date_queries,
+                    "feed_dates_queried": feed_dates_queried,
                     "feed_status": "ERROR",
                     "accepted_finished_feed_results": None,
                     "accepted_finished_detail_results": detail_results_added,
