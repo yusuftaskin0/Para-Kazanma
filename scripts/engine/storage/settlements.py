@@ -942,6 +942,15 @@ class SettlementStore:
                                         "lookup_mode": mode, "lookup_candidate": value,
                                         "outcome": "not_finished_or_invalid_detail",
                                         "status": raw_status,
+                                        "status_text": raw_detail.get("status_text") if isinstance(raw_detail, dict) else None,
+                                        "provider_time": raw_detail.get("time") if isinstance(raw_detail, dict) else None,
+                                        "provider_home": raw_detail.get("home") if isinstance(raw_detail, dict) else None,
+                                        "provider_away": raw_detail.get("away") if isinstance(raw_detail, dict) else None,
+                                        "provider_competition": raw_detail.get("competition") if isinstance(raw_detail, dict) else None,
+                                        "provider_scores": {
+                                            "home": raw_detail.get("home_score"),
+                                            "away": raw_detail.get("away_score"),
+                                        } if isinstance(raw_detail, dict) else None,
                                         "match_keys": sorted(raw_detail.keys())[:30] if isinstance(raw_detail, dict) else [],
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })

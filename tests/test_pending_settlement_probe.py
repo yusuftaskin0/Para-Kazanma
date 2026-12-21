@@ -14,7 +14,8 @@ def make_prediction(provider_id="ss-1"):
 def detail(status="finished", home="Home", provider_id="ss-1"):
     return {"match": {"id": provider_id, "home": home, "away": "Away",
             "competition": "League", "time": (NOW - timedelta(hours=2)).isoformat(),
-            "status": status, "home_score": 2, "away_score": 1}}
+            "status": status, "status_text": "FT" if status == "finished" else "Upcoming",
+            "home_score": 2, "away_score": 1}}
 
 class FakeClient:
     def __init__(self, payloads):
@@ -39,6 +40,8 @@ def test_probe_does_not_accept_upcoming_detail():
     report = probe_pending_results([row], [], client, now=NOW)
     assert report["verified_finished"] == 0
     assert report["by_sport"]["football"]["not_finished_or_invalid"] == 1
+    assert report["unresolved_samples"][0]["provider_status_text"] == "Upcoming"
+    assert report["unresolved_samples"][0]["provider_scores"] == {"home": 2, "away": 1}
 
 def test_probe_rejects_wrong_event_identity():
     row = make_prediction()

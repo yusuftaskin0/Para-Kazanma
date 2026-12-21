@@ -75,6 +75,17 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
                 payload = cache[key]
                 item["lookup_attempts"] += 1
                 item["provider_status"] = _status(payload)
+                raw_detail = payload.get("match") if isinstance(payload, Mapping) else None
+                if isinstance(raw_detail, Mapping):
+                    item["provider_status_text"] = raw_detail.get("status_text")
+                    item["provider_time"] = raw_detail.get("time")
+                    item["provider_home"] = raw_detail.get("home")
+                    item["provider_away"] = raw_detail.get("away")
+                    item["provider_competition"] = raw_detail.get("competition")
+                    item["provider_scores"] = {
+                        "home": raw_detail.get("home_score"),
+                        "away": raw_detail.get("away_score"),
+                    }
             except Exception as exc:
                 item["lookup_attempts"] += 1
                 item["status"] = "REQUEST_FAILED"
