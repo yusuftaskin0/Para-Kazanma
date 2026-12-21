@@ -1,5 +1,8 @@
 """Offline tests for resolving SportScore summary URLs to real match IDs."""
 import unittest
+import threading
+import time
+from unittest.mock import patch
 
 from scripts.sportscore_client import SportScoreClient, SportScoreError
 from scripts.engine.data.football import FootballDataService
@@ -335,6 +338,53 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(resolved[0]["id"], "football-provider-id-live")
         self.assertEqual(len(self.calls), 1)
 
+
+
+class RequestSchedulerConcurrencyTests(unittest.TestCase):
+    def test_waiting_call_does_not_hold_scheduler_lock(self):
+        client = SportScoreClient(min_request_interval=0.01)
+        client._next_request_at = time.monotonic() + 0.01
+
+        first_sleep = threading.Event()
+        second_sleep = threading.Event()
+        release_first = threading.Event()
+        counter_lock = threading.Lock()
+        sleep_count = 0
+        real_sleep = time.sleep
+
+        def controlled_sleep(delay):
+            nonlocal sleep_count
+            with counter_lock:
+                sleep_count += 1
+                current = sleep_count
+            if current == 1:
+                first_sleep.set()
+                release_first.wait(timeout=1)
+            elif current == 2:
+                second_sleep.set()
+            real_sleep(delay)
+
+        first = threading.Thread(target=client._wait_for_request_slot)
+        second = threading.Thread(target=client._wait_for_request_slot)
+        try:
+            with patch("scripts.sportscore_client.time.sleep", side_effect=controlled_sleep):
+                first.start()
+                self.assertTrue(first_sleep.wait(timeout=1))
+                second.start()
+                second_entered_wait = second_sleep.wait(timeout=0.5)
+                release_first.set()
+                first.join(timeout=1)
+                second.join(timeout=1)
+
+            self.assertTrue(
+                second_entered_wait,
+                "A waiting request must not block other callers from the scheduler lock.",
+            )
+            self.assertFalse(first.is_alive())
+            self.assertFalse(second.is_alive())
+        finally:
+            release_first.set()
+            client.close()
 
 
 if __name__ == "__main__":
