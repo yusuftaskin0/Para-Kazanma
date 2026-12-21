@@ -1,119 +1,110 @@
-# Otomatik iddaa.com oran bağlantısı (V8.0)
+# Doğrudan iddaa.com oran bağlantısı (V8.0)
 
-V8, maç fikstürünü SportScore'dan alır ve oranları Dino Markets API'sinden yalnızca
-`iddaa_tr` kaynağını seçerek çeker. Oranlar modelin olasılık/EV değerlendirmesi ve
-raporlaması içindir. Sistem iddaa.com hesabına erişmez ve otomatik bahis yapmaz.
+V8, fikstür ve takım geçmişini SportScore'dan; oranları doğrudan
+`sportsbookv2.iddaa.com/sportsbook` etkinlik akışından alır. Futbol ve
+basketbol ayrı sorgulanır. Dino Markets artık V8 canlı oran yolunda kullanılmaz;
+böylece üçüncü taraf `iddaa_tr` fiyatının iddaa.com ekranıyla aynı olduğu
+varsayımına ihtiyaç kalmaz.
 
-## GitHub Actions ayarları
+Sistem iddaa.com hesabına giriş yapmaz, kupon oluşturmaz veya bahis göndermez.
+Bağlantı yalnızca herkese açık bülten/market verisini okur.
 
-Repository → Settings → Secrets and variables → Actions bölümünde:
+## Kaynak sözleşmesi
 
-- **Repository secret:** `DINO_API_KEY` (Dino Markets API anahtarı).
-- İsteğe bağlı **Repository variable:** `DINO_LEAGUE_MAP_JSON` (SportScore lig adını
-  Dino lig koduna birebir eşlemek için JSON nesnesi).
+Salt-okunur sözleşme kontrolü şu uç noktaları çağırır:
 
-API anahtarını sohbete, kaynak koda, loglara veya JSON dosyasına yazmayın. Workflow
-anahtarı yalnızca ortam değişkeni olarak okur; rapora yazılmaz.
+- `GET /sportsbook/events?st=1&type=0&version=0` — futbol.
+- `GET /sportsbook/events?st=2&type=0&version=0` — basketbol.
+- `GET /sportsbook/competitions` — lig kimlikleri ve spor türleri.
+- `GET /sportsbook/get_market_config` — `t_st` market kodu açıklamaları.
 
-V8 manuel çalıştırmasından önce `scripts/probe_dino_contract.py`, Dino'nun
-`/v2/books` ve `/v2/leagues` katalog uç noktalarını çağırır. Sağlayıcı bu iki
-uç noktayı sıfır kredi olarak tanımlar. Probe `iddaa_tr` kaynağının mevcut
-olduğunu ve API kimlik doğrulamasını kontrol eder; maç fiyatı çağırmaz.
+21 Aralık 2026 tarihli canlı sözleşme kontrolünde 282 lig kaydı, 137 futbol
+etkinliği ve 133 basketbol etkinliği döndü; dönen yaklaşan etkinliklerin hepsinde
+market listesi vardı. Bu sayılar anlık gözlemdir, sabit kapsama garantisi değildir.
+Her push'ta `iddaa.com direct sportsbook contract probe` workflow'u sözleşmeyi
+yeniden kontrol eder.
 
-## Eşleştirme güvenliği
+## GitHub ayarları
 
-Dino'nun etkinlik ID'si SportScore maç ID'si değildir. İki sağlayıcı arasında
-eşleştirme yapılırken şu alanların hepsi doğrulanır:
+Repository → Settings → Secrets and variables → Actions bölümünde isteğe bağlı
+Repository variable:
 
-- Spor türü ve tam lig kodu.
-- Ev sahibi ve deplasman takım adları (Unicode normalizasyonu, büyük/küçük harf
-  ve boşluk normalizasyonu dışında yaklaşık/fuzzy eşleşme yapılmaz).
-- Başlama zamanı en fazla 60 saniye farklı olabilir.
-- Bir SportScore fikstürü için birden fazla Dino etkinliği eşleşirse fiyatlar atlanır.
-- Yalnızca `books=iddaa_tr`, ana, maç-geneli ve duraklatılmamış marketler alınır.
-- Her marketin `updated_at` alanı kontrol edilir; 15 dakikadan eski veya
-  gelecek zamanlı fiyat atlanır. Aynı 15 dakikalık sınır `as_of` yanıt
-  tazeliği için de uygulanır; eski fiyatlar kabul edilmez.
-- Yalnızca modelde de bulunan aynı pazar anahtarları ve aynı total/spread
-  çizgileri eşleştirilir. Bulunmayan pazar için EV üretilmez.
+- `IDDAA_COM_LEAGUE_MAP_JSON`: SportScore lig adını iddaa.com lig adına birebir
+  eşlemek için JSON nesnesi.
 
-### Lig eşleme
-
-Dino'nun desteklediği lig listesi her çalıştırmada `/v2/leagues` üzerinden alınır.
-Fikstürdeki lig adı Dino kataloğundaki `name` ile tam olarak aynıysa otomatik
-eşleşir. Türkçe Süper Lig için yaygın adlar `turkey_super_league` koduna eşlenir.
-Suudi Arabistan 1. Lig, Umman Profesyonel Lig, Tanzanya Premier Lig ve Kenya
-Premier Lig için 21 Aralık 2026 tarihli canlı katalogdan doğrulanmış tam kodlar
-yerleşik alias listesine eklenmiştir. SportScore başka bir ad döndürürse tahmin
-edilerek eşleştirme yapılmaz; yalnızca doğrulanmış alias veya açık eşleme
-değişkeni kullanılır. Katalogda bulunmayan ligler (ör. doğrulanamayan bölgesel
-ve gençlik kupaları) eşlenmeden bırakılır; yakın görünen başka bir lige
-yönlendirilmez.
-
-Örnek Repository variable:
+Örnek:
 
 ```json
 {
-  "Süper Lig": "turkey_super_league",
-  "football:Süper Lig": "turkey_super_league"
+  "Saudi Arabia Division 1": "Suudi Arabistan 1. Lig",
+  "Jordan Pro League": "Ürdün Pro Ligi",
+  "UAE Gulf League": "Birleşik Arap Emirlikleri Gulf Ligi"
 }
 ```
 
-Anahtar biçimi `<spor>:<SportScore lig adı>` veya yalnızca lig adıdır. Değer,
-Dino `/v2/leagues` cevabındaki gerçek `league` kodu olmalıdır. Kod ve kapsama
-değişebilir; gerçek değeri katalogdan doğrulayın.
+Kodda yalnızca canlı iddaa.com kataloğunda görülen birkaç açık alias bulunur.
+Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
+açık alias eklenebilir. Alias, takım adı veya başlama zamanı eşleşmesinin yerine
+geçmez.
 
-## Desteklenen pazarlar
+## Eşleştirme ve MBS güvenliği
 
-- Futbol: üçlü maç sonucu (`home_win/draw/away_win`) ve toplam gol (yalnızca
-  modelin ürettiği çizgiyle birebir aynıysa).
-- Basketbol: maç kazananı, spread/handikap (modelin desteklediği tam çizgilerle;
-  yalnızca model olasılığı doğrudan karşılanan ev sahibi tarafı) ve toplam sayı
-  (modelin çizgisiyle birebir aynıysa).
-- Dino fiyatı yoksa farklı bir bahis şirketi fiyatı iddaa.com fiyatı yerine
-  kullanılmaz. İlgili kayıt `ODDS_REQUIRED` kalır.
+Her fiyat yalnızca şu koşulların tamamında bir SportScore fikstürüne bağlanır:
 
-## API çağrı ve kredi sınırı
+- Spor türü aynı olmalı (futbol `1`, basketbol `2`).
+- Ev sahibi ve deplasman adları Unicode NFKC, harf büyüklüğü ve boşluk
+  normalizasyonundan sonra tam eşleşmeli. Yaklaşık/fuzzy takım eşleşmesi yoktur.
+- Lig adı katalogdaki adla veya açık alias ile tam eşleşmeli.
+- Başlama zamanı en fazla 60 saniye farklı olabilir.
+- Aynı fikstüre birden fazla iddaa etkinliği eşleşirse hepsi karantinaya alınır.
+- Etkinlikte `mbc` alanı tam olarak `1` olmalı. Eksik, hatalı veya 1'den büyük
+  değerler tek maç filtresinden geçmez.
 
-Dino'nun resmi dokümanına göre fiyat içeren her dönen maç bir kredi tüketir;
-boş fiyat yanıtı ücretsizdir. Kod varsayılan olarak çalışma başına en fazla 60
-fiyatlı maç ve en fazla 20 lig sorgusu ile sınırlandırılmıştır. Bu sınırlar
-`DINO_MAX_ODDS_EVENTS_PER_RUN` (1–1000) ve `DINO_MAX_LEAGUE_QUERIES` (1–100)
-ortam değişkenleriyle ayarlanabilir. Sayfa ve istek sayısı da sınırlandırılmıştır.
+`mbc`, bülten etkinliğindeki minimum bahis sayısı alanı olarak ele alınır.
+Bu events akışında ayrı market düzeyinde MBS ve market başına güncelleme zamanı
+alanı sunulmadığından rapor, event-level MBS filtresi uygulandığını ve market
+timestamp'inin ayrıca mevcut olmadığını açıkça belirtir. MBS 1, model güveni veya
+kazanma olasılığı anlamına gelmez.
 
-Dino fiyatları maç başlamadan önce verir; canlı bahis fiyatı veya fiyat akışı
-beklenmemelidir. Mevcut kredi planı ve limitler sağlayıcı hesabına bağlıdır.
-Market `updated_at` tazeliği 15 dakikayı aşarsa fiyat güvenlik gereği reddedilir.
+## Market eşlemesi
 
-## Manuel yedek ve hata davranışı
+Yalnızca V8 modelinin ürettiği pazar anahtarlarıyla doğrudan eşleşen fiyatlar
+alınır:
 
-Otomatik API anahtarı yoksa veya Dino isteği başarısız olursa, V8 yalnızca
-`data/iddaa_odds.json` içindeki 15 dakikadan yeni ve şeması doğrulanmış manuel
-snapshot'ı yedek olarak kabul eder. Otomatik API başarılı olup bazı maçları veya
-pazarları döndürmezse eski manuel veriye sessizce geçmez; eşleşmeyenler
-`ODDS_REQUIRED` kalır. Bozuk veya süresi dolmuş manuel snapshot reddedilir.
+| Spor | iddaa market kodu | V8 pazarları |
+|---|---|---|
+| Futbol | `1_1` Maç Sonucu | `home_win`, `draw`, `away_win` |
+| Futbol | `2_101` Alt/Üst | Aynı çizgide `over_x` / `under_x` |
+| Futbol | `2_89` Karşılıklı Gol | `btts_yes`, `btts_no` |
+| Futbol | `2_92` Çifte Şans | `double_chance_1x/x2/12` |
+| Basketbol | `1_2` Maç Sonucu (uzatma dahil) | `home_win`, `away_win` |
+| Basketbol | `2_113` Handikaplı Maç Sonucu (uzatma dahil) | Modelin desteklediği ev sahibi handikap çizgisi |
+| Basketbol | `2_114` Toplam Sayı Alt/Üst (uzatma dahil) | Aynı çizgide `over_x` / `under_x` |
 
-## EV/value güvenlik kilidi — varsayılan kapalı
+Fiyatı 1.00'dan büyük olmayan, geçersiz, eksik veya yinelenen sonuç seçenekleri
+kullanılmaz. Aynı market anahtarı birden fazla kez çelişkili gelirse ilgili anahtar
+atılır. Modelin üretmediği çizgi için EV hesaplanmaz.
 
-Dino `iddaa_tr` kaynağı, iddaa.com web sitesi/uygulamasında görünen her fiyatın ve özellikle **Kral Oran** fiyatlarının birebir aynı olduğunu tek başına kanıtlamaz.
+## Tazelik ve yedek davranışı
 
-- Dino fiyatları `dino.markets:iddaa_tr` kaynak bilgisiyle tahmin kaydına yazılır ve raporda gösterilir.
-- `IDDAA_DINO_PARITY_VERIFIED` ayarı varsayılan olarak `false` olur.
-- Parite doğrulanmadığında değerlendirme `ODDS_SOURCE_PARITY_UNVERIFIED` durumuna geçer; edge, EV ve `VALUE_CANDIDATE_REVIEW` kapalı kalır.
-- Gerçek maçlarda aynı pazar ve aynı zaman aralığı için Dino fiyatları iddaa.com kupon ekranıyla karşılaştırılmadan bu ayar açılmamalıdır.
-- Doğrulamadan sonra Repository Variables içinde `IDDAA_DINO_PARITY_VERIFIED=true` ayarlanabilir. Değişken yoksa güvenli varsayılan `false` kalır.
+- Her çalışma doğrudan iddaa.com akışını yeniden alır.
+- Kaynak marketler için ayrı `updated_at` alanı vermediğinden V8, yanıtı aldığı
+  zamanı `captured_at` olarak kaydeder. 15 dakikalık sınır bu gözlem zamanına
+  uygulanır; bu, kaynağın her market için ayrı güncelleme zamanı sağladığı
+  iddiası değildir.
+- Doğrudan akış başarısızsa veya hiç MBS=1 fiyat eşleşmesi üretemezse, yalnızca
+  `data/iddaa_odds.json` içindeki şeması doğrulanmış ve 15 dakikadan yeni manuel
+  iddaa.com snapshot yedek olarak kullanılabilir.
+- Doğrudan akış kısmi eşleşme sağlarsa farklı zamanlı manuel fiyatlarla sessizce
+  birleştirilmez. Eşleşmeyen maç/pazar `ODDS_REQUIRED` kalır.
+- Hiçbir durumda başka bahis şirketi fiyatı iddaa.com fiyatı gibi kullanılmaz.
 
-Doğrudan iddaa.com ekranından alınmış manuel `data/iddaa_odds.json` snapshot'ı `manual_iddaa_com` kaynağı olarak doğrulanmış kabul edilir; snapshot en fazla 15 dakika yaşında olabilir. Dino API hata verirse yalnızca taze ve şeması geçerli manuel snapshot yedek olarak kullanılabilir. Dino başarılı olduğu hâlde bir maç/pazar fiyatı döndürmezse başka bahis şirketinin veya eski bir fiyatın yerine konması yapılmaz.
+## EV/value
 
-V8 otomatik bahis yapmaz; son fiyat ve bahis kontrolü kullanıcı tarafından iddaa.com üzerinde yapılır.
-## Kaynak fiyatı hakkında önemli not
+Doğrudan iddaa.com fiyatı aynı maç ve aynı pazarla eşleştiğinde V8 EV/edge
+değerlendirmesi yapabilir. Bu, model kalibrasyonunun kanıtı veya kâr garantisi
+değildir. Minimum veri kalitesi 80/100 ve minimum model olasılığı %70 kapıları
+değişmez. Güvenilir fiyat eşleşmesi yoksa EV/value kapalı kalır.
 
-Dino, bu kaynağı iddaa fiyatı olarak tanımlar; ancak V8'in Dino fiyatlarının
-iddaa.com web sitesi/uygulamasında görünen fiyatlarla birebir eşitliğini veya
-**Kral Oran** özel fiyatlarını bağımsız olarak doğruladığı söylenemez. Manuel
-bahis vermeden önce oranı iddaa.com'da kendiniz kontrol edin. Bu API bağlantısı
-bir fiyat kaynağıdır; iddaa.com'un resmi API'si olduğu veya her maçta her
-pazarın fiyatını verdiği anlamına gelmez.
-
-Hiçbir model olasılığı, pozitif EV veya simülasyon kazanç garantisi değildir.
-Otomatik bahis/hesap işlemi yoktur.
+V8 otomatik bahis yapmaz; son fiyat, MBS ve kupon koşulu kullanıcı tarafından
+iddaa.com üzerinde yeniden kontrol edilmelidir.
