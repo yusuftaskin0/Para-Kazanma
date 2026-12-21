@@ -721,7 +721,7 @@ class V8DailyRunner:
                 )
                 _progress(
                     "fixture_identity_cache_loaded",
-                    prediction_records=len(known_prediction_rows),
+                    prediction_records=len(existing_prediction_rows),
                     reusable_exact_ids=cached_identity_count,
                     ambiguous_exact_events=ambiguous_identity_count,
                 )
