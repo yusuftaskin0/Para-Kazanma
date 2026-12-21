@@ -23,8 +23,9 @@ jobs:
     timeout-minutes: 5
     env:
       PYTHONUNBUFFERED: "1"
-      DINO_PROBE_LEAGUE: ${{ vars.DINO_PROBE_LEAGUE || 'nba' }}
-      DINO_PROBE_MARKETS: ${{ vars.DINO_PROBE_MARKETS || 'moneyline,total' }}
+      # One-credit live smoke validates a catalogue-verified football league alias.
+      DINO_PROBE_LEAGUE: saudi_arabia_first_division
+      DINO_PROBE_MARKETS: moneyline_3way,total
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
