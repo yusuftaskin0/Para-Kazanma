@@ -6,11 +6,11 @@ import math
 from statistics import mean, stdev
 from typing import Any, Mapping
 
-from .config import EngineConfig, MISLI_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
+from .config import EngineConfig, IDDAA_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
-from .data.odds import MisliOddsSnapshot, MisliOddsStore
+from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
 from .models.basketball import BasketballPredictionModel
@@ -167,7 +167,7 @@ class V8DailyRunner:
 
     def _analyze_sport(
         self, sport: str, client: Any, now: datetime,
-        odds_snapshot: MisliOddsSnapshot | None = None,
+        odds_snapshot: IddaaOddsSnapshot | None = None,
     ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = service.upcoming(now.date(), (now + timedelta(days=7)).date())
@@ -305,16 +305,16 @@ class V8DailyRunner:
         odds_available: bool = False,
     ) -> str:
         odds_note = (
-            "Misli odds snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı."
+            "iddaa.com odds snapshot yüklendi; yalnızca birebir maç kimliği ve pazar eşleşmesi kullanıldı."
             if odds_available else
-            "Misli oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
+            "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
         )
         lines = [
             "# QUANTITATIVE RISK ENGINE V8.0", "",
             f"- Zaman: {generated_at}",
             f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
             f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
-            f"- Misli oran durumu: {odds_note}",
+            f"- iddaa.com oran durumu: {odds_note}",
             "",
         ]
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
@@ -365,20 +365,20 @@ class V8DailyRunner:
         blocked = errors = saved = already_recorded = 0
         source_errors: list[str] = []
         odds_warning: str | None = None
-        odds_snapshot: MisliOddsSnapshot | None = None
+        odds_snapshot: IddaaOddsSnapshot | None = None
         try:
             try:
-                odds_snapshot = MisliOddsStore(MISLI_ODDS_FILE).load_optional(now=now)
+                odds_snapshot = IddaaOddsStore(IDDAA_ODDS_FILE).load_optional(now=now)
                 if odds_snapshot is None:
                     odds_warning = (
-                        "Misli oran snapshot bulunamadı; EV hesaplanmadı ve yeni kayıtlar ODDS_REQUIRED olarak işaretlendi."
+                        "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve yeni kayıtlar ODDS_REQUIRED olarak işaretlendi."
                     )
                 elif not odds_snapshot.fixtures:
                     odds_warning = (
-                        "Misli oran snapshot dosyası boş; EV hesaplanmadı ve hiçbir maç için oran avantajı üretilmedi."
+                        "iddaa.com oran snapshot dosyası boş; EV hesaplanmadı ve hiçbir maç için oran avantajı üretilmedi."
                     )
             except DataValidationError as exc:
-                odds_warning = f"Misli odds snapshot geçersiz: {str(exc)[:240]}"
+                odds_warning = f"iddaa.com odds snapshot geçersiz: {str(exc)[:240]}"
                 odds_snapshot = None
 
             for sport in ("football", "basketball"):
