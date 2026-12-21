@@ -527,19 +527,33 @@ class SettlementStore:
             raise DataValidationError("Tamamlanmış basketbol maçında beraberlik olamaz.")
 
         all_predictions = self.predictions.list_records()
-        exact_predictions = [
+        result_key = _event_key(
+            sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
+            competition=fixture.competition, kickoff=kickoff,
+        )
+        result_slug_key = _fixture_slug_key(fixture)
+        result_team_time_key = _fixture_team_time_key(fixture)
+        team_time_candidates = [
             row for row in all_predictions
-            if _provider_identity_matches(row, fixture)
+            if result_team_time_key is not None
+            and _prediction_team_time_key(row) == result_team_time_key
         ]
-        match_method = "provider_identity"
-        predictions = exact_predictions
-        if not predictions:
-            result_key = _event_key(
-                sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
-                competition=fixture.competition, kickoff=kickoff,
-            )
-            predictions = []
-            for row in all_predictions:
+        team_time_fallback_allowed = len(team_time_candidates) == 1
+        predictions_by_id: dict[str, dict[str, Any]] = {}
+        match_methods: dict[str, str] = {}
+        match_priority = {
+            "provider_identity": 0, "strict_event_fallback": 1,
+            "strict_provider_slug_fallback": 2, "strict_team_kickoff_fallback": 3,
+        }
+        for row in all_predictions:
+            prediction_id = row.get("prediction_id")
+            if not isinstance(prediction_id, str) or not prediction_id:
+                continue
+            method = None
+            if _provider_identity_matches(row, fixture):
+                method = "provider_identity"
+            else:
+                prediction_team_time = _prediction_team_time_key(row)
                 try:
                     prediction_key = _event_key(
                         sport=row.get("sport", ""), home=row.get("home_name", ""),
@@ -547,29 +561,20 @@ class SettlementStore:
                         kickoff=datetime.fromisoformat(row["kickoff"]),
                     )
                 except (KeyError, TypeError, ValueError, DataValidationError):
-                    continue
+                    prediction_key = None
                 if prediction_key == result_key:
-                    predictions.append(row)
-            match_method = "strict_event_fallback"
-        if not predictions:
-            result_slug_key = _fixture_slug_key(fixture)
-            if result_slug_key is not None:
-                predictions = [
-                    row for row in all_predictions
-                    if _prediction_slug_key(row) == result_slug_key
-                ]
-                if predictions:
-                    match_method = "strict_provider_slug_fallback"
-        if not predictions:
-            result_team_time_key = _fixture_team_time_key(fixture)
-            if result_team_time_key is not None:
-                team_time_candidates = [
-                    row for row in all_predictions
-                    if _prediction_team_time_key(row) == result_team_time_key
-                ]
-                if len(team_time_candidates) == 1:
-                    predictions = team_time_candidates
-                    match_method = "strict_team_kickoff_fallback"
+                    method = "strict_event_fallback"
+                elif result_slug_key is not None and _prediction_slug_key(row) == result_slug_key:
+                    method = "strict_provider_slug_fallback"
+                elif team_time_fallback_allowed and prediction_team_time == result_team_time_key:
+                    method = "strict_team_kickoff_fallback"
+            if method is None:
+                continue
+            previous = match_methods.get(prediction_id)
+            if previous is None or match_priority[method] < match_priority[previous]:
+                predictions_by_id[prediction_id] = row
+                match_methods[prediction_id] = method
+        predictions = list(predictions_by_id.values())
         if not predictions:
             return []
         already_settled = {row["prediction_id"] for row in self.list_records()}
@@ -595,6 +600,7 @@ class SettlementStore:
                 sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
                 competition=fixture.competition, kickoff=kickoff,
             )
+            match_method = match_methods[prediction["prediction_id"]]
             identity_match = (
                 match_method == "provider_identity"
                 and _provider_identity_matches(prediction, fixture)
