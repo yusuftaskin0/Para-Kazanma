@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from scripts.probe_pending_settlements import probe_pending_results
+from scripts.probe_pending_settlements import probe_pending_results, reconcile_pending_results_from_feed
 
 NOW = datetime(2026, 12, 21, 18, 0, tzinfo=timezone.utc)
 
