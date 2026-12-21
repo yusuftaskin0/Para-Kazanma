@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
@@ -170,6 +172,9 @@ def inspect_list(session: requests.Session, sport: str, path: str, params: dict[
 
 def inspect_production_resolver(sport: str, match_date: str) -> None:
     """Exercise the exact resolver used by V8 against current provider fixtures."""
+    repository_root = Path(__file__).resolve().parents[1]
+    if str(repository_root) not in sys.path:
+        sys.path.insert(0, str(repository_root))
     from scripts.sportscore_client import SportScoreClient
 
     client = SportScoreClient(
@@ -192,9 +197,12 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
                 for key in IDENTITY_KEYS
             )
         ]
-        mismatched = [
+        incomplete = [
             row for row in resolved
-            if not client._same_fixture_event(row, row)
+            if not all(
+                isinstance(row.get(key), str) and row.get(key).strip()
+                for key in ("home", "away", "competition")
+            ) or client._identity_time(row.get("time")) is None
         ]
         result = {
             "sport": sport,
@@ -202,12 +210,12 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
             "resolved_rows": len(resolved),
             "rejected_rows": len(rows) - len(resolved),
             "all_resolved_rows_have_provider_id": not missing_ids,
-            "event_integrity_check": not mismatched,
+            "resolved_event_fields_complete": not incomplete,
             "s_field_present": any("s" in row for row in rows),
             "s_field_used_as_identity": False,
         }
         print("PRODUCTION_RESOLVER " + json.dumps(result, ensure_ascii=False))
-        if rows and (not resolved or missing_ids or mismatched):
+        if rows and (not resolved or missing_ids or incomplete):
             raise RuntimeError(
                 f"{sport} production resolver did not validate every returned fixture."
             )
