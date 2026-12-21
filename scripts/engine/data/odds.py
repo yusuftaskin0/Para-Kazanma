@@ -1,4 +1,4 @@
-"""Validated Misli odds snapshot import; fixture joins are provider-ID exact only."""
+"""Validated iddaa.com odds snapshot import; fixture joins are provider-ID exact only."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,7 +13,7 @@ from ..errors import DataValidationError
 
 
 @dataclass(frozen=True, slots=True)
-class MisliOddsSnapshot:
+class IddaaOddsSnapshot:
     bookmaker: str
     captured_at: datetime
     fixtures: Mapping[tuple[str, str, str], Mapping[str, float]]
@@ -30,8 +30,8 @@ class MisliOddsSnapshot:
         return dict(markets) if markets is not None else None
 
 
-class MisliOddsStore:
-    """Loads a fresh, manually supplied Misli snapshot without guessing fixture identity."""
+class IddaaOddsStore:
+    """Loads a fresh, manually supplied iddaa.com snapshot without guessing fixture identity."""
 
     def __init__(self, path: str | Path, *, max_age: timedelta = timedelta(hours=24)):
         self.path = Path(path)
@@ -39,27 +39,27 @@ class MisliOddsStore:
             raise DataValidationError("max_age pozitif bir timedelta olmalıdır.")
         self.max_age = max_age
 
-    def load_optional(self, *, now: datetime | None = None) -> MisliOddsSnapshot | None:
+    def load_optional(self, *, now: datetime | None = None) -> IddaaOddsSnapshot | None:
         if not self.path.exists():
             return None
         try:
             if self.path.stat().st_size > 2_000_000:
-                raise DataValidationError("Misli oran dosyası 2 MB sınırını aşıyor.")
+                raise DataValidationError("iddaa.com oran dosyası 2 MB sınırını aşıyor.")
             payload = json.loads(self.path.read_text(encoding="utf-8"))
         except DataValidationError:
             raise
         except (OSError, json.JSONDecodeError) as exc:
-            raise DataValidationError("Misli oran dosyası okunamadı veya JSON biçimi geçersiz.") from exc
+            raise DataValidationError("iddaa.com oran dosyası okunamadı veya JSON biçimi geçersiz.") from exc
 
         if (
             not isinstance(payload, dict)
             or isinstance(payload.get("schema_version"), bool)
             or payload.get("schema_version") != 1
         ):
-            raise DataValidationError("Misli oran dosyası schema_version=1 olmalıdır.")
+            raise DataValidationError("iddaa.com oran dosyası schema_version=1 olmalıdır.")
         bookmaker = payload.get("bookmaker")
-        if not isinstance(bookmaker, str) or bookmaker.strip().casefold() != "misli":
-            raise DataValidationError("Oran kaynağı Misli olarak belirtilmelidir.")
+        if not isinstance(bookmaker, str) or bookmaker.strip().casefold() != "iddaa":
+            raise DataValidationError("Oran kaynağı iddaa.com olarak belirtilmelidir.")
 
         raw_captured_at = payload.get("captured_at")
         if not isinstance(raw_captured_at, str):
@@ -76,12 +76,12 @@ class MisliOddsStore:
         if not isinstance(reference, datetime):
             raise DataValidationError("now datetime olmalıdır.")
         if reference.tzinfo is None or reference.utcoffset() is None:
-            raise DataValidationError("Misli oran doğrulaması için now saat dilimli olmalıdır.")
+            raise DataValidationError("iddaa.com oran doğrulaması için now saat dilimli olmalıdır.")
         reference = reference.astimezone(timezone.utc)
         if captured_at > reference + timedelta(minutes=5):
-            raise DataValidationError("Misli oran snapshot zamanı gelecekte.")
+            raise DataValidationError("iddaa.com oran snapshot zamanı gelecekte.")
         if reference - captured_at > self.max_age:
-            raise DataValidationError("Misli oran snapshot süresi dolmuş; en fazla 24 saatlik veri kabul edilir.")
+            raise DataValidationError("iddaa.com oran snapshot süresi dolmuş; en fazla 24 saatlik veri kabul edilir.")
 
         rows = payload.get("fixtures")
         if not isinstance(rows, list) or len(rows) > 2000:
@@ -91,40 +91,40 @@ class MisliOddsStore:
         market_pattern = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
-                raise DataValidationError(f"Misli fixtures[{index}] nesne olmalıdır.")
+                raise DataValidationError(f"iddaa.com fixtures[{index}] nesne olmalıdır.")
             sport, provider, match_id = (
                 row.get("sport"), row.get("provider"), row.get("provider_match_id")
             )
             if not isinstance(sport, str) or sport not in {"football", "basketball"}:
-                raise DataValidationError(f"Misli fixtures[{index}].sport geçersiz.")
+                raise DataValidationError(f"iddaa.com fixtures[{index}].sport geçersiz.")
             if not isinstance(provider, str) or not provider.strip():
-                raise DataValidationError(f"Misli fixtures[{index}].provider eksik.")
+                raise DataValidationError(f"iddaa.com fixtures[{index}].provider eksik.")
             if not isinstance(match_id, str) or not match_id.strip():
-                raise DataValidationError(f"Misli fixtures[{index}].provider_match_id eksik.")
+                raise DataValidationError(f"iddaa.com fixtures[{index}].provider_match_id eksik.")
             key = (sport.casefold(), provider.strip().casefold(), match_id.strip())
             if key in parsed:
-                raise DataValidationError(f"Misli snapshot içinde aynı sağlayıcı maç kimliği iki kez var: {match_id}.")
+                raise DataValidationError(f"iddaa.com snapshot içinde aynı sağlayıcı maç kimliği iki kez var: {match_id}.")
 
             raw_markets = row.get("markets")
             if not isinstance(raw_markets, dict) or not raw_markets:
-                raise DataValidationError(f"Misli fixtures[{index}].markets boş veya geçersiz.")
+                raise DataValidationError(f"iddaa.com fixtures[{index}].markets boş veya geçersiz.")
             clean_markets: dict[str, float] = {}
             for market, raw_odds in raw_markets.items():
                 if not isinstance(market, str) or not market_pattern.fullmatch(market):
-                    raise DataValidationError(f"Misli fixtures[{index}] pazar adı geçersiz.")
+                    raise DataValidationError(f"iddaa.com fixtures[{index}] pazar adı geçersiz.")
                 if isinstance(raw_odds, bool):
-                    raise DataValidationError(f"Misli fixtures[{index}] oranı sayısal olmalıdır.")
+                    raise DataValidationError(f"iddaa.com fixtures[{index}] oranı sayısal olmalıdır.")
                 try:
                     odds = float(raw_odds)
                 except (TypeError, ValueError, OverflowError) as exc:
-                    raise DataValidationError(f"Misli fixtures[{index}] oranı sayısal değil.") from exc
+                    raise DataValidationError(f"iddaa.com fixtures[{index}] oranı sayısal değil.") from exc
                 if not math.isfinite(odds) or odds <= 1.0 or odds > 10000.0:
-                    raise DataValidationError(f"Misli fixtures[{index}] decimal oranı 1-10000 aralığında olmalıdır.")
+                    raise DataValidationError(f"iddaa.com fixtures[{index}] decimal oranı 1-10000 aralığında olmalıdır.")
                 clean_markets[market] = odds
             parsed[key] = clean_markets
 
-        return MisliOddsSnapshot(
-            bookmaker="Misli",
+        return IddaaOddsSnapshot(
+            bookmaker="iddaa.com",
             captured_at=captured_at,
             fixtures=parsed,
         )
