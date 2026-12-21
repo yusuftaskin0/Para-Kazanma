@@ -1,67 +1,76 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-21T18:51:42.216882+00:00
-- Futbol fikstürü: 684
-- Basketbol fikstürü: 193
-- Analize uygun maç: 1
+- Oluşturulma zamanı: 2026-12-21T20:42:01.159202+00:00
+- Futbol fikstürü: 665
+- Basketbol fikstürü: 183
+- Analize uygun maç: 15
 - Minimum veri kalitesi eşiği: 80/100
 - Minimum model olasılığı eşiği: 70%
-- Oran snapshot zamanı: 2026-12-21T18:57:37.513547+00:00
+- Oran snapshot zamanı: 2026-12-21T20:48:12.643227+00:00
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - iddaa.com fiyat paritesi: DOĞRULANDI
 - Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md
-- Kalite nedeniyle engellenen: 5
+- Kalite nedeniyle engellenen: 9
 - Analiz hatası: 0
-- Yeni kaydedilen pre-match tahmin: 1
-- Zaten kayıtlı olduğu için atlanan: 871
-- Daha önce kaydedilmiş aynı maç/profil/model tahminlerinde simülasyonlar tekrar çalıştırılmaz.
-- Simülasyon toplamları: Monte Carlo=500000, Stres testi=250000, Bootstrap=50000
-- Bu çalıştırmada yeni sonuçlandırılan tahmin: 20
+- Yeni kaydedilen pre-match tahmin: 10
+- Zaten kayıtlı olduğu için atlanan: 829
+- Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.
+- Simülasyon toplamları: Monte Carlo=7500000, Stres testi=3750000, Bootstrap=750000
+- Bu çalıştırmada yeni sonuçlandırılan tahmin: 12
+
+## Oynanabilir bahis adayı kontrolü
+- Güncel oranla değerlendirilen yeni/mevcut kayıt: 839
+- BELOW_MINIMUM_CONFIDENCE: 2
+- NO_POSITIVE_EXPECTED_VALUE: 1
+- ODDS_REQUIRED: 835
+- VALUE_CANDIDATE_REVIEW: 1
+- Pozitif EV ve en az %70 model olasılığı koşulunu geçen adaylar (manuel kontrol gerekir):
+- basketball | Cleveland Cavaliers - New York Knicks | over_219_5 | P=73.8% | oran=1.65 | EV/birim=0.2176 | kalite=95 | 2026-12-22T00:00:00+00:00
 
 ## Veri kaynağı / sonuç doğrulama uyarıları
-- Doğrudan iddaa.com fiyat eşleştirme özeti: 10/877 fikstür fiyatlandı; 268 etkinlik döndü; 10 tam kimlik eşleşmesi; 227 MBS=1 olmadığı için atlandı; 0 gerçek takım adı uyuşmazlığı; 15 etkinlikte aynı saatte SportScore fikstürü yok; 16 etkinlikte aynı saat/lig fikstürü yok; 0 lig ve 0 başlama zamanı uyuşmazlığı; 0 belirsiz eşleşme atlandı; 19 açık takım alias'ı kullanıldı. Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. Örnek lig uyuşmazlıkları: []; örnek takım uyuşmazlıkları: []; eşlenmeyen ligler: ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Angolan Girabola League', 'Antigua Barbuda Premier Division'].
+- Doğrudan iddaa.com fiyat eşleştirme özeti: 5/847 fikstür fiyatlandı; 281 etkinlik döndü; 5 tam kimlik eşleşmesi; 240 MBS=1 olmadığı için atlandı; 0 gerçek takım adı uyuşmazlığı; 18 etkinlikte aynı saatte SportScore fikstürü yok; 18 etkinlikte aynı saat/lig fikstürü yok; 0 lig ve 0 başlama zamanı uyuşmazlığı; 0 belirsiz eşleşme atlandı; 15 açık takım alias'ı kullanıldı. Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. Örnek lig uyuşmazlıkları: []; örnek takım uyuşmazlıkları: []; eşlenmeyen ligler: ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'ALG U20', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Angolan Girabola League'].
 
 ## Sonuçlandırma kapsamı
 - Sonuç penceresi: 2026-12-14 → 2026-12-21
-- Sonuç akışından kabul edilen tamamlanmış kayıt: 4
-- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 16
-- Toplam kabul edilen tamamlanmış kayıt: 20
+- Sonuç akışından kabul edilen tamamlanmış kayıt: 7
+- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 5
+- Toplam kabul edilen tamamlanmış kayıt: 12
 - Yinelenen aynı-olay sonuç kayıtları: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Bu çalıştırmada sonuçlandırılan tahmin: 20
-- Başlama zamanı geçmiş bekleyen tahmin: 68
-- Sağlayıcıdan alınan ham kayıt: 583
-- Tamamlanmış sonuç olarak kabul edilen: 20
-- Tahminle eşleşen maç: 20
+- Bu çalıştırmada sonuçlandırılan tahmin: 12
+- Başlama zamanı geçmiş bekleyen tahmin: 79
+- Sağlayıcıdan alınan ham kayıt: 600
+- Tamamlanmış sonuç olarak kabul edilen: 12
+- Tahminle eşleşen maç: 12
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonuç akışında bulunmayan geçmiş tahmin: 48
+- Sonuç akışında bulunmayan geçmiş tahmin: 67
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 48
+- Henüz sonuçlandırılmamış geçmiş tahmin: 67
 
 ### Football
-- Başlamış bekleyen tahmin: 37
+- Başlamış bekleyen tahmin: 39
 - Ham sonuç kaydı: 300
-- Bekleyen tahminlerle kesin eşleşen ham aday: 2
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 298
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 2
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 16
-- Toplam kabul edilen tamamlanmış sonuç: 18
+- Bekleyen tahminlerle kesin eşleşen ham aday: 0
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 300
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 0
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 5
+- Toplam kabul edilen tamamlanmış sonuç: 5
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 18
+- Sağlayıcı kimliğiyle eşleşen: 5
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 18
+- Toplam eşleşen tahmin fikstürü: 5
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 19
+- Sonucu bulunmayan geçmiş tahmin: 34
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 19
-- Bu sporda yeni sonuçlandırılan tahmin: 18
-- Detay araması denemesi: 39
-- Detay aramasıyla doğrulanan: 16
-- Tamamlanmamış/geçersiz detay yanıtı: 19
+- Henüz sonuçlandırılmamış geçmiş tahmin: 34
+- Bu sporda yeni sonuçlandırılan tahmin: 5
+- Detay araması denemesi: 49
+- Detay aramasıyla doğrulanan: 5
+- Tamamlanmamış/geçersiz detay yanıtı: 34
 - Maç kimliği uyuşmazlığı: 0
-- Detay isteği hatası: 4
+- Detay isteği hatası: 10
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "k82rekh29jj1rep", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8a15c6fa01fb85fed5b161004e886277f2b62db326dfbfc59463c521fbffe928", "provider_away": "America MG", "provider_competition": "International Club Friendly", "provider_home": "Democrata SL/MG", "provider_id": "k82rekh29jj1rep", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Postponed"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "4wyrn4hye552q86", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e4406a16e7918b56c8daa86ce0813bef6fc883ac3881a37999284bcd10756ac", "provider_away": "URT MG", "provider_competition": "International Club Friendly", "provider_home": "Gama", "provider_id": "4wyrn4hye552q86", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "jw2r09h5ngg6rz8", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e26ed57a49b19bece61e5c3acfc0a36a0e45798ab1c4fe4d093d42a86c0a953", "provider_away": "Atletico PE", "provider_competition": "International Club Friendly", "provider_home": "Botafogo PB", "provider_id": "jw2r09h5ngg6rz8", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
@@ -72,31 +81,31 @@
 - Bekleyen tahmin örneği: {"away": "Atletico PE", "competition": "International Club Friendly", "home": "Botafogo PB", "kickoff": "2026-12-19T18:30:00+00:00", "provider_event": null, "provider_match_id": "jw2r09h5ngg6rz8"}
 
 ### Basketball
-- Başlamış bekleyen tahmin: 31
-- Ham sonuç kaydı: 283
-- Bekleyen tahminlerle kesin eşleşen ham aday: 2
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 281
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 2
+- Başlamış bekleyen tahmin: 40
+- Ham sonuç kaydı: 300
+- Bekleyen tahminlerle kesin eşleşen ham aday: 7
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 293
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 7
 - Detay sorgusuyla eklenen tamamlanmış sonuç: 0
-- Toplam kabul edilen tamamlanmış sonuç: 2
+- Toplam kabul edilen tamamlanmış sonuç: 7
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 2
+- Sağlayıcı kimliğiyle eşleşen: 7
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 2
+- Toplam eşleşen tahmin fikstürü: 7
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 29
+- Sonucu bulunmayan geçmiş tahmin: 33
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 29
-- Bu sporda yeni sonuçlandırılan tahmin: 2
-- Detay araması denemesi: 47
+- Henüz sonuçlandırılmamış geçmiş tahmin: 33
+- Bu sporda yeni sonuçlandırılan tahmin: 7
+- Detay araması denemesi: 51
 - Detay aramasıyla doğrulanan: 0
-- Tamamlanmamış/geçersiz detay yanıtı: 46
+- Tamamlanmamış/geçersiz detay yanıtı: 50
 - Maç kimliği uyuşmazlığı: 1
 - Detay isteği hatası: 0
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "4jwq25tz24jnq0v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "606b788d0e6870dcbd5d4d0f91e929ee14950705899cf49bd03bdc0b49504cc4", "provider_away": "Zwolle", "provider_competition": "BNXT", "provider_home": "Feyenoord Basketbal Rotterdam", "provider_id": "4jwq25tz24jnq0v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "23xmv1tp5opxmg8", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "f83daa591b608e0f7cb3193c6e84e2601b87df8df92c0233d292a7bd9907a0c5", "provider_away": "Costa Masnaga Women", "provider_competition": "Italian Lega Basket Serie A Women", "provider_home": "Famila Wuber Schio Women", "provider_id": "23xmv1tp5opxmg8", "provider_scores": {"away": null, "home": null}, "provider_time": "2027-01-20T17:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "To be determined"}
+- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "23xmv1tp5opxmg8", "lookup_mode": "id", "outcome": "rescheduled_nonfinished_event", "prediction_id": "f83daa591b608e0f7cb3193c6e84e2601b87df8df92c0233d292a7bd9907a0c5", "provider_away": "Costa Masnaga Women", "provider_competition": "Italian Lega Basket Serie A Women", "provider_home": "Famila Wuber Schio Women", "provider_id": "23xmv1tp5opxmg8", "provider_time": "2027-01-20T17:00:00+00:00", "status": "upcoming", "status_text": "To be determined"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "pxwrx5tx4z19qyk", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "ce28ec797f14afe8356f72f35d29c50ec6f57ddfac10161a21c20e829e80050d", "provider_away": "Killester Dublin", "provider_competition": "Basketball Ireland", "provider_home": "Eanna", "provider_id": "pxwrx5tx4z19qyk", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "pxwrx5tx4gwjqyk", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "20f3005aa1ad6edeec08c92b31908a556549f3487104a513f5f90d9147f4088e", "provider_away": "Belgacom Liege Basket", "provider_competition": "BNXT", "provider_home": "Stella Artois Leuven Bears", "provider_id": "pxwrx5tx4gwjqyk", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T19:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "x7lm73t36ogzr2w", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "33fe0e676bfd48d26435620ef89b18aa61c439fee7726a3be6db18fde14f5864", "provider_away": "Spirou Charleroi", "provider_competition": "BNXT", "provider_home": "Kangoeroes Mechelen", "provider_id": "x7lm73t36ogzr2w", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T19:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
@@ -105,11 +114,11 @@
 - Bekleyen tahmin örneği: {"away": "Killester Dublin", "competition": "Basketball Ireland", "home": "Eanna", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "pxwrx5tx4z19qyk"}
 
 ## Performans değerlendirmesi
-- Toplam sonuçlandırılmış tahmin: 502
-- Pazar gözlemi: 7436
-- Brier: 0.17110815977113103
-- Log-loss: 0.4959230261804994
-- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7303657880580957
+- Toplam sonuçlandırılmış tahmin: 514
+- Pazar gözlemi: 7618
+- Brier: 0.17127846883079595
+- Log-loss: 0.49643264765641276
+- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.730637962719874
 - Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.
 - 10 tahminlik erken uyarı penceresi hazır: True
 
@@ -117,22 +126,35 @@
 ### Gemini
 - Durum: SUCCEEDED
 
-### Kritik Gözden Geçirme ve Doğruluk Raporu
+## Kantitatif Risk Raporu Kritik İncelemesi
 
-Kriterler doğrultusunda, sağlanan kantitatif spor raporunun (QUANTITATIVE RISK ENGINE V8.0) eleştirel incelemesi aşağıda özetlenmiştir:
+Sunulan **QUANTITATIVE RISK ENGINE V8.0** raporu, veri kalitesi, model parametreleri ve piyasa eşleşme oranları açısından aşağıdaki kriterlere göre incelenmiştir:
 
-1. **Veri Kalitesi ve Eşik Uyumu:**
-   * Raporun yetkili minimum veri kalitesi eşiği **80/100** olarak sabitlenmiştir. 
-   * Raporda belirtilen eşik değerleri (Minimum veri kalitesi: 80/100, Minimum model olasılığı eşiği: 70%) değiştirilmemiş ve tam olarak rapordaki verilere sadık kalınmıştır.
+### 1. Veri Kalitesi ve Eşik Değerleri
+* **Minimum Veri Kalitesi Eşiği:** Rapor genelinde ve
+ metadatalarda zorunlu tutulan alt sınır **80/100** olarak belirlenmiştir. Bu eşiğin altında kalan *ABC (W) - Team 318q66h7zn8qo9j* (58/100), *GC Mascara U20 - MB Ain Hadjar U20* (68/100) ve *Halaba Ketema - Gamo Chencha* (71/100) gibi maçlar "Veri kalitesi yetersiz" gerekçesiyle analiz dışı bırakılmıştır. Sistem bu kurala tam sadakat göstermiştir.
+* **Minimum Model Olasılığı Eşiği:** Modelin karar mekanizması için baz aldığı alt sınır **%70**'tir.
 
-2. **Veri ve Hesaplama Güvenliği:**
-   * Hiçbir oran, maç sonucu, simülasyon, oran değeri, sakatlık durumu veya veri **icat edilmemiştir**. Python raporundaki sayısal çıktılar (`home_win: 0.4022`, `draw: 0.2591`, vb.) ve metadatalar olduğu gibi korunmuştur.
-   * Bahis kârı vaat eden veya kesin kazanç öngören herhangi bir ifadeye yer verilmemiştir. "Tahmin olasılığı kazanç garantisi değildir" kuralına sıkı sıkıya uyulmuştur.
+### 2. iddaa.com Oran Entegrasyonu ve Fiyat Paritesi
+* **Fiyatlandırma Durumu:** Toplam 847 değerlendirilen gelecek fikstür arasından yalnızca **5 tanesi (%0.6)** doğrudan iddaa.com akışından fiyatlandırılabilmiştir. 
+* **MBS Kısıtı:** 281 dönen etkinlik içerisinden 240 tanesinin MBS=1 koşulunu sağlamadığı için filtrelendiği raporda açıkça belirtilmiştir.
+* **Fiyat Paritesi:** Belirtilen sınırlı eşleşmeler için iddaa.com fiyat paritesi **DOĞRULANDI** statüsündedir. Doğrudan oran verisi bulunmayan maçlarda EV (Beklenen Değer) hesaplaması yapılmamış ve `ODDS_REQUIRED` filtresi uygulanmıştır.
 
-3. **İstatistiksel Kanıt ve AI Yorum Ayrımı:**
-   * Raporun ana gövdesindeki tüm veriler deterministik Python altyapısına aittir. AI çıktısı yalnızca açıklayıcı ve yorumlayıcı nitelikte tutulmuş; hesaplamalara, seçimlere veya Python kodunun mantığına müdahale edilmemiştir.
-   * Sağlayıcı çalışma durumu hakkında spekülasyon yapılmamış, yalnızca raporda yer alan veriler baz alınmıştır.
+### 3. Öne Çıkan Bahis Adayı İncelemesi
+Raporun "Oynanabilir bahis adayı" havuzunda yalnızca oran ve model olasılığı eşiklerini sağlayan 1 adet maç incelenmiştir:
+* **Maç:** Cleveland Cavaliers - New York Knicks (Basketbol)
+* **Pazar:** over_219_5
+* **Model Olasılığı:** %73.8 (`0.7379`)
+* **Oran:** 1.65
+* **Beklenen Değer (EV/birim):** 0.2176
+* **Durum:** `VALUE_CANDIDATE_REVIEW` (Manuel kontrol önerilen aday statüsündedir).
+
+### 4. Model Kısıtları ve Uyarılar
+Model çıktılarında yer alan uyarılar, sistemin temel sürüm dezavantajlarını net bir şekilde yansıtmaktadır:
+* Gol ve sayı tahminleri temel Poisson / normal dağılım varsayımlarına dayanmaktadır.
+* xG (beklenen gol), güncel kadro, sakatlık ve detaylı lig güç düzeltmeleri bu versiyonda yer almamaktadır.
+* Sunulan istatistiksel olasılıklar ve model çıktıları **kesinlikle bir kazanç garantisi veya yatırım tavsiyesi niteliği taşımaz.**
 
 > Gemini yorumu Python hesaplamalarının veya bağımsız veri doğrulamasının yerine geçmez.
-> Doğrudan iddaa.com oranı veya Dino/iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz.
+> Doğrudan iddaa.com oranı veya iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz.
 > Tahmin olasılığı kazanç garantisi değildir.
