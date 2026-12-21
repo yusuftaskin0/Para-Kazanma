@@ -78,3 +78,37 @@ def test_apply_mode_appends_only_verified_result():
     assert report["apply_mode"] is True
     assert report["settled_count"] == 1
     assert store.saved[0][:2] == (2, 1)
+
+
+def test_apply_reconciliation_uses_bulk_finished_feed_before_detail_fallback():
+    row = make_prediction()
+    class FakeBulkSettlementStore:
+        def __init__(self):
+            self.called = None
+            self.last_reconciliation_errors = []
+            self.last_reconciliation_stats = {
+                "accepted_finished_results": 1,
+                "by_sport": {
+                    "football": {
+                        "pending_past_kickoff_predictions": 1,
+                        "accepted_finished_feed_results": 1,
+                        "accepted_finished_detail_results": 0,
+                        "pending_prediction_samples": [],
+                    },
+                    "basketball": {"pending_past_kickoff_predictions": 0},
+                },
+            }
+        def list_records(self):
+            return []
+        def reconcile_provider(self, client, start_date, end_date, *, settled_at):
+            self.called = (start_date, end_date, settled_at)
+            return [{"status": "SETTLED"}]
+    store = FakeBulkSettlementStore()
+    report = reconcile_pending_results_from_feed(
+        [row], store, object(), now=NOW
+    )
+    assert store.called[0] == (NOW - timedelta(hours=2)).date().isoformat()
+    assert store.called[1] == NOW.date().isoformat()
+    assert report["settled_count"] == 1
+    assert report["verified_finished"] == 1
+    assert report["read_only"] is False
