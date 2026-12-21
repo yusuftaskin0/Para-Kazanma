@@ -1,0 +1,51 @@
+name: V8 pending settlement read-only probe
+
+on:
+  push:
+    branches:
+      - v8.0-architecture
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v8-pending-settlement-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore immutable V8 runtime snapshot
+        run: |
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git fetch origin v8-runtime-state
+            git checkout FETCH_HEAD -- data
+          else
+            echo "No V8 runtime state branch exists." >&2
+            exit 1
+          fi
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requests
+        run: python -m pip install "requests>=2.31.0"
+      - name: Verify pending results without changing state
+        run: |
+          mkdir -p reports
+          python scripts/probe_pending_settlements.py | tee reports/pending_settlement_probe.jsonl
+      - name: Upload read-only probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v8-pending-settlement-probe
+          path: reports/pending_settlement_probe.jsonl
+          retention-days: 14
