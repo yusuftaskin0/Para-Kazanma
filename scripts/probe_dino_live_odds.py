@@ -59,6 +59,7 @@ def inspect_live_odds_payload(
 
     priced_events = 0
     usable_markets = 0
+    market_diagnostics: list[dict[str, Any]] = []
     for event in events:
         books = event.get("books")
         if not isinstance(books, list):
@@ -70,33 +71,53 @@ def inspect_live_odds_payload(
         if not iddaa_books:
             continue
         priced_events += 1
-        for market in iddaa_books[0].get("markets", []):
+        markets = iddaa_books[0].get("markets")
+        if not isinstance(markets, list):
+            markets = []
+        for market in markets:
             if not isinstance(market, Mapping):
                 continue
+            diagnostic: dict[str, Any] = {
+                "key": market.get("key"),
+                "period": market.get("period"),
+                "main": market.get("main"),
+                "paused": market.get("paused"),
+                "outcomes_count": 0,
+                "valid_prices_count": 0,
+                "updated_at_age_seconds": None,
+            }
+            try:
+                updated_at = _parse_utc(market.get("updated_at"), "market.updated_at")
+                diagnostic["updated_at_age_seconds"] = int(
+                    (received_at - updated_at).total_seconds()
+                )
+            except DataSourceError:
+                updated_at = None
+            outcomes = market.get("outcomes")
+            if isinstance(outcomes, list):
+                diagnostic["outcomes_count"] = len(outcomes)
+                for outcome in outcomes:
+                    if not isinstance(outcome, Mapping):
+                        continue
+                    try:
+                        price = float(outcome.get("price"))
+                    except (TypeError, ValueError, OverflowError):
+                        continue
+                    if 1.0 < price <= 10000.0:
+                        diagnostic["valid_prices_count"] += 1
+            market_diagnostics.append(diagnostic)
+
             if (
                 market.get("period") != "game"
                 or market.get("main") is not True
                 or market.get("paused") is not False
+                or updated_at is None
             ):
                 continue
-            updated_at = _parse_utc(market.get("updated_at"), "market.updated_at")
             market_age = received_at - updated_at
             if market_age < -timedelta(minutes=5) or market_age > MAX_RESPONSE_AGE:
                 continue
-            outcomes = market.get("outcomes")
-            if not isinstance(outcomes, list):
-                continue
-            valid_prices = 0
-            for outcome in outcomes:
-                if not isinstance(outcome, Mapping):
-                    continue
-                try:
-                    price = float(outcome.get("price"))
-                except (TypeError, ValueError, OverflowError):
-                    continue
-                if 1.0 < price <= 10000.0:
-                    valid_prices += 1
-            if valid_prices >= 2:
+            if diagnostic["valid_prices_count"] >= 2:
                 usable_markets += 1
 
     return {
@@ -105,8 +126,8 @@ def inspect_live_odds_payload(
         "events_returned": len(events),
         "iddaa_priced_events": priced_events,
         "usable_markets": usable_markets,
+        "market_diagnostics": market_diagnostics[:10],
     }
-
 
 def main() -> int:
     api_key = os.getenv("DINO_API_KEY")
@@ -135,7 +156,7 @@ def main() -> int:
         result["league"] = league
         result["request_limit"] = 1
         print("DINO_LIVE_ODDS_SMOKE " + json.dumps(result, sort_keys=True))
-        return 0
+        return 0 if result["status"] == "PRICED_EVENT" else 2
     except Exception as exc:
         print(
             "DINO_LIVE_ODDS_SMOKE "
