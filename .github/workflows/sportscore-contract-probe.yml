@@ -1,10 +1,9 @@
 name: SportScore provider contract probe
 
 on:
-  push:
-    branches:
-      - v8.0-architecture
   workflow_dispatch:
+  schedule:
+    - cron: "45 3 * * *"
 
 permissions:
   contents: read
