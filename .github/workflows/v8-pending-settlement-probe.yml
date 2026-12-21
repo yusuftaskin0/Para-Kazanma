@@ -30,7 +30,7 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout feature branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Restore immutable V8 runtime snapshot
@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install engine dependencies
@@ -76,7 +76,7 @@ jobs:
           fi
       - name: Upload settlement evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: v8-verified-settlement-reconciliation
           path: reports/pending_settlement_probe.jsonl

@@ -22,7 +22,7 @@ jobs:
       IDDAA_COM_TEAM_MAP_JSON: ${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
     steps:
       - name: Checkout feature branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Restore current V8 runtime snapshot
@@ -34,7 +34,7 @@ jobs:
             echo "No V8 runtime state exists; direct API contract will still be checked."
           fi
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install engine dependencies
