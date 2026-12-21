@@ -1,1 +1,125 @@
-# pending settlement probe
+"""Read-only probe for unresolved past V8 predictions."""
+from __future__ import annotations
+import json, sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.engine.config import PREDICTIONS_FILE, SETTLEMENTS_FILE
+from scripts.engine.data.basketball import BasketballDataService
+from scripts.engine.data.football import FootballDataService
+from scripts.engine.storage.predictions import PredictionStore
+from scripts.engine.storage.settlements import SettlementStore, _detail_result, _prediction_matches_fixture
+
+
+def _status(payload: Any) -> str | None:
+    raw = payload.get("match") if isinstance(payload, Mapping) else None
+    if not isinstance(raw, Mapping) and isinstance(payload, Mapping):
+        data = payload.get("data")
+        raw = data.get("match") if isinstance(data, Mapping) else None
+    value = (raw.get("status") or raw.get("match_status") or raw.get("matchStatus")) if isinstance(raw, Mapping) else None
+    if isinstance(value, Mapping):
+        value = value.get("name") or value.get("short") or value.get("type")
+    return str(value) if value is not None else None
+
+
+def probe_pending_results(predictions, settlements, client, *, now=None):
+    reference = now or datetime.now(timezone.utc)
+    if reference.tzinfo is None or reference.utcoffset() is None:
+        raise ValueError("now timezone-aware olmalıdır.")
+    reference = reference.astimezone(timezone.utc)
+    settled = {r.get("prediction_id") for r in settlements if isinstance(r, Mapping)}
+    pending = []
+    for row in predictions:
+        if not isinstance(row, Mapping) or row.get("prediction_id") in settled or row.get("sport") not in {"football", "basketball"}:
+            continue
+        try:
+            kickoff = datetime.fromisoformat(str(row.get("kickoff", "")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if kickoff.tzinfo is not None and kickoff.utcoffset() is not None and kickoff.astimezone(timezone.utc) <= reference:
+            pending.append(dict(row))
+
+    cache, output = {}, []
+    for row in pending:
+        sport, meta = row["sport"], row.get("provider_event")
+        meta = meta if isinstance(meta, Mapping) else {}
+        slug, provider_id = meta.get("lookup_slug"), row.get("provider_match_id")
+        lookups = []
+        if sport == "basketball" and isinstance(slug, str) and slug.strip():
+            lookups.append(("slug", slug.strip()))
+        if isinstance(provider_id, (str, int)) and not isinstance(provider_id, bool) and str(provider_id).strip():
+            lookups.append(("id", str(provider_id).strip()))
+        if sport != "basketball" and isinstance(slug, str) and slug.strip():
+            lookups.append(("slug", slug.strip()))
+
+        item = {"prediction_id": str(row.get("prediction_id", ""))[:12],
+                "sport": sport, "kickoff": row.get("kickoff"),
+                "home": row.get("home_name"), "away": row.get("away_name"),
+                "status": "NO_LOOKUP_CANDIDATE", "provider_status": None,
+                "score": None, "lookup_attempts": 0}
+        for mode, candidate in lookups:
+            key = (sport, mode, candidate)
+            try:
+                if key not in cache:
+                    kwargs = {"sport": sport, "max_retries": 0, "timeout": 8}
+                    kwargs["match_id" if mode == "id" else "slug"] = candidate
+                    cache[key] = client.get_match_details(**kwargs)
+                payload = cache[key]
+                item["lookup_attempts"] += 1
+                item["provider_status"] = _status(payload)
+            except Exception as exc:
+                item["lookup_attempts"] += 1
+                item["status"] = "REQUEST_FAILED"
+                item["error_type"] = type(exc).__name__
+                continue
+            service = FootballDataService if sport == "football" else BasketballDataService
+            result = _detail_result(service, payload)
+            if result is None:
+                item["status"] = "NOT_FINISHED_OR_INVALID_DETAIL"
+                continue
+            if not _prediction_matches_fixture(row, result.fixture):
+                item["status"] = "EVENT_IDENTITY_MISMATCH"
+                continue
+            item["status"] = "VERIFIED_FINISHED"
+            item["score"] = {"home": result.home_score, "away": result.away_score}
+            item["result_provider_match_id"] = result.fixture.provider_match_id
+            break
+        output.append(item)
+
+    by_sport = {}
+    for sport in ("football", "basketball"):
+        rows = [r for r in output if r["sport"] == sport]
+        by_sport[sport] = {
+            "pending_checked": len(rows),
+            "verified_finished": sum(r["status"] == "VERIFIED_FINISHED" for r in rows),
+            "not_finished_or_invalid": sum(r["status"] == "NOT_FINISHED_OR_INVALID_DETAIL" for r in rows),
+            "identity_mismatch": sum(r["status"] == "EVENT_IDENTITY_MISMATCH" for r in rows),
+            "request_failed": sum(r["status"] == "REQUEST_FAILED" for r in rows),
+            "no_lookup_candidate": sum(r["status"] == "NO_LOOKUP_CANDIDATE" for r in rows),
+        }
+    verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
+    return {"status": "SUCCEEDED", "read_only": True, "generated_at": reference.isoformat(),
+            "pending_checked": len(output), "verified_finished": len(verified),
+            "by_sport": by_sport, "verified_samples": verified[:100],
+            "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:20]}
+
+
+def main():
+    predictions = PredictionStore(PREDICTIONS_FILE).list_records()
+    settlements = SettlementStore(PREDICTIONS_FILE, SETTLEMENTS_FILE).list_records()
+    from scripts.sportscore_client import SportScoreClient
+    client = SportScoreClient(timeout=8, max_retries=0)
+    try:
+        report = probe_pending_results(predictions, settlements, client)
+        print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+    finally:
+        client.close()
+
+
+if __name__ == "__main__":
+    main()
