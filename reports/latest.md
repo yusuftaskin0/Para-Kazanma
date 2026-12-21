@@ -1,5 +1,5 @@
 ENGINE VERSION: 7.3
-REPORT TIME: 2026-12-20T06:42:45.714286+00:00
+REPORT TIME: 2026-12-21T07:07:04.238485+00:00
 AI ROLE: Statistical report critic only.
 AI MUST NOT alter Python calculations.
 AI MUST NOT invent odds or missing data.
@@ -22,12 +22,12 @@ Model agreement is not independent validation.
 
 
 ## FOOTBALL
-Total fixtures: 730
+Total fixtures: 747
 Completed statistical analyses: 0
 
 
 ## BASKETBALL
-Total fixtures: 572
+Total fixtures: 540
 Completed statistical analyses: 0
 
 
@@ -55,103 +55,163 @@ Do not recommend a bet without user-provided odds.
 GENEL DENETİM
 
 * Motor sürümü: 7.3
-* Rapor zamanı: 2026-12-20T06:42:45.714286+00:00
+* Rapor zamanı: 2026-12-21T07:07:04.238485+00:00
 * Spor dalları: Futbol ve Basketbol
-* Bulunan fikstür sayısı: Futbol: 730, Basketbol: 572 (Toplam: 1302)
-* Tamamlanmış istatistiksel analiz sayısı: 0
-* Veri kalitesi nedeniyle engellenen maç sayısı: Raporda bu aşamaya geçilemediği için sıfır (analizler çalıştırılmamış).
-* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: 0 (Çalıştırılan simülasyon nesnesi yok).
-* Kullanılan veri kaynağı: SportScore (Temel sağlayıcı)
-* Bağımsız kaynak doğrulaması: Raporda bulunmuyor / doğrulanamıyor.
-* Kullanıcı oranı durumu: Sağlanmadı.
-* AI brief kapsam sınırlaması: Python motoru tarafından tamamlanmış istatistiksel analiz üretilmediği için (Completed statistical analyses: 0), incelenen veya değerlendirilen tekil maç bulunmamaktadır.
+* Bulunan fikstür sayısı: Futbol: 747, Basketbol: 540 (Toplam: 1287)
+* Tamamlanmış istatistiksel analiz sayısı: Futbol: 0, Basketbol: 0
+* Veri kalitesi nedeniyle engellenen maç sayısı: Raporda açıkça belirtilmemiş (tamamlanmış analiz bulunmuyor)
+* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: 0 (Çalıştırılan analiz yok)
+* Kullanıcı veri kaynağı: SportScore (Temel sağlayıcı)
+* Bağımsız kaynak doğrulaması: Raporda bulunmuyor / doğrulanamıyor
+* Kullanıcı oranı durumu: Sağlanmadı
+* AI brief kapsam sınırlaması: Mevcut raporda tamamlanmış istatistiksel analiz bulunmamaktadır. Bu nedenle tekil maç bazında detaylı inceleme veya simülasyon çıktısı raporda mevcut değildir.
+
+---
+
+1. MAÇ BİLGİSİ VE ANALİZ DURUMU
+
+Python raporu incelendiğinde, Futbol kategorisinde 747, Basketbol kategorisinde ise 540 fikstür taranmış olmasına rağmen, tamamlanmış istatistiksel analiz sayısının her iki branşta da **0** olduğu görülmektedir. 
+
+* Raporda herhangi bir maç için çalıştırılmış model, olasılık dağılımı, Monte Carlo, stres testi veya bootstrap nesnesi bulunmamaktadır.
+* SportScore veri kaynağına dayalı ham fikstür listesi dışında, yapılmış bir istatistiksel hesaplama veya simülasyon raporlanmamıştır.
+
+2. VERİ KALİTESİ VE ÖRNEKLEM
+
+* Raporda veri kalitesi puanları, örneklem büyüklükleri ve takım geçmiş maç sayılarına ilişkin sayısal değerler yer almamaktadır.
+* İkinci bir bağımsız veri kaynağı ile doğrulama yapıldığına dair bir bilgi raporda bulunmamaktadır.
+
+3. MODEL VE SİMÜLASYON DENETİMİ
+
+* Python motoru tarafından bu rapor kapsamında hiçbir model (`RUN` statüsünde) çalıştırılmamıştır. 
+* Hedeflenen simülasyon sayıları (Monte Carlo: 500.000, Stres testi: 250.000, Bootstrap: 50.000) yalnızca yapılandırma hedefleridir; bu rapordaki hiçbir maç için bu simülasyonlar gerçekleştirilmemiştir.
+* Çalıştırılmamış modeller için sonuç, olasılık veya risk analizi üretilmesi istatistiksel olarak imkansızdır.
+
+4. RİSK VE EKSİKLER
+
+* **Tamamlanmış Analiz Eksikliği:** Sistemde işlenmiş ve modelden geçirilmiş maç verisi bulunmadığı için herhangi bir çıkarım yapmak mümkün değildir.
+* **Oran Eksikliği:** Kullanıcı tarafından hiçbir Misli oranı sağlanmamıştır.
+* **Varsayım Riski:** Veri ve model çıktısı olmadığı için eksik bilgiyi tahmin ederek veya dışarıdan veri ekleyerek değerlendirme yapma riski katı bir şekilde engellenmiştir.
+
+5. AI DENETİMİ
+
+* **Gemini Değerlendirmesi:** Python raporu teknik olarak incelenmiş, sistemin veri setini taradığı ancak hiçbir maç için istatistiksel motoru çalıştırmadığı (`Completed statistical analyses: 0`) tespit edilmiştir.
+* **OpenRouter Eleştirisi:** Raporda veri ve model çıktısı bulunmadığından, herhangi bir aritmetik çelişki, olasılık uyuşmazlığı veya oran hatası rapor edilmemiştir. İki yapay zekâ katmanının çıktısız bir rapor üzerinde hemfikir olması bağımsız doğrulama anlamına gelmez.
+
+6. ORAN VE EV
+
+* Kullanıcı oranı: Sağlanmadı.
+* İlgili pazar olasılığı: Mevcut değil.
+* EV durumu: Oran ve olasılık olmadığından hesaplanmadı.
+
+7. NİHAİ KARAR
+
+**BAHİS YOK** (Ayrıca: **İSTATİSTİKSEL TAHMİN HAZIR DEĞİL**)
+
+Gerekçeler:
+1. Python motoru tarafından bu rapor kapsamında tamamlanmış hiçbir istatistiksel analiz bulunmamaktadır (`Completed analyses: 0`).
+2. Model çalıştırlmadığı için pazar olasılıkları üretilmemiştir.
+3. Kullanıcı tarafından sağlanmış geçerli oran bulunmamaktadır.
+4. Veri kalitesi ve örneklem yeterliliği bu rapor özelinde doğrulanamamaktadır.
 
 ---
 
 SONUÇ
 
-* En yüksek model olasılığı na sahip sonuç (yalnızca rapor destekliyorsa): Raporda mevcut değil / hesaplanmadı.
-* Değer bahsi durumu: Oran sağlanmadığı ve analiz yapılmadığı için hesaplanamadı.
-* En önemli risk: Tamamlanmış istatistiksel analizin ve maç bazlı veri çıktısının bulunmaması; dolayısıyla hiçbir maç için model çalıştırılmamış olması.
-* Nihai sistem kararı: VERİ KALİTESİ YETERSİZ / BAHİS YOK
-* Neden: Python motoru raporunda futbol (730) ve basketbol (572) kategorilerinde toplam 1302 fikstür bulunmasına rağmen, tamamlanmış istatistiksel analiz sayısı 0'dır. Hiçbir maç için model çalıştırılmamış, simülasyon gerçekleştirilmemiş ve kullanıcı tarafından oran sağlanmamıştır. Kurallarımız gereği, verinin ve tamamlanmış analizin olmadığı bir ortamda tahmin üretmek, EV hesaplamak veya bahis önermek kesinlikle yasaktır. Sermayeyi korumak adına mevcut karar BAHİS YOKtur.
+* En yüksek model olasılığına sahip sonuç: Raporda bulunmuyor / doğrulanamıyor.
+* Değer bahsi durumu: Oran ve olasılık olmadığından değerlendirilemez.
+* En önemli risk: Tamamlanmış analiz ve model çıktısının bulunmaması.
+* Nihai sistem kararı: **BAHİS YOK**
+* Neden: Mevcut raporda işlenmiş veri, çalıştırılmış model ve kullanıcı oranı bulunmadığı için sermayeyi koruma ilkesi gereği herhangi bir bahis veya tahmin üretmek imkansızdır ve kurallara aykırıdır.
 
 ## OPENROUTER İKİNCİL ELEŞTİRİ
 
+# QUANTITATIVE RISK ENGINE — İKİNCİL ELEŞTİREL DENETİM (OPENROUTER)
+
 ## GENEL DENETİM
 
-* Motor sürümü: Python raporunda **7.3** olarak belirtilmiş; sistem protokolünde **V7.2** ifadesi geçmektedir. Sürüm uyuşmazlığı dökümantasyon notu olarak işaretlenmelidir.
-* Rapor zamanı: 2026-12-20T06:42:45.714286+00:00
-* Spor dalları: Futbol ve Basketbol
-* Bulunan fikstür sayısı: Futbol 730, Basketbol 572 (Toplam 1.302)
-* Tamamlanmış istatistiksel analiz sayısı: **0**
-* Veri kalitesi nedeniyle engellenen maç sayısı: Raporda bu alan yok. Gemini tarafından "sıfır" olarak yorumlanmış, ancak doğru ifade "analiz çalıştırılmamış"dır; veri kalitesi engeli olarak kaydedilmemiş.
-* Gerçekleşen Monte Carlo / stres / bootstrap kapsamı: **0** (hedef değerler 500.000 / 250.000 / 50.000, ancak kayıtlı simülasyon nesnesi yok)
-* Kullanılan veri kaynağı: Python raporunda belirtilmemiş. Gemini tarafından **SportScore** olarak eklenmiş; bu bilgi Python raporuyla doğrulanamadı.
-* Bağımsız kaynak doğrulaması: Raporda bulunmuyor / doğrulanamıyor.
-* Kullanıcı oranı durumu: Sağlanmadı.
-* AI brief kapsam sınırlaması: 0 tamamlanmış analiz olduğu için incelenen tekil maç yok.
-
-*Not: Maç bazlı zorunlu şablon (Maç bilgisi, Veri kalitesi, Model, Python olasılıkları vb.) uygulanamaz, çünkü hiçbir maç istatistiksel analiz aşamasına geçmemiştir.*
+| Öge | Değer / Durum |
+|-----|---------------|
+| Motor sürümü | 7.3 |
+| Rapor zamanı | 2026-12-21T07:07:04.238485+00:00 |
+| Spor dalları | Futbol ve Basketbol |
+| Bulunan fikstür sayısı | Futbol: 747, Basketbol: 540 (Toplam: 1.287) |
+| Tamamlanmış istatistiksel analiz sayısı | Futbol: 0, Basketbol: 0 |
+| Veri kalitesi nedeniyle engellenen maç sayısı | Raporda belirtilmemiş (analiz yapılmadığı için değerlendirilemiyor) |
+| Gerçekleşen Monte Carlo / stres / bootstrap kapsamı | 0 (hiçbir simülasyon nesnesi kaydedilmemiş) |
+| Kullanılan veri kaynağı | Python raporunda bu özel çıktıda açıkça belirtilmemiş (sistem tanımında SportScore geçmektedir) |
+| Bağımsız kaynak doğrulaması | Yok / doğrulanamıyor |
+| Kullanıcı oranı durumu | Sağlanmadı |
+| AI brief kapsam sınırlaması | Tamamlanmış analiz bulunmadığından tekil maç bazında detaylı inceleme yok |
 
 ---
 
-## ZORUNLU DEĞERLENDİRME — 12 MADDE
+## 12 NOKTALIK ZORUNLU DEĞERLENDİRME
 
 ### 1. Kritik hesaplama veya mantık tutarsızlıkları
-Hesaplama yapılmadığı için sayısal mantık hatası yok. Dökümantasyon düzeyinde bir tutarsızlık var: Python raporu sürüm **7.3**, protokol **V7.2**. Ayrıca Gemini'nin "veri kalitesi nedeniyle engellenen" ifadesi, raporun "çalıştırılmamış" ifadesiyle aynı anlamı taşımıyor; engellenmiş ve çalıştırılmamış farklı durumlardır.
+Python raporunda hesaplama yapılmamış olduğu için aritmetik veya mantık tutarsızlığı yoktur. `Completed statistical analyses: 0` ifadesi, Monte Carlo, stres testi ve bootstrap hedeflerinin (500.000 / 250.000 / 50.000) yalnızca yapılandırma hedefleri olduğunu, gerçekleşen tekrar sayılarının sıfır olduğunu doğru şekilde gösterir.
 
 ### 2. Veri kalitesi ve örneklem yeterliliği
-Veri kalitesi puanı hesaplanmamış (0 analiz). Ev sahibi/deplasman örneklem sayıları, tarih aralığı ve güncellik bilgisi yok. 1.302 fikstür var ancak bu sayı analiz edilmiş örneklem anlamına gelmez. Veri kalitesi 80/100 eşiği değerlendirilemez.
+- Raporda veri kalitesi puanı (0–100) yoktur.
+- 747 ve 540 sayıları ham taranmış fikstür kayıtlarını ifade eder; modelden geçirilmiş, analiz edilmiş örneklem büyüklüğü değildir.
+- Örneklem yeterliliği, veri güncelliği ve eşleşme tutarlılığı değerlendirilemez.
+- İkinci bağımsız veri kaynağıyla doğrulama yapılmamış.
 
 ### 3. Model sınırlamaları
-Hiçbir model çalıştırılmamış (**NOT_RUN** / çalıştırılmamış). Futbol (Poisson tabanlı) ve basketbol (normal dağılım tabanlı) temel modeller tanımlanmış ancak çıktı üretmemiş. Model sınırlamaları (Dixon-Coles yok, xG yok, pace yok vb.) değerlendirilemez çünkü çalışan model yok.
+- Hiçbir model `RUN` statüsünde tamamlanmamış; toplam analiz sıfırdır. Bu nedenle modelin (Poisson, normal dağılım vb.) varsayımları, sınırlamaları veya çıktıları değerlendirilemez.
+- Model sayısı sıfır olduğundan, “model sayısı” doğruluk veya güvenilirlik kanıtı sayılmaz.
 
 ### 4. Monte Carlo, stres testi ve bootstrap sonuçlarının raporla tutarlılığı
-Gerçekleşen simülasyon sayısı **0**. Hedefler 500.000 / 250.000 / 50.000. "Only recorded simulation objects represent completed simulations" kuralına göre hiçbir simülasyon tamamlanmamış. Tutarlılık yok; sonuç yok.
+- Sonuç yok, bu nedenle tutarsızlık da yoktur.
+- Hedef tekrar sayıları (500.000 / 250.000 / 50.000) gerçekleştirilmiş simülasyonlarla karıştırılmamış. Gemini bu ayrımı doğru yapmıştır.
 
 ### 5. RUN / NOT_RUN / ERROR durumlarının doğruluğu
-Tüm modeller için durum **çalıştırılmamış** (NOT_RUN) olarak kabul edilmelidir. Raporda "Completed statistical analyses: 0" net bir ifade. ERROR durumu ayrı bir alan olarak yok; "çalıştırılmamış" ve "hata" arasında ayrım yapılmalı.
+- Aggregate olarak “0 tamamlanmış analiz” ifadesi, herhangi bir modelin bu rapor kapsamında `RUN` olarak tamamlanmadığı anlamına gelir.
+- Maç bazında ayrı ayrı `RUN`, `NOT_RUN` veya `ERROR` durumları raporlanmamış; ancak toplam sıfır, çalıştırılmamış modellerin varlığını net olarak gösterir.
 
 ### 6. Gelişmiş modeller arasındaki farklılıklar
-Hiçbir gelişmiş model çalıştırılmadığı için karşılaştırma yapılamaz. Futbol ve basketbol için temel model yapıları raporda tanımlanmış ama çalıştırılmamış.
+- Gelişmiş model yoktur (0 analiz). Farklılık karşılaştırması yapılamaz.
 
 ### 7. Gemini yorumundaki hatalar veya aşırı iddialar
-* "Veri kalitesi nedeniyle engellenen maç sayısı: sıfır" — Yanlış çerçeve; analiz çalıştırılmamış, veri kalitesi engeli olarak kaydedilmemiş.
-* "Kullanılan veri kaynağı: SportScore" — Python raporunda yok; doğrulanamayan dış bilgi ekleme.
-* "Nihai sistem kararı: VERİ KALİTESİ YETERSİZ / BAHİS YOK" — "BAHİS YOK" kısmı doğru. Ancak "VERİ KALİTESİ YETERSİZ" etiketi, veri kalitesi puanı hesaplanmadığı için tam olarak ispatlanamaz; daha doğru "ANALİZ YAPILMADI / BAHİS YOK" olur.
-* Aşırı güven veya yanlış bahis önerisi yok; bu olumlu bir noktadır.
+- Gemini raporu dikkatli ve doğru. “BAHİS YOK” ve “İSTATİSTİKSEL TAHMİN HAZIR DEĞİL” etiketleri uygun.
+- Aşırı güven, kesin kazanç vaadi veya değer bahsi iddiası yok.
+- Küçük bir bağlam farkı: Gemini “Kullanılan veri kaynağı: SportScore” ifadesini kullanmış; bu özel Python çıktısında SportScore açıkça belirtilmemiş (sadece genel sistem tanımında geçmektedir). Bu, kritik bir hata değil, ancak Python raporuyla tamamen uyuşmayan bir noktadır.
 
 ### 8. Python raporuyla uyuşmayan noktalar
-* Sürüm: 7.3 (Python) vs V7.2 (protokol).
-* Veri kaynağı: Python'da yok, Gemini'de SportScore.
-* "Engellenen maç" ifadesi: Python'da yok, Gemini yorumu.
-* Temel sayılar (730, 572, 0 tamamlanmış analiz) uyuşuyor.
+- Yukarıdaki SportScore kaynağı dışında büyük bir uyuşmazlık yoktur. Python raporu 0 analiz, Gemini de 0 analiz tespit etmiştir.
 
 ### 9. Eksik veri kaynaklı belirsizlikler
-Maç bazlı veri kalitesi puanı, örneklem büyüklüğü, maç kimliği eşleşmesi, kullanıcı oranı, model beklenen değerleri, simülasyon tekrar sayıları ve pazar olasılıkları yok. Bu nedenle her türlü tahmin, EV veya değer bahsi iddiası belirsizdir.
+- Veri kalitesi puanı, örneklem büyüklüğü, takım geçmiş maç sayıları, maç kimlikleri, pazar olasılıkları, simülasyon sonuçları ve kullanıcı oranları hepsi eksiktir.
+- Bu nedenle her türlü çıkarımsal belirsizlik en üst seviyededir; hiçbir tahmin üretilemez.
 
 ### 10. Aşırı güven ve yanlış pozitif riskleri
-Tahmin üretilmediği için aşırı güven riski yok. Ancak 1.302 fikstürün varlığı, kullanıcıyı "veri var, analiz de varmış gibi" yanlış anlamaya yöneltebilir. Bu netleştirilmeli: fikstür listesi, analiz edilmiş veri değildir.
+- Şu an için aşırı güven riski yoktur, çünkü çıktı yoktur. Ancak sistemin ileride analiz yapması durumunda, “0 analiz” durumunun unutulup varsayılan bir tahmin üretildiği riski bulunmaktadır.
 
 ### 11. Veri uydurmadan yapılabilecek iyileştirmeler
-* Python motorunu çalıştırarak analizleri tamamlamak.
-* Her maç için veri kalitesi puanı ve örneklem sayılarını eklemek.
-* Kullanıcıdan oran alıp EV hesaplaması yapmak.
-* Simülasyon nesnelerini gerçekleştirip gerçek tekrar sayılarını kaydetmek.
-* Sürüm uyuşmazlığını (7.3 / V7.2) gidermek.
-* RUN / NOT_RUN / ERROR durumlarını maç bazında raporlamak.
-* "SportScore" kaynağını doğrulamak veya rapordan kaldırmak.
+- Her maç için `RUN` / `NOT_RUN` / `ERROR` durumunu ayrı ayrı raporlamak.
+- Veri kalitesi puanını her maç için hesaplayıp 80/100 eşiğini uygulamak.
+- Kullanıcı oranı girişi için zorunlu alan koymak; oran olmadan EV hesaplamasını engellemek.
+- Simülasyon hedeflerini gerçek tekrar sayılarıyla eşleştirmek ve yalnızca kaydedilen simülasyon nesnelerini raporlamak.
+- İkinci bağımsız veri kaynağı entegrasyonu sağlamak.
+- Model sınırlamalarını (ör. futbol için xG/Dixon-Coles yok; basketbol için pace/rating yok) raporun başında açıkça belirtmek.
+- AI brief kapsamını yalnızca tamamlanmış analizlerle sınırlamak.
 
 ### 12. Genel değerlendirme ve güvenilirlik
-Raporda hesaplanmış hiçbir istatistiksel çıktı yok. Model güvenilirliği sıfır çünkü çalışan model yok. Gemini yorumu bu durumu genel olarak doğru yansıtıyor, ancak yukarıdaki küçük işaretlemeler gerektiriyor. Sistem şu anda karar verme için kullanılabilir değil; sadece "hiçbir şey yapılmadı" bildiriyor.
+- Raporda istatistiksel analiz bulunmadığından tahmin güvenilirliği sıfırdır.
+- Ancak “analiz yapılmamış” durumu doğru ve şeffaf bir şekilde raporlanmıştır; bu, yanlış güveni önlemek açısından olumludur.
+- İki AI katmanının (Gemini ve OpenRouter) aynı sonuca ulaşması, bağımsız istatistiksel doğrulama değildir; burada iki katman da “çıktı yok” gerçeğini aynı şekilde belgelemektedir.
+
+---
+
+## GEMINI DEĞERLENDİMESİ ÜZERİNE ELEŞTİREL NOT
+
+Gemini raporu, Python çıktısının boş olduğunu doğru tespit etmiştir. Oran eksikliği, EV hesaplanamaması ve simülasyonun gerçekleştirilmemesi doğru şekilde işaretlenmiştir. Aşırı idda veya desteklenmeyen bahis önerisi bulunmamaktadır. Tek ufak işaretleme, “SportScore” veri kaynağının bu özel Python çıktısında açıkça yer almamasıdır; bu, sistem genel tanımından alınmış bir bilgi olabilir ve raporun ana sonucunu etkilemez.
 
 ---
 
 ## SONUÇ
 
-* En yüksek model olasılığına sahip sonuç: Raporda mevcut değil / hesaplanmadı.
-* Değer bahsi durumu: Oran sağlanmadığı ve analiz yapılmadığı için hesaplanamadı.
-* En önemli risk: 1.302 fikstür olduğuna göre hiçbir maç için tamamlanmış istatistiksel analiz, model çıktısı veya simülasyon yok; dolayısıyla bahis için hiçbir istatistiksel dayanak yok.
-* Nihai sistem kararı: **BAHİS YOK** (ANALİZ YAPILMADI / VERİ YETERSİZ).
-* Neden: Python raporunda tamamlanmış analiz sayısı 0; kullanıcı oranı yok; simülasyon gerçekleştirilmemiş; Gemini yorumu bu sonucu doğruluyor ancak "veri kalitesi engeli" ve "SportScore" ifadeleri gibi küçük işaretlemeler gerektiriyor.
+* **En yüksek model olasılığına sahip sonuç:** Raporda bulunmuyor / doğrulanamıyor.
+* **Değer bahsi durumu:** Oran ve olasılık olmadığından değerlendirilemez.
+* **En önemli risk:** Tamamlanmış istatistiksel analiz ve model çıktısının bulunmaması (`Completed analyses: 0`).
+* **Nihai sistem kararı:** **BAHİS YOK**
+* **Neden:** Python motoru tarafından bu rapor kapsamında tamamlanmış hiçbir istatistiksel analiz yok; kullanıcı tarafından geçerli oran sağlanmamış; beklenen değer (EV) hesaplanamamış; veri kalitesi ve örneklem yeterliliği doğrulanamamış. Sermaye koruma ilkesi gereği herhangi bir bahis veya tahmin üretilemez.
