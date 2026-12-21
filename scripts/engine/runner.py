@@ -12,7 +12,7 @@ from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
 from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
-from .data.dino_markets import DinoIddaaOddsProvider, DinoMarketsClient
+from .data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
 from .models.basketball import BasketballPredictionModel
@@ -608,80 +608,75 @@ class V8DailyRunner:
 
             _progress(
                 "odds_fetch_started", fixtures=len(all_fixtures),
-                max_events=self.config.dino_max_odds_events_per_run,
-                max_league_queries=self.config.dino_max_league_queries,
+                source="iddaa.com:sportsbookv2",
             )
             odds_started = time.monotonic()
-            if self.config.dino_api_key:
-                dino_client = DinoMarketsClient(
-                    self.config.dino_api_key,
+            direct_snapshot: IddaaOddsSnapshot | None = None
+            try:
+                iddaa_client = IddaaComClient(
                     timeout=self.config.api_timeout_seconds,
-                    max_retries=2,
+                    max_retries=1,
                 )
                 try:
-                    league_map = DinoIddaaOddsProvider.parse_league_map(
-                        self.config.dino_league_map_json
+                    league_map = IddaaComOddsProvider.parse_league_map(
+                        self.config.iddaa_com_league_map_json
                     )
-                    provider = DinoIddaaOddsProvider(
-                        dino_client,
-                        max_odds_events=self.config.dino_max_odds_events_per_run,
-                        max_league_queries=self.config.dino_max_league_queries,
+                    provider = IddaaComOddsProvider(
+                        iddaa_client,
                         league_map=league_map,
-                        parity_verified=self.config.dino_iddaa_parity_verified,
                     )
-                    odds_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
+                    direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
                         all_fixtures, now=datetime.now(timezone.utc)
                     )
-                    _progress(
-                        "odds_fetch_completed",
-                        fixtures_priced=odds_provider_stats.get("fixtures_priced", 0),
-                        leagues_queried=odds_provider_stats.get("leagues_queried", 0),
-                        events_returned=odds_provider_stats.get("events_returned", 0),
-                        identity_matches=odds_provider_stats.get("events_identity_matched", 0),
-                        team_name_mismatches=odds_provider_stats.get("event_team_name_mismatch_skipped", 0),
-                        kickoff_mismatches=odds_provider_stats.get("event_kickoff_mismatch_skipped", 0),
-                        stale_markets=odds_provider_stats.get("stale_markets_skipped", 0),
-                        budget_used=odds_provider_stats.get("budget_used_events", 0),
-                        duration_seconds=round(time.monotonic() - odds_started, 2),
-                    )
-                    odds_warning = (
-                        "Dino iddaa fiyat eşleştirme özeti: "
-                        f"{odds_provider_stats.get('fixtures_priced', 0)}/"
-                        f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
-                        f"{odds_provider_stats.get('leagues_queried', 0)} lig sorgulandı; "
-                        f"{odds_provider_stats.get('events_returned', 0)} etkinlik döndü; "
-                        f"{odds_provider_stats.get('events_identity_matched', 0)} etkinlik kimliği eşleşti; "
-                        f"{odds_provider_stats.get('event_team_name_mismatch_skipped', 0)} takım adı ve "
-                        f"{odds_provider_stats.get('event_kickoff_mismatch_skipped', 0)} başlama zamanı uyuşmazlığı; "
-                        f"{odds_provider_stats.get('stale_markets_skipped', 0)} eski market atlandı; "
-                        f"{odds_provider_stats.get('unmapped_competitions', [])[:8]} eşleşmeyen lig."
-                    )
-                    if odds_provider_stats.get("budget_exhausted"):
-                        odds_warning += " Oran sorgu bütçesi sınırına ulaşıldı."
-                    if odds_provider_stats.get("ambiguous_events_skipped"):
-                        odds_warning += (
-                            " Belirsiz maç eşleşmeleri atlandı: "
-                            f"{odds_provider_stats['ambiguous_events_skipped']}."
-                        )
-                except Exception as exc:
-                    _progress(
-                        "odds_fetch_failed",
-                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
-                        duration_seconds=round(time.monotonic() - odds_started, 2),
-                    )
-                    safe_error_detail = f"{type(exc).__name__}: {str(exc)[:180]}"
-                    odds_warning = (
-                        "Dino iddaa API erişimi/eşleştirmesi başarısız "
-                        f"({safe_error_detail}); yalnızca taze manuel iddaa.com snapshot "
-                        "varsa yedek olarak kullanılacak."
-                    )
-                    odds_snapshot = load_manual_snapshot()
                 finally:
-                    dino_client.close()
-            else:
+                    iddaa_client.close()
+
+                _progress(
+                    "odds_fetch_completed",
+                    source="iddaa.com:sportsbookv2",
+                    fixtures_priced=odds_provider_stats.get("fixtures_priced", 0),
+                    events_returned=odds_provider_stats.get("events_returned", 0),
+                    identity_matches=odds_provider_stats.get("events_identity_matched", 0),
+                    mbs_not_one=odds_provider_stats.get("events_mbs_not_one", 0),
+                    team_name_mismatches=odds_provider_stats.get("team_name_mismatches", 0),
+                    competition_mismatches=odds_provider_stats.get("competition_mismatches", 0),
+                    kickoff_mismatches=odds_provider_stats.get("kickoff_mismatches", 0),
+                    ambiguous_events=odds_provider_stats.get("ambiguous_events_skipped", 0),
+                    duration_seconds=round(time.monotonic() - odds_started, 2),
+                )
                 odds_warning = (
-                    "DINO_API_KEY tanımlı değil; otomatik iddaa oranı alınamadı. "
-                    "Yalnızca taze manuel iddaa.com snapshot varsa yedek olarak kullanılacak."
+                    "Doğrudan iddaa.com fiyat eşleştirme özeti: "
+                    f"{odds_provider_stats.get('fixtures_priced', 0)}/"
+                    f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
+                    f"{odds_provider_stats.get('events_returned', 0)} etkinlik döndü; "
+                    f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
+                    f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için atlandı; "
+                    f"{odds_provider_stats.get('team_name_mismatches', 0)} takım, "
+                    f"{odds_provider_stats.get('competition_mismatches', 0)} lig ve "
+                    f"{odds_provider_stats.get('kickoff_mismatches', 0)} başlama zamanı uyuşmazlığı; "
+                    f"{odds_provider_stats.get('ambiguous_events_skipped', 0)} belirsiz eşleşme atlandı."
+                )
+                if not direct_snapshot.fixtures:
+                    manual_snapshot = load_manual_snapshot()
+                    if manual_snapshot is not None:
+                        odds_snapshot = manual_snapshot
+                        odds_warning += " Doğrudan akışta eşleşme bulunmadığı için taze manuel iddaa.com snapshot kullanıldı."
+                    else:
+                        odds_snapshot = direct_snapshot
+                        odds_warning += " Eşleşen MBS=1 fiyat yok; EV/value kapalı kalacak."
+                else:
+                    odds_snapshot = direct_snapshot
+            except Exception as exc:
+                _progress(
+                    "odds_fetch_failed",
+                    source="iddaa.com:sportsbookv2",
+                    error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                    duration_seconds=round(time.monotonic() - odds_started, 2),
+                )
+                safe_error_detail = f"{type(exc).__name__}: {str(exc)[:180]}"
+                odds_warning = (
+                    "Doğrudan iddaa.com oran akışı başarısız "
+                    f"({safe_error_detail}); taze manuel iddaa.com snapshot yedek olarak deneniyor."
                 )
                 odds_snapshot = load_manual_snapshot()
 
