@@ -53,7 +53,9 @@ class DailyIntegrationPipeline:
             odds_snapshot_captured_at: str | None = None,
             odds_source: str | None = None,
             odds_parity_verified: bool | None = None,
-            analysis_error_details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+            analysis_error_details: list[dict[str, Any]] | None = None,
+            bet_status_counts: dict[str, int] | None = None,
+            bet_candidates: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
         settled = self.settlements.reconcile_provider(
@@ -79,6 +81,8 @@ class DailyIntegrationPipeline:
             odds_source=odds_source,
             odds_parity_verified=odds_parity_verified,
             analysis_error_details=analysis_error_details,
+            bet_status_counts=bet_status_counts,
+            bet_candidates=bet_candidates,
             include_ai_section=False,
         )
         try:
@@ -112,6 +116,8 @@ class DailyIntegrationPipeline:
             odds_source=odds_source,
             odds_parity_verified=odds_parity_verified,
             analysis_error_details=analysis_error_details,
+            bet_status_counts=bet_status_counts,
+            bet_candidates=bet_candidates,
         )
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         matches_latest = self.reports_dir / "v8_matches_latest.md"

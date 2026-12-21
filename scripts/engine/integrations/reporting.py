@@ -20,6 +20,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                        odds_source: str | None = None,
                        odds_parity_verified: bool | None = None,
                        analysis_error_details: list[dict[str, Any]] | None = None,
+                       bet_status_counts: dict[str, int] | None = None,
+                       bet_candidates: list[dict[str, Any]] | None = None,
                        include_ai_section: bool = True) -> str:
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{engine_version}",
@@ -44,8 +46,30 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"Bootstrap={((simulation_runs or {}).get('bootstrap', 0))}",
         f"- Bu çalıştırmada yeni sonuçlandırılan tahmin: {settlement_count}",
         "",
-        "## Veri kaynağı / sonuç doğrulama uyarıları",
+        "## Oynanabilir bahis adayı kontrolü",
     ]
+    if bet_status_counts:
+        total_assessments = sum(int(value) for value in bet_status_counts.values())
+        lines.append(f"- Güncel oranla değerlendirilen yeni/mevcut kayıt: {total_assessments}")
+        for status, count in sorted(bet_status_counts.items()):
+            lines.append(f"- {status}: {count}")
+    else:
+        lines.append("- Bu çalıştırmada bahis değerlendirme kaydı bulunamadı.")
+    if bet_candidates:
+        lines.append("- Pozitif EV ve en az %70 model olasılığı koşulunu geçen adaylar (manuel kontrol gerekir):")
+        for candidate in bet_candidates[:10]:
+            lines.append(
+                f"- {candidate.get('sport')} | {candidate.get('home')} - {candidate.get('away')} | "
+                f"{candidate.get('market')} | P={float(candidate.get('probability', 0.0)):.1%} | "
+                f"oran={float(candidate.get('decimal_odds', 0.0)):.2f} | "
+                f"EV/birim={float(candidate.get('expected_value_per_unit', 0.0)):.4f} | "
+                f"kalite={candidate.get('data_quality')} | {candidate.get('kickoff')}"
+            )
+    else:
+        lines.append("- Bu çalıştırmada bütün kapıları geçen pozitif-EV bahis adayı yok; bahis önerilmiyor.")
+    lines.extend([
+        "",
+        "## Veri kaynağı / sonuç doğrulama uyarıları",
     if data_source_errors:
         lines.extend(f"- {error}" for error in data_source_errors)
     else:
@@ -161,7 +185,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     else:
         lines.append("> Bu bölüm yalnızca deterministik Python çıktısını içerir; AI sağlayıcı durumu henüz raporlanmamıştır.")
     lines.extend([
-        "> Doğrudan iddaa.com oranı veya Dino/iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz.",
+        "> Doğrudan iddaa.com oranı veya iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz.",
         "> Tahmin olasılığı kazanç garantisi değildir.",
     ])
     return "\n".join(lines).rstrip() + "\n"

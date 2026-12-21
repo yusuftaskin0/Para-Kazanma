@@ -4,6 +4,7 @@ from scripts.engine.config import EngineConfig
 from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.basketball import BasketballDataService
+from scripts.engine.data.odds import IddaaOddsSnapshot
 from scripts.engine.errors import DataSourceError
 from scripts.engine.schemas import Fixture
 
@@ -30,7 +31,7 @@ def test_statistical_report_includes_dino_match_diagnostics():
             "unmapped_competitions": ["football:Unknown League"],
         },
     )
-    assert "DINO / iddaa_tr eşleştirme teşhisi" in report
+    assert "iddaa.com doğrudan market eşleştirme teşhisi" in report
     assert "Takım adı uyuşmazlığı: 8" in report
     assert "Başlama zamanı uyuşmazlığı: 3" in report
     assert "Kullanılabilir fiyatı eşleşen fikstür: 2" in report
@@ -209,3 +210,53 @@ def test_existing_exact_event_skips_before_team_history_request():
     assert saved == 0
     assert already_recorded == 1
     assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI"
+
+
+def _saved_prediction_record(fixture):
+    return {
+        "prediction_id": "saved-prediction-1", "fixture_identity": fixture.identity,
+        "status": "PENDING", "profile": "default", "sport": fixture.sport,
+        "model_version": "football-poisson-1.0", "home_name": fixture.home_name,
+        "away_name": fixture.away_name, "competition": fixture.competition,
+        "provider": fixture.provider, "provider_match_id": fixture.provider_match_id,
+        "kickoff": fixture.kickoff.isoformat(),
+        "data_quality": {"score": 90, "eligible": True},
+        "probabilities": {"home_win": 0.72, "draw": 0.15, "away_win": 0.13},
+    }
+
+
+def test_existing_prediction_is_reassessed_with_fresh_exact_iddaa_odds():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
+    snapshot = IddaaOddsSnapshot("iddaa.com", now, {("football", "sportscore", "12345"): {"home_win": 1.60}}, source="iddaa.com:sportsbookv2", parity_verified=True)
+    runner = V8DailyRunner(config=EngineConfig())
+    review = runner._reassess_existing_predictions([_saved_prediction_record(fixture)], [fixture], snapshot)
+    assert review["eligible_records"] == 1 and review["priced_records"] == 1
+    assert review["odds_required"] == 0
+    assert review["status_counts"] == {"VALUE_CANDIDATE_REVIEW": 1}
+    statuses, candidates = runner._build_bet_opportunity_summary([], review)
+    assert statuses["VALUE_CANDIDATE_REVIEW"] == 1
+    assert len(candidates) == 1 and candidates[0]["market"] == "home_win"
+
+
+def test_existing_prediction_stays_odds_required_without_matching_iddaa_price():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
+    runner = V8DailyRunner(config=EngineConfig())
+    review = runner._reassess_existing_predictions([_saved_prediction_record(fixture)], [fixture], None)
+    assert review["eligible_records"] == 1 and review["priced_records"] == 0
+    assert review["odds_required"] == 1
+    assert review["status_counts"] == {"ODDS_REQUIRED": 1}
+    assert review["reviews"] == []
+
+
+def test_existing_prediction_reassessment_rejects_material_reschedule():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
+    record = _saved_prediction_record(fixture)
+    record["kickoff"] = (fixture.kickoff - timedelta(minutes=6)).isoformat()
+    snapshot = IddaaOddsSnapshot("iddaa.com", now, {("football", "sportscore", "12345"): {"home_win": 1.60}}, source="iddaa.com:sportsbookv2", parity_verified=True)
+    runner = V8DailyRunner(config=EngineConfig())
+    review = runner._reassess_existing_predictions([record], [fixture], snapshot)
+    assert review["eligible_records"] == 0
+    assert review["identity_rejected"] == 1 and review["reviews"] == []

@@ -91,7 +91,7 @@ Her fiyat yalnızca şu koşulların tamamında bir SportScore fikstürüne bağ
 - Ev sahibi ve deplasman adları Unicode NFKC, harf büyüklüğü ve boşluk
   normalizasyonundan sonra tam eşleşmeli. Yaklaşık/fuzzy takım eşleşmesi yoktur.
 - Lig adı katalogdaki adla veya açık alias ile tam eşleşmeli.
-- Başlama zamanı en fazla 60 saniye farklı olabilir.
+- Başlama zamanı en fazla 5 dakika farklı olabilir.
 - Aynı fikstüre birden fazla iddaa etkinliği eşleşirse hepsi karantinaya alınır.
 - Etkinlikte `mbc` alanı tam olarak `1` olmalı. Eksik, hatalı veya 1'den büyük
   değerler tek maç filtresinden geçmez.
@@ -144,3 +144,8 @@ değişmez. Güvenilir fiyat eşleşmesi yoksa EV/value kapalı kalır.
 
 V8 otomatik bahis yapmaz; son fiyat, MBS ve kupon koşulu kullanıcı tarafından
 iddaa.com üzerinde yeniden kontrol edilmelidir.
+
+
+## Önceden kaydedilmiş tahminlerin güncel oranla değerlendirilmesi
+
+Tahmin kayıtları append-only olarak korunur; eski tahmin satırları güncel oranlarla değiştirilmez. Her yeni çalışma, yalnızca aynı spor, takım adları, lig, sağlayıcı maç kimliği ve başlama zamanı (en fazla 5 dakika fark) birebir doğrulanan mevcut tahminleri güncel ve 15 dakikadan yeni iddaa.com oranlarıyla ayrıca değerlendirir. Kimlik uyuşmazlığı, kalite eşiği altı, MBS 1 dışı veya fiyatı bulunmayan maçlar oynanabilir aday listesine alınmaz. Rapor, her çalıştırmada aday sayısını ve aday yoksa açıkça bahis önerilmediğini gösterir. Pozitif EV ve en az %70 model olasılığı yalnızca manuel inceleme adayıdır; kazanç garantisi değildir.
