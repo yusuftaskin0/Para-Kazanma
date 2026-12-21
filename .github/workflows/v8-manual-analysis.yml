@@ -9,19 +9,17 @@ on:
 permissions:
   contents: read
 
+# Serialize the entire V8 workflow. Newer code commits supersede stale runs.
+concurrency:
+  group: quantitative-risk-engine-v8-manual
+  cancel-in-progress: true
+
 jobs:
   run-v8:
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Only the state-writing V8 job is serialized. The dedicated provider
-    # contract workflow remains independent and must not block this runtime.
-    concurrency:
-      group: quantitative-risk-engine-v8-manual
-      # A newer feature-branch push supersedes a stale live run. GitHub
-      # completes its always() state snapshot before releasing this group.
-      cancel-in-progress: true
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONDONTWRITEBYTECODE: "1"
