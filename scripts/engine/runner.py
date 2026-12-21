@@ -472,6 +472,21 @@ class V8DailyRunner:
         odds_provider_stats: dict[str, Any] | None = None
 
         try:
+            # Load immutable predictions once so the SportScore resolver can
+            # reuse only previously persisted provider IDs for exact events.
+            identity_cache_loader = getattr(client, "set_known_fixture_identities", None)
+            if callable(identity_cache_loader):
+                known_prediction_rows = self.predictions.list_records()
+                cached_identity_count, ambiguous_identity_count = identity_cache_loader(
+                    known_prediction_rows
+                )
+                _progress(
+                    "fixture_identity_cache_loaded",
+                    prediction_records=len(known_prediction_rows),
+                    reusable_exact_ids=cached_identity_count,
+                    ambiguous_exact_events=ambiguous_identity_count,
+                )
+
             # Fetch each SportScore fixture list once and share the same IDs
             # between odds joining and the subsequent modelling pass.
             upcoming_by_sport: dict[str, list[Fixture] | None] = {

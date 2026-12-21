@@ -244,3 +244,107 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+    def test_reuses_saved_provider_id_for_exact_timezone_normalized_event(self):
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/football/match/football-provider-id-new",
+        }
+        saved = [{
+            "provider": "SportScore",
+            "sport": "football",
+            "provider_match_id": "football-provider-id-saved",
+            "fixture_identity": "sportscore:football:football-provider-id-saved",
+            "home_name": " alpha   club ",
+            "away_name": "Beta Club",
+            "competition": "Premier Competition",
+            "kickoff": "2027-01-01T20:00:00+03:00",
+        }]
+        cached, ambiguous = self.client.set_known_fixture_identities(saved)
+        self.assertEqual((cached, ambiguous), (1, 0))
+
+        def unexpected_detail(*args, **kwargs):
+            raise AssertionError("Exact saved provider ID should avoid a detail lookup.")
+
+        self.client.get_match_details = unexpected_detail
+        resolved = self.client.resolve_fixture_identities("football", [row])
+        self.assertEqual(len(resolved), 1)
+        self.assertEqual(resolved[0]["id"], "football-provider-id-saved")
+
+    def test_saved_identity_is_not_reused_when_kickoff_differs(self):
+        row = {
+            "home": "Alpha Club",
+            "away": "Beta Club",
+            "competition": "Premier Competition",
+            "time": "2027-01-02T17:00:00Z",
+            "url": "https://sportscore.com/football/match/football-provider-id-new",
+        }
+        saved = [{
+            "provider": "SportScore",
+            "sport": "football",
+            "provider_match_id": "football-provider-id-saved",
+            "fixture_identity": "sportscore:football:football-provider-id-saved",
+            "home_name": "Alpha Club",
+            "away_name": "Beta Club",
+            "competition": "Premier Competition",
+            "kickoff": "2027-01-01T17:00:00Z",
+        }]
+        self.client.set_known_fixture_identities(saved)
+
+        def exact_detail(sport, match_id=None, slug=None, max_retries=None, timeout=None):
+            self.calls.append((sport, match_id, slug))
+            return {"match": {
+                "id": "football-provider-id-new",
+                "home": "Alpha Club",
+                "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-02T17:00:00Z",
+            }}
+
+        self.client.get_match_details = exact_detail
+        resolved = self.client.resolve_fixture_identities("football", [row])
+        self.assertEqual(resolved[0]["id"], "football-provider-id-new")
+        self.assertEqual(self.calls, [("football", "football-provider-id-new", None)])
+
+    def test_conflicting_saved_ids_are_quarantined_and_live_detail_is_used(self):
+        base = {
+            "provider": "SportScore",
+            "sport": "football",
+            "fixture_identity": "sportscore:football:football-provider-id",
+            "home_name": "Alpha Club",
+            "away_name": "Beta Club",
+            "competition": "Premier Competition",
+            "kickoff": "2027-01-01T17:00:00Z",
+        }
+        saved = [
+            {**base, "provider_match_id": "football-provider-id-one",
+             "fixture_identity": "sportscore:football:football-provider-id-one"},
+            {**base, "provider_match_id": "football-provider-id-two",
+             "fixture_identity": "sportscore:football:football-provider-id-two"},
+        ]
+        cached, ambiguous = self.client.set_known_fixture_identities(saved)
+        self.assertEqual((cached, ambiguous), (0, 1))
+        row = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/football/match/football-provider-id-live",
+        }
+
+        def exact_detail(sport, match_id=None, slug=None, max_retries=None, timeout=None):
+            self.calls.append((sport, match_id, slug))
+            return {"match": {
+                "id": "football-provider-id-live",
+                "home": "Alpha Club", "away": "Beta Club",
+                "competition": "Premier Competition",
+                "time": "2027-01-01T17:00:00Z",
+            }}
+
+        self.client.get_match_details = exact_detail
+        resolved = self.client.resolve_fixture_identities("football", [row])
+        self.assertEqual(resolved[0]["id"], "football-provider-id-live")
+        self.assertEqual(len(self.calls), 1)
