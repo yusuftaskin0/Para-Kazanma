@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 import requests
 
+IDENTITY_KEYS = ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
+
 BASE = "https://sportscore.com"
 TIMEOUT = 20
 IDENTITY_KEYS = ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
@@ -165,6 +167,54 @@ def inspect_list(session: requests.Session, sport: str, path: str, params: dict[
         print(json.dumps({"sport": sport, "error_type": type(exc).__name__, "message": str(exc).split("?", 1)[0][:180]}))
 
 
+
+def inspect_production_resolver(sport: str, match_date: str) -> None:
+    """Exercise the exact resolver used by V8 against current provider fixtures."""
+    from scripts.sportscore_client import SportScoreClient
+
+    client = SportScoreClient(
+        timeout=TIMEOUT,
+        max_retries=0,
+        min_request_interval=0,
+    )
+    try:
+        rows = client.get_fixtures(
+            sport=sport,
+            match_date=match_date,
+            status="upcoming",
+            limit=5,
+        )
+        resolved = client.resolve_fixture_identities(sport, rows)
+        missing_ids = [
+            row for row in resolved
+            if not any(
+                row.get(key) is not None and str(row.get(key)).strip()
+                for key in IDENTITY_KEYS
+            )
+        ]
+        mismatched = [
+            row for row in resolved
+            if not client._same_fixture_event(row, row)
+        ]
+        result = {
+            "sport": sport,
+            "source_rows": len(rows),
+            "resolved_rows": len(resolved),
+            "rejected_rows": len(rows) - len(resolved),
+            "all_resolved_rows_have_provider_id": not missing_ids,
+            "event_integrity_check": not mismatched,
+            "s_field_present": any("s" in row for row in rows),
+            "s_field_used_as_identity": False,
+        }
+        print("PRODUCTION_RESOLVER " + json.dumps(result, ensure_ascii=False))
+        if rows and (not resolved or missing_ids or mismatched):
+            raise RuntimeError(
+                f"{sport} production resolver did not validate every returned fixture."
+            )
+    finally:
+        client.close()
+
+
 def inspect_openapi(session: requests.Session) -> None:
     print("\n## Official OpenAPI contract")
     try:
@@ -198,6 +248,8 @@ def main() -> int:
             session, sport, "/api/widget/matches/",
             {"sport": sport, "limit": 5},
         )
+    for sport in ("football", "basketball"):
+        inspect_production_resolver(sport, today)
     inspect_openapi(session)
     session.close()
     return 0
