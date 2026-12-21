@@ -43,7 +43,7 @@ def test_probe_does_not_accept_upcoming_detail():
 def test_probe_rejects_wrong_event_identity():
     row = make_prediction()
     client = FakeClient({("football", None, "home-away-league"): detail(home="Wrong", provider_id="different-id"),
-                         ("football", "ss-1", None): detail(home="Wrong")})
+                         ("football", "ss-1", None): detail(home="Wrong", provider_id="different-id")})
     report = probe_pending_results([row], [], client, now=NOW)
     assert report["verified_finished"] == 0
     assert report["by_sport"]["football"]["identity_mismatch"] == 1
