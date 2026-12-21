@@ -96,7 +96,7 @@ def test_event_without_same_kickoff_fixture_is_not_counted_as_team_mismatch():
     )
 
     assert snapshot.lookup(fixture) is None
-    assert stats["kickoff_mismatches"] == 1
+    assert stats["events_without_fixture_at_kickoff"] == 1
     assert stats["events_without_competition_fixture_at_kickoff"] == 0
     assert stats["team_name_mismatches"] == 0
     assert stats["team_name_mismatch_samples"] == []
@@ -279,4 +279,5 @@ def test_iddaa_join_rejects_kickoff_drift_over_five_minutes():
                              football=[event])
     snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
     assert snapshot.lookup(fixture) is None
-    assert stats["events_without_fixture_at_kickoff"] == 1
+    assert stats["kickoff_mismatches"] == 1
+    assert stats["events_without_fixture_at_kickoff"] == 0
