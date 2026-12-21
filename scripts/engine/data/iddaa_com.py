@@ -151,7 +151,8 @@ class IddaaComOddsProvider:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
-        self.team_map = {self._normalize(k): v for k, v in self.DEFAULT_TEAM_ALIASES.items()}\n        self.team_map.update({self._normalize(k): v for k, v in (team_map or {}).items()})
+        self.team_map = {self._normalize(k): v for k, v in self.DEFAULT_TEAM_ALIASES.items()}
+        self.team_map.update({self._normalize(k): v for k, v in (team_map or {}).items()})
 
     @staticmethod
     def parse_league_map(raw: str | None) -> dict[str, str]:
