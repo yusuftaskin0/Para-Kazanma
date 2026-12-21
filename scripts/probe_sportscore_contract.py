@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -16,6 +17,37 @@ IDENTITY_KEYS = ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
 BASE = "https://sportscore.com"
 TIMEOUT = 20
 IDENTITY_KEYS = ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
+
+
+class RateLimitedSession:
+    """Serialize direct diagnostic requests to avoid provider-side HTTP 429 bursts."""
+
+    def __init__(
+        self,
+        session: requests.Session,
+        *,
+        min_request_interval: float = 1.25,
+    ):
+        if isinstance(min_request_interval, bool) or not isinstance(min_request_interval, (int, float)) or min_request_interval <= 0:
+            raise ValueError("min_request_interval positive olmalıdır.")
+        self._session = session
+        self._min_request_interval = float(min_request_interval)
+        self._next_request_at = 0.0
+
+    @property
+    def headers(self):
+        return self._session.headers
+
+    def get(self, *args: Any, **kwargs: Any):
+        now = time.monotonic()
+        delay = self._next_request_at - now
+        if delay > 0:
+            time.sleep(delay)
+        self._next_request_at = time.monotonic() + self._min_request_interval
+        return self._session.get(*args, **kwargs)
+
+    def close(self) -> None:
+        self._session.close()
 
 
 def describe(value: Any, depth: int = 0) -> Any:
@@ -180,7 +212,7 @@ def inspect_production_resolver(sport: str, match_date: str) -> None:
     client = SportScoreClient(
         timeout=TIMEOUT,
         max_retries=2,
-        min_request_interval=1.0,
+        min_request_interval=1.25,
     )
     try:
         rows = client.get_fixtures(
@@ -280,11 +312,12 @@ def main() -> int:
     today_date = datetime.now(timezone.utc).date()
     today = today_date.isoformat()
     yesterday = (today_date - timedelta(days=1)).isoformat()
-    session = requests.Session()
-    session.headers.update({
+    raw_session = requests.Session()
+    raw_session.headers.update({
         "Accept": "application/json",
         "User-Agent": "QuantitativeRiskEngine/8.0-provider-contract-probe",
     })
+    session = RateLimitedSession(raw_session, min_request_interval=1.25)
     for sport in ("football", "basketball"):
         inspect_list(
             session, sport, "/api/v1/fixtures/",

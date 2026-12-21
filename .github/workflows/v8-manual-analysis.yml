@@ -9,7 +9,7 @@ permissions:
 # Serialize writes to the append-only runtime-state branch; queue rather than
 # cancel a running analysis so its final state and diagnostics are preserved.
 concurrency:
-  group: quantitative-risk-engine-v8-manual
+  group: sportscore-provider-api
   cancel-in-progress: false
 
 jobs:

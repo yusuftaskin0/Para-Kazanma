@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sportscore-provider-contract-probe
+  group: sportscore-provider-api
   cancel-in-progress: false
 
 jobs:

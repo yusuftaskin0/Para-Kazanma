@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v8-pending-settlement-probe
+  group: sportscore-provider-api
   cancel-in-progress: false
 
 jobs:
