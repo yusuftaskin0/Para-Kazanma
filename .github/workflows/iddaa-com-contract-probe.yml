@@ -19,6 +19,7 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       IDDAA_COM_LEAGUE_MAP_JSON: ${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}
+      IDDAA_COM_TEAM_MAP_JSON: ${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
     steps:
       - name: Checkout feature branch
         uses: actions/checkout@v4
