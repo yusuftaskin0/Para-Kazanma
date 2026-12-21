@@ -2,7 +2,7 @@
 
 ## QUANTITATIVE RISK ENGINE V8
 
-V8, futbol ve basketbol fikstürlerini SportScore üzerinden alır; takım geçmişi, veri kalitesi, ayrı spor modelleri ve olasılık simülasyonlarıyla analiz eder. Dino Markets üzerinden yalnızca `iddaa_tr` fiyatları okunabilir. Sistem otomatik bahis yapmaz.
+V8, futbol ve basketbol fikstürlerini SportScore üzerinden alır; takım geçmişi, veri kalitesi, ayrı spor modelleri ve olasılık simülasyonlarıyla analiz eder. Oranları doğrudan iddaa.com'un `sportsbookv2.iddaa.com` etkinlik akışından okur. Sistem otomatik bahis yapmaz.
 
 ### Çalışma alanları
 
@@ -25,24 +25,27 @@ python -m pytest -q
 - Minimum veri kalitesi: `80/100`; yapılandırma, kalite değerlendirmesi ve kayıt katmanlarında alt sınır olarak zorlanır.
 - Minimum model olasılığı: `70%`.
 - Maç başına varsayılan simülasyon: Monte Carlo `500000`, stres testi `250000`, bootstrap `50000`.
-- Dino fiyat bütçesi: çalıştırma başına en fazla 60 etkinlik ve 20 lig sorgusu.
-- Dino market ve `as_of` yanıt tazeliği: en fazla 15 dakika.
-- Manuel `iddaa.com` snapshot tazeliği: en fazla 15 dakika.
-- Dino `iddaa_tr` fiyatlarının iddaa.com ekranıyla birebir paritesi doğrulanana kadar EV/value kapalıdır.
+- Doğrudan iddaa.com futbol (`st=1`) ve basketbol (`st=2`) etkinlik akışları kullanılır; üçüncü taraf oran toplayıcısı kullanılmaz.
+- Yalnızca etkinlik düzeyindeki `mbc=1` kayıtları fiyat eşleştirmesine alınır. Akış ayrı market güncelleme zamanı vermediği için 15 dakikalık sınır, fiyatların V8 tarafından alındığı zamana uygulanır.
+- Takım ve lig adı tam eşleşmeli; lig farklı yazılıyorsa yalnızca doğrulanmış `IDDAA_COM_LEAGUE_MAP_JSON` alias'ı kullanılmalıdır. Başlama zamanı toleransı 60 saniyedir; belirsiz/çakışan eşleşmeler reddedilir.
+- Doğrudan akış eşleşme üretmezse yalnızca taze manuel `data/iddaa_odds.json` snapshot yedek olabilir.
 
 ### GitHub Actions
 
-- `QUANTITATIVE RISK ENGINE V8 full test suite`: V8 dalına push ve PR kontrolleri; derleme, testler ve push sırasında sıfır fiyat-kredili Dino katalog denetimi.
-- `QUANTITATIVE RISK ENGINE V8 manual analysis`: yalnızca manuel başlatılır. Tahmin/sonuç verisini `v8-runtime-state` dalına ekleyebilir ve Telegram bildirimi gönderebilir.
-- Canlı fiyat istekleri sağlayıcı kredisi tüketebilir. Eski, kullanılamayan veya kimliği kesin eşleşmeyen fiyatlar reddedilir.
+- `QUANTITATIVE RISK ENGINE V8 full test suite`: V8 dalına push ve PR kontrolleri; derleme ve testler.
+- `SportScore provider contract probe`: sağlayıcı fikstür/kimlik sözleşmesini salt-okunur doğrular.
+- `iddaa.com direct sportsbook contract probe`: futbol ve basketbol akışları, lig kataloğu ve market kodlarını salt-okunur doğrular.
+- `V8 verified pending settlement reconciliation`: geçmiş başlama zamanlı tahminleri periyodik kontrol eder; yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler. Tahmin kayıtlarını değiştirmez.
+- `QUANTITATIVE RISK ENGINE V8 manual analysis`: yalnızca manuel başlatılır. Yeni tahminler, simülasyonlar ve Telegram bildirimi üretebilir.
 
 ### Kritik güvenlik kuralları
 
 1. Sağlayıcı kimliği, spor + sağlayıcı + sağlayıcı maç kimliği eşleşmeden kabul edilmez.
 2. Lig, takım ve başlama zamanı eşleşmeleri doğrulanmadan oran bağlanmaz; yaklaşık/fuzzy eşleşme yapılmaz.
-3. Oran kaynağı ve fiyat paritesi ayrı saklanır; doğrulanmamış Dino kaynağı EV üretmez.
-4. Tahmin ve sonuç kayıtları append-only tutulur; geçmiş satırlar değiştirilmez.
-5. Eksik veri, eski fiyat veya belirsiz eşleşme tahmin edilerek tamamlanmaz.
-6. Sistem iddaa.com hesabına giriş yapmaz, kupon oluşturmaz veya bahis göndermez.
+3. Yalnızca doğrudan iddaa.com fiyatları veya doğrulanmış manuel iddaa.com snapshot'ı EV değerlendirmesine girebilir.
+4. Etkinlik MBS değeri 1 değilse veya doğrulanamıyorsa fiyat eşleştirmesi yapılmaz.
+5. Tahmin ve sonuç kayıtları append-only tutulur; geçmiş satırlar değiştirilmez.
+6. Eksik veri, eski fiyat veya belirsiz eşleşme tahmin edilerek tamamlanmaz.
+7. Sistem iddaa.com hesabına giriş yapmaz, kupon oluşturmaz veya bahis göndermez.
 
 Ayrıntılar: [iddaa oran bağlantısı](docs/IDDAA_ODDS_IMPORT.md) ve [V8 sağlayıcı entegrasyon planı](docs/V8_PROVIDER_INTEGRATION_PLAN.md).
