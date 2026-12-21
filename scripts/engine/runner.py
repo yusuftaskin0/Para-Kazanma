@@ -23,7 +23,7 @@ from .simulation.football import FootballSimulationEngine
 from .storage.predictions import PredictionStore
 
 
-def _progress(event: str, **fields: Any) -> None:
+def _progress(stage: str, **fields: Any) -> None:
     """Emit a structured, timestamped heartbeat to the Actions log."""
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     details = " ".join(
@@ -32,7 +32,7 @@ def _progress(event: str, **fields: Any) -> None:
         if value is not None
     )
     suffix = f" {details}" if details else ""
-    print(f"[V8_PROGRESS] {timestamp} {event}{suffix}", flush=True)
+    print(f"[V8_PROGRESS] {timestamp} {stage}{suffix}", flush=True)
 
 
 def _first(mapping: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
