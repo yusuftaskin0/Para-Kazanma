@@ -1,9 +1,0 @@
-# V8 runtime data is persisted separately on the v8-runtime-state branch.
-/data/*.jsonl
-/data/*.jsonl.lock
-/data/model_state.json
-/data/model_state.json.lock
-/data/*.tmp
-/reports/v8_latest.md
-/reports/v8_matches_latest.md
-/reports/v8_actions_latest.log
