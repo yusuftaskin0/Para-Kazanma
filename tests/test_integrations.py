@@ -322,9 +322,10 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
         odds_parity_verified=False,
     )
     assert "Minimum model olasılığı eşiği: 70%" in report
-    assert "iddaa.com oran snapshot zamanı: 2026-12-20T18:00:00+00:00" in report
+    assert "Oran snapshot zamanı: 2026-12-20T18:00:00+00:00" in report
     assert "Oran verisi kaynağı: dino.markets:iddaa_tr" in report
     assert "iddaa.com fiyat paritesi: DOĞRULANMADI — EV/value kapalı" in report
+    assert "Dino/iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz." in report
     assert "v8_matches_latest.md" in report
 
 if __name__ == "__main__":

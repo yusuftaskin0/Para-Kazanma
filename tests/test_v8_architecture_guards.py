@@ -103,7 +103,8 @@ def test_v8_live_workflow_has_a_bounded_runtime_and_serialized_state_writer():
 
     assert "timeout-minutes: 60" in workflow
     assert "timeout --signal=TERM --kill-after=30s 45m python scripts/run_v8.py" in workflow
-    assert "\nconcurrency:\n  group: quantitative-risk-engine-v8-manual\n  cancel-in-progress: true\n\njobs:" in workflow
+    assert "\nconcurrency:\n  group: quantitative-risk-engine-v8-manual\n  cancel-in-progress: false\n\njobs:" in workflow
+    assert "cancel-in-progress: true" not in workflow
     assert "    concurrency:" not in workflow
     assert "provider-contract-probe:" not in workflow
     assert "faulthandler.dump_traceback_later(180, repeat=True)" in cli
