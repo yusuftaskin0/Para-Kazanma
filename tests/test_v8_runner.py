@@ -197,8 +197,8 @@ def test_existing_provider_identity_skips_before_team_history_request():
     assert blocked == 0
     assert saved == 0
     assert already_recorded == 1
-    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI"
-    assert results[0]["bet_assessment"]["status"] == "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"
+    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK"
+    assert results[0]["bet_assessment"]["status"] == "ODDS_REQUIRED"
 
 
 def test_existing_exact_event_skips_before_team_history_request():
@@ -209,54 +209,122 @@ def test_existing_exact_event_skips_before_team_history_request():
     assert blocked == 0
     assert saved == 0
     assert already_recorded == 1
-    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI"
+    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK"
 
 
-def _saved_prediction_record(fixture):
-    return {
-        "prediction_id": "saved-prediction-1", "fixture_identity": fixture.identity,
-        "status": "PENDING", "profile": "default", "sport": fixture.sport,
-        "model_version": "football-poisson-1.0", "home_name": fixture.home_name,
-        "away_name": fixture.away_name, "competition": fixture.competition,
-        "provider": fixture.provider, "provider_match_id": fixture.provider_match_id,
-        "kickoff": fixture.kickoff.isoformat(),
-        "data_quality": {"score": 90, "eligible": True},
-        "probabilities": {"home_win": 0.72, "draw": 0.15, "away_win": 0.13},
+
+
+def test_existing_prediction_with_fresh_iddaa_price_is_fully_reanalysed():
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+
+    class GoodHistoryClient:
+        def get_team_matches(self, sport, slug, limit):
+            target = "Home" if slug == "home" else "Away"
+            rows = []
+            for index in range(8):
+                kickoff = now - timedelta(days=index + 1)
+                if target == "Home":
+                    home, away = target, f"Opponent {index}"
+                    home_score, away_score = 2 + (index % 3), 1 + (index % 2)
+                else:
+                    home, away = f"Opponent {index}", target
+                    home_score, away_score = 1 + (index % 2), 2 + (index % 3)
+                rows.append({
+                    "status": "finished",
+                    "home": {"name": home},
+                    "away": {"name": away},
+                    "competition": "League",
+                    "score": {"home": home_score, "away": away_score},
+                    "start_time": kickoff.isoformat(),
+                })
+            return rows
+
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(hours=4),
+        "SportScore", "saved-provider-id",
+        {
+            "home": {"name": "Home", "slug": "home"},
+            "away": {"name": "Away", "slug": "away"},
+        },
+    )
+    snapshot = IddaaOddsSnapshot(
+        "iddaa.com", now,
+        {("football", "sportscore", "saved-provider-id"): {
+            "home_win": 1.80, "draw": 3.30, "away_win": 4.20,
+            "over_1_5": 1.30, "under_1_5": 3.20,
+            "over_2_5": 1.90, "under_2_5": 1.90,
+        }},
+        source="iddaa.com:sportsbookv2",
+        parity_verified=True,
+    )
+    store = _ExistingPredictionStore(fixture, identity_match=True)
+    runner = V8DailyRunner(
+        config=EngineConfig(
+            monte_carlo_runs=20, stress_runs=20, bootstrap_runs=20
+        ),
+        client=GoodHistoryClient(),
+        prediction_store=store,
+    )
+
+    results, count, blocked, saved, already_recorded = runner._analyze_sport(
+        "football", runner.client, now, odds_snapshot=snapshot, fixtures=[fixture]
+    )
+
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 1
+    assert results[0]["decision"] == (
+        "MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ"
+    )
+    assert results[0]["probabilities"]
+    assert results[0]["monte_carlo"]["runs"] == 20
+    assert results[0]["bet_assessment"]["status"] != "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"
+
+
+def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "12345", {},
+    )
+    assessment = {
+        "status": "VALUE_CANDIDATE_REVIEW", "probability_gate": "PASS",
+        "probability": 0.72, "decimal_odds": 1.60,
+        "expected_value_per_unit": 0.152, "edge": 0.095, "market": "home_win",
     }
+    base = {
+        "fixture": fixture, "quality": 90, "bet_assessment": assessment,
+        "odds_source": "iddaa.com:sportsbookv2", "odds_parity_verified": True,
+        "odds_captured_at": now.isoformat(),
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [base], 0.70, 80
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
+    assert len(candidates) == 1
+    assert candidates[0]["market"] == "home_win"
+
+    _, low_quality = V8DailyRunner._build_bet_opportunity_summary(
+        [{**base, "quality": 79}], 0.70, 80
+    )
+    _, non_iddaa = V8DailyRunner._build_bet_opportunity_summary(
+        [{**base, "odds_source": "other-bookmaker"}], 0.70, 80
+    )
+    _, no_parity = V8DailyRunner._build_bet_opportunity_summary(
+        [{**base, "odds_parity_verified": False}], 0.70, 80
+    )
+    assert low_quality == []
+    assert non_iddaa == []
+    assert no_parity == []
 
 
-def test_existing_prediction_is_reassessed_with_fresh_exact_iddaa_odds():
-    now = datetime.now(timezone.utc)
-    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
-    snapshot = IddaaOddsSnapshot("iddaa.com", now, {("football", "sportscore", "12345"): {"home_win": 1.60}}, source="iddaa.com:sportsbookv2", parity_verified=True)
-    runner = V8DailyRunner(config=EngineConfig())
-    review = runner._reassess_existing_predictions([_saved_prediction_record(fixture)], [fixture], snapshot)
-    assert review["eligible_records"] == 1 and review["priced_records"] == 1
-    assert review["odds_required"] == 0
-    assert review["status_counts"] == {"VALUE_CANDIDATE_REVIEW": 1}
-    statuses, candidates = runner._build_bet_opportunity_summary([], review)
-    assert statuses["VALUE_CANDIDATE_REVIEW"] == 1
-    assert len(candidates) == 1 and candidates[0]["market"] == "home_win"
-
-
-def test_existing_prediction_stays_odds_required_without_matching_iddaa_price():
-    now = datetime.now(timezone.utc)
-    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
-    runner = V8DailyRunner(config=EngineConfig())
-    review = runner._reassess_existing_predictions([_saved_prediction_record(fixture)], [fixture], None)
-    assert review["eligible_records"] == 1 and review["priced_records"] == 0
-    assert review["odds_required"] == 1
-    assert review["status_counts"] == {"ODDS_REQUIRED": 1}
-    assert review["reviews"] == []
-
-
-def test_existing_prediction_reassessment_rejects_material_reschedule():
-    now = datetime.now(timezone.utc)
-    fixture = Fixture("football", "Home", "Away", "League", now + timedelta(days=1), "SportScore", "12345", {})
-    record = _saved_prediction_record(fixture)
-    record["kickoff"] = (fixture.kickoff - timedelta(minutes=6)).isoformat()
-    snapshot = IddaaOddsSnapshot("iddaa.com", now, {("football", "sportscore", "12345"): {"home_win": 1.60}}, source="iddaa.com:sportsbookv2", parity_verified=True)
-    runner = V8DailyRunner(config=EngineConfig())
-    review = runner._reassess_existing_predictions([record], [fixture], snapshot)
-    assert review["eligible_records"] == 0
-    assert review["identity_rejected"] == 1 and review["reviews"] == []
+def test_statistical_report_shows_explicit_no_bet_when_no_candidate():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-21T12:00:00+00:00",
+        bet_status_counts={"ODDS_REQUIRED": 3},
+        bet_candidates=[],
+    )
+    assert "Oynanabilir bahis adayı kontrolü" in report
+    assert "ODDS_REQUIRED: 3" in report
+    assert "bahis önermiyor" in report

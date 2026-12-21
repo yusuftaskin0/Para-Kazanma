@@ -40,7 +40,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analiz hatası: {analysis_errors}",
         f"- Yeni kaydedilen pre-match tahmin: {saved_predictions}",
         f"- Zaten kayıtlı olduğu için atlanan: {already_recorded_predictions}",
-        "- Daha önce kaydedilmiş aynı maç/profil/model tahminlerinde simülasyonlar tekrar çalıştırılmaz.",
+        "- Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.",
         f"- Simülasyon toplamları: Monte Carlo={((simulation_runs or {}).get('monte_carlo', 0))}, "
         f"Stres testi={((simulation_runs or {}).get('stress_test', 0))}, "
         f"Bootstrap={((simulation_runs or {}).get('bootstrap', 0))}",
