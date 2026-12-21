@@ -125,6 +125,7 @@ class IddaaComOddsProvider:
         "EA SPORTS FC Supercup": "İtalya Süper Kupa",
         "Spanish La Liga": "İspanya La Liga",
         "Spanish Segunda Division": "İspanya La Liga 2",
+        "National Basketball Association": "ABD Amerika Basketbol Ligi",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
