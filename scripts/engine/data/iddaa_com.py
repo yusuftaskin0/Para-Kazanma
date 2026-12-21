@@ -125,12 +125,14 @@ class IddaaComOddsProvider:
         client: IddaaComClient,
         *,
         league_map: Mapping[str, str] | None = None,
+        team_map: Mapping[str, str] | None = None,
         clock: Callable[[], datetime] | None = None,
     ):
         self.client = client
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
+        self.team_map = {self._normalize(k): v for k, v in (team_map or {}).items()}
 
     @staticmethod
     def parse_league_map(raw: str | None) -> dict[str, str]:
@@ -150,10 +152,32 @@ class IddaaComOddsProvider:
         return {k.strip(): v.strip() for k, v in value.items()}
 
     @staticmethod
+    def parse_team_map(raw: str | None) -> dict[str, str]:
+        if raw is None or not raw.strip():
+            return {}
+        if len(raw) > 20_000:
+            raise DataValidationError("IDDAA_COM_TEAM_MAP_JSON 20 KB sınırını aşıyor.")
+        try:
+            value = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise DataValidationError("IDDAA_COM_TEAM_MAP_JSON geçerli JSON olmalıdır.") from exc
+        if not isinstance(value, dict) or any(
+            not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
+            for k, v in value.items()
+        ):
+            raise DataValidationError("IDDAA_COM_TEAM_MAP_JSON metin->metin nesnesi olmalıdır.")
+        return {IddaaComOddsProvider._normalize(k): v.strip() for k, v in value.items()}
+
+    @staticmethod
     def _normalize(value: Any) -> str:
         if not isinstance(value, str):
             return ""
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    def _normalize_team(self, value: Any) -> tuple[str, bool]:
+        normalized = self._normalize(value)
+        alias = self.team_map.get(normalized)
+        return self._normalize(alias) if alias else normalized, bool(alias)
 
     @staticmethod
     def _line_key(value: Any) -> str | None:
@@ -275,7 +299,9 @@ class IddaaComOddsProvider:
             "prices_mapped": 0, "team_name_mismatches": 0,
             "competition_mismatches": 0, "kickoff_mismatches": 0,
             "ambiguous_events_skipped": 0, "events_without_usable_markets": 0,
-            "events_missing_id": 0, "unmapped_competitions": [],
+            "events_missing_id": 0, "team_aliases_applied": 0,
+            "unmapped_competitions": [], "team_name_mismatch_samples": [],
+            "competition_mismatch_samples": [], "unmatched_mbs_one_samples": [],
             "market_timestamp_available": False, "mbs_one_only": True,
         }
         if not upcoming:
@@ -334,13 +360,32 @@ class IddaaComOddsProvider:
                 if not isinstance(comp, Mapping) or str(comp.get("si")) != str(sport_id):
                     continue
                 comp_name = comp.get("n")
-                home = self._normalize(event.get("hn"))
-                away = self._normalize(event.get("an"))
+                home, home_aliased = self._normalize_team(event.get("hn"))
+                away, away_aliased = self._normalize_team(event.get("an"))
+                stats["team_aliases_applied"] += int(home_aliased) + int(away_aliased)
                 if not home or not away or not isinstance(comp_name, str):
                     continue
                 named = fixture_index.get((sport, home, away), [])
                 if not named:
                     stats["team_name_mismatches"] += 1
+                    time_candidates = [
+                        fixture for fixture in sport_fixtures
+                        if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
+                        <= self.KICKOFF_TOLERANCE.total_seconds()
+                    ]
+                    sample = {
+                        "event_id": str(event.get("i")), "iddaa_home": event.get("hn"),
+                        "iddaa_away": event.get("an"), "iddaa_competition": comp_name,
+                        "kickoff_utc": kickoff.isoformat(),
+                        "same_time_fixture_candidates": [{
+                            "home": fixture.home_name, "away": fixture.away_name,
+                            "competition": fixture.competition,
+                        } for fixture in time_candidates[:3]],
+                    }
+                    if len(stats["team_name_mismatch_samples"]) < 12:
+                        stats["team_name_mismatch_samples"].append(sample)
+                    if len(stats["unmatched_mbs_one_samples"]) < 12:
+                        stats["unmatched_mbs_one_samples"].append(sample)
                     continue
                 comp_matches = [
                     fixture for fixture in named
@@ -349,6 +394,22 @@ class IddaaComOddsProvider:
                 ]
                 if not comp_matches:
                     stats["competition_mismatches"] += 1
+                    time_candidates = [
+                        fixture for fixture in named
+                        if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
+                        <= self.KICKOFF_TOLERANCE.total_seconds()
+                    ]
+                    sample = {
+                        "event_id": str(event.get("i")), "iddaa_home": event.get("hn"),
+                        "iddaa_away": event.get("an"), "iddaa_competition": comp_name,
+                        "sportscore_fixtures": [{
+                            "home": fixture.home_name, "away": fixture.away_name,
+                            "competition": fixture.competition,
+                        } for fixture in time_candidates[:3]],
+                        "kickoff_utc": kickoff.isoformat(),
+                    }
+                    if len(stats["competition_mismatch_samples"]) < 12:
+                        stats["competition_mismatch_samples"].append(sample)
                     continue
                 candidates = [
                     fixture for fixture in comp_matches
