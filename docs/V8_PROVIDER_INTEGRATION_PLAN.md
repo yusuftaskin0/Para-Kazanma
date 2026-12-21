@@ -69,7 +69,7 @@ No full manual V8 analysis has been triggered after the direct iddaa.com adapter
 
 ## CI and release gates
 
-- Latest full test suite: **202 passed**; Python compilation succeeded.
+- Latest full test suite: **204 passed**; Python compilation succeeded.
 
 - Python compilation and the full test suite must pass on the feature branch and PR.
 - The direct iddaa.com probe must show live contract validity and a nonzero, audited exact fixture/market match count before odds coverage is called solved.
