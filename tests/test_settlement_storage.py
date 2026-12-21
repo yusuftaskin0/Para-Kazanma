@@ -235,6 +235,7 @@ class SettlementStoreTests(unittest.TestCase):
     def test_reconciliation_filters_unrelated_results_before_identity_resolution(self):
         fixture, _ = self.add_prediction()
         matching = {
+            "id": "id-77",
             "home": fixture.home_name,
             "away": fixture.away_name,
             "competition": fixture.competition,
