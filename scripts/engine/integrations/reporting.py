@@ -28,7 +28,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analize uygun maç: {eligible}",
         f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
         f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
-        f"- Misli oran snapshot zamanı: {odds_snapshot_captured_at or 'YOK'}",
+        f"- iddaa.com oran snapshot zamanı: {odds_snapshot_captured_at or 'YOK'}",
         "- Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md",
         f"- Kalite nedeniyle engellenen: {blocked_quality}",
         f"- Analiz hatası: {analysis_errors}",
@@ -154,7 +154,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     else:
         lines.append("> Bu bölüm yalnızca deterministik Python çıktısını içerir; AI sağlayıcı durumu henüz raporlanmamıştır.")
     lines.extend([
-        "> Misli oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.",
+        "> iddaa.com oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.",
         "> Tahmin olasılığı kazanç garantisi değildir.",
     ])
     return "\n".join(lines).rstrip() + "\n"
