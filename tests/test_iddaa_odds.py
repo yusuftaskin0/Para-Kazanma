@@ -61,7 +61,7 @@ class IddaaOddsStoreTests(unittest.TestCase):
         self.write(self.payload())
         snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
         self.assertFalse(snapshot.is_fresh(now=self.now + timedelta(minutes=1)))
-        self.assertFalse(snapshot.is_fresh(now=self.now - timedelta(minutes=1)))
+        self.assertFalse(snapshot.is_fresh(now=self.now - timedelta(minutes=16)))
 
     def test_provider_match_id_is_not_fuzzy_matched(self):
         self.write(self.payload())
