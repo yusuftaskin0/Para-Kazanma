@@ -293,10 +293,26 @@ class IddaaComOddsProvider:
             events_by_sport[sport_id] = self.client.get_events(sport_id)
             stats["events_returned"] += len(events_by_sport[sport_id])
 
+        fixture_index: dict[tuple[str, str, str], list[Fixture]] = {}
+        for fixture in upcoming:
+            fixture_index.setdefault((
+                fixture.sport,
+                self._normalize(fixture.home_name),
+                self._normalize(fixture.away_name),
+            ), []).append(fixture)
+        catalogue_names = {
+            (str(row.get("si")), self._normalize(row.get("n")))
+            for row in competitions if isinstance(row, Mapping)
+        }
+        for fixture in upcoming:
+            expected = self.league_map.get(fixture.competition, fixture.competition)
+            sport_id = self.SPORT_IDS[fixture.sport]
+            if (str(sport_id), self._normalize(expected)) not in catalogue_names:
+                stats["unmapped_competitions"].append(fixture.competition)
+
         matched: dict[str, list[tuple[Mapping[str, Any], Fixture]]] = {}
         for sport_id, events in events_by_sport.items():
             sport = "football" if sport_id == 1 else "basketball"
-            sport_fixtures = [f for f in upcoming if f.sport == sport]
             for event in events:
                 if not isinstance(event, Mapping):
                     continue
@@ -310,6 +326,10 @@ class IddaaComOddsProvider:
                 if kickoff <= reference:
                     continue
                 stats["upcoming_events"] += 1
+                mbs = event.get("mbc")
+                if isinstance(mbs, bool) or mbs != 1:
+                    stats["events_mbs_not_one"] += 1
+                    continue
                 comp = comp_by_id.get(str(event.get("ci")))
                 if not isinstance(comp, Mapping) or str(comp.get("si")) != str(sport_id):
                     continue
@@ -318,21 +338,22 @@ class IddaaComOddsProvider:
                 away = self._normalize(event.get("an"))
                 if not home or not away or not isinstance(comp_name, str):
                     continue
-                named = []
-                for fixture in sport_fixtures:
-                    expected_comp = self.league_map.get(fixture.competition, fixture.competition)
-                    if self._normalize(fixture.home_name) == home and self._normalize(fixture.away_name) == away:
-                        if self._normalize(expected_comp) == self._normalize(comp_name):
-                            named.append(fixture)
-                        else:
-                            stats["competition_mismatches"] += 1
-                    else:
-                        stats["team_name_mismatches"] += 1
+                named = fixture_index.get((sport, home, away), [])
                 if not named:
+                    stats["team_name_mismatches"] += 1
+                    continue
+                comp_matches = [
+                    fixture for fixture in named
+                    if self._normalize(self.league_map.get(fixture.competition, fixture.competition))
+                    == self._normalize(comp_name)
+                ]
+                if not comp_matches:
+                    stats["competition_mismatches"] += 1
                     continue
                 candidates = [
-                    f for f in named
-                    if abs((f.kickoff.astimezone(timezone.utc) - kickoff).total_seconds()) <= self.KICKOFF_TOLERANCE.total_seconds()
+                    fixture for fixture in comp_matches
+                    if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
+                    <= self.KICKOFF_TOLERANCE.total_seconds()
                 ]
                 if not candidates:
                     stats["kickoff_mismatches"] += 1
@@ -343,10 +364,6 @@ class IddaaComOddsProvider:
                 event_id = event.get("i")
                 if isinstance(event_id, bool) or not isinstance(event_id, (int, str)) or not str(event_id).strip():
                     stats["events_missing_id"] += 1
-                    continue
-                mbs = event.get("mbc")
-                if isinstance(mbs, bool) or mbs != 1:
-                    stats["events_mbs_not_one"] += 1
                     continue
                 fixture = candidates[0]
                 stats["events_identity_matched"] += 1
@@ -372,7 +389,10 @@ class IddaaComOddsProvider:
             stats["prices_mapped"] += len(prices)
 
         stats["unmapped_competitions"] = sorted(set(stats["unmapped_competitions"]))
-        captured_at = self.clock().astimezone(timezone.utc)
+        captured_at = self.clock()
+        if not isinstance(captured_at, datetime) or captured_at.tzinfo is None or captured_at.utcoffset() is None:
+            raise DataValidationError("iddaa.com capture time timezone-aware olmalıdır.")
+        captured_at = captured_at.astimezone(timezone.utc)
         snapshot = IddaaOddsSnapshot(
             bookmaker="iddaa.com", captured_at=captured_at, fixtures=mapped,
             source="iddaa.com:sportsbookv2", parity_verified=True,
