@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 import math
 from statistics import mean, stdev
+import time
 from typing import Any, Mapping
 
 from .config import EngineConfig, IDDAA_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
@@ -20,6 +21,18 @@ from .schemas import Fixture
 from .simulation.basketball import BasketballSimulationEngine
 from .simulation.football import FootballSimulationEngine
 from .storage.predictions import PredictionStore
+
+
+def _progress(event: str, **fields: Any) -> None:
+    """Emit a structured, timestamped heartbeat to the Actions log."""
+    timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    details = " ".join(
+        f"{key}={str(value).replace(chr(10), ' ')[:180]}"
+        for key, value in sorted(fields.items())
+        if value is not None
+    )
+    suffix = f" {details}" if details else ""
+    print(f"[V8_PROGRESS] {timestamp} {event}{suffix}", flush=True)
 
 
 def _first(mapping: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
@@ -179,6 +192,8 @@ class V8DailyRunner:
         )
         results: list[dict[str, Any]] = []
         blocked = errors = saved = already_recorded = 0
+        sport_started = time.monotonic()
+        _progress("sport_analysis_started", sport=sport, fixtures=len(fixtures))
         model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
@@ -188,19 +203,36 @@ class V8DailyRunner:
 
         def load_history(slug: str) -> list[dict[str, Any]]:
             if slug not in history_cache:
+                history_started = time.monotonic()
+                _progress("team_history_started", sport=sport, slug=slug)
                 try:
                     history_cache[slug] = service.team_history(slug, limit=20)
+                    _progress(
+                        "team_history_completed", sport=sport, slug=slug,
+                        rows=len(history_cache[slug]),
+                        duration_seconds=round(time.monotonic() - history_started, 2),
+                    )
                 except Exception as exc:
                     history_cache[slug] = exc
+                    _progress(
+                        "team_history_failed", sport=sport, slug=slug,
+                        error=f"{type(exc).__name__}: {str(exc)[:140]}",
+                        duration_seconds=round(time.monotonic() - history_started, 2),
+                    )
             cached = history_cache[slug]
             if isinstance(cached, Exception):
                 raise cached
             return cached
 
-        for fixture in fixtures:
-            if fixture.kickoff <= now:
-                continue
+        for fixture_index, fixture in enumerate(fixtures, 1):
+            fixture_started = time.monotonic()
+            _progress(
+                "fixture_started", sport=sport, index=fixture_index,
+                total=len(fixtures), event=f"{fixture.home_name} - {fixture.away_name}",
+            )
             try:
+                if fixture.kickoff <= now:
+                    continue
                 home_slug = extract_team_slug(fixture, "home")
                 away_slug = extract_team_slug(fixture, "away")
                 if not home_slug or not away_slug:
@@ -245,6 +277,14 @@ class V8DailyRunner:
                     continue
 
                 # Do not spend 800,000 simulation draws again on an immutable prediction.
+                simulation_started = time.monotonic()
+                _progress(
+                    "simulation_started", sport=sport,
+                    event=f"{fixture.home_name} - {fixture.away_name}",
+                    monte_carlo=self.config.monte_carlo_runs,
+                    stress=self.config.stress_runs,
+                    bootstrap=self.config.bootstrap_runs,
+                )
                 simulation = simulator.run(
                     prediction, home_scored=hs, home_conceded=hc,
                     away_scored=aws, away_conceded=awc,
@@ -252,6 +292,11 @@ class V8DailyRunner:
                     monte_carlo_runs=self.config.monte_carlo_runs,
                     stress_runs=self.config.stress_runs,
                     bootstrap_runs=self.config.bootstrap_runs,
+                )
+                _progress(
+                    "simulation_completed", sport=sport,
+                    event=f"{fixture.home_name} - {fixture.away_name}",
+                    duration_seconds=round(time.monotonic() - simulation_started, 2),
                 )
                 matching_odds = odds_snapshot.lookup(fixture) if odds_snapshot else None
                 saved_record: dict[str, Any] | None = None
@@ -314,6 +359,16 @@ class V8DailyRunner:
                 })
                 results.append({"fixture": fixture, "decision": "ANALİZ HATASI",
                                 "reason": reason})
+            finally:
+                _progress(
+                    "fixture_completed", sport=sport, index=fixture_index,
+                    total=len(fixtures), duration_seconds=round(time.monotonic() - fixture_started, 2),
+                )
+        _progress(
+            "sport_analysis_completed", sport=sport, fixtures=len(fixtures),
+            blocked=blocked, saved=saved, already_recorded=already_recorded,
+            errors=errors, duration_seconds=round(time.monotonic() - sport_started, 2),
+        )
         return results, len(fixtures), blocked, saved, already_recorded
 
     @staticmethod
@@ -385,11 +440,25 @@ class V8DailyRunner:
     def run(self) -> dict[str, Any]:
         ensure_runtime_directories()
         self.analysis_error_details = []
+        run_started = time.monotonic()
         now = datetime.now(timezone.utc)
+        _progress(
+            "run_started", at=now.isoformat(),
+            min_data_quality=self.config.min_data_quality,
+            min_pick_probability=self.config.min_pick_probability,
+            monte_carlo=self.config.monte_carlo_runs,
+            stress=self.config.stress_runs,
+            bootstrap=self.config.bootstrap_runs,
+        )
         own_client = self.client is None
         if own_client:
             from scripts.sportscore_client import SportScoreClient
-            client = SportScoreClient(timeout=self.config.api_timeout_seconds)
+            # The production run uses a smaller retry ceiling than the generic
+            # client default so a rate-limited endpoint cannot stall the batch.
+            client = SportScoreClient(
+                timeout=self.config.api_timeout_seconds,
+                max_retries=2,
+            )
         else:
             client = self.client
 
@@ -415,15 +484,26 @@ class V8DailyRunner:
                     if sport == "football"
                     else BasketballDataService(client)
                 )
+                feed_started = time.monotonic()
+                _progress("fixture_feed_started", sport=sport)
                 try:
                     upcoming = service.upcoming(
                         now.date(), (now + timedelta(days=7)).date()
                     )
                     upcoming_by_sport[sport] = upcoming
                     fixture_counts[sport] = len(upcoming)
+                    _progress(
+                        "fixture_feed_completed", sport=sport, fixtures=len(upcoming),
+                        duration_seconds=round(time.monotonic() - feed_started, 2),
+                    )
                 except Exception as exc:
                     source_errors.append(
                         f"{sport}: {type(exc).__name__}: {str(exc)[:300]}"
+                    )
+                    _progress(
+                        "fixture_feed_failed", sport=sport,
+                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                        duration_seconds=round(time.monotonic() - feed_started, 2),
                     )
 
             available_sports = [
@@ -453,6 +533,12 @@ class V8DailyRunner:
                     ) + f"Manuel iddaa.com snapshot geçersiz: {str(exc)[:180]}"
                     return None
 
+            _progress(
+                "odds_fetch_started", fixtures=len(all_fixtures),
+                max_events=self.config.dino_max_odds_events_per_run,
+                max_league_queries=self.config.dino_max_league_queries,
+            )
+            odds_started = time.monotonic()
             if self.config.dino_api_key:
                 dino_client = DinoMarketsClient(
                     self.config.dino_api_key,
@@ -473,6 +559,13 @@ class V8DailyRunner:
                     odds_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
                         all_fixtures, now=now
                     )
+                    _progress(
+                        "odds_fetch_completed",
+                        fixtures_priced=odds_provider_stats.get("fixtures_priced", 0),
+                        leagues_queried=odds_provider_stats.get("leagues_queried", 0),
+                        budget_used=odds_provider_stats.get("budget_used_events", 0),
+                        duration_seconds=round(time.monotonic() - odds_started, 2),
+                    )
                     odds_warning = (
                         "Dino iddaa fiyat eşleştirme özeti: "
                         f"{odds_provider_stats.get('fixtures_priced', 0)}/"
@@ -488,6 +581,11 @@ class V8DailyRunner:
                             f"{odds_provider_stats['ambiguous_events_skipped']}."
                         )
                 except Exception as exc:
+                    _progress(
+                        "odds_fetch_failed",
+                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                        duration_seconds=round(time.monotonic() - odds_started, 2),
+                    )
                     odds_warning = (
                         "Dino iddaa API erişimi/eşleştirmesi başarısız "
                         f"({type(exc).__name__}); yalnızca taze manuel iddaa.com snapshot "
@@ -520,6 +618,11 @@ class V8DailyRunner:
                 fixtures_for_sport = upcoming_by_sport[sport]
                 if fixtures_for_sport is None:
                     continue
+                analysis_started = time.monotonic()
+                _progress(
+                    "sport_analysis_dispatch", sport=sport,
+                    fixtures=len(fixtures_for_sport),
+                )
                 try:
                     items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(
                         sport,
@@ -537,7 +640,16 @@ class V8DailyRunner:
                         if item.get("decision") == "ANALİZ HATASI"
                     )
                     (football if sport == "football" else basketball).extend(items)
+                    _progress(
+                        "sport_analysis_dispatch_completed", sport=sport,
+                        duration_seconds=round(time.monotonic() - analysis_started, 2),
+                    )
                 except Exception as exc:
+                    _progress(
+                        "sport_analysis_dispatch_failed", sport=sport,
+                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                        duration_seconds=round(time.monotonic() - analysis_started, 2),
+                    )
                     source_errors.append(
                         f"{sport} analiz hattı: {type(exc).__name__}: {str(exc)[:300]}"
                     )
@@ -562,6 +674,8 @@ class V8DailyRunner:
                     telegram_chat_id=self.config.telegram_chat_id,
                     timeout=self.config.api_timeout_seconds,
                 )
+            _progress("integration_pipeline_started")
+            integration_started = time.monotonic()
             integration = self.pipeline.run(
                 statistical_report=statistical_report,
                 sportscore_client=client,
@@ -604,6 +718,21 @@ class V8DailyRunner:
                 ),
                 analysis_error_details=self.analysis_error_details,
             )
+            _progress(
+                "integration_pipeline_completed",
+                duration_seconds=round(time.monotonic() - integration_started, 2),
+                telegram_status=getattr(integration.get("telegram"), "status", None)
+                if not isinstance(integration.get("telegram"), dict)
+                else integration.get("telegram", {}).get("status"),
+            )
+            _progress(
+                "run_completed",
+                fixtures=fixture_counts,
+                blocked_quality=blocked,
+                analysis_errors=errors,
+                saved_predictions=saved,
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )
             return {
                 "status": "SUCCEEDED",
                 "fixtures": fixture_counts,
@@ -638,6 +767,18 @@ class V8DailyRunner:
                 "analysis_error_details": list(self.analysis_error_details),
                 "integration": integration,
             }
+        except Exception as exc:
+            _progress(
+                "run_failed",
+                error=f"{type(exc).__name__}: {str(exc)[:220]}",
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )
+            raise
         finally:
             if own_client:
+                _progress("sportscore_client_closing")
                 client.close()
+            _progress(
+                "run_finalized",
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )

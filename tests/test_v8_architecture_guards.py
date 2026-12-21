@@ -90,3 +90,18 @@ def test_dino_prices_are_recorded_but_ev_is_blocked_until_parity_is_verified():
     assert "IDDAA_DINO_PARITY_VERIFIED" in config
     assert "ODDS_SOURCE_PARITY_UNVERIFIED" in storage
     assert "parity_verified=self.config.dino_iddaa_parity_verified" in runner
+
+
+
+def test_v8_live_workflow_has_a_bounded_runtime_and_serialized_state_writer():
+    workflow = read(".github/workflows/v8-manual-analysis.yml")
+    cli = read("scripts/run_v8.py")
+    runner = read("scripts/engine/runner.py")
+
+    assert "timeout-minutes: 60" in workflow
+    assert "timeout --signal=TERM --kill-after=30s 45m python scripts/run_v8.py" in workflow
+    assert "group: quantitative-risk-engine-v8-manual" in workflow
+    assert "cancel-in-progress: false" in workflow
+    assert "provider-contract-probe:" not in workflow
+    assert "faulthandler.dump_traceback_later(180, repeat=True)" in cli
+    assert "[V8_PROGRESS]" in runner

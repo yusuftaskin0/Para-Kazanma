@@ -9,31 +9,17 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: quantitative-risk-engine-v8-manual
-  cancel-in-progress: false
-
 jobs:
-  provider-contract-probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout selected branch
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install requests
-        run: python -m pip install "requests>=2.31.0"
-      - name: Inspect SportScore endpoint contracts safely
-        run: python scripts/probe_sportscore_contract.py
-
   run-v8:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 60
+    # Only the state-writing V8 job is serialized. The dedicated provider
+    # contract workflow remains independent and must not block this runtime.
+    concurrency:
+      group: quantitative-risk-engine-v8-manual
+      cancel-in-progress: false
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -88,9 +74,17 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_MODEL: gemini-3.5-flash-lite
         run: |
-          set -o pipefail
+          set -euo pipefail
           mkdir -p reports
-          python scripts/run_v8.py 2>&1 | tee reports/v8_actions_latest.log
+          echo "V8 hard runtime budget: 45 minutes; job budget: 60 minutes."
+          set +e
+          timeout --signal=TERM --kill-after=30s 45m python scripts/run_v8.py 2>&1 | tee reports/v8_actions_latest.log
+          run_exit_code=${PIPESTATUS[0]}
+          set -e
+          if [ "$run_exit_code" -eq 124 ]; then
+            echo "V8 reached its 45-minute runtime budget; preserving partial state and diagnostics." >&2
+          fi
+          exit "$run_exit_code"
       - name: Save V8 runtime state on dedicated branch
         if: always()
         run: |

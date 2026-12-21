@@ -1,6 +1,7 @@
 """Command-line entry point for the modular V8.0 engine."""
 from __future__ import annotations
 
+import faulthandler
 import sys
 from pathlib import Path
 
@@ -12,6 +13,10 @@ from scripts.engine.runner import V8DailyRunner
 
 
 def main() -> int:
+    # If an external provider, simulation, or persistence step stops making
+    # progress, periodic stack dumps show the exact blocking Python frame.
+    faulthandler.enable()
+    faulthandler.dump_traceback_later(180, repeat=True)
     try:
         result = V8DailyRunner().run()
         print("QUANTITATIVE RISK ENGINE V8.0")
@@ -29,6 +34,8 @@ def main() -> int:
     except Exception as exc:
         print(f"V8.0 kritik hata: {type(exc).__name__}: {str(exc)[:400]}")
         return 1
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 
 
 if __name__ == "__main__":
