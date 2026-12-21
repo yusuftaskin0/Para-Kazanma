@@ -1,6 +1,6 @@
 """Read-only probe for unresolved past V8 predictions."""
 from __future__ import annotations
-import json, sys
+import argparse, json, sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
@@ -27,11 +27,14 @@ def _status(payload: Any) -> str | None:
     return str(value) if value is not None else None
 
 
-def probe_pending_results(predictions, settlements, client, *, now=None):
+def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False):
     reference = now or datetime.now(timezone.utc)
     if reference.tzinfo is None or reference.utcoffset() is None:
         raise ValueError("now timezone-aware olmalıdır.")
     reference = reference.astimezone(timezone.utc)
+    if apply and settlement_store is None:
+        raise ValueError("apply=True için settlement_store gereklidir")
+    settled_count = 0
     settled = {r.get("prediction_id") for r in settlements if isinstance(r, Mapping)}
     pending = []
     for row in predictions:
@@ -88,6 +91,15 @@ def probe_pending_results(predictions, settlements, client, *, now=None):
             item["status"] = "VERIFIED_FINISHED"
             item["score"] = {"home": result.home_score, "away": result.away_score}
             item["result_provider_match_id"] = result.fixture.provider_match_id
+            if apply:
+                try:
+                    rows = settlement_store.settle(result, settled_at=reference)
+                    item["settled"] = bool(rows)
+                    settled_count += len(rows)
+                except Exception as exc:
+                    item["settled"] = False
+                    item["settlement_error_type"] = type(exc).__name__
+                    item["status"] = "SETTLEMENT_WRITE_FAILED"
             break
         output.append(item)
 
@@ -104,18 +116,22 @@ def probe_pending_results(predictions, settlements, client, *, now=None):
         }
     verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
     return {"status": "SUCCEEDED", "read_only": True, "generated_at": reference.isoformat(),
-            "pending_checked": len(output), "verified_finished": len(verified),
+            "pending_checked": len(output), "verified_finished": len(verified), "settled_count": settled_count, "apply_mode": bool(apply),
             "by_sport": by_sport, "verified_samples": verified[:100],
             "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:20]}
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Read-only or append verified V8 settlements.")
+    parser.add_argument("--apply", action="store_true", help="Append only provider-verified finished results.")
+    args = parser.parse_args()
     predictions = PredictionStore(PREDICTIONS_FILE).list_records()
-    settlements = SettlementStore(PREDICTIONS_FILE, SETTLEMENTS_FILE).list_records()
+    settlement_store = SettlementStore(PREDICTIONS_FILE, SETTLEMENTS_FILE)
+    settlements = settlement_store.list_records()
     from scripts.sportscore_client import SportScoreClient
     client = SportScoreClient(timeout=8, max_retries=0)
     try:
-        report = probe_pending_results(predictions, settlements, client)
+        report = probe_pending_results(predictions, settlements, client, settlement_store=settlement_store, apply=args.apply)
         print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:
         client.close()
