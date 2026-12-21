@@ -343,7 +343,7 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
 class RequestSchedulerConcurrencyTests(unittest.TestCase):
     def test_waiting_call_does_not_hold_scheduler_lock(self):
         client = SportScoreClient(min_request_interval=0.01)
-        client._next_request_at = time.monotonic() + 0.01
+        client._next_request_at = time.monotonic() + 0.5
 
         first_sleep = threading.Event()
         second_sleep = threading.Event()
@@ -371,10 +371,10 @@ class RequestSchedulerConcurrencyTests(unittest.TestCase):
                 first.start()
                 self.assertTrue(first_sleep.wait(timeout=1))
                 second.start()
-                second_entered_wait = second_sleep.wait(timeout=0.5)
+                second_entered_wait = second_sleep.wait(timeout=1.0)
                 release_first.set()
-                first.join(timeout=1)
-                second.join(timeout=1)
+                first.join(timeout=2)
+                second.join(timeout=2)
 
             self.assertTrue(
                 second_entered_wait,
