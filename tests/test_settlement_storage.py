@@ -88,6 +88,22 @@ class SettlementStoreTests(unittest.TestCase):
             {"home_name", "competition", "kickoff"},
         )
 
+    def test_exact_provider_identity_does_not_override_material_reschedule(self):
+        fixture, _ = self.add_prediction()
+        rescheduled = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, fixture.kickoff + timedelta(minutes=30),
+            fixture.provider, fixture.provider_match_id,
+        )
+        result = FootballResult(
+            rescheduled, 2, 1, "finished", rescheduled.kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=rescheduled.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+
     def test_provider_identity_cannot_settle_before_saved_prediction_kickoff(self):
         fixture, _ = self.add_prediction()
         earlier_result_fixture = Fixture(
@@ -479,6 +495,37 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["by_sport"]["football"]["detail_status_text_counts"], {
             "To be determined": 1,
         })
+
+    def test_provider_detail_lookup_rejects_finished_result_after_material_reschedule(self):
+        fixture, _ = self.add_prediction()
+
+        class FinishedRescheduledClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                return {"match": {
+                    "id": fixture.provider_match_id,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": (fixture.kickoff + timedelta(days=30)).isoformat(),
+                    "status": "finished",
+                    "status_text": "FT",
+                    "home_score": 2,
+                    "away_score": 1,
+                }}
+
+        rows = self.store.reconcile_provider(
+            FinishedRescheduledClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(days=31),
+        )
+        self.assertEqual(rows, [])
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["detail_lookup_matched"], 0)
+        self.assertGreaterEqual(stats["detail_lookup_mismatch"], 1)
+        self.assertEqual(stats["settled_predictions"], 0)
+        self.assertEqual(self.store.list_records(), [])
 
     def test_provider_detail_lookup_does_not_trust_conflicting_finished_status_text(self):
         fixture, _ = self.add_prediction()
