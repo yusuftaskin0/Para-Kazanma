@@ -118,6 +118,25 @@ class IddaaComOddsProvider:
         "Jordan Pro League": "Ürdün Pro Ligi",
         "UAE Gulf League": "Birleşik Arap Emirlikleri Gulf Ligi",
         "NBA": "ABD Amerika Basketbol Ligi",
+        # Exact same-kickoff event pairs confirmed by the live join probe.
+        "English Premier League": "İngiltere Premier Lig",
+        "Turkish Super League": "Türkiye Süper Lig",
+        "Portuguese Primeria Liga": "Portekiz Premier Lig",
+        "EA SPORTS FC Supercup": "İtalya Süper Kupa",
+        "Spanish La Liga": "İspanya La Liga",
+        "Spanish Segunda Division": "İspanya La Liga 2",
+    }
+    DEFAULT_TEAM_ALIASES = {
+        # iddaa.com event team name -> exact SportScore fixture team name.
+        "Inter": "Inter Milan",
+        "Sporting Lizbon": "Sporting CP",
+        "Estoril Praia": "Estoril",
+        "Braga": "Sporting Braga",
+        "Porto": "FC Porto",
+        "Famalicao": "FC Famalicao",
+        "A. de Viseu": "Viseu",
+        "Club Deportivo Eldense": "Eldense",
+        "Athletic Bilbao": "Athletic Club",
     }
 
     def __init__(
@@ -132,7 +151,7 @@ class IddaaComOddsProvider:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
-        self.team_map = {self._normalize(k): v for k, v in (team_map or {}).items()}
+        self.team_map = {self._normalize(k): v for k, v in self.DEFAULT_TEAM_ALIASES.items()}\n        self.team_map.update({self._normalize(k): v for k, v in (team_map or {}).items()})
 
     @staticmethod
     def parse_league_map(raw: str | None) -> dict[str, str]:
