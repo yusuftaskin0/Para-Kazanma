@@ -49,11 +49,14 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/v8-settlement-snapshot
           cp -a data /tmp/v8-settlement-snapshot/data
+          cp -a reports /tmp/v8-settlement-snapshot/reports
           git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
           git fetch origin v8-runtime-state
           git checkout -B v8-runtime-state origin/v8-runtime-state
           cp -a /tmp/v8-settlement-snapshot/data/. data/
+          mkdir -p reports
+          cp -a /tmp/v8-settlement-snapshot/reports/. reports/
           git add data/settlements.jsonl
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
