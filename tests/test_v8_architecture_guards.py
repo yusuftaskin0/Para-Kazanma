@@ -55,11 +55,16 @@ def test_duplicate_event_guard_runs_before_simulation():
     runner = read("scripts/engine/runner.py")
     predictions = read("scripts/engine/storage/predictions.py")
 
-    duplicate_check = runner.index(
-        "if identity_key in existing_identity_keys or event_key in existing_event_keys:"
+    duplicate_check = runner.index("is_existing_prediction = (")
+    missing_price_gate = runner.index(
+        "if is_existing_prediction and not existing_live_odds:", duplicate_check
     )
-    simulation_call = runner.index("simulation = simulator.run(", duplicate_check)
-    assert duplicate_check < simulation_call
+    history_request = runner.index("home_rows = load_history(", missing_price_gate)
+    simulation_call = runner.index("simulation = simulator.run(", history_request)
+
+    assert duplicate_check < missing_price_gate < history_request < simulation_call
+    assert '"status": "ODDS_REQUIRED"' in runner
+    assert "MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ" in runner
     assert "existing_prediction_keys" in runner
     assert "event_key_for_fixture" in predictions
     assert "farklı sağlayıcı kimliği" in predictions
