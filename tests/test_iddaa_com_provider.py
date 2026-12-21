@@ -85,6 +85,40 @@ def test_team_names_are_not_fuzzy_matched():
     assert stats["team_name_mismatches"] == 1
 
 
+def test_event_without_same_kickoff_fixture_is_not_counted_as_team_mismatch():
+    fixture = make_fixture()
+    event = football_event(home="Different Home", away="Different Away")
+    event["d"] = (NOW + timedelta(hours=3)).timestamp()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) is None
+    assert stats["events_without_fixture_at_kickoff"] == 1
+    assert stats["events_without_competition_fixture_at_kickoff"] == 0
+    assert stats["team_name_mismatches"] == 0
+    assert stats["team_name_mismatch_samples"] == []
+
+
+def test_event_without_same_competition_fixture_is_not_counted_as_team_mismatch():
+    fixture = make_fixture(competition="Another League")
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[football_event(home="Different Home", away="Different Away")],
+    )
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) is None
+    assert stats["events_without_fixture_at_kickoff"] == 0
+    assert stats["events_without_competition_fixture_at_kickoff"] == 1
+    assert stats["team_name_mismatches"] == 0
+
+
 def test_competition_alias_must_be_explicit():
     fixture = make_fixture(competition="Saudi Arabia Division 1")
     event = football_event(competition_id=11)
