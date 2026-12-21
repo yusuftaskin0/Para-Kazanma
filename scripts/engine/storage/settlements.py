@@ -1030,7 +1030,32 @@ class SettlementStore:
                                     if _provider_identity_matches(prediction, detail_fixture):
                                         mismatches = _event_field_mismatches(prediction, detail_fixture)
                                         if "kickoff" in mismatches:
+                                            # Same provider event ID, but a changed kickoff:
+                                            # retain it as unresolved/rescheduled, never settle it.
+                                            detail_not_finished += 1
                                             detail_rescheduled += 1
+                                            status_text_normalized = (
+                                                raw_status_text.strip().casefold()
+                                                if isinstance(raw_status_text, str) else ""
+                                            )
+                                            if any(term in status_text_normalized for term in (
+                                                "postponed", "delayed", "not started", "to be determined"
+                                            )):
+                                                detail_nonstarted_statuses += 1
+                                            if len(detail_lookup_samples) < 5:
+                                                detail_lookup_samples.append({
+                                                    "prediction_id": prediction.get("prediction_id"),
+                                                    "lookup_mode": mode, "lookup_candidate": value,
+                                                    "outcome": "rescheduled_nonfinished_event",
+                                                    "status": raw_status, "status_text": raw_status_text,
+                                                    "provider_id": detail_fixture.provider_match_id,
+                                                    "provider_time": detail_fixture.kickoff.isoformat(),
+                                                    "provider_home": detail_fixture.home_name,
+                                                    "provider_away": detail_fixture.away_name,
+                                                    "provider_competition": detail_fixture.competition,
+                                                    "event_field_mismatches": mismatches,
+                                                })
+                                            continue
                                     detail_mismatch += 1
                                     if len(detail_lookup_samples) < 5:
                                         detail_lookup_samples.append({
