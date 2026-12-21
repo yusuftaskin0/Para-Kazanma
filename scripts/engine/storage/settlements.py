@@ -556,6 +556,24 @@ class SettlementStore:
             raise DataValidationError("Tamamlanmış basketbol maçında beraberlik olamaz.")
 
         all_predictions = self.predictions.list_records()
+        # A result for an event moved to an earlier kickoff must never settle a
+        # prediction created for the later scheduled event, even if the provider
+        # reused the same event ID.
+        for saved_prediction in all_predictions:
+            if not _provider_identity_matches(saved_prediction, fixture):
+                continue
+            try:
+                saved_kickoff = _aware_utc(
+                    datetime.fromisoformat(str(saved_prediction["kickoff"])),
+                    "prediction.kickoff",
+                )
+            except (KeyError, TypeError, ValueError, DataValidationError):
+                continue
+            if kickoff < saved_kickoff - timedelta(minutes=5):
+                raise DataValidationError(
+                    "Sağlayıcı sonucu, tahminin kayıtlı başlama zamanından önceki bir fikstüre ait."
+                )
+
         result_key = _event_key(
             sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
             competition=fixture.competition, kickoff=kickoff,
@@ -1009,6 +1027,10 @@ class SettlementStore:
                                     )
                                 )
                                 if detail_fixture is not None and not identity_matches:
+                                    if _provider_identity_matches(prediction, detail_fixture):
+                                        mismatches = _event_field_mismatches(prediction, detail_fixture)
+                                        if "kickoff" in mismatches:
+                                            detail_rescheduled += 1
                                     detail_mismatch += 1
                                     if len(detail_lookup_samples) < 5:
                                         detail_lookup_samples.append({
