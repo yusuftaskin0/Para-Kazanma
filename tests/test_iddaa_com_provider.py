@@ -1,0 +1,137 @@
+from datetime import datetime, timedelta, timezone
+
+from scripts.engine.data.iddaa_com import IddaaComOddsProvider
+from scripts.engine.schemas import Fixture
+
+NOW = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)
+
+
+class FakeIddaaClient:
+    def __init__(self, competitions, football=None, basketball=None):
+        self.competitions = competitions
+        self.events = {1: football or [], 2: basketball or []}
+        self.calls = []
+    def list_competitions(self):
+        return self.competitions
+    def get_events(self, sport_id):
+        self.calls.append(sport_id)
+        return self.events[sport_id]
+
+
+def make_fixture(sport="football", competition="League", home="Home", away="Away"):
+    return Fixture(
+        sport, home, away, competition, NOW + timedelta(hours=2),
+        "SportScore", f"{sport}-provider-id",
+    )
+
+
+def football_event(*, mbs=1, home="Home", away="Away", competition_id=10):
+    return {
+        "i": 123, "d": (NOW + timedelta(hours=2)).timestamp(),
+        "ci": competition_id, "hn": home, "an": away, "mbc": mbs,
+        "m": [
+            {"t": 1, "st": 1, "o": [
+                {"n": "1", "odd": 1.8}, {"n": "0", "odd": 3.4}, {"n": "2", "odd": 4.2},
+            ]},
+            {"t": 2, "st": 101, "sov": "2.5", "o": [
+                {"n": "Alt", "odd": 2.0}, {"n": "Üst", "odd": 1.8},
+            ]},
+            {"t": 2, "st": 89, "o": [
+                {"n": "Var", "odd": 1.9}, {"n": "Yok", "odd": 1.9},
+            ]},
+            {"t": 2, "st": 92, "o": [
+                {"n": "1 ve 0", "odd": 1.25}, {"n": "1 ve 2", "odd": 1.3},
+                {"n": "0 ve 2", "odd": 1.7},
+            ]},
+        ],
+    }
+
+
+def test_direct_football_prices_join_only_exact_fixture_and_mbs_one():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event()])
+    provider = IddaaComOddsProvider(client, clock=lambda: NOW)
+    snapshot, stats = provider.fetch_for_fixtures([fixture], now=NOW)
+    prices = snapshot.lookup(fixture)
+    assert snapshot.source == "iddaa.com:sportsbookv2"
+    assert snapshot.parity_verified is True
+    assert prices["home_win"] == 1.8
+    assert prices["draw"] == 3.4
+    assert prices["away_win"] == 4.2
+    assert prices["over_2_5"] == 1.8
+    assert prices["under_2_5"] == 2.0
+    assert prices["btts_yes"] == 1.9
+    assert prices["double_chance_x2"] == 1.7
+    assert stats["fixtures_priced"] == 1
+    assert client.calls == [1]
+
+
+def test_mbs_other_than_one_is_never_used():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event(mbs=2)])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is None
+    assert stats["events_mbs_not_one"] == 1
+
+
+def test_team_names_are_not_fuzzy_matched():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event(home="Home FC")])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is None
+    assert stats["team_name_mismatches"] == 1
+
+
+def test_competition_alias_must_be_explicit():
+    fixture = make_fixture(competition="Saudi Arabia Division 1")
+    event = football_event(competition_id=11)
+    client = FakeIddaaClient([{"i": 11, "n": "Suudi Arabistan 1. Lig", "si": "1"}],
+                             football=[event])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is not None
+    assert stats["fixtures_priced"] == 1
+
+
+def test_basketball_maps_overtime_winner_spread_and_total():
+    fixture = make_fixture(sport="basketball")
+    event = {
+        "i": 456, "d": fixture.kickoff.timestamp(), "ci": 20,
+        "hn": "Home", "an": "Away", "mbc": 1,
+        "m": [
+            {"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.7}, {"n": "2", "odd": 2.1}]},
+            {"t": 2, "st": 113, "sov": "-5.5", "o": [{"n": "1", "odd": 1.91}, {"n": "2", "odd": 1.91}]},
+            {"t": 2, "st": 114, "sov": "220.5", "o": [{"n": "Alt", "odd": 1.9}, {"n": "Üst", "odd": 1.9}]},
+        ],
+    }
+    client = FakeIddaaClient([{"i": 20, "n": "League", "si": "2"}], basketball=[event])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    prices = snapshot.lookup(fixture)
+    assert prices["home_win"] == 1.7
+    assert prices["away_win"] == 2.1
+    assert prices["home_margin_over_5_5"] == 1.91
+    assert prices["over_220_5"] == 1.9
+    assert prices["under_220_5"] == 1.9
+    assert stats["fixtures_priced"] == 1
+
+
+def test_duplicate_iddaa_events_are_quarantined():
+    fixture = make_fixture()
+    event1 = football_event()
+    event2 = dict(event1, i=124)
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[event1, event2])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is None
+    assert stats["ambiguous_events_skipped"] == 1
+
+
+def test_unknown_competition_is_reported_not_fuzzy_matched():
+    fixture = make_fixture(competition="Unlisted League")
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event()])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is None
+    assert "Unlisted League" in stats["unmapped_competitions"]
