@@ -47,13 +47,13 @@ This is a measurable improvement, but not full odds coverage. The 9 matched even
 
 ## Verified settlement progress
 
-The append-only reconciliation workflows verified and persisted 31 new football results:
-- 31/31 used exact provider identity.
+The append-only reconciliation workflows verified and persisted 32 new football results:
+- 32/32 used exact provider identity.
 - 0 used strict-name fallback.
-- 31 records appended to `data/settlements.jsonl`.
+- 32 records appended to `data/settlements.jsonl`.
 - No basketball result was provider-confirmed as finished in those passes.
 
-The runtime branch now contains 465 total settlements and 54 past-kickoff predictions still awaiting verified results (30 football, 24 basketball). The latest reconciliation checked all 54 and found no additional confirmed finishes. The unresolved queue is rechecked every six hours; no result is fabricated or force-settled.
+The runtime branch now contains 466 total settlements and 53 past-kickoff predictions still awaiting verified results (29 football, 24 basketball). The latest reconciliation checked 54 candidates and appended one additional verified result; the remaining 53 stay pending. The unresolved queue is rechecked every six hours; no result is fabricated or force-settled.
 
 ## Latest full V8 live run before direct iddaa.com integration (21 Dec 2026)
 
@@ -69,7 +69,7 @@ No full manual V8 analysis has been triggered after the direct iddaa.com adapter
 
 ## CI and release gates
 
-- Latest full test suite: **204 passed**; Python compilation succeeded.
+- Latest full test suite: **205 passed**; Python compilation succeeded.
 
 - Python compilation and the full test suite must pass on the feature branch and PR.
 - The direct iddaa.com probe must show live contract validity and a nonzero, audited exact fixture/market match count before odds coverage is called solved.
