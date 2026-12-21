@@ -57,3 +57,24 @@ def test_probe_skips_settled_and_future_predictions():
         [{"prediction_id": row["prediction_id"]}], client, now=NOW)
     assert report["pending_checked"] == 0
     assert client.calls == []
+
+def test_apply_mode_appends_only_verified_result():
+    row = make_prediction()
+    client = FakeClient({
+        ("football", None, "home-away-league"): detail(),
+        ("football", "ss-1", None): detail(),
+    })
+    class FakeSettlementStore:
+        def __init__(self):
+            self.saved = []
+        def settle(self, result, *, settled_at):
+            self.saved.append((result.home_score, result.away_score, settled_at))
+            return [{"status": "SETTLED"}]
+    store = FakeSettlementStore()
+    report = probe_pending_results(
+        [row], [], client, now=NOW, settlement_store=store, apply=True
+    )
+    assert report["read_only"] is False
+    assert report["apply_mode"] is True
+    assert report["settled_count"] == 1
+    assert store.saved[0][:2] == (2, 1)
