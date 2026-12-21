@@ -38,9 +38,10 @@ def main() -> int:
     from scripts.engine.config import EngineConfig
     config = EngineConfig.from_env()
     aliases = IddaaComOddsProvider.parse_league_map(config.iddaa_com_league_map_json)
+    team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
     client = IddaaComClient(timeout=config.api_timeout_seconds, max_retries=1)
     try:
-        provider = IddaaComOddsProvider(client, league_map=aliases)
+        provider = IddaaComOddsProvider(client, league_map=aliases, team_map=team_aliases)
         snapshot, stats = provider.fetch_for_fixtures(fixtures, now=now)
     finally:
         client.close()
