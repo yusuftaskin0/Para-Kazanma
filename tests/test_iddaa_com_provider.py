@@ -135,3 +135,17 @@ def test_unknown_competition_is_reported_not_fuzzy_matched():
     snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
     assert snapshot.lookup(fixture) is None
     assert "Unlisted League" in stats["unmapped_competitions"]
+
+def test_explicit_team_alias_is_used_but_fuzzy_matching_is_not():
+    fixture = make_fixture()
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[football_event(home="Home FC")],
+    )
+    provider = IddaaComOddsProvider(
+        client, team_map={"Home FC": "Home"}, clock=lambda: NOW
+    )
+    snapshot, stats = provider.fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is not None
+    assert stats["team_aliases_applied"] == 1
+    assert IddaaComOddsProvider.parse_team_map('{"Home FC":"Home"}') == {"home fc": "Home"}
