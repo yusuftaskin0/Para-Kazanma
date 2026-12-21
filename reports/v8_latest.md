@@ -1,65 +1,67 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-21T09:30:07.789712+00:00
-- Futbol fikstürü: 753
-- Basketbol fikstürü: 215
-- Analize uygun maç: 29
-- Minimum veri kalitesi eşiği: 75/100
+- Oluşturulma zamanı: 2026-12-21T12:21:30.674808+00:00
+- Futbol fikstürü: 750
+- Basketbol fikstürü: 209
+- Analize uygun maç: 7
+- Minimum veri kalitesi eşiği: 80/100
 - Minimum model olasılığı eşiği: 70%
-- iddaa.com oran snapshot zamanı: YOK
-- Oran verisi kaynağı: YOK
-- iddaa.com fiyat paritesi: UYGULANAMAZ
+- iddaa.com oran snapshot zamanı: 2026-12-21T12:27:26+00:00
+- Oran verisi kaynağı: dino.markets:iddaa_tr
+- iddaa.com fiyat paritesi: DOĞRULANMADI — EV/value kapalı
 - Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md
-- Kalite nedeniyle engellenen: 8
+- Kalite nedeniyle engellenen: 6
 - Analiz hatası: 0
-- Yeni kaydedilen pre-match tahmin: 29
-- Zaten kayıtlı olduğu için atlanan: 920
+- Yeni kaydedilen pre-match tahmin: 7
+- Zaten kayıtlı olduğu için atlanan: 946
 - Daha önce kaydedilmiş aynı maç/profil/model tahminlerinde simülasyonlar tekrar çalıştırılmaz.
-- Simülasyon toplamları: Monte Carlo=14500000, Stres testi=7250000, Bootstrap=1450000
-- Bu çalıştırmada yeni sonuçlandırılan tahmin: 17
+- Simülasyon toplamları: Monte Carlo=3500000, Stres testi=1750000, Bootstrap=350000
+- Bu çalıştırmada yeni sonuçlandırılan tahmin: 20
 
 ## Veri kaynağı / sonuç doğrulama uyarıları
-- Dino iddaa API erişimi/eşleştirmesi başarısız (DataSourceError); yalnızca taze manuel iddaa.com snapshot varsa yedek olarak kullanılacak. iddaa.com oranı yok; EV hesaplanmayacak ve kayıtlar ODDS_REQUIRED kalacak.
+- Dino iddaa fiyat eşleştirme özeti: 0/958 fikstür fiyatlandı; 9 lig sorgulandı; ['football:Ethiopia Premier League', 'football:Ethiopian Higher League', 'football:Saudi Arabia Division 1', 'football:SAR L', 'football:Oman Professional League', 'football:UAE U19 Cup', 'football:Tanzanian Premier League', 'football:Kenyan Premier League'] eşleşmeyen lig. iddaa.com snapshot boş; EV hesaplanmayacak.
 
 ## Sonuçlandırma kapsamı
 - Sonuç penceresi: 2026-12-14 → 2026-12-21
-- Sonuç akışından kabul edilen tamamlanmış kayıt: 1375
-- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 10
-- Toplam kabul edilen tamamlanmış kayıt: 1385
-- Yinelenen aynı-olay sonuç kayıtları: 4
+- Sonuç akışından kabul edilen tamamlanmış kayıt: 13
+- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 7
+- Toplam kabul edilen tamamlanmış kayıt: 20
+- Yinelenen aynı-olay sonuç kayıtları: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Bu çalıştırmada sonuçlandırılan tahmin: 17
-- Başlama zamanı geçmiş bekleyen tahmin: 58
-- Sağlayıcıdan alınan ham kayıt: 1428
-- Tamamlanmış sonuç olarak kabul edilen: 1385
-- Tahminle eşleşen maç: 17
-- Eşleşmeyen tamamlanmış sonuç: 1368
-- Sonuç akışında bulunmayan geçmiş tahmin: 41
+- Bu çalıştırmada sonuçlandırılan tahmin: 20
+- Başlama zamanı geçmiş bekleyen tahmin: 69
+- Sağlayıcıdan alınan ham kayıt: 1465
+- Tamamlanmış sonuç olarak kabul edilen: 20
+- Tahminle eşleşen maç: 20
+- Eşleşmeyen tamamlanmış sonuç: 0
+- Sonuç akışında bulunmayan geçmiş tahmin: 49
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 41
+- Henüz sonuçlandırılmamış geçmiş tahmin: 49
 
 ### Football
-- Başlamış bekleyen tahmin: 19
-- Ham sonuç kaydı: 707
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 706
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 2
-- Toplam kabul edilen tamamlanmış sonuç: 708
-- Aynı olaya ait yinelenen sonuç kaydı: 4
+- Başlamış bekleyen tahmin: 39
+- Ham sonuç kaydı: 737
+- Bekleyen tahminlerle kesin eşleşen ham aday: 10
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 727
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 10
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 6
+- Toplam kabul edilen tamamlanmış sonuç: 16
+- Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 2
+- Sağlayıcı kimliğiyle eşleşen: 16
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 2
-- Eşleşmeyen tamamlanmış sonuç: 706
-- Sonucu bulunmayan geçmiş tahmin: 17
+- Toplam eşleşen tahmin fikstürü: 16
+- Eşleşmeyen tamamlanmış sonuç: 0
+- Sonucu bulunmayan geçmiş tahmin: 23
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 17
-- Bu sporda yeni sonuçlandırılan tahmin: 2
-- Detay araması denemesi: 23
-- Detay aramasıyla doğrulanan: 2
-- Tamamlanmamış/geçersiz detay yanıtı: 17
+- Henüz sonuçlandırılmamış geçmiş tahmin: 23
+- Bu sporda yeni sonuçlandırılan tahmin: 16
+- Detay araması denemesi: 34
+- Detay aramasıyla doğrulanan: 6
+- Tamamlanmamış/geçersiz detay yanıtı: 23
 - Maç kimliği uyuşmazlığı: 0
-- Detay isteği hatası: 4
+- Detay isteği hatası: 5
 - Detay araması örneği: {"lookup_candidate": "k82rekh29jj1rep", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8a15c6fa01fb85fed5b161004e886277f2b62db326dfbfc59463c521fbffe928", "score_keys": [], "status": "upcoming"}
 - Detay araması örneği: {"lookup_candidate": "4wyrn4hye552q86", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e4406a16e7918b56c8daa86ce0813bef6fc883ac3881a37999284bcd10756ac", "score_keys": [], "status": "upcoming"}
 - Detay araması örneği: {"lookup_candidate": "jw2r09h5ngg6rz8", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e26ed57a49b19bece61e5c3acfc0a36a0e45798ab1c4fe4d093d42a86c0a953", "score_keys": [], "status": "upcoming"}
@@ -68,30 +70,29 @@
 - Bekleyen tahmin örneği: {"away": "America MG", "competition": "International Club Friendly", "home": "Democrata SL/MG", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "k82rekh29jj1rep"}
 - Bekleyen tahmin örneği: {"away": "URT MG", "competition": "International Club Friendly", "home": "Gama", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "4wyrn4hye552q86"}
 - Bekleyen tahmin örneği: {"away": "Atletico PE", "competition": "International Club Friendly", "home": "Botafogo PB", "kickoff": "2026-12-19T18:30:00+00:00", "provider_event": null, "provider_match_id": "jw2r09h5ngg6rz8"}
-- Eşleşmeyen sonuç örneği: {"away": "SV Dakota", "away_slug": "sv-dakota", "competition": "Aruba Division Di Honor", "competition_slug": "aruba-division-di-honor", "home": "SV Britannia", "home_slug": "sv-britannia", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "2y8m4zhv38j3ql0"}
-- Eşleşmeyen sonuç örneği: {"away": "Xelaju MC", "away_slug": "xelaju-mc", "competition": "Guatemala Liga Nacional", "competition_slug": "guatemala-liga-nacional", "home": "Antigua GFC", "home_slug": "antigua-gfc", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "pxwrxlhl12xkryk"}
-- Eşleşmeyen sonuç örneği: {"away": "CD FAS Women", "away_slug": "cd-fas-women", "competition": "El Salvador Women's Primera Division", "competition_slug": "el-salvador-womens-primera-division", "home": "Alianza FC San Salvador Women", "home_slug": "alianza-fc-san-salvador-women", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "vjxm8ghkg506r6o"}
 
 ### Basketball
-- Başlamış bekleyen tahmin: 39
-- Ham sonuç kaydı: 721
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 669
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 8
-- Toplam kabul edilen tamamlanmış sonuç: 677
+- Başlamış bekleyen tahmin: 30
+- Ham sonuç kaydı: 728
+- Bekleyen tahminlerle kesin eşleşen ham aday: 3
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 725
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 3
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 1
+- Toplam kabul edilen tamamlanmış sonuç: 4
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 15
+- Sağlayıcı kimliğiyle eşleşen: 4
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 15
-- Eşleşmeyen tamamlanmış sonuç: 662
-- Sonucu bulunmayan geçmiş tahmin: 24
+- Toplam eşleşen tahmin fikstürü: 4
+- Eşleşmeyen tamamlanmış sonuç: 0
+- Sonucu bulunmayan geçmiş tahmin: 26
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 24
-- Bu sporda yeni sonuçlandırılan tahmin: 15
-- Detay araması denemesi: 49
-- Detay aramasıyla doğrulanan: 8
-- Tamamlanmamış/geçersiz detay yanıtı: 40
+- Henüz sonuçlandırılmamış geçmiş tahmin: 26
+- Bu sporda yeni sonuçlandırılan tahmin: 4
+- Detay araması denemesi: 46
+- Detay aramasıyla doğrulanan: 1
+- Tamamlanmamış/geçersiz detay yanıtı: 44
 - Maç kimliği uyuşmazlığı: 1
 - Detay isteği hatası: 0
 - Detay araması örneği: {"lookup_candidate": "4jwq25tz24jnq0v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "606b788d0e6870dcbd5d4d0f91e929ee14950705899cf49bd03bdc0b49504cc4", "score_keys": [], "status": "upcoming"}
@@ -102,42 +103,63 @@
 - Bekleyen tahmin örneği: {"away": "Zwolle", "competition": "BNXT", "home": "Feyenoord Basketbal Rotterdam", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "4jwq25tz24jnq0v"}
 - Bekleyen tahmin örneği: {"away": "Costa Masnaga Women", "competition": "Italian Lega Basket Serie A Women", "home": "Famila Wuber Schio Women", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "23xmv1tp5opxmg8"}
 - Bekleyen tahmin örneği: {"away": "Killester Dublin", "competition": "Basketball Ireland", "home": "Eanna", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "pxwrx5tx4z19qyk"}
-- Eşleşmeyen sonuç örneği: {"away": "Los Angeles Clippers", "away_slug": "los-angeles-clippers", "competition": "National Basketball Association", "competition_slug": "national-basketball-association", "home": "San Antonio Spurs", "home_slug": "san-antonio-spurs", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "dj2ry7teoxv6r1z"}
-- Eşleşmeyen sonuç örneği: {"away": "Loyola Marymount Lions", "away_slug": "loyola-marymount-lions", "competition": "NCAA Division I Men's Basketball", "competition_slug": "ncaa-division-i-mens-basketball", "home": "McNeese Cowboys", "home_slug": "mcneese-cowboys", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "cbbd_375877"}
-- Eşleşmeyen sonuç örneği: {"away": "McNess State", "away_slug": "mcness-state", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Loyola Marymount", "home_slug": "loyola-marymount", "kickoff": "2026-12-14T00:00:00+00:00", "provider_match_id": "2y8m4ptwk29vml0"}
 
 ## Performans değerlendirmesi
-- Toplam sonuçlandırılmış tahmin: 396
-- Pazar gözlemi: 5924
-- Brier: 0.1596339919280818
-- Log-loss: 0.46443411921000893
-- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74949358541526
+- Toplam sonuçlandırılmış tahmin: 416
+- Pazar gözlemi: 6212
+- Brier: 0.1628146447721645
+- Log-loss: 0.4728989828594699
+- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7445267224726336
 - 10 tahminlik erken uyarı penceresi hazır: True
 
 ## AI yorumları (istatistiksel doğrulama değildir)
 ### Gemini
 - Durum: SUCCEEDED
 
-**KANTİTATİF RİSK MOTORU V8.0 – RAPOR DEĞERLENDİRMESİ**
+### Quantitative Risk Engine V8.0 — Inceleme Raporu
 
-### 1. Veri Kalitesi ve Eşik Uyumluluğu
-* **Yazar/Sistem Veri Kalitesi Eşiği:** 75/100 (Yetkili eşik değiştirilmemiştir).
-* **Değerlendirme:** Raporda yer alan maçların veri kalitesi skorları incelendiğinde; bazı müsabakaların (örn. *Bengaluru U21 - Team 1l4rjnh3y22m7vx* (54/100) ve *Al Sahel - Al-Qalah* (65/100)) belirlenen 75/100 minimum eşiğin altında kaldığı ve **"VERİ KALİTESİ YETERSİZ"** kararıyla filtrelendiği görülmektedir. Bu durum, motorun kalite kontrol mekanizmalarının kuralına uygun çalıştığını göstermektedir.
+**Rapor Tarihi/Zamanı:** 2026-12-21T12:21:30.674808+00:00  
+**Veri Kalitesi Eşiği:** 80/100 (Yetkili minimum eşik)  
+**Model Olasılığı Eşiği:** %70  
 
-### 2. Oran Durumu ve Bahis Filtreleri
-* **iddaa.com Oran Durumu:** Raporda `iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi` ibaresi yer almaktadır. 
-* **Bahis Filtresi:** Oran verisinin (`YOK`) ve iddaa fiyat paritesinin `UYGULANAMAZ` olması nedeniyle, yeni kaydedilen tahminlerin tamamında bahis filtresi `ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None` olarak kalmıştır. 
-* **Kritik Kural:** Oran verisi ve Beklenen Değer (EV) hesaplaması bulunmadığından, **hiçbir şekilde bahis önerisi, seçimi veya kârlılık taahhüdü üretilmemiştir.**
+---
 
-### 3. İstatistiksel Kanıt vs. AI Yorumu Ayrımı
-* **Deterministik Veriler:** Rapordaki tüm olasılık dağılımları (*home_win, draw, away_win, btts, over/under* vb.) ve veri kalitesi puanları Python tabanlı risk motorunun ham çıktısıdır.
-* **AI Yorumu:** Yapay zekâ bu raporda yalnızca verileri aktaran ve formatlayan bir yorumcu konumundadır. Motorun matematiksel hesaplamalarına, oranlarına, olasılıklarına veya python raporuna müdahale edilmemiştir.
+### 1. Veri ve Sistem Durumu Analizi
 
-### 4. Model Uyarıları ve Belirsizlikler
-Model çıktılarında açıkça belirtildiği üzere:
-* Gol ve sayı oranları temel formüllere (eşit ağırlıklı birleşim ve Poisson / Normal dağılım varsayımları) dayanmaktadır.
-* Lig ortalaması, detaylı xG, güncel kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almamaktadır.
-* Bu faktörler model belirsizliği taşımakta olup, hiçbir istatistiksel olasılık kesin sonuç garantisi veya bahis kazancı vadetmez.
+* **iddaa.com Oran Durumu:** Rapor metninde açıkça belirtildiği üzere, `iddaa.com` oran snapshot verisi bulunamamıştır. Buna bağlı olarak Beklenen Değer (EV) hesaplanmamış ve herhangi bir bahis adayı üretilmemiştir. Sİstem kuralları gereği oran verisi yoksa EV / value ve bahis kârlılığı söz konusu olamaz.
+* **Fiyat Paritesi:** `DOĞRULANMADI — EV/value kapalı` durumundadır.
+* **Veri Kalitesi Filtrelemesi:** Rapor genelinde, minimum veri kalitesi eşiği olan **80/100** altında kalan bazı maçlar sistem tarafından filtrelenmiştir (Örn: *Rimal Al Sahra U19 - Banni Yas U19* [83/100 olmasına rağmen veri kalitesi yetersiz etiketi almış], *WAC Casablanca Women - Hilal Athletic Nador (W)* [79], *Fluminense RJ Youth - Cruz Azul Jugend* [79], *Halaba Ketema - Gamo Chencha* [71], *Al Sahel - Al-Qalah* [65], *New Mexico State - Sagu American Indian* [65]). Bu durum, motorun kalite kontrol mekanizmalarının aktif çalıştığını göstermektedir.
+
+---
+
+### 2. İstatistiksel Bulgular ve Model Çıktıları
+
+Analiz edilen ve yeni kaydedilen pre-match tahmin örnekleri (örneğin *Redbridge - Newmarket Town*, *FC Tevragh-Zeina - Kaedi FC*, *Carkit Rangers Reserves - Cliftonville Reserves*, *Linfield Reserves - Dungannon Swifts Reserves*, *Crusaders Reserves - Limavady United Reserves*, *Larne Reserves - Bangor U20*, ve basketbol kategorisinde *UTEP Miners - Kent State Golden Flashes*) için üretilen olasılık dağılımları, Poisson ve normal dağılım varsayımlarına dayanmaktadır.
+
+* **Model Uyarıları:** 
+  * Gol ve sayı oranları, takımların attığı ve rakibin yediği ortalamaların eşit ağırlıklı birleşimiyle hesaplanmıştır.
+  * Lig ortalaması, xG (beklenen gol), kadro, sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almamaktadır.
+  * Poisson ve normal dağılım yaklaşımları model belirsizliği barındırmaktadır.
+
+---
+
+### 3. Performans ve Doğrulama Metrikleri
+
+Python raporunun performans değerlendirme bölümündeki kümülatif veriler şu şekildedir:
+* **Toplam Sonuçlandırılmış Tahmin:** 416
+* **Pazar Gözlemi:** 6212
+* **Brier Skoru:** 0.1628
+* **Log-loss:** 0.4729
+* **İkili Pazar Sınıflandırma Doğruluğu (%50 eşik):** %74.45
+* **Erken Uyarı Penceresi:** Hazır (`True`)
+
+---
+
+### 4. Sonuç ve Eleştirel Değerlendirme
+
+1. **Güvenilirlik:** Model, belirlenen 80/100 veri kalitesi eşiğine ve %70 olasılık filtresine sadık kalarak düşük kaliteli verileri ayıklamıştır.
+2. **Bahis Üretimi:** `iddaa.com` oranları sağlanmadığı için sistem tamamen risk yönetimi, olasılık hesaplama ve veri kalitesi denetimi modunda çalışmış; kârlılık veya değer (value) iddiasında bulunmamıştır.
+3. **AI Yorum Sınırı:** Sunulan tüm veriler tamamen deterministçi Python motoru çıktısı olup, AI yorumları yalnızca açıklayıcı niteliktedir ve hesaplanan hiçbir matematiksel çıktıyı, oranı veya seçimi değiştirmemiştir.
 
 > Gemini yorumu Python hesaplamalarının veya bağımsız veri doğrulamasının yerine geçmez.
 > iddaa.com oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.
