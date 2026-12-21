@@ -720,6 +720,7 @@ class SettlementStore:
             "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
             "detail_lookup_rescheduled": 0, "detail_nonstarted_statuses": 0,
+            "detail_status_conflicts": 0,
             "detail_lookup_failed": 0, "settlement_validation_errors": 0,
             "settled_predictions": 0, "by_sport": {},
         }
@@ -775,8 +776,9 @@ class SettlementStore:
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
-            detail_rescheduled = detail_nonstarted_statuses = 0
+            detail_rescheduled = detail_nonstarted_statuses = detail_status_conflicts = 0
             detail_status_text_counts: dict[str, int] = {}
+            detail_status_conflict_samples: list[dict[str, Any]] = []
             detail_lookup_samples: list[dict[str, Any]] = []
             feed_identity_diagnostics = {
                 "exact_team_kickoff_matches": 0,
@@ -957,6 +959,27 @@ class SettlementStore:
                                 detail_status_text_counts[raw_status_text.strip()] = (
                                     detail_status_text_counts.get(raw_status_text.strip(), 0) + 1
                                 )
+                            status_normalized = raw_status.strip().casefold() if isinstance(raw_status, str) else ""
+                            status_text_normalized = raw_status_text.strip().casefold() if isinstance(raw_status_text, str) else ""
+                            finished_markers = {"finished", "ft", "full time", "full-time", "final", "ended", "completed"}
+                            if status_text_normalized in finished_markers and status_normalized not in finished_markers:
+                                detail_status_conflicts += 1
+                                if len(detail_status_conflict_samples) < 3:
+                                    detail_status_conflict_samples.append({
+                                        "prediction_id": prediction.get("prediction_id"),
+                                        "lookup_mode": mode,
+                                        "provider_id": raw_detail.get("id") if isinstance(raw_detail, dict) else None,
+                                        "status": raw_status,
+                                        "status_text": raw_status_text,
+                                        "provider_time": raw_detail.get("time") if isinstance(raw_detail, dict) else None,
+                                        "provider_home": raw_detail.get("home") if isinstance(raw_detail, dict) else None,
+                                        "provider_away": raw_detail.get("away") if isinstance(raw_detail, dict) else None,
+                                        "provider_competition": raw_detail.get("competition") if isinstance(raw_detail, dict) else None,
+                                        "provider_scores": {
+                                            "home": raw_detail.get("home_score"),
+                                            "away": raw_detail.get("away_score"),
+                                        } if isinstance(raw_detail, dict) else None,
+                                    })
 
                             detail_result = _detail_result(service_type, payload)
                             if detail_result is None:
@@ -1162,6 +1185,8 @@ class SettlementStore:
                     "detail_lookup_rescheduled": detail_rescheduled,
                     "detail_nonstarted_statuses": detail_nonstarted_statuses,
                     "detail_status_text_counts": detail_status_text_counts,
+                    "detail_status_conflicts": detail_status_conflicts,
+                    "detail_status_conflict_samples": detail_status_conflict_samples,
                     "detail_lookup_failed": detail_failed,
                     "detail_lookup_samples": detail_lookup_samples,
                     "result_feed_identity_diagnostics": feed_identity_diagnostics,
@@ -1191,7 +1216,7 @@ class SettlementStore:
                     "detail_lookup_attempted", "detail_lookup_matched",
                     "detail_lookup_not_finished", "detail_lookup_mismatch",
                     "detail_lookup_rescheduled", "detail_nonstarted_statuses",
-                    "detail_lookup_failed",
+                    "detail_status_conflicts", "detail_lookup_failed",
                 ):
                     self.last_reconciliation_stats[key] += stats[key]
             except Exception as exc:
@@ -1219,6 +1244,8 @@ class SettlementStore:
                     "detail_lookup_rescheduled": detail_rescheduled,
                     "detail_nonstarted_statuses": detail_nonstarted_statuses,
                     "detail_status_text_counts": detail_status_text_counts,
+                    "detail_status_conflicts": detail_status_conflicts,
+                    "detail_status_conflict_samples": detail_status_conflict_samples,
                     "detail_lookup_failed": detail_failed,
                 }
                 for key, value in (
@@ -1228,6 +1255,7 @@ class SettlementStore:
                     ("detail_lookup_mismatch", detail_mismatch),
                     ("detail_lookup_rescheduled", detail_rescheduled),
                     ("detail_nonstarted_statuses", detail_nonstarted_statuses),
+                    ("detail_status_conflicts", detail_status_conflicts),
                     ("detail_lookup_failed", detail_failed),
                 ):
                     self.last_reconciliation_stats[key] += value

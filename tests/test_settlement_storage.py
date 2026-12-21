@@ -480,6 +480,37 @@ class SettlementStoreTests(unittest.TestCase):
             "To be determined": 1,
         })
 
+    def test_provider_detail_lookup_does_not_trust_conflicting_finished_status_text(self):
+        fixture, _ = self.add_prediction()
+
+        class ConflictingStatusClient:
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                return {"match": {
+                    "id": fixture.provider_match_id,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": fixture.kickoff.isoformat(),
+                    "status": "upcoming",
+                    "status_text": "Finished",
+                    "home_score": 2,
+                    "away_score": 1,
+                }}
+
+        rows = self.store.reconcile_provider(
+            ConflictingStatusClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(rows, [])
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["detail_lookup_not_finished"], 1)
+        self.assertEqual(stats["detail_status_conflicts"], 1)
+        self.assertEqual(stats["detail_status_text_counts"], {"Finished": 1})
+        self.assertEqual(stats["settled_predictions"], 0)
+
     def test_provider_detail_lookup_rejects_wrong_future_event_identity(self):
         fixture, _ = self.add_prediction()
 
