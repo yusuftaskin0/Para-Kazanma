@@ -692,6 +692,7 @@ class SettlementStore:
             "pending_past_kickoff_predictions": 0, "provider_raw_records": 0,
             "provider_relevant_records": 0,
             "provider_irrelevant_records_skipped_before_identity_resolution": 0,
+            "feed_date_queries": 0,
             "accepted_finished_feed_results": 0,
             "accepted_finished_detail_results": 0,
             "accepted_finished_results": 0,
