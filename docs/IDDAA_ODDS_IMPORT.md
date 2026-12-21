@@ -31,6 +31,8 @@ Repository variable:
 
 - `IDDAA_COM_LEAGUE_MAP_JSON`: SportScore lig adını iddaa.com lig adına birebir
   eşlemek için JSON nesnesi.
+- `IDDAA_COM_TEAM_MAP_JSON`: iddaa.com takım adını SportScore takım adına birebir
+  eşlemek için JSON nesnesi.
 
 Örnek:
 
@@ -46,6 +48,18 @@ Kodda yalnızca canlı iddaa.com kataloğunda görülen birkaç açık alias bul
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
 açık alias eklenebilir. Alias, takım adı veya başlama zamanı eşleşmesinin yerine
 geçmez.
+
+Takım alias örneği (yalnızca gerçek katalog farkı doğrulandıktan sonra):
+
+```json
+{
+  "iddaa.com takım adı": "SportScore takım adı"
+}
+```
+
+Takım alias anahtarı iddaa.com akışındaki tam takım adıdır; değer SportScore
+fikstüründeki tam takım adıdır. Alias uygulanmadığında takım adları tam
+eşleşmelidir. Genel suffix silme, fuzzy eşleştirme veya benzerlik puanı yoktur.
 
 ## Eşleştirme ve MBS güvenliği
 
