@@ -271,7 +271,10 @@ class SettlementStoreTests(unittest.TestCase):
         client = CountingProviderClient()
         rows = self.store.reconcile_provider(
             client, "2026-01-01", "2026-01-01",
-            settled_at=fixture.kickoff + timedelta(hours=3),
+            settled_at=max(
+                fixture.kickoff + timedelta(hours=3),
+                datetime.now(timezone.utc),
+            ),
         )
         self.assertEqual(len(client.resolver_rows), 1)
         self.assertEqual(client.resolver_rows[0]["home"], fixture.home_name)
