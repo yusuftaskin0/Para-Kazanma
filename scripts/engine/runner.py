@@ -387,6 +387,7 @@ class V8DailyRunner:
         odds_available: bool = False,
         odds_source: str | None = None,
         odds_parity_verified: bool | None = None,
+        odds_provider_stats: Mapping[str, Any] | None = None,
     ) -> str:
         if odds_available and odds_parity_verified is False:
             odds_note = (
@@ -399,18 +400,38 @@ class V8DailyRunner:
             )
         else:
             odds_note = (
-                "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
+                "Kullanılabilir oran snapshot bulunamadı; EV hesaplanmadı ve bahis adayı üretilmedi."
             )
         lines = [
             "# QUANTITATIVE RISK ENGINE V8.0", "",
             f"- Zaman: {generated_at}",
             f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
             f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
-            f"- iddaa.com oran durumu: {odds_note}",
+            f"- Oran durumu: {odds_note}",
             f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
-            f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
+            f"- Dino/iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
             "",
         ]
+        if odds_provider_stats is not None:
+            stats = odds_provider_stats
+            lines.extend([
+                "## DINO / iddaa_tr eşleştirme teşhisi",
+                f"- Değerlendirilen gelecek fikstür: {stats.get('fixtures_considered', 0)}",
+                f"- Eşlenen lig grubu: {stats.get('mapped_competition_count', 0)}",
+                f"- Eşleşmeyen lig: {stats.get('unmapped_competition_count', 0)}",
+                f"- Sorgulanan lig: {stats.get('leagues_queried', 0)}",
+                f"- Dönen etkinlik: {stats.get('events_returned', 0)}",
+                f"- iddaa_tr fiyatı içeren etkinlik: {stats.get('priced_events_returned', 0)}",
+                f"- Takım/lig/saat ile kimliği eşleşen etkinlik: {stats.get('events_identity_matched', 0)}",
+                f"- Kullanılabilir fiyatı eşleşen fikstür: {stats.get('fixtures_priced', 0)}",
+                f"- Kullanılabilir pazar fiyatı: {stats.get('prices_mapped', 0)}",
+                f"- Takım adı uyuşmazlığı: {stats.get('event_team_name_mismatch_skipped', 0)}",
+                f"- Başlama zamanı uyuşmazlığı: {stats.get('event_kickoff_mismatch_skipped', 0)}",
+                f"- Güncellik nedeniyle atlanan market: {stats.get('stale_markets_skipped', 0)}",
+                f"- Eşleşen etkinlikte kullanılabilir market bulunamadı: {stats.get('events_without_usable_markets', 0)}",
+                f"- Eşleşmeyen lig adları (ilk 8): {stats.get('unmapped_competitions', [])[:8]}",
+                "",
+            ])
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
             lines.extend([f"## {sport}", ""])
             if not items:
@@ -586,6 +607,11 @@ class V8DailyRunner:
                         "odds_fetch_completed",
                         fixtures_priced=odds_provider_stats.get("fixtures_priced", 0),
                         leagues_queried=odds_provider_stats.get("leagues_queried", 0),
+                        events_returned=odds_provider_stats.get("events_returned", 0),
+                        identity_matches=odds_provider_stats.get("events_identity_matched", 0),
+                        team_name_mismatches=odds_provider_stats.get("event_team_name_mismatch_skipped", 0),
+                        kickoff_mismatches=odds_provider_stats.get("event_kickoff_mismatch_skipped", 0),
+                        stale_markets=odds_provider_stats.get("stale_markets_skipped", 0),
                         budget_used=odds_provider_stats.get("budget_used_events", 0),
                         duration_seconds=round(time.monotonic() - odds_started, 2),
                     )
@@ -594,6 +620,11 @@ class V8DailyRunner:
                         f"{odds_provider_stats.get('fixtures_priced', 0)}/"
                         f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
                         f"{odds_provider_stats.get('leagues_queried', 0)} lig sorgulandı; "
+                        f"{odds_provider_stats.get('events_returned', 0)} etkinlik döndü; "
+                        f"{odds_provider_stats.get('events_identity_matched', 0)} etkinlik kimliği eşleşti; "
+                        f"{odds_provider_stats.get('event_team_name_mismatch_skipped', 0)} takım adı ve "
+                        f"{odds_provider_stats.get('event_kickoff_mismatch_skipped', 0)} başlama zamanı uyuşmazlığı; "
+                        f"{odds_provider_stats.get('stale_markets_skipped', 0)} eski market atlandı; "
                         f"{odds_provider_stats.get('unmapped_competitions', [])[:8]} eşleşmeyen lig."
                     )
                     if odds_provider_stats.get("budget_exhausted"):
@@ -690,6 +721,7 @@ class V8DailyRunner:
                 odds_parity_verified=(
                     odds_snapshot.parity_verified if odds_snapshot else None
                 ),
+                odds_provider_stats=odds_provider_stats,
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(

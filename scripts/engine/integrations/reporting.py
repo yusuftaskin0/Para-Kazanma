@@ -30,7 +30,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Analize uygun maç: {eligible}",
         f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
         f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
-        f"- iddaa.com oran snapshot zamanı: {odds_snapshot_captured_at or 'YOK'}",
+        f"- Oran snapshot zamanı: {odds_snapshot_captured_at or 'YOK'}",
         f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
         f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
         "- Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md",
@@ -160,7 +160,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     else:
         lines.append("> Bu bölüm yalnızca deterministik Python çıktısını içerir; AI sağlayıcı durumu henüz raporlanmamıştır.")
     lines.extend([
-        "> iddaa.com oranı sağlanmadıysa beklenen değer (EV) veya bahis kârlılığı hesaplanmaz.",
+        "> Doğrudan iddaa.com oranı veya Dino/iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz.",
         "> Tahmin olasılığı kazanç garantisi değildir.",
     ])
     return "\n".join(lines).rstrip() + "\n"

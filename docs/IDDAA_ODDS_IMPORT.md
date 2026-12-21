@@ -31,8 +31,9 @@ eşleştirme yapılırken şu alanların hepsi doğrulanır:
 - Başlama zamanı en fazla 60 saniye farklı olabilir.
 - Bir SportScore fikstürü için birden fazla Dino etkinliği eşleşirse fiyatlar atlanır.
 - Yalnızca `books=iddaa_tr`, ana, maç-geneli ve duraklatılmamış marketler alınır.
-- Her marketin `updated_at` alanı kontrol edilir; 24 saatten eski veya
-  gelecek zamanlı fiyat atlanır.
+- Her marketin `updated_at` alanı kontrol edilir; 15 dakikadan eski veya
+  gelecek zamanlı fiyat atlanır. Aynı 15 dakikalık sınır `as_of` yanıt
+  tazeliği için de uygulanır; eski fiyatlar kabul edilmez.
 - Yalnızca modelde de bulunan aynı pazar anahtarları ve aynı total/spread
   çizgileri eşleştirilir. Bulunmayan pazar için EV üretilmez.
 
@@ -77,6 +78,7 @@ ortam değişkenleriyle ayarlanabilir. Sayfa ve istek sayısı da sınırlandır
 
 Dino fiyatları maç başlamadan önce verir; canlı bahis fiyatı veya fiyat akışı
 beklenmemelidir. Mevcut kredi planı ve limitler sağlayıcı hesabına bağlıdır.
+Market `updated_at` tazeliği 15 dakikayı aşarsa fiyat güvenlik gereği reddedilir.
 
 ## Manuel yedek ve hata davranışı
 

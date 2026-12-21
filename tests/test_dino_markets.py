@@ -193,6 +193,21 @@ class TestDinoOdds:
         assert client.calls == []
         assert stats["unmapped_competitions"] == ["football:Unknown Cup"]
 
+    def test_exact_match_diagnostics_explain_team_and_kickoff_mismatches(self):
+        wrong_team = self.event(home="Different Home")
+        wrong_kickoff = self.event(kickoff=self.fixture.kickoff + timedelta(seconds=61))
+        client = FakeDinoClient(
+            [wrong_team, wrong_kickoff], as_of=self.now.isoformat()
+        )
+        snapshot, stats = self.provider(client).fetch_for_fixtures(
+            [self.fixture], now=self.now
+        )
+        assert snapshot.lookup(self.fixture) is None
+        assert stats["events_examined"] == 2
+        assert stats["event_team_name_mismatch_skipped"] == 1
+        assert stats["event_kickoff_mismatch_skipped"] == 1
+        assert stats["events_identity_matched"] == 0
+
     def test_exact_league_override_is_supported(self):
         fixture = Fixture(
             "football", "Home FC", "Away FC", "My Local League",

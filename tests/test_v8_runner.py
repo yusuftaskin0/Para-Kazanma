@@ -8,6 +8,36 @@ from scripts.engine.errors import DataSourceError
 from scripts.engine.schemas import Fixture
 
 
+def test_statistical_report_includes_dino_match_diagnostics():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-21T12:00:00+00:00",
+        odds_source="dino.markets:iddaa_tr",
+        odds_parity_verified=False,
+        odds_provider_stats={
+            "fixtures_considered": 100,
+            "mapped_competition_count": 3,
+            "unmapped_competition_count": 1,
+            "leagues_queried": 3,
+            "events_returned": 20,
+            "priced_events_returned": 18,
+            "events_identity_matched": 4,
+            "fixtures_priced": 2,
+            "prices_mapped": 6,
+            "event_team_name_mismatch_skipped": 8,
+            "event_kickoff_mismatch_skipped": 3,
+            "stale_markets_skipped": 2,
+            "events_without_usable_markets": 1,
+            "unmapped_competitions": ["football:Unknown League"],
+        },
+    )
+    assert "DINO / iddaa_tr eşleştirme teşhisi" in report
+    assert "Takım adı uyuşmazlığı: 8" in report
+    assert "Başlama zamanı uyuşmazlığı: 3" in report
+    assert "Kullanılabilir fiyatı eşleşen fikstür: 2" in report
+    assert "football:Unknown League" in report
+    assert "DOĞRULANMADI — EV/value kapalı" in report
+
+
 def test_team_history_uses_finished_matches_and_correct_team_side():
     rows = [
         {"status": "finished", "home": {"name": "Home"}, "away": {"name": "Other"},

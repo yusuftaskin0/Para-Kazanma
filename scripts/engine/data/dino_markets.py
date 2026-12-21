@@ -479,19 +479,31 @@ class DinoIddaaOddsProvider:
             "leagues_queried": 0,
             "unmapped_competitions": [],
             "events_returned": 0,
+            "events_examined": 0,
             "priced_events_returned": 0,
+            "event_not_prematch_skipped": 0,
+            "event_sport_mismatch_skipped": 0,
+            "event_league_mismatch_skipped": 0,
+            "event_missing_participants_skipped": 0,
+            "event_team_name_mismatch_skipped": 0,
+            "event_kickoff_mismatch_skipped": 0,
+            "event_invalid_kickoff_skipped": 0,
+            "event_missing_id_skipped": 0,
+            "events_identity_matched": 0,
+            "events_without_usable_markets": 0,
             "events_matched": 0,
             "fixtures_priced": 0,
             "prices_mapped": 0,
             "stale_markets_skipped": 0,
             "ambiguous_events_skipped": 0,
+            "mapped_competitions": [],
             "budget_limit_events": self.max_odds_events,
             "budget_used_events": 0,
             "budget_exhausted": False,
         }
         if not upcoming:
             return IddaaOddsSnapshot(
-                "iddaa.com", reference, {},
+                "iddaa_tr", reference, {},
                 source="dino.markets:iddaa_tr",
                 parity_verified=self.parity_verified,
             ), stats
@@ -510,7 +522,12 @@ class DinoIddaaOddsProvider:
                     stats["unmapped_competitions"].append(label)
                 continue
             grouped.setdefault((fixture.sport, code), []).append(fixture)
+            label = f"{fixture.sport}:{fixture.competition}"
+            if label not in stats["mapped_competitions"]:
+                stats["mapped_competitions"].append(label)
 
+        stats["unmapped_competition_count"] = len(stats["unmapped_competitions"])
+        stats["mapped_competition_count"] = len(stats["mapped_competitions"])
         ordered_groups = sorted(
             grouped.items(),
             key=lambda item: min(f.kickoff for f in item[1]),
@@ -567,6 +584,7 @@ class DinoIddaaOddsProvider:
                 stats["events_returned"] += len(events)
 
                 for event in events:
+                    stats["events_examined"] += 1
                     returned_books = event.get("books")
                     if isinstance(returned_books, list) and any(
                         isinstance(book, Mapping) and book.get("key") == self.BOOK_KEY
@@ -581,36 +599,51 @@ class DinoIddaaOddsProvider:
                         or event.get("live") is True
                         or event.get("status") not in {"scheduled", "delayed"}
                     ):
+                        stats["event_not_prematch_skipped"] += 1
                         continue
                     event_sport = str(event.get("sport") or "").casefold()
                     if not self._sport_matches(sport, event_sport):
+                        stats["event_sport_mismatch_skipped"] += 1
                         continue
                     if event.get("league") != league_code:
+                        stats["event_league_mismatch_skipped"] += 1
                         continue
                     home = self._normalize(self._side_name(event, "home"))
                     away = self._normalize(self._side_name(event, "away"))
                     if not home or not away:
+                        stats["event_missing_participants_skipped"] += 1
+                        continue
+                    named_candidates = [
+                        fixture for fixture in group_fixtures
+                        if self._normalize(fixture.home_name) == home
+                        and self._normalize(fixture.away_name) == away
+                    ]
+                    if not named_candidates:
+                        stats["event_team_name_mismatch_skipped"] += 1
                         continue
                     try:
                         kickoff = self._parse_time(event.get("start_time"), "event.start_time")
                     except DataValidationError:
+                        stats["event_invalid_kickoff_skipped"] += 1
                         continue
 
                     candidates = [
-                        fixture for fixture in group_fixtures
-                        if self._normalize(fixture.home_name) == home
-                        and self._normalize(fixture.away_name) == away
-                        and abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
+                        fixture for fixture in named_candidates
+                        if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
                         <= self.KICKOFF_TOLERANCE.total_seconds()
                     ]
+                    if not candidates:
+                        stats["event_kickoff_mismatch_skipped"] += 1
+                        continue
                     if len(candidates) != 1:
-                        if len(candidates) > 1:
-                            stats["ambiguous_events_skipped"] += 1
+                        stats["ambiguous_events_skipped"] += 1
                         continue
                     fixture = candidates[0]
                     event_id = event.get("id")
                     if not isinstance(event_id, str) or not event_id.strip():
+                        stats["event_missing_id_skipped"] += 1
                         continue
+                    stats["events_identity_matched"] += 1
                     event_matches.setdefault(fixture.identity, []).append((event, fixture, page_as_of))
 
                 cursor = payload.get("next_cursor")
@@ -628,6 +661,7 @@ class DinoIddaaOddsProvider:
             prices, stale = self._market_prices(event, fixture, page_as_of)
             stats["stale_markets_skipped"] += stale
             if not prices:
+                stats["events_without_usable_markets"] += 1
                 continue
             key = (
                 fixture.sport.casefold(),
@@ -645,7 +679,7 @@ class DinoIddaaOddsProvider:
 
         captured_at = min(as_of_values) if as_of_values else reference
         snapshot = IddaaOddsSnapshot(
-            bookmaker="iddaa.com",
+            bookmaker="iddaa_tr",
             captured_at=captured_at,
             fixtures=mapped,
             source="dino.markets:iddaa_tr",
