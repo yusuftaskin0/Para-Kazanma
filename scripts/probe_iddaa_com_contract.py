@@ -1,12 +1,9 @@
-"""Read-only contract probe for iddaa.com's public sportsbook feed.
-
-No account login, bet placement, or external odds aggregator is used.
-"""
+"""Read-only contract probe for iddaa.com's public sportsbook feeds."""
 from __future__ import annotations
 import json
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Any, Mapping
-
 import requests
 
 BASE = "https://sportsbookv2.iddaa.com/sportsbook"
@@ -28,60 +25,65 @@ def _get(session: requests.Session, path: str, params: Mapping[str, Any] | None 
     return payload
 
 
-def inspect_contract(events_payload: Mapping[str, Any], competitions_payload: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
+def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competitions_payload: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
-    data = events_payload.get("data")
-    events = data.get("events") if isinstance(data, Mapping) else None
     competitions = competitions_payload.get("data")
-    if not isinstance(events, list) or not isinstance(competitions, list):
-        raise RuntimeError("iddaa.com events/competitions schema is not valid")
-    comp_map = {str(row.get("i")): row.get("n") for row in competitions if isinstance(row, Mapping)}
-    upcoming, with_markets, market_samples = [], 0, []
+    if not isinstance(competitions, list):
+        raise RuntimeError("iddaa.com competitions schema is not valid")
+    comp_map = {
+        str(row.get("i")): {"name": row.get("n"), "sport_id": str(row.get("si", ""))}
+        for row in competitions if isinstance(row, Mapping)
+    }
+    sport_counts = dict(Counter(row["sport_id"] for row in comp_map.values()))
     timestamp = now.astimezone(timezone.utc).timestamp()
-    for event in events:
-        if not isinstance(event, Mapping):
-            continue
-        event_id, kickoff = event.get("i"), event.get("d")
-        if isinstance(event_id, bool) or not isinstance(event_id, (int, str)):
-            continue
-        if isinstance(kickoff, bool) or not isinstance(kickoff, (int, float)):
-            continue
-        if kickoff <= timestamp:
-            continue
-        upcoming.append(event)
-        markets = event.get("m")
-        if isinstance(markets, list) and markets:
-            with_markets += 1
-            for market in markets:
-                if not isinstance(market, Mapping):
-                    continue
-                outcomes = market.get("o")
-                if not isinstance(outcomes, list):
-                    continue
-                valid = [o for o in outcomes if isinstance(o, Mapping) and isinstance(o.get("n"), str) and isinstance(o.get("odd"), (int, float)) and not isinstance(o.get("odd"), bool) and 1 < float(o["odd"]) <= 10000]
-                if valid and len(market_samples) < 8:
-                    market_samples.append({
-                        "type": market.get("t"), "subtype": market.get("st"),
-                        "special_value": market.get("sov"),
-                        "outcomes": [{"name": o["n"], "price": float(o["odd"])} for o in valid[:3]],
-                    })
+    by_sport = {}
+    for sport_id, payload in events_by_sport.items():
+        data = payload.get("data")
+        events = data.get("events") if isinstance(data, Mapping) else None
+        if not isinstance(events, list):
+            raise RuntimeError(f"iddaa.com events schema invalid for sport_id={sport_id}")
+        upcoming, with_markets, market_samples = [], 0, []
+        for event in events:
+            if not isinstance(event, Mapping):
+                continue
+            event_id, kickoff = event.get("i"), event.get("d")
+            if isinstance(event_id, bool) or not isinstance(event_id, (int, str)):
+                continue
+            if isinstance(kickoff, bool) or not isinstance(kickoff, (int, float)) or kickoff <= timestamp:
+                continue
+            upcoming.append(event)
+            markets = event.get("m")
+            if isinstance(markets, list) and markets:
+                with_markets += 1
+                for market in markets:
+                    if not isinstance(market, Mapping) or not isinstance(market.get("o"), list):
+                        continue
+                    valid = [o for o in market["o"] if isinstance(o, Mapping) and isinstance(o.get("n"), str) and isinstance(o.get("odd"), (int, float)) and not isinstance(o.get("odd"), bool) and 1 < float(o["odd"]) <= 10000]
+                    if valid and len(market_samples) < 8:
+                        market_samples.append({
+                            "type": market.get("t"), "subtype": market.get("st"),
+                            "special_value": market.get("sov"),
+                            "outcomes": [{"name": o["n"], "price": float(o["odd"])} for o in valid[:3]],
+                        })
+        by_sport[sport_id] = {
+            "events_returned": len(events), "upcoming_events": len(upcoming),
+            "upcoming_events_with_markets": with_markets,
+            "sample_events": [{
+                "event_id": str(e.get("i")), "home": e.get("hn"), "away": e.get("an"),
+                "competition": comp_map.get(str(e.get("ci")), {}).get("name"),
+                "competition_sport_id": comp_map.get(str(e.get("ci")), {}).get("sport_id"),
+                "kickoff_utc": datetime.fromtimestamp(float(e["d"]), tz=timezone.utc).isoformat(),
+                "markets_count": len(e.get("m", [])) if isinstance(e.get("m"), list) else 0,
+                "mbc": e.get("mbc"),
+            } for e in upcoming[:5]],
+            "sample_markets": market_samples,
+        }
     return {
-        "status": "CONTRACT_OK",
-        "source": "sportsbookv2.iddaa.com",
+        "status": "CONTRACT_OK", "source": "sportsbookv2.iddaa.com",
         "captured_at": now.astimezone(timezone.utc).isoformat(),
-        "events_returned": len(events),
         "competitions_returned": len(competitions),
-        "upcoming_events": len(upcoming),
-        "upcoming_events_with_markets": with_markets,
-        "sample_events": [{
-            "event_id": str(e.get("i")), "home": e.get("hn"), "away": e.get("an"),
-            "competition": comp_map.get(str(e.get("ci"))),
-            "kickoff_utc": datetime.fromtimestamp(float(e["d"]), tz=timezone.utc).isoformat(),
-            "markets_count": len(e.get("m", [])) if isinstance(e.get("m"), list) else 0,
-            "mbc": e.get("mbc"),
-        } for e in upcoming[:5]],
-        "sample_markets": market_samples,
+        "competition_sport_ids": sport_counts, "by_sport_query": by_sport,
     }
 
 
@@ -89,7 +91,7 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     with requests.Session() as session:
         session.headers.update({"Accept": "application/json", "User-Agent": "QuantitativeRiskEngine/8.0"})
-        events = _get(session, "events", {"st": 1, "type": 0, "version": 0})
+        events = {str(sport_id): _get(session, "events", {"st": sport_id, "type": 0, "version": 0}) for sport_id in (1, 2)}
         competitions = _get(session, "competitions")
     result = inspect_contract(events, competitions, now=now)
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
