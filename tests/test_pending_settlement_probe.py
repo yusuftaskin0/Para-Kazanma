@@ -130,3 +130,26 @@ def test_apply_reconciliation_uses_bulk_finished_feed_before_detail_fallback():
     assert report["settled_count"] == 1
     assert report["verified_finished"] == 1
     assert report["read_only"] is False
+
+
+def test_probe_keeps_all_unresolved_samples_for_audit():
+    rows = []
+    payloads = {}
+    for index in range(25):
+        provider_id = f"ss-{index}"
+        row = make_prediction(provider_id)
+        row["prediction_id"] = f"prediction-{index}"
+        row["provider_event"] = {}
+        rows.append(row)
+        payloads[("football", provider_id, None)] = detail(
+            "upcoming", provider_id=provider_id
+        )
+    client = FakeClient(payloads)
+
+    report = probe_pending_results(rows, [], client, now=NOW)
+
+    assert report["pending_checked"] == 25
+    assert report["verified_finished"] == 0
+    assert len(report["unresolved_samples"]) == 25
+    assert report["by_sport"]["football"]["provider_status_counts"] == {"upcoming": 25}
+    assert report["by_sport"]["football"]["provider_status_text_counts"] == {"Upcoming": 25}

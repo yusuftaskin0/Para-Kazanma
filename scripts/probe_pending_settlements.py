@@ -121,6 +121,17 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
     by_sport = {}
     for sport in ("football", "basketball"):
         rows = [r for r in output if r["sport"] == sport]
+        status_counts = {}
+        status_text_counts = {}
+        for item in rows:
+            provider_status = item.get("provider_status")
+            provider_status_text = item.get("provider_status_text")
+            if isinstance(provider_status, str) and provider_status.strip():
+                key = provider_status.strip()
+                status_counts[key] = status_counts.get(key, 0) + 1
+            if isinstance(provider_status_text, str) and provider_status_text.strip():
+                key = provider_status_text.strip()
+                status_text_counts[key] = status_text_counts.get(key, 0) + 1
         by_sport[sport] = {
             "pending_checked": len(rows),
             "verified_finished": sum(r["status"] == "VERIFIED_FINISHED" for r in rows),
@@ -128,12 +139,14 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             "identity_mismatch": sum(r["status"] == "EVENT_IDENTITY_MISMATCH" for r in rows),
             "request_failed": sum(r["status"] == "REQUEST_FAILED" for r in rows),
             "no_lookup_candidate": sum(r["status"] == "NO_LOOKUP_CANDIDATE" for r in rows),
+            "provider_status_counts": status_counts,
+            "provider_status_text_counts": status_text_counts,
         }
     verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
     return {"status": "SUCCEEDED", "read_only": not apply, "generated_at": reference.isoformat(),
             "pending_checked": len(output), "verified_finished": len(verified), "settled_count": settled_count, "apply_mode": bool(apply),
             "by_sport": by_sport, "verified_samples": verified[:100],
-            "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:20]}
+            "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:100]}
 
 
 
@@ -215,12 +228,23 @@ def main():
     settlement_store = SettlementStore(PREDICTIONS_FILE, SETTLEMENTS_FILE)
     settlements = settlement_store.list_records()
     from scripts.sportscore_client import SportScoreClient
-    client = SportScoreClient(timeout=8, max_retries=0)
+    client = SportScoreClient(timeout=15, max_retries=1, min_request_interval=1.25)
     try:
         if args.apply:
             report = reconcile_pending_results_from_feed(
                 predictions, settlement_store, client
             )
+            # Re-query only the still-unsettled records. This is read-only and
+            # distinguishes missing provider results from finished-but-unmatched
+            # events without weakening the settlement identity rules.
+            remaining = probe_pending_results(
+                PredictionStore(PREDICTIONS_FILE).list_records(),
+                settlement_store.list_records(),
+                client,
+            )
+            report["remaining_diagnostic"] = remaining
+            report["remaining_pending_after_apply"] = remaining["pending_checked"]
+            report["verified_finished_not_yet_settled"] = remaining["verified_finished"]
         else:
             report = probe_pending_results(predictions, settlements, client)
         print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
