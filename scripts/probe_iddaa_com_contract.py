@@ -90,6 +90,14 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
         "captured_at": now.astimezone(timezone.utc).isoformat(),
         "competitions_returned": len(competitions),
         "competition_sport_ids": sport_counts,
+        "competition_catalogue": sorted(
+            [
+                {"id": str(row.get("i")), "name": row.get("n"), "sport_id": str(row.get("si", ""))}
+                for row in competitions
+                if isinstance(row, Mapping) and isinstance(row.get("n"), str)
+            ],
+            key=lambda row: (row["sport_id"], row["name"].casefold(), row["id"]),
+        ),
         "market_catalog": {key: market_config.get(key, {}).get("n") if isinstance(market_config.get(key), Mapping) else None for key in sorted(observed_market_codes)},
         "by_sport_query": by_sport,
     }
