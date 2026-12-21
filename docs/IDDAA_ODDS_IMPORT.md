@@ -28,9 +28,9 @@ yeniden kontrol eder.
 
 946 kayıtlı yaklaşan SportScore fikstürüyle yapılan salt-okunur karşılaştırmada
 268 iddaa.com etkinliği döndü. Etkinlik düzeyinde `mbc=1` filtresi 227 kaydı
-dışarıda bıraktı; kalan 41 etkinlikten 9'u tam maç kimliğiyle eşleşti. Bu 9
-eşleşmenin tamamı futboldu ve toplam 110 market fiyatı bağlandı. Basketbolda
-henüz tam eşleşme bulunmadı. Kalan 32 MBS=1 etkinlikte takım adı eşleşmesi
+dışarıda bıraktı; kalan 41 etkinlikten 10'u tam maç kimliğiyle eşleşti. Bu eşleşmelerin 9'u futbol,
+1'i basketboldu ve toplam 115 market fiyatı bağlandı. Kalan 31 MBS=1 etkinlikte
+takım adı eşleşmesi
 sağlanamadı. Eşleşmeyen fikstürler için oran uydurulmaz ve EV üretilmez.
 
 ## GitHub ayarları
