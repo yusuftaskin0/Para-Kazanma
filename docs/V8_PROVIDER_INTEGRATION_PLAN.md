@@ -38,11 +38,10 @@ The next live probe returned:
 - 268 iddaa.com events (both sports).
 - 227 events excluded because event-level `mbc` was not 1.
 - 41 MBS=1 events remained.
-- 9 exact event identities matched; all 9 were football.
-- 110 market prices mapped across those 9 fixtures.
-- 0 basketball fixtures priced.
-- 0 remaining competition mismatches; 32 MBS=1 events still had team-name mismatches.
-- 9 explicit team alias applications; no fuzzy matching and no kickoff tolerance increase.
+- 10 exact event identities matched: 9 football and 1 basketball.
+- 115 market prices mapped across those 10 fixtures.
+- 0 remaining competition mismatches; 31 MBS=1 events still had team-name mismatches or no exact SportScore fixture.
+- 11 explicit team alias applications; no fuzzy matching and no kickoff tolerance increase.
 
 This is a measurable improvement, but not full odds coverage. The 9 matched events are suitable for same-event/same-market iddaa.com price analysis; the remaining unmatched events stay without odds and cannot generate EV/value. The market feed still lacks per-market update timestamps.
 
@@ -70,7 +69,7 @@ No full manual V8 analysis has been triggered after the direct iddaa.com adapter
 
 ## CI and release gates
 
-- Latest full test suite: **200 passed**; Python compilation succeeded.
+- Latest full test suite: **202 passed**; Python compilation succeeded.
 
 - Python compilation and the full test suite must pass on the feature branch and PR.
 - The direct iddaa.com probe must show live contract validity and a nonzero, audited exact fixture/market match count before odds coverage is called solved.
