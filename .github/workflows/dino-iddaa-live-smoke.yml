@@ -1,0 +1,39 @@
+name: Dino iddaa live odds smoke test
+
+on:
+  push:
+    branches:
+      - v8.0-architecture
+    paths:
+      - ".github/workflows/dino-iddaa-live-smoke.yml"
+      - "scripts/probe_dino_live_odds.py"
+      - "tests/test_dino_live_odds.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dino-iddaa-live-smoke
+  cancel-in-progress: false
+
+jobs:
+  one-event-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONUNBUFFERED: "1"
+      DINO_PROBE_LEAGUE: ${{ vars.DINO_PROBE_LEAGUE || 'epl' }}
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Probe one live iddaa_tr price response (maximum one priced event)
+        env:
+          DINO_API_KEY: ${{ secrets.DINO_API_KEY }}
+        run: python scripts/probe_dino_live_odds.py
