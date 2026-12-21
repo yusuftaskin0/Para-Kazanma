@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from scripts.engine.errors import DataSourceError
-from scripts.probe_dino_live_odds import inspect_live_odds_payload
+from scripts.probe_dino_live_odds import exit_code_for_result, inspect_live_odds_payload
 
 
 UTC = timezone.utc
@@ -53,6 +53,21 @@ def test_live_probe_does_not_treat_other_book_as_iddaa():
     result = inspect_live_odds_payload(data, received_at=NOW)
     assert result["status"] == "NO_USABLE_PRICED_EVENT"
     assert result["iddaa_priced_events"] == 0
+
+
+def test_no_upcoming_event_is_neutral_for_smoke_exit_code():
+    data = payload()
+    data["events"] = []
+    result = inspect_live_odds_payload(data, received_at=NOW)
+    assert result["status"] == "NO_USABLE_PRICED_EVENT"
+    assert exit_code_for_result(result) == 0
+
+
+def test_returned_event_without_iddaa_price_is_still_a_failed_probe():
+    data = payload()
+    data["events"][0]["books"][0]["key"] = "other_book"
+    result = inspect_live_odds_payload(data, received_at=NOW)
+    assert exit_code_for_result(result) == 2
 
 
 def test_live_probe_rejects_naive_response_timestamp():

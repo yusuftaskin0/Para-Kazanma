@@ -129,6 +129,15 @@ def inspect_live_odds_payload(
         "market_diagnostics": market_diagnostics[:10],
     }
 
+def exit_code_for_result(result: Mapping[str, Any]) -> int:
+    """No upcoming event is neutral; a returned event without usable iddaa_tr prices is a failed probe."""
+    if result.get("status") == "PRICED_EVENT":
+        return 0
+    if result.get("events_returned") == 0:
+        return 0
+    return 2
+
+
 def main() -> int:
     api_key = os.getenv("DINO_API_KEY")
     if not api_key:
@@ -156,7 +165,7 @@ def main() -> int:
         result["league"] = league
         result["request_limit"] = 1
         print("DINO_LIVE_ODDS_SMOKE " + json.dumps(result, sort_keys=True))
-        return 0 if result["status"] == "PRICED_EVENT" else 2
+        return exit_code_for_result(result)
     except Exception as exc:
         print(
             "DINO_LIVE_ODDS_SMOKE "
