@@ -23,7 +23,8 @@ jobs:
     timeout-minutes: 5
     env:
       PYTHONUNBUFFERED: "1"
-      DINO_PROBE_LEAGUE: ${{ vars.DINO_PROBE_LEAGUE || 'epl' }}
+      DINO_PROBE_LEAGUE: ${{ vars.DINO_PROBE_LEAGUE || 'nba' }}
+      DINO_PROBE_MARKETS: ${{ vars.DINO_PROBE_MARKETS || 'moneyline,total' }}
     steps:
       - name: Checkout selected branch
         uses: actions/checkout@v4
