@@ -555,6 +555,16 @@ class SettlementStore:
                 if predictions:
                     match_method = "strict_provider_slug_fallback"
         if not predictions:
+            result_team_time_key = _fixture_team_time_key(fixture)
+            if result_team_time_key is not None:
+                team_time_candidates = [
+                    row for row in all_predictions
+                    if _prediction_team_time_key(row) == result_team_time_key
+                ]
+                if len(team_time_candidates) == 1:
+                    predictions = team_time_candidates
+                    match_method = "strict_team_kickoff_fallback"
+        if not predictions:
             return []
         already_settled = {row["prediction_id"] for row in self.list_records()}
         result_rows: list[dict[str, Any]] = []
@@ -589,7 +599,11 @@ class SettlementStore:
                     and _prediction_slug_key(prediction) is not None
                     and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
                 )
-                if not slug_match:
+                team_time_match = (
+                    match_method == "strict_team_kickoff_fallback"
+                    and _prediction_team_time_key(prediction) == _fixture_team_time_key(fixture)
+                )
+                if not slug_match and not team_time_match:
                     raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
@@ -611,7 +625,7 @@ class SettlementStore:
                 "prediction_provider_match_id": prediction.get("provider_match_id"),
                 "result_provider_match_id": fixture.provider_match_id,
                 "provider_identity_verified": identity_match,
-                "event_field_mismatches": _event_field_mismatches(prediction, fixture) if identity_match else [],
+                "event_field_mismatches": _event_field_mismatches(prediction, fixture),
                 "sport": fixture.sport,
                 "status": "SETTLED",
                 "settled_at": now.isoformat(),
