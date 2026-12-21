@@ -126,17 +126,18 @@ class IddaaComOddsProvider:
         "Spanish La Liga": "İspanya La Liga",
         "Spanish Segunda Division": "İspanya La Liga 2",
     }
-    DEFAULT_TEAM_ALIASES = {
-        # iddaa.com event team name -> exact SportScore fixture team name.
-        "Inter": "Inter Milan",
-        "Sporting Lizbon": "Sporting CP",
-        "Estoril Praia": "Estoril",
-        "Braga": "Sporting Braga",
-        "Porto": "FC Porto",
-        "Famalicao": "FC Famalicao",
-        "A. de Viseu": "Viseu",
-        "Club Deportivo Eldense": "Eldense",
-        "Athletic Bilbao": "Athletic Club",
+    # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
+    # prevents common club names from being rewritten in unrelated leagues.
+    DEFAULT_SCOPED_TEAM_ALIASES = {
+        ("İtalya Süper Kupa", "Inter"): "Inter Milan",
+        ("Portekiz Premier Lig", "Sporting Lizbon"): "Sporting CP",
+        ("Portekiz Premier Lig", "Estoril Praia"): "Estoril",
+        ("Portekiz Premier Lig", "Braga"): "Sporting Braga",
+        ("Portekiz Premier Lig", "Porto"): "FC Porto",
+        ("Portekiz Premier Lig", "Famalicao"): "FC Famalicao",
+        ("Portekiz Premier Lig", "A. de Viseu"): "Viseu",
+        ("İspanya La Liga", "Athletic Bilbao"): "Athletic Club",
+        ("İspanya La Liga 2", "Club Deportivo Eldense"): "Eldense",
     }
 
     def __init__(
@@ -194,9 +195,20 @@ class IddaaComOddsProvider:
             return ""
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
-    def _normalize_team(self, value: Any) -> tuple[str, bool]:
+    def _normalize_team(
+        self, value: Any, competition: Any = None
+    ) -> tuple[str, bool]:
         normalized = self._normalize(value)
-        alias = self.team_map.get(normalized)
+        scoped_key = self._normalize(competition) + "::" + normalized
+        scoped_defaults = {
+            self._normalize(comp) + "::" + self._normalize(team): target
+            for (comp, team), target in self.DEFAULT_SCOPED_TEAM_ALIASES.items()
+        }
+        alias = (
+            self.team_map.get(scoped_key)
+            or scoped_defaults.get(scoped_key)
+            or self.team_map.get(normalized)
+        )
         return self._normalize(alias) if alias else normalized, bool(alias)
 
     @staticmethod
@@ -381,8 +393,8 @@ class IddaaComOddsProvider:
                 if not isinstance(comp, Mapping) or str(comp.get("si")) != str(sport_id):
                     continue
                 comp_name = comp.get("n")
-                home, home_aliased = self._normalize_team(event.get("hn"))
-                away, away_aliased = self._normalize_team(event.get("an"))
+                home, home_aliased = self._normalize_team(event.get("hn"), comp_name)
+                away, away_aliased = self._normalize_team(event.get("an"), comp_name)
                 stats["team_aliases_applied"] += int(home_aliased) + int(away_aliased)
                 if not home or not away or not isinstance(comp_name, str):
                     continue
