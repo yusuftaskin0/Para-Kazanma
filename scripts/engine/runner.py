@@ -621,9 +621,13 @@ class V8DailyRunner:
                     league_map = IddaaComOddsProvider.parse_league_map(
                         self.config.iddaa_com_league_map_json
                     )
+                    team_map = IddaaComOddsProvider.parse_team_map(
+                        self.config.iddaa_com_team_map_json
+                    )
                     provider = IddaaComOddsProvider(
                         iddaa_client,
                         league_map=league_map,
+                        team_map=team_map,
                     )
                     direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
                         all_fixtures, now=datetime.now(timezone.utc)
@@ -642,6 +646,8 @@ class V8DailyRunner:
                     competition_mismatches=odds_provider_stats.get("competition_mismatches", 0),
                     kickoff_mismatches=odds_provider_stats.get("kickoff_mismatches", 0),
                     ambiguous_events=odds_provider_stats.get("ambiguous_events_skipped", 0),
+                    team_aliases=odds_provider_stats.get("team_aliases_applied", 0),
+                    market_timestamp_available=odds_provider_stats.get("market_timestamp_available", False),
                     duration_seconds=round(time.monotonic() - odds_started, 2),
                 )
                 odds_warning = (
@@ -654,7 +660,11 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('team_name_mismatches', 0)} takım, "
                     f"{odds_provider_stats.get('competition_mismatches', 0)} lig ve "
                     f"{odds_provider_stats.get('kickoff_mismatches', 0)} başlama zamanı uyuşmazlığı; "
-                    f"{odds_provider_stats.get('ambiguous_events_skipped', 0)} belirsiz eşleşme atlandı."
+                    f"{odds_provider_stats.get('ambiguous_events_skipped', 0)} belirsiz eşleşme atlandı; "
+                    f"{odds_provider_stats.get('team_aliases_applied', 0)} açık takım alias'ı kullanıldı. "
+                    "Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. "
+                    f"Örnek lig uyuşmazlıkları: {odds_provider_stats.get('competition_mismatch_samples', [])[:3]}; "
+                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:3]}."
                 )
                 if not direct_snapshot.fixtures:
                     manual_snapshot = load_manual_snapshot()
