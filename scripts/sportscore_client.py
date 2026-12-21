@@ -162,13 +162,19 @@ class SportScoreClient:
             return None
 
     def _wait_for_request_slot(self) -> None:
-        """Serialize request starts to avoid bursts across endpoint calls."""
-        with self._request_lock:
-            now = time.monotonic()
-            delay = max(0.0, self._next_request_at - now)
-            if delay:
-                time.sleep(delay)
-            self._next_request_at = time.monotonic() + self.min_request_interval
+        """Reserve spaced request starts without holding the scheduler lock while waiting."""
+        while True:
+            with self._request_lock:
+                now = time.monotonic()
+                delay = self._next_request_at - now
+                if delay <= 0:
+                    self._next_request_at = now + self.min_request_interval
+                    return
+
+            # Sleeping outside the lock lets other callers wait independently.
+            # Re-check after waking so delayed threads can never violate the
+            # minimum interval between actual request starts.
+            time.sleep(delay)
 
     def _get(
         self,
