@@ -126,6 +126,7 @@ class IddaaComOddsProvider:
         "Spanish La Liga": "İspanya La Liga",
         "Spanish Segunda Division": "İspanya La Liga 2",
         "National Basketball Association": "ABD Amerika Basketbol Ligi",
+        "Turkish First League": "Türkiye 1. Lig",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -141,6 +142,16 @@ class IddaaComOddsProvider:
         ("İspanya La Liga 2", "Club Deportivo Eldense"): "Eldense",
         ("ABD Amerika Basketbol Ligi", "Cleveland"): "Cleveland Cavaliers",
         ("ABD Amerika Basketbol Ligi", "New York"): "New York Knicks",
+        ("ABD Amerika Basketbol Ligi", "Charlotte"): "Charlotte Hornets",
+        ("ABD Amerika Basketbol Ligi", "Philadelphia"): "Philadelphia 76ers",
+        ("ABD Amerika Basketbol Ligi", "Orlando"): "Orlando Magic",
+        ("ABD Amerika Basketbol Ligi", "Sacramento"): "Sacramento Kings",
+        ("Euroleague", "Bayern Münih"): "Bayern Munchen",
+        ("Euroleague", "Olympiacos"): "Olympiacos Piraeus B.C.",
+        ("Euroleague", "Asvel Villeurbanne"): "Lyon-Villeurbanne",
+        ("Euroleague", "Valencia Basket"): "Valencia",
+        ("Türkiye 1. Lig", "Manisa FK"): "Manisa Futbol Kulübü",
+        ("Türkiye 1. Lig", "Sarıyer"): "Sariyer",
     }
 
     def __init__(
