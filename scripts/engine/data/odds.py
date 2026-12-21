@@ -20,6 +20,23 @@ class IddaaOddsSnapshot:
     source: str = "manual_iddaa_com"
     parity_verified: bool = True
 
+    MAX_AGE = timedelta(minutes=15)
+
+    def is_fresh(self, *, now: datetime | None = None) -> bool:
+        """True only while the captured snapshot is no more than 15 minutes old."""
+        reference = now or datetime.now(timezone.utc)
+        if (
+            not isinstance(reference, datetime)
+            or reference.tzinfo is None
+            or reference.utcoffset() is None
+            or not isinstance(self.captured_at, datetime)
+            or self.captured_at.tzinfo is None
+            or self.captured_at.utcoffset() is None
+        ):
+            return False
+        age = reference.astimezone(timezone.utc) - self.captured_at.astimezone(timezone.utc)
+        return timedelta(0) <= age <= self.MAX_AGE
+
     def lookup(self, fixture: object) -> dict[str, float] | None:
         """Find odds only by exact sport/provider/provider-issued match ID."""
         sport = getattr(fixture, "sport", None)
