@@ -208,6 +208,41 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
         self.assertEqual(rows[0]["prediction_provider_match_id"], fixture.provider_match_id)
 
+    def test_pending_event_fallback_is_not_blocked_by_already_settled_provider_identity(self):
+        fixture, _ = self.add_prediction()
+        first_result = FootballResult(
+            fixture, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
+        )
+        first_rows = self.store.settle(
+            first_result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(len(first_rows), 1)
+
+        second_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name, fixture.competition,
+            fixture.kickoff, fixture.provider, "id-88",
+        )
+        duplicate = dict(self.pred_store.list_records()[0])
+        duplicate["prediction_id"] = "second-model-prediction"
+        duplicate["fixture_identity"] = second_fixture.identity
+        duplicate["provider_match_id"] = second_fixture.provider_match_id
+        duplicate["fixture"] = {
+            "sport": second_fixture.sport, "home_name": second_fixture.home_name,
+            "away_name": second_fixture.away_name, "competition": second_fixture.competition,
+            "kickoff": second_fixture.kickoff.isoformat(), "provider": second_fixture.provider,
+            "provider_match_id": second_fixture.provider_match_id, "identity": second_fixture.identity,
+        }
+        with self.pred_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(duplicate) + "\n")
+
+        rows = self.store.settle(
+            first_result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=2)
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["prediction_id"], "second-model-prediction")
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
+        self.assertFalse(rows[0]["provider_identity_verified"])
+
     def test_unique_exact_team_and_kickoff_fallback_allows_competition_label_drift(self):
         fixture, _ = self.add_prediction()
         changed_competition = Fixture(
