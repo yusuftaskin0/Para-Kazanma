@@ -339,6 +339,8 @@ class IddaaComOddsProvider:
             "upcoming_events": 0, "events_mbs_not_one": 0,
             "events_identity_matched": 0, "fixtures_priced": 0,
             "prices_mapped": 0, "team_name_mismatches": 0,
+            "events_without_fixture_at_kickoff": 0,
+            "events_without_competition_fixture_at_kickoff": 0,
             "competition_mismatches": 0, "kickoff_mismatches": 0,
             "ambiguous_events_skipped": 0, "events_without_usable_markets": 0,
             "events_missing_id": 0, "team_aliases_applied": 0,
@@ -410,7 +412,6 @@ class IddaaComOddsProvider:
                     continue
                 named = fixture_index.get((sport, home, away), [])
                 if not named:
-                    stats["team_name_mismatches"] += 1
                     time_candidates = [
                         fixture for fixture in sport_fixtures
                         if abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
@@ -421,6 +422,12 @@ class IddaaComOddsProvider:
                         if self._normalize(self.league_map.get(fixture.competition, fixture.competition))
                         == self._normalize(comp_name)
                     ]
+                    if not time_candidates:
+                        stats["events_without_fixture_at_kickoff"] += 1
+                    elif not same_competition_candidates:
+                        stats["events_without_competition_fixture_at_kickoff"] += 1
+                    else:
+                        stats["team_name_mismatches"] += 1
                     sample = {
                         "event_id": str(event.get("i")), "iddaa_home": event.get("hn"),
                         "iddaa_away": event.get("an"), "iddaa_competition": comp_name,
@@ -437,7 +444,7 @@ class IddaaComOddsProvider:
                             "competition": fixture.competition,
                         } for fixture in same_competition_candidates[:10]],
                     }
-                    if len(stats["team_name_mismatch_samples"]) < 40:
+                    if same_competition_candidates and len(stats["team_name_mismatch_samples"]) < 40:
                         stats["team_name_mismatch_samples"].append(sample)
                     if len(stats["unmatched_mbs_one_samples"]) < 40:
                         stats["unmatched_mbs_one_samples"].append(sample)
