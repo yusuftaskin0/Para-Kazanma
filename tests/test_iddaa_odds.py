@@ -39,6 +39,13 @@ class IddaaOddsStoreTests(unittest.TestCase):
     def write(self, payload):
         self.path.write_text(json.dumps(payload), encoding="utf-8")
 
+    def test_rejects_non_iddaa_bookmaker(self):
+        payload = self.payload()
+        payload["bookmaker"] = "Misli"
+        self.write(payload)
+        with self.assertRaises(DataValidationError):
+            IddaaOddsStore(self.path).load_optional(now=self.now)
+
     def test_loads_fresh_snapshot_and_joins_exact_provider_identity(self):
         self.write(self.payload())
         snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
