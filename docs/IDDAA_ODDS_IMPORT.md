@@ -24,6 +24,15 @@ market listesi vardı. Bu sayılar anlık gözlemdir, sabit kapsama garantisi de
 Her push'ta `iddaa.com direct sportsbook contract probe` workflow'u sözleşmeyi
 yeniden kontrol eder.
 
+## Güncel eşleşme kapsamı (21 Aralık 2026)
+
+946 kayıtlı yaklaşan SportScore fikstürüyle yapılan salt-okunur karşılaştırmada
+268 iddaa.com etkinliği döndü. Etkinlik düzeyinde `mbc=1` filtresi 227 kaydı
+dışarıda bıraktı; kalan 41 etkinlikten 9'u tam maç kimliğiyle eşleşti. Bu 9
+eşleşmenin tamamı futboldu ve toplam 110 market fiyatı bağlandı. Basketbolda
+henüz tam eşleşme bulunmadı. Kalan 32 MBS=1 etkinlikte takım adı eşleşmesi
+sağlanamadı. Eşleşmeyen fikstürler için oran uydurulmaz ve EV üretilmez.
+
 ## GitHub ayarları
 
 Repository → Settings → Secrets and variables → Actions bölümünde isteğe bağlı
