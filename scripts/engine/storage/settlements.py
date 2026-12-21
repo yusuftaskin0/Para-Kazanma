@@ -356,17 +356,32 @@ def _detail_result(service_type: Any, payload: Any) -> _Result | None:
 
 
 def _provider_identity_matches(prediction: dict[str, Any], fixture: Any) -> bool:
-    """Trust an exact provider-issued identity, not display metadata."""
+    """Check exact provider-issued identity, independent of mutable display metadata."""
     provider = prediction.get("provider")
     provider_match_id = prediction.get("provider_match_id")
     return (
         prediction.get("sport") == getattr(fixture, "sport", None)
         and isinstance(provider, str)
         and provider.strip().casefold() == str(getattr(fixture, "provider", "")).strip().casefold()
-        and isinstance(provider_match_id, str)
-        and provider_match_id == getattr(fixture, "provider_match_id", None)
+        and isinstance(provider_match_id, (str, int))
+        and not isinstance(provider_match_id, bool)
+        and str(provider_match_id) == str(getattr(fixture, "provider_match_id", ""))
         and prediction.get("fixture_identity") == getattr(fixture, "identity", None)
     )
+
+
+def _provider_identity_time_compatible(
+    prediction: dict[str, Any], fixture: Any, *, tolerance: timedelta = timedelta(minutes=5)
+) -> bool:
+    """A provider ID cannot override a materially rescheduled kickoff."""
+    if not _provider_identity_matches(prediction, fixture):
+        return False
+    try:
+        saved = _aware_utc(datetime.fromisoformat(str(prediction["kickoff"])), "prediction.kickoff")
+        current = _aware_utc(fixture.kickoff, "result.kickoff")
+    except (KeyError, TypeError, ValueError, DataValidationError, AttributeError):
+        return False
+    return abs(current - saved) <= tolerance
 
 
 def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[str]:
@@ -393,7 +408,7 @@ def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[st
 def _prediction_matches_fixture(
     prediction: dict[str, Any], fixture: Any, *, allow_team_time: bool = False
 ) -> bool:
-    if _provider_identity_matches(prediction, fixture):
+    if _provider_identity_time_compatible(prediction, fixture):
         return True
     try:
         name_key = _event_key(
@@ -564,7 +579,7 @@ class SettlementStore:
             if not isinstance(prediction_id, str) or not prediction_id:
                 continue
             method = None
-            if _provider_identity_matches(row, fixture):
+            if _provider_identity_time_compatible(row, fixture):
                 method = "provider_identity"
             else:
                 prediction_team_time = _prediction_team_time_key(row)
@@ -617,7 +632,7 @@ class SettlementStore:
             match_method = match_methods[prediction["prediction_id"]]
             identity_match = (
                 match_method == "provider_identity"
-                and _provider_identity_matches(prediction, fixture)
+                and _provider_identity_time_compatible(prediction, fixture)
             )
             if not identity_match and prediction_key != result_key:
                 slug_match = (
@@ -931,7 +946,7 @@ class SettlementStore:
                             seen_lookup.add((mode, value))
                             detail_attempted += 1
                             try:
-                                kwargs = {"sport": sport, "max_retries": 0, "timeout": 8}
+                                kwargs = {"sport": sport, "max_retries": 1, "timeout": 10}
                                 kwargs["match_id" if mode == "id" else "slug"] = value
                                 payload = lookup_method(**kwargs)
                             except Exception as exc:
@@ -1010,7 +1025,7 @@ class SettlementStore:
                                     continue
 
                                 detail_not_finished += 1
-                                if identity_matches and _provider_identity_matches(prediction, detail_fixture):
+                                if _provider_identity_matches(prediction, detail_fixture):
                                     mismatches = _event_field_mismatches(prediction, detail_fixture)
                                     if "kickoff" in mismatches:
                                         detail_rescheduled += 1
@@ -1109,7 +1124,7 @@ class SettlementStore:
                     result_slug_key = _fixture_slug_key(result_fixture)
                     for row in sport_predictions:
                         method = None
-                        if _provider_identity_matches(row, result_fixture):
+                        if _provider_identity_time_compatible(row, result_fixture):
                             method = "provider_identity"
                         else:
                             try:
