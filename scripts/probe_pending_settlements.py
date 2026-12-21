@@ -1,7 +1,7 @@
 """Read-only probe for unresolved past V8 predictions."""
 from __future__ import annotations
 import argparse, json, sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -121,6 +121,77 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:20]}
 
 
+
+def reconcile_pending_results_from_feed(predictions, settlement_store, client, *, now=None):
+    """Use SportScore finished feeds first, then strict ID/slug detail fallback."""
+    reference = now or datetime.now(timezone.utc)
+    if reference.tzinfo is None or reference.utcoffset() is None:
+        raise ValueError("now timezone-aware olmalıdır.")
+    reference = reference.astimezone(timezone.utc)
+    settlements = settlement_store.list_records()
+    settled_ids = {
+        row.get("prediction_id") for row in settlements if isinstance(row, Mapping)
+    }
+    pending_dates = []
+    for row in predictions:
+        if not isinstance(row, Mapping) or row.get("prediction_id") in settled_ids:
+            continue
+        if row.get("sport") not in {"football", "basketball"}:
+            continue
+        try:
+            kickoff = datetime.fromisoformat(str(row.get("kickoff", "")).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        if kickoff.tzinfo is not None and kickoff.utcoffset() is not None:
+            kickoff = kickoff.astimezone(timezone.utc)
+            if kickoff <= reference:
+                pending_dates.append(kickoff.date())
+    if not pending_dates:
+        return {
+            "status": "SUCCEEDED", "read_only": False,
+            "generated_at": reference.isoformat(), "pending_checked": 0,
+            "verified_finished": 0, "settled_count": 0, "apply_mode": True,
+            "by_sport": {}, "errors": [], "unresolved_samples": [],
+        }
+
+    start_date = min(pending_dates)
+    end_date = reference.date()
+    feed_window_truncated = False
+    earliest_allowed = end_date - timedelta(days=90)
+    if start_date < earliest_allowed:
+        start_date = earliest_allowed
+        feed_window_truncated = True
+
+    created = settlement_store.reconcile_provider(
+        client, start_date.isoformat(), end_date.isoformat(), settled_at=reference
+    )
+    stats = settlement_store.last_reconciliation_stats
+    errors = list(settlement_store.last_reconciliation_errors)
+    by_sport = stats.get("by_sport", {})
+    pending_checked = sum(
+        int(row.get("pending_past_kickoff_predictions", 0) or 0)
+        for row in by_sport.values() if isinstance(row, Mapping)
+    )
+    verified_finished = int(stats.get("accepted_finished_results", 0) or 0)
+    unresolved_samples = []
+    for sport, sport_stats in by_sport.items():
+        if not isinstance(sport_stats, Mapping):
+            continue
+        for sample in sport_stats.get("pending_prediction_samples", []):
+            if isinstance(sample, Mapping):
+                unresolved_samples.append({"sport": sport, **dict(sample)})
+    return {
+        "status": "SUCCEEDED" if not errors else "SUCCEEDED_WITH_WARNINGS",
+        "read_only": False, "generated_at": reference.isoformat(),
+        "pending_checked": pending_checked,
+        "verified_finished": verified_finished,
+        "settled_count": len(created), "apply_mode": True,
+        "feed_window": {"start": start_date.isoformat(), "end": end_date.isoformat(),
+                        "truncated_to_90_days": feed_window_truncated},
+        "by_sport": by_sport, "reconciliation_stats": stats,
+        "errors": errors, "unresolved_samples": unresolved_samples[:20],
+    }
+
 def main():
     parser = argparse.ArgumentParser(description="Read-only or append verified V8 settlements.")
     parser.add_argument("--apply", action="store_true", help="Append only provider-verified finished results.")
@@ -131,7 +202,12 @@ def main():
     from scripts.sportscore_client import SportScoreClient
     client = SportScoreClient(timeout=8, max_retries=0)
     try:
-        report = probe_pending_results(predictions, settlements, client, settlement_store=settlement_store, apply=args.apply)
+        if args.apply:
+            report = reconcile_pending_results_from_feed(
+                predictions, settlement_store, client
+            )
+        else:
+            report = probe_pending_results(predictions, settlements, client)
         print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:
         client.close()
