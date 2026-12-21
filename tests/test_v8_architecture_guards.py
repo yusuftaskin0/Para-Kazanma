@@ -96,7 +96,10 @@ def test_v8_uses_direct_iddaa_com_feed_and_requires_mbs_one():
     assert "IddaaComOddsProvider" in runner
     assert "DinoIddaaOddsProvider" not in runner
     assert "IDDAA_COM_LEAGUE_MAP_JSON" in config
+    assert "IDDAA_COM_TEAM_MAP_JSON" in config
     assert "IDDAA_COM_LEAGUE_MAP_JSON" in workflow
+    assert "IDDAA_COM_TEAM_MAP_JSON" in workflow
+    assert "parse_team_map" in direct
     assert "ODDS_SOURCE_PARITY_UNVERIFIED" in storage
 
 
