@@ -382,7 +382,7 @@ class V8DailyRunner:
     @staticmethod
     def _statistical_report(
         football: list[dict[str, Any]], basketball: list[dict[str, Any]],
-        generated_at: str, minimum_data_quality: int = 75,
+        generated_at: str, minimum_data_quality: int = 80,
         minimum_pick_probability: float = 0.70,
         odds_available: bool = False,
         odds_source: str | None = None,
@@ -580,7 +580,7 @@ class V8DailyRunner:
                         parity_verified=self.config.dino_iddaa_parity_verified,
                     )
                     odds_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
-                        all_fixtures, now=now
+                        all_fixtures, now=datetime.now(timezone.utc)
                     )
                     _progress(
                         "odds_fetch_completed",

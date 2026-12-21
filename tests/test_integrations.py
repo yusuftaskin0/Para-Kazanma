@@ -67,7 +67,7 @@ class IntegrationTests(unittest.TestCase):
         gemini.review.return_value = AIReviewResult(
             "gemini", "SUCCEEDED", "Gemini reviewed the report."
         )
-        result = AIReviewService(gemini).review("report", minimum_data_quality=75)
+        result = AIReviewService(gemini).review("report", minimum_data_quality=80)
         self.assertEqual(set(result), {"gemini"})
         self.assertEqual(result["gemini"].status, "SUCCEEDED")
         gemini.review.assert_called_once()
@@ -84,7 +84,7 @@ class IntegrationTests(unittest.TestCase):
     def test_ai_output_rejects_not_run_claim(self):
         result = AIReviewService._validate_generated_status(
             AIReviewResult("gemini", "SUCCEEDED", "The analysis was NOT_RUN."),
-            75,
+            80,
         )
         self.assertEqual(result.status, "FAILED")
         self.assertEqual(result.error_code, "OUTPUT_STATUS_CONTRADICTION")
@@ -93,9 +93,9 @@ class IntegrationTests(unittest.TestCase):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(
                 "gemini", "SUCCEEDED",
-                "The minimum data quality threshold is 80/100."
+                "The minimum data quality threshold is 75/100."
             ),
-            75,
+            80,
         )
         self.assertEqual(result.status, "FAILED")
         self.assertEqual(
@@ -106,9 +106,9 @@ class IntegrationTests(unittest.TestCase):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(
                 "gemini", "SUCCEEDED",
-                "Minimum veri kalitesi eşiği: 80/100."
+                "Minimum veri kalitesi eşiği: 75/100."
             ),
-            75,
+            80,
         )
         self.assertEqual(result.status, "FAILED")
         self.assertEqual(
@@ -121,7 +121,7 @@ class IntegrationTests(unittest.TestCase):
                 "gemini", "SUCCEEDED",
                 "Data quality looks strong. The most likely outcome has 80% probability."
             ),
-            75,
+            80,
         )
         self.assertEqual(result.status, "SUCCEEDED")
 
@@ -129,9 +129,9 @@ class IntegrationTests(unittest.TestCase):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(
                 "gemini", "SUCCEEDED",
-                "Minimum quality score: 80/100."
+                "Minimum quality score: 75/100."
             ),
-            75,
+            80,
         )
         self.assertEqual(result.status, "FAILED")
         self.assertEqual(
@@ -142,9 +142,9 @@ class IntegrationTests(unittest.TestCase):
         result = AIReviewService._validate_generated_status(
             AIReviewResult(
                 "gemini", "SUCCEEDED",
-                "The configured data quality threshold is 75/100."
+                "The configured data quality threshold is 80/100."
             ),
-            75,
+            80,
         )
         self.assertEqual(result.status, "SUCCEEDED")
 
@@ -275,7 +275,7 @@ class IntegrationTests(unittest.TestCase):
                 start_date="2026-01-01", end_date="2026-01-01",
                 generated_at="now", football_fixtures=0, basketball_fixtures=0,
                 eligible=0, blocked_quality=0, analysis_errors=0,
-                saved_predictions=0, minimum_data_quality=75,
+                saved_predictions=0, minimum_data_quality=80,
             )
             saved_report = (root / "reports" / "v8_latest.md").read_text(
                 encoding="utf-8"

@@ -72,12 +72,12 @@ def test_basketball_simulations_are_deterministic_and_separate():
         assert market in first.bootstrap.probabilities
 
 
-def test_simulations_accept_exact_minimum_quality_75():
+def test_simulations_accept_exact_minimum_quality_80():
     fixture = make_fixture("football")
     home = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.2, 0.9, 1, 1)
     away = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.1, 1.2, 1, 1)
     prediction = FootballPredictionModel().predict(
-        fixture, home, away, DataQuality(75, True)
+        fixture, home, away, DataQuality(80, True)
     )
     result = FootballSimulationEngine().run(
         prediction,

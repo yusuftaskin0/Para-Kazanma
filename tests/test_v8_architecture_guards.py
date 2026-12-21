@@ -10,26 +10,29 @@ def read(relative_path: str) -> str:
     return (ROOT / relative_path).read_text(encoding="utf-8")
 
 
-def test_v8_has_one_shared_75_point_quality_gate():
+def test_v8_has_one_shared_80_point_quality_gate():
     config = read("scripts/engine/config.py")
+    quality = read("scripts/engine/data/quality.py")
+    schema = read("scripts/engine/schemas.py")
+    predictions = read("scripts/engine/storage/predictions.py")
     model = read("scripts/engine/models/common.py")
     simulation = read("scripts/engine/simulation/common.py")
+    workflow = read(".github/workflows/v8-manual-analysis.yml")
 
-    assert "DEFAULT_MIN_DATA_QUALITY = 75" in config
+    assert "DEFAULT_MIN_DATA_QUALITY = 80" in config
     assert "DEFAULT_MIN_DATA_QUALITY" in model
     assert "DEFAULT_MIN_DATA_QUALITY" in simulation
+    assert "80 <= minimum_score <= 100" in quality
+    assert "self.score < 80" in schema
+    assert "quality.score < 80" in predictions
+    assert 'ENGINE_MIN_DATA_QUALITY: "80"' in workflow
 
     engine_sources = list((ROOT / "scripts" / "engine").rglob("*.py"))
-    forbidden_gates = (
-        re.compile(r"(?:quality\.score|data_quality_score)\s*<\s*80\b"),
-        re.compile(r"(?:quality\.score|data_quality_score)\s*<\s*=\s*79\b"),
-    )
     for path in engine_sources:
         source = path.read_text(encoding="utf-8")
-        for pattern in forbidden_gates:
-            assert not pattern.search(source), (
-                f"Stale 80-point quality gate found in {path.relative_to(ROOT)}"
-            )
+        assert not re.search(r"(?:quality\.score|data_quality_score)\s*<\s*75\b", source), (
+            f"Stale 75-point quality gate found in {path.relative_to(ROOT)}"
+        )
 
 
 def test_openrouter_is_absent_from_v8_runtime_path_only():

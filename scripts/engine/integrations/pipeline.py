@@ -48,7 +48,7 @@ class DailyIntegrationPipeline:
             saved_predictions: int, already_recorded_predictions: int = 0,
             simulation_runs: dict[str, int] | None = None, instruction: str = "",
             source_errors: list[str] | None = None,
-            minimum_data_quality: int = 75,
+            minimum_data_quality: int = 80,
             minimum_pick_probability: float = 0.70,
             odds_snapshot_captured_at: str | None = None,
             odds_source: str | None = None,

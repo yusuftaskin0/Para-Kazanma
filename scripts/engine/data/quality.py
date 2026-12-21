@@ -2,7 +2,7 @@
 
 The score is deterministic and auditable. Missing optional advanced metrics
 (xG, PPDA, corners, confirmed lineups) are not treated as blockers; the
-minimum quality threshold and provider-identity gate remain mandatory.
+80/100 minimum quality threshold and provider-identity gate remain mandatory.
 """
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def assess_data_quality(
     independently_verified: bool = False,
     minimum_score: int = DEFAULT_MIN_DATA_QUALITY,
 ) -> DataQuality:
-    """Score fixture and team data on 0-100; eligibility requires >=75.
+    """Score fixture and team data on 0-100; eligibility requires >=80.
 
     Point allocation:
       provider identity 15; fixture completeness 10; history sample 24;
@@ -106,8 +106,8 @@ def assess_data_quality(
     """
     if not isinstance(fixture, Fixture):
         raise DataValidationError("fixture, doğrulanmış Fixture olmalıdır.")
-    if isinstance(minimum_score, bool) or not isinstance(minimum_score, int) or not 75 <= minimum_score <= 100:
-        raise DataValidationError("minimum_score 75-100 arasında tam sayı olmalıdır.")
+    if isinstance(minimum_score, bool) or not isinstance(minimum_score, int) or not 80 <= minimum_score <= 100:
+        raise DataValidationError("minimum_score 80-100 arasında tam sayı olmalıdır.")
     current = _aware(now or datetime.now(timezone.utc), "now")
     fetched = _aware(source_fetched_at, "source_fetched_at")
     home = _history(home_history, "home")

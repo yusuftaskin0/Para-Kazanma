@@ -2,9 +2,6 @@ name: QUANTITATIVE RISK ENGINE V8 manual analysis
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v8.0-architecture
 
 permissions:
   contents: read
@@ -23,7 +20,7 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONDONTWRITEBYTECODE: "1"
-      ENGINE_MIN_DATA_QUALITY: "75"
+      ENGINE_MIN_DATA_QUALITY: "80"
       ENGINE_MIN_PICK_PROBABILITY: "0.70"
       ENGINE_MONTE_CARLO_RUNS: "500000"
       ENGINE_STRESS_RUNS: "250000"

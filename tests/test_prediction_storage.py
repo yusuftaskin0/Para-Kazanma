@@ -115,16 +115,16 @@ class PredictionStoreTests(unittest.TestCase):
             event_keys,
         )
 
-    def test_quality_75_is_accepted_for_prediction_persistence(self):
-        quality = DataQuality(75, True)
+    def test_quality_80_is_accepted_for_prediction_persistence(self):
+        quality = DataQuality(80, True)
         prediction = ModelPrediction(
-            "football", self.fixture.identity, "football-v1", 75, 1.5, 0.9,
+            "football", self.fixture.identity, "football-v1", 80, 1.5, 0.9,
             {"home_win": 0.5, "draw": 0.28, "away_win": 0.22},
         )
         row = self.store.save(
             self.fixture, quality, prediction, self.simulation, recorded_at=self.now
         )
-        self.assertEqual(row["data_quality"]["score"], 75)
+        self.assertEqual(row["data_quality"]["score"], 80)
 
     def test_low_quality_is_rejected(self):
         with self.assertRaises(DataValidationError):

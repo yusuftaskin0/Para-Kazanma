@@ -6,13 +6,13 @@ until its replacement modules and integration tests are complete.
 
 ## Safety invariants
 
-- One shared 75/100 constant gates quality scoring, sport models, simulations and prediction persistence.
+- One shared 80/100 constant gates quality scoring, sport models, simulations and prediction persistence.
 - Previously persisted predictions are not re-simulated; exact event/profile/model keys prevent duplicate records across different provider IDs.
 - AI is optional Gemini commentary only; it cannot override Python outputs or block report persistence.
 
 - Only provider-issued match identifiers are accepted as fixture identities.
 - A deterministic hash or team/time composite is not a provider match ID.
-- Data-quality eligibility is fail-closed; scores below 75 cannot be eligible.
+- Data-quality eligibility is fail-closed; scores below 80 cannot be eligible.
 - Timestamps must be timezone-aware.
 - Probability values must be finite and bounded; complete winner distributions
   must sum to 1.

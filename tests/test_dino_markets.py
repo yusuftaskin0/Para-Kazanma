@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from scripts.engine.config import EngineConfig
 from scripts.engine.data.dino_markets import DinoIddaaOddsProvider, DinoMarketsClient
-from scripts.engine.errors import DataSourceError
+from scripts.engine.errors import ConfigurationError, DataSourceError
 from scripts.engine.schemas import Fixture
 
 
@@ -40,6 +40,10 @@ class TestDinoOdds:
             "football", "Home FC", "Away FC", "Premier League",
             self.now + timedelta(hours=3), "SportScore", "ss-match-100",
         )
+
+    def provider(self, client, **kwargs):
+        kwargs.setdefault("clock", lambda: self.now)
+        return DinoIddaaOddsProvider(client, **kwargs)
 
     def market(self, key, *, line=None, outcomes=None, updated_at=None):
         row = {
@@ -76,7 +80,7 @@ class TestDinoOdds:
 
     def test_maps_exact_soccer_moneyline_and_total_to_sportscore_identity(self):
         client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
-        snapshot, stats = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+        snapshot, stats = self.provider(client).fetch_for_fixtures(
             [self.fixture], now=self.now
         )
         assert snapshot.lookup(self.fixture) == {
@@ -91,9 +95,44 @@ class TestDinoOdds:
         # injects books=iddaa_tr into the actual HTTP query (tested below).
         assert client.calls[0][1]["markets"] == "moneyline_3way,total"
 
+    def test_as_of_uses_response_time_not_run_start_time(self):
+        response_time = self.now + timedelta(minutes=10)
+        event = self.event()
+        for market in event["books"][0]["markets"]:
+            market["updated_at"] = (
+                response_time - timedelta(minutes=2)
+            ).isoformat()
+        client = FakeDinoClient([event], as_of=response_time.isoformat())
+        provider = self.provider(client, clock=lambda: response_time)
+
+        snapshot, stats = provider.fetch_for_fixtures(
+            [self.fixture], now=self.now
+        )
+
+        assert snapshot.lookup(self.fixture) is not None
+        assert snapshot.captured_at == response_time
+        assert stats["fixtures_priced"] == 1
+
+    def test_stale_as_of_is_rejected_at_response_time(self):
+        response_time = self.now + timedelta(minutes=10)
+        stale_as_of = response_time - timedelta(minutes=16)
+        client = FakeDinoClient([self.event()], as_of=stale_as_of.isoformat())
+        provider = self.provider(client, clock=lambda: response_time)
+
+        try:
+            provider.fetch_for_fixtures([self.fixture], now=self.now)
+        except DataSourceError as exc:
+            assert "as_of" in str(exc)
+            assert "960s" in str(exc)
+        else:
+            raise AssertionError("16 dakikalık Dino yanıtı reddedilmeliydi")
+
+    def test_default_market_freshness_limit_is_fifteen_minutes(self):
+        assert DinoIddaaOddsProvider.DEFAULT_MAX_MARKET_AGE == timedelta(minutes=15)
+
     def test_fuzzy_team_name_match_is_never_used(self):
         event = self.event(home="Home F.C.")
-        snapshot, stats = DinoIddaaOddsProvider(
+        snapshot, stats = self.provider(
             FakeDinoClient([event], as_of=self.now.isoformat())
         ).fetch_for_fixtures([self.fixture], now=self.now)
         assert snapshot.lookup(self.fixture) is None
@@ -101,7 +140,7 @@ class TestDinoOdds:
 
     def test_kickoff_must_be_within_sixty_seconds(self):
         event = self.event(kickoff=self.fixture.kickoff + timedelta(seconds=61))
-        snapshot, _ = DinoIddaaOddsProvider(
+        snapshot, _ = self.provider(
             FakeDinoClient([event], as_of=self.now.isoformat())
         ).fetch_for_fixtures([self.fixture], now=self.now)
         assert snapshot.lookup(self.fixture) is None
@@ -111,7 +150,7 @@ class TestDinoOdds:
             "key": "other_book", "markets": self.event()["books"][0]["markets"]
         }]
         event = self.event(books=other_book)
-        snapshot, _ = DinoIddaaOddsProvider(
+        snapshot, _ = self.provider(
             FakeDinoClient([event], as_of=self.now.isoformat())
         ).fetch_for_fixtures([self.fixture], now=self.now)
         assert snapshot.lookup(self.fixture) is None
@@ -124,10 +163,10 @@ class TestDinoOdds:
                 {"side": "draw", "price": "3.40"},
                 {"side": "away", "price": "4.80"},
             ],
-            updated_at=self.now - timedelta(hours=25),
+            updated_at=self.now - timedelta(minutes=16),
         )
         event = self.event(books=[{"key": "iddaa_tr", "markets": [old]}])
-        snapshot, stats = DinoIddaaOddsProvider(
+        snapshot, stats = self.provider(
             FakeDinoClient([event], as_of=self.now.isoformat())
         ).fetch_for_fixtures([self.fixture], now=self.now)
         assert snapshot.lookup(self.fixture) is None
@@ -135,7 +174,7 @@ class TestDinoOdds:
 
     def test_duplicate_event_mapping_is_marked_ambiguous(self):
         event = self.event()
-        snapshot, stats = DinoIddaaOddsProvider(
+        snapshot, stats = self.provider(
             FakeDinoClient([event, dict(event)], as_of=self.now.isoformat())
         ).fetch_for_fixtures([self.fixture], now=self.now)
         assert snapshot.lookup(self.fixture) is None
@@ -147,7 +186,7 @@ class TestDinoOdds:
             self.fixture.kickoff, "SportScore", "ss-unknown",
         )
         client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
-        snapshot, stats = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+        snapshot, stats = self.provider(client).fetch_for_fixtures(
             [fixture], now=self.now
         )
         assert snapshot.lookup(fixture) is None
@@ -160,7 +199,7 @@ class TestDinoOdds:
             self.fixture.kickoff, "SportScore", "ss-local",
         )
         client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
-        provider = DinoIddaaOddsProvider(
+        provider = self.provider(
             client, league_map={"football:My Local League": "epl"}
         )
         snapshot, _ = provider.fetch_for_fixtures([fixture], now=self.now)
@@ -195,7 +234,7 @@ class TestDinoOdds:
             leagues=[{"league": "nba", "sport": "basketball", "name": "NBA", "kind": "game"}],
             as_of=self.now.isoformat(),
         )
-        snapshot, _ = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+        snapshot, _ = self.provider(client).fetch_for_fixtures(
             [fixture], now=self.now
         )
         assert snapshot.lookup(fixture) == {
@@ -317,6 +356,17 @@ class TestDinoOdds:
                 assert "IDDAA_DINO_PARITY_VERIFIED" in str(exc)
             else:
                 raise AssertionError("Belirsiz fiyat paritesi ayarı reddedilmeliydi")
+
+    def test_config_rejects_quality_threshold_below_80(self):
+        with patch.dict(os.environ, {
+            "ENGINE_MIN_DATA_QUALITY": "79",
+        }, clear=True):
+            try:
+                EngineConfig.from_env()
+            except ConfigurationError as exc:
+                assert "ENGINE_MIN_DATA_QUALITY" in str(exc)
+            else:
+                raise AssertionError("80 altındaki veri kalite eşiği reddedilmeliydi")
 
     def test_config_rejects_budget_above_limit(self):
         with patch.dict(os.environ, {

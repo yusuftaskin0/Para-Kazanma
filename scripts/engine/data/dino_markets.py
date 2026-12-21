@@ -11,7 +11,7 @@ import json
 import math
 import time
 import unicodedata
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 from urllib.parse import urljoin
 
 import requests
@@ -166,7 +166,7 @@ class DinoIddaaOddsProvider:
 
     BOOK_KEY = "iddaa_tr"
     KICKOFF_TOLERANCE = timedelta(seconds=60)
-    DEFAULT_MAX_MARKET_AGE = timedelta(hours=24)
+    DEFAULT_MAX_MARKET_AGE = timedelta(minutes=15)
     DEFAULT_LEAGUE_ALIASES = {
         "Süper Lig": "turkey_super_league",
         "Super Lig": "turkey_super_league",
@@ -184,6 +184,7 @@ class DinoIddaaOddsProvider:
         max_market_age: timedelta = DEFAULT_MAX_MARKET_AGE,
         league_map: Mapping[str, str] | None = None,
         parity_verified: bool = False,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         if isinstance(max_odds_events, bool) or not isinstance(max_odds_events, int) or not 1 <= max_odds_events <= 1000:
             raise DataValidationError("DINO_MAX_ODDS_EVENTS_PER_RUN 1-1000 arasında olmalıdır.")
@@ -196,6 +197,7 @@ class DinoIddaaOddsProvider:
         if not isinstance(parity_verified, bool):
             raise DataValidationError("parity_verified boolean olmalıdır.")
         self.client = client
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.parity_verified = parity_verified
         self.max_odds_events = max_odds_events
         self.max_league_queries = max_league_queries
@@ -203,6 +205,16 @@ class DinoIddaaOddsProvider:
         self.max_market_age = max_market_age
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
+
+    def _current_time(self) -> datetime:
+        current = self.clock()
+        if (
+            not isinstance(current, datetime)
+            or current.tzinfo is None
+            or current.utcoffset() is None
+        ):
+            raise DataValidationError("Dino saat kaynağı saat dilimli datetime döndürmelidir.")
+        return current.astimezone(timezone.utc)
 
     @staticmethod
     def _normalize(value: Any) -> str:
@@ -509,7 +521,7 @@ class DinoIddaaOddsProvider:
 
         start_after = reference.isoformat().replace("+00:00", "Z")
         as_of_values: list[datetime] = []
-        event_matches: dict[str, list[tuple[Mapping[str, Any], Fixture]]] = {}
+        event_matches: dict[str, list[tuple[Mapping[str, Any], Fixture, datetime]]] = {}
         remaining = self.max_odds_events
 
         for (sport, league_code), group_fixtures in ordered_groups:
@@ -535,11 +547,21 @@ class DinoIddaaOddsProvider:
                 )
                 pages += 1
                 page_as_of = self._parse_time(payload.get("as_of"), "as_of")
+                # Dino's as_of is the time that this response was built. The
+                # fixture feed can take several minutes, so never compare it
+                # to the V8 run-start timestamp. Measure freshness at response
+                # receipt, then use that page's as_of for updated_at age checks.
+                response_received_at = self._current_time()
+                response_age = response_received_at - page_as_of
                 if (
-                    page_as_of > reference + timedelta(minutes=5)
-                    or reference - page_as_of > self.max_market_age
+                    page_as_of > response_received_at + timedelta(minutes=5)
+                    or response_age > self.max_market_age
                 ):
-                    raise DataSourceError("Dino Markets as_of zamanı güncel değil.")
+                    raise DataSourceError(
+                        "Dino Markets as_of yanıtı güncel değil: "
+                        f"yaş={int(response_age.total_seconds())}s, "
+                        f"izin_verilen={int(self.max_market_age.total_seconds())}s."
+                    )
                 as_of_values.append(page_as_of)
                 events = payload["events"]
                 stats["events_returned"] += len(events)
@@ -589,7 +611,7 @@ class DinoIddaaOddsProvider:
                     event_id = event.get("id")
                     if not isinstance(event_id, str) or not event_id.strip():
                         continue
-                    event_matches.setdefault(fixture.identity, []).append((event, fixture))
+                    event_matches.setdefault(fixture.identity, []).append((event, fixture, page_as_of))
 
                 cursor = payload.get("next_cursor")
                 if not isinstance(cursor, str) or not cursor:
@@ -602,8 +624,8 @@ class DinoIddaaOddsProvider:
             if len(matches) != 1:
                 stats["ambiguous_events_skipped"] += 1
                 continue
-            event, fixture = matches[0]
-            prices, stale = self._market_prices(event, fixture, reference)
+            event, fixture, page_as_of = matches[0]
+            prices, stale = self._market_prices(event, fixture, page_as_of)
             stats["stale_markets_skipped"] += stale
             if not prices:
                 continue
