@@ -170,6 +170,27 @@ def test_live_verified_inter_team_and_supercup_aliases():
     assert stats["team_aliases_applied"] == 1
 
 
+def test_live_verified_turkish_first_league_aliases_join_exact_fixture():
+    fixture = make_fixture(
+        competition="Turkish First League", home="Manisa Futbol Kulübü", away="Sariyer"
+    )
+    event = football_event(home="Manisa FK", away="Sarıyer", competition_id=41)
+    client = FakeIddaaClient(
+        [{"i": 41, "n": "Türkiye 1. Lig", "si": "1"}], football=[event]
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+    assert stats["team_aliases_applied"] == 2
+
+def test_live_verified_nba_and_euroleague_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    assert provider._normalize_team("Charlotte", "ABD Amerika Basketbol Ligi") == ("charlotte hornets", True)
+    assert provider._normalize_team("Philadelphia", "ABD Amerika Basketbol Ligi") == ("philadelphia 76ers", True)
+    assert provider._normalize_team("Bayern Münih", "Euroleague") == ("bayern munchen", True)
+    assert provider._normalize_team("Asvel Villeurbanne", "Euroleague") == ("lyon-villeurbanne", True)
+    assert provider._normalize_team("Charlotte", "Başka Lig") == ("charlotte", False)
+
 def test_default_team_aliases_are_scoped_to_the_verified_competition():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
 
