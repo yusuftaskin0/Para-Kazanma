@@ -10,10 +10,10 @@ on:
 permissions:
   contents: read
 
-# Preserve every read-only validation run; do not cancel in-progress checks.
+# These checks are read-only; keep only the newest queued run for a branch.
 concurrency:
   group: v8-full-tests-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   tests:

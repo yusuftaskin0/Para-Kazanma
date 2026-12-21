@@ -258,3 +258,33 @@ def test_live_verified_nba_aliases_map_direct_basketball_markets():
     assert prices["home_margin_over_5_5"] == 1.91
     assert prices["over_220_5"] == 1.9
     assert stats["team_aliases_applied"] == 2
+
+
+def test_iddaa_join_allows_small_kickoff_drift_with_exact_identity():
+    fixture = make_fixture()
+    event = football_event()
+    event["d"] = fixture.kickoff.timestamp() + 4 * 60
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[event])
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) is not None
+    assert stats["fixtures_priced"] == 1
+
+
+def test_iddaa_join_rejects_kickoff_drift_over_five_minutes():
+    fixture = make_fixture()
+    event = football_event()
+    event["d"] = fixture.kickoff.timestamp() + 6 * 60
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[event])
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) is None
+    assert stats["events_without_fixture_at_kickoff"] == 1

@@ -109,7 +109,7 @@ class IddaaComClient:
 class IddaaComOddsProvider:
     """Strictly joins direct iddaa.com event prices to SportScore fixture identities."""
 
-    KICKOFF_TOLERANCE = timedelta(seconds=60)
+    KICKOFF_TOLERANCE = timedelta(minutes=5)
     MAX_SNAPSHOT_AGE = timedelta(minutes=15)
     SPORT_IDS = {"football": 1, "basketball": 2}
     DEFAULT_LEAGUE_ALIASES = {
