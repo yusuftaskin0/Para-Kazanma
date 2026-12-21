@@ -276,7 +276,13 @@ class SettlementStoreTests(unittest.TestCase):
                 datetime.now(timezone.utc),
             ),
         )
-        self.assertEqual(len(client.resolver_rows), 1)
+        self.assertEqual(
+            len(client.resolver_rows), 1,
+            msg=json.dumps({
+                "saved_prediction": self.pred_store.list_records()[0],
+                "reconciliation_stats": self.store.last_reconciliation_stats,
+            }, sort_keys=True, default=str),
+        )
         self.assertEqual(client.resolver_rows[0]["home"], fixture.home_name)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
