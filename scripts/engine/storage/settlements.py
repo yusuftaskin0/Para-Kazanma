@@ -39,7 +39,8 @@ def _source_slug(source: Any, side: str) -> str | None:
     direct = source.get(f"{side}_slug")
     if isinstance(direct, str) and direct.strip():
         return direct.strip().casefold()
-    nested = source.get(side) or source.get(f"{side}_team")
+    title_side = "homeTeam" if side == "home" else "awayTeam"
+    nested = source.get(side) or source.get(f"{side}_team") or source.get(title_side)
     if isinstance(nested, dict):
         value = nested.get("slug") or nested.get("team_slug") or nested.get("teamSlug")
         if isinstance(value, str) and value.strip():
@@ -94,6 +95,151 @@ def _fixture_slug_key(fixture: Any) -> tuple[str, str, str, str, str] | None:
         )
     except (AttributeError, TypeError, DataValidationError):
         return None
+
+
+def _raw_first(raw: Any, keys: tuple[str, ...]) -> Any:
+    if not isinstance(raw, dict):
+        return None
+    for key in keys:
+        value = raw.get(key)
+        if value is not None and value != "":
+            return value
+    return None
+
+
+def _raw_name(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, dict):
+        candidate = _raw_first(value, ("name", "title", "short_name", "shortName"))
+        return str(candidate).strip() if candidate is not None else None
+    return None
+
+
+def _raw_team_name(raw: dict[str, Any], side: str) -> str | None:
+    aliases = (
+        ("home", "home_team", "homeTeam", "home_name", "homeName")
+        if side == "home"
+        else ("away", "away_team", "awayTeam", "away_name", "awayName")
+    )
+    name = _raw_name(_raw_first(raw, aliases))
+    teams = raw.get("teams")
+    if name is None and isinstance(teams, dict):
+        name = _raw_name(teams.get(side))
+    return name
+
+
+def _raw_kickoff(raw: dict[str, Any]) -> datetime | None:
+    value = _raw_first(
+        raw, ("kickoff", "start_time", "startTime", "date", "datetime", "timestamp", "time")
+    )
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        stamp = float(value)
+        if stamp > 10_000_000_000:
+            stamp /= 1000.0
+        try:
+            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None
+    if isinstance(value, datetime):
+        try:
+            return _aware_utc(value, "provider kickoff")
+        except DataValidationError:
+            return None
+    if isinstance(value, str):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            return _aware_utc(parsed, "provider kickoff")
+        except (TypeError, ValueError, DataValidationError):
+            return None
+    return None
+
+
+def _raw_event_key(sport: str, raw: Any) -> tuple[str, str, str, str, str] | None:
+    if not isinstance(raw, dict):
+        return None
+    home = _raw_team_name(raw, "home")
+    away = _raw_team_name(raw, "away")
+    competition = _raw_name(_raw_first(
+        raw, ("competition", "league", "tournament", "competition_name", "league_name")
+    ))
+    kickoff = _raw_kickoff(raw)
+    if not home or not away or not competition or kickoff is None:
+        return None
+    try:
+        return _event_key(
+            sport=sport, home=home, away=away,
+            competition=competition, kickoff=kickoff,
+        )
+    except DataValidationError:
+        return None
+
+
+def _raw_slug_event_key(
+    sport: str, raw: Any
+) -> tuple[str, str, str, str, str] | None:
+    if not isinstance(raw, dict):
+        return None
+    home_slug = _source_slug(raw, "home")
+    away_slug = _source_slug(raw, "away")
+    competition_slug = (
+        raw.get("competition_slug") or raw.get("league_slug")
+        or raw.get("competitionSlug") or raw.get("leagueSlug")
+    )
+    if not isinstance(competition_slug, str) or not competition_slug.strip():
+        competition = raw.get("competition") or raw.get("league")
+        if isinstance(competition, dict):
+            competition_slug = competition.get("slug")
+    kickoff = _raw_kickoff(raw)
+    if kickoff is None:
+        return None
+    return _slug_event_key(
+        sport=sport, home_slug=home_slug, away_slug=away_slug,
+        competition_slug=competition_slug, kickoff=kickoff,
+    )
+
+
+def _raw_provider_id(raw: Any) -> str | None:
+    # The "s" URL/summary field is deliberately not treated as an ID.
+    value = _raw_first(
+        raw, ("id", "match_id", "matchId", "fixture_id", "fixtureId")
+    )
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (str, int)):
+        candidate = str(value).strip()
+        return candidate or None
+    return None
+
+
+def _prediction_event_key(row: dict[str, Any]) -> tuple[str, str, str, str, str] | None:
+    try:
+        return _event_key(
+            sport=row.get("sport", ""), home=row.get("home_name", ""),
+            away=row.get("away_name", ""), competition=row.get("competition", ""),
+            kickoff=datetime.fromisoformat(row["kickoff"]),
+        )
+    except (KeyError, TypeError, ValueError, DataValidationError):
+        return None
+
+
+def _raw_result_matches_pending(
+    sport: str,
+    raw: Any,
+    provider_ids: set[str],
+    event_keys: set[tuple[str, str, str, str, str]],
+    slug_keys: set[tuple[str, str, str, str, str]],
+) -> bool:
+    provider_id = _raw_provider_id(raw)
+    if provider_id is not None and provider_id in provider_ids:
+        return True
+    event_key = _raw_event_key(sport, raw)
+    if event_key is not None and event_key in event_keys:
+        return True
+    slug_key = _raw_slug_event_key(sport, raw)
+    return slug_key is not None and slug_key in slug_keys
 
 
 def _fixture_sample(fixture: Any) -> dict[str, Any]:
@@ -480,6 +626,8 @@ class SettlementStore:
         self.last_reconciliation_stats = {
             "window_start": str(start_date), "window_end": str(end_date),
             "pending_past_kickoff_predictions": 0, "provider_raw_records": 0,
+            "provider_relevant_records": 0,
+            "provider_irrelevant_records_skipped_before_identity_resolution": 0,
             "accepted_finished_feed_results": 0,
             "accepted_finished_detail_results": 0,
             "accepted_finished_results": 0,
@@ -511,7 +659,24 @@ class SettlementStore:
                 row["prediction_id"] for row in sport_predictions
                 if isinstance(row.get("prediction_id"), str)
             }
+            pending_provider_ids = {
+                str(row.get("provider_match_id")).strip()
+                for row in sport_predictions
+                if isinstance(row.get("provider_match_id"), (str, int))
+                and not isinstance(row.get("provider_match_id"), bool)
+                and str(row.get("provider_match_id")).strip()
+            }
+            pending_event_keys = {
+                key for row in sport_predictions
+                if (key := _prediction_event_key(row)) is not None
+            }
+            pending_slug_keys = {
+                key for row in sport_predictions
+                if (key := _prediction_slug_key(row)) is not None
+            }
             raw_count = 0
+            relevant_count = 0
+            irrelevant_skipped = 0
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
@@ -524,8 +689,20 @@ class SettlementStore:
                         raw_count += len(rows)
                     return rows
                 def resolve_fixture_identities(inner_self, requested_sport: str, rows: Any) -> Any:
+                    nonlocal relevant_count, irrelevant_skipped
+                    if not isinstance(rows, list):
+                        return []
+                    candidates = [
+                        row for row in rows
+                        if _raw_result_matches_pending(
+                            requested_sport, row, pending_provider_ids,
+                            pending_event_keys, pending_slug_keys,
+                        )
+                    ]
+                    relevant_count += len(candidates)
+                    irrelevant_skipped += max(0, len(rows) - len(candidates))
                     resolver = getattr(client, "resolve_fixture_identities", None)
-                    return resolver(requested_sport, rows) if callable(resolver) else rows
+                    return resolver(requested_sport, candidates) if callable(resolver) else candidates
 
             try:
                 results = service_type(CountingClient()).finished(
@@ -688,6 +865,8 @@ class SettlementStore:
                 stats = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
                     "provider_raw_records": raw_count,
+                    "provider_relevant_records": relevant_count,
+                    "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
                     "accepted_finished_feed_results": feed_result_count,
                     "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": len(results),
@@ -720,6 +899,8 @@ class SettlementStore:
                 self.last_reconciliation_stats["by_sport"][sport] = stats
                 for key in (
                     "pending_past_kickoff_predictions", "provider_raw_records",
+                    "provider_relevant_records",
+                    "provider_irrelevant_records_skipped_before_identity_resolution",
                     "accepted_finished_feed_results", "accepted_finished_detail_results",
                     "accepted_finished_results", "duplicate_finished_result_event_records",
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
@@ -735,7 +916,10 @@ class SettlementStore:
                 self.last_reconciliation_errors.append(message)
                 self.last_reconciliation_stats["by_sport"][sport] = {
                     "pending_past_kickoff_predictions": len(sport_predictions),
-                    "provider_raw_records": raw_count, "feed_status": "ERROR",
+                    "provider_raw_records": raw_count,
+                    "provider_relevant_records": relevant_count,
+                    "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
+                    "feed_status": "ERROR",
                     "accepted_finished_feed_results": None,
                     "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": None,

@@ -232,6 +232,59 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_provider_slug_fallback")
 
+    def test_reconciliation_filters_unrelated_results_before_identity_resolution(self):
+        fixture, _ = self.add_prediction()
+        matching = {
+            "home": fixture.home_name,
+            "away": fixture.away_name,
+            "competition": fixture.competition,
+            "start_time": fixture.kickoff.isoformat(),
+            "status": "finished",
+            "score": {"home": 2, "away": 1},
+            "url": "https://sportscore.com/football/event/example",
+        }
+        unrelated_a = {
+            "home": "Different Home", "away": "Different Away",
+            "competition": "Other League",
+            "start_time": fixture.kickoff.isoformat(),
+            "status": "finished", "score": {"home": 4, "away": 0},
+        }
+        unrelated_b = {
+            "home": fixture.home_name, "away": fixture.away_name,
+            "competition": fixture.competition,
+            "start_time": (fixture.kickoff + timedelta(minutes=1)).isoformat(),
+            "status": "finished", "score": {"home": 1, "away": 0},
+        }
+
+        class CountingProviderClient:
+            def __init__(self):
+                self.resolver_rows = None
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return [unrelated_a, matching, unrelated_b] if sport == "football" else []
+
+            def resolve_fixture_identities(self, sport, rows):
+                self.resolver_rows = list(rows)
+                return [{**rows[0], "id": "resolved-feed-provider-id"}] if rows else []
+
+        client = CountingProviderClient()
+        rows = self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(client.resolver_rows), 1)
+        self.assertEqual(client.resolver_rows[0]["home"], fixture.home_name)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
+
+        stats = self.store.last_reconciliation_stats
+        self.assertEqual(stats["provider_raw_records"], 3)
+        self.assertEqual(stats["provider_relevant_records"], 1)
+        self.assertEqual(
+            stats["provider_irrelevant_records_skipped_before_identity_resolution"], 2
+        )
+        self.assertEqual(stats["settled_predictions"], 1)
+
     def test_provider_detail_lookup_settles_when_range_feed_omits_prediction(self):
         fixture, _ = self.add_prediction()
 
