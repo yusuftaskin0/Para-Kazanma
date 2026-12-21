@@ -339,6 +339,7 @@ class IddaaComOddsProvider:
         matched: dict[str, list[tuple[Mapping[str, Any], Fixture]]] = {}
         for sport_id, events in events_by_sport.items():
             sport = "football" if sport_id == 1 else "basketball"
+            sport_fixtures = [fixture for fixture in upcoming if fixture.sport == sport]
             for event in events:
                 if not isinstance(event, Mapping):
                     continue
