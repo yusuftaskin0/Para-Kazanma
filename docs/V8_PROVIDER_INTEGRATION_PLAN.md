@@ -29,16 +29,22 @@ The read-only probe completed successfully on 21 Dec 2026:
 - Market configuration catalogue returned known result, total, BTTS, double-chance, basketball winner, handicap and total codes.
 - This proves endpoint access and response shape, not fixture-level coverage.
 
-## First exact-match coverage probe
+## Exact-match coverage after live-verified aliases
 
-A read-only comparison against 946 persisted upcoming SportScore fixtures returned:
+The first read-only comparison against 946 persisted upcoming SportScore fixtures returned zero price joins. Same-kickoff diagnostics exposed three competition-name differences and several exact team-name differences. Only aliases supported by a unique same-event, same-kickoff pair were added.
+
+The next live probe returned:
+- 946 persisted upcoming SportScore fixtures considered.
 - 268 iddaa.com events (both sports).
-- 227 events were excluded by the event-level MBS=1 rule.
-- 41 MBS=1 events remained; none matched both exact team and competition identity in that probe.
-- 38 team-name mismatches and 3 competition-name mismatches were counted.
-- 0 prices were mapped.
+- 227 events excluded because event-level `mbc` was not 1.
+- 41 MBS=1 events remained.
+- 9 exact event identities matched; all 9 were football.
+- 110 market prices mapped across those 9 fixtures.
+- 0 basketball fixtures priced.
+- 0 remaining competition mismatches; 32 MBS=1 events still had team-name mismatches.
+- 9 explicit team alias applications; no fuzzy matching and no kickoff tolerance increase.
 
-This is a real unresolved release gate. The follow-up probe now records same-kickoff candidate samples so only verifiable team/league aliases can be added. Do not relax MBS, kickoff tolerance or exact event identity to increase coverage.
+This is a measurable improvement, but not full odds coverage. The 9 matched events are suitable for same-event/same-market iddaa.com price analysis; the remaining unmatched events stay without odds and cannot generate EV/value. The market feed still lacks per-market update timestamps.
 
 ## Verified settlement progress
 
@@ -63,6 +69,8 @@ Action #45 completed successfully:
 No full manual V8 analysis has been triggered after the direct iddaa.com adapter was added. The exact-match probe currently reports zero price joins, so EV/value must remain closed until a future probe shows verified matches.
 
 ## CI and release gates
+
+- Latest full test suite: **200 passed**; Python compilation succeeded.
 
 - Python compilation and the full test suite must pass on the feature branch and PR.
 - The direct iddaa.com probe must show live contract validity and a nonzero, audited exact fixture/market match count before odds coverage is called solved.
