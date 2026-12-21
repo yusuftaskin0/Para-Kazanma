@@ -1,13 +1,3 @@
-[V8_PROGRESS] 2026-12-21T01:56:11+00:00 run_started at=2026-12-21T01:56:11.369367+00:00 bootstrap=50000 min_data_quality=75 min_pick_probability=0.7 monte_carlo=500000 stress=250000
-[V8_PROGRESS] 2026-12-21T01:56:11+00:00 fixture_feed_started sport=football
-Timeout (0:03:00)!
-Thread 0x00007fc03d3f8b80 (most recent call first):
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/sportscore_client.py", line 165 in _wait_for_request_slot
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/sportscore_client.py", line 191 in _get
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/sportscore_client.py", line 383 in get_match_details
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/sportscore_client.py", line 684 in resolve_fixture_identities
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/engine/data/football.py", line 134 in fixtures
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/engine/data/football.py", line 141 in upcoming
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/engine/runner.py", line 490 in run
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/run_v8.py", line 21 in main
-  File "/home/runner/work/Para-Kazanma/Para-Kazanma/scripts/run_v8.py", line 42 in <module>
+[V8_PROGRESS] 2026-12-21T02:00:38+00:00 run_started at=2026-12-21T02:00:38.631287+00:00 bootstrap=50000 min_data_quality=75 min_pick_probability=0.7 monte_carlo=500000 stress=250000
+[V8_PROGRESS] 2026-12-21T02:00:38+00:00 fixture_identity_cache_loaded ambiguous_exact_events=7 prediction_records=1281 reusable_exact_ids=1267
+[V8_PROGRESS] 2026-12-21T02:00:38+00:00 fixture_feed_started sport=football
