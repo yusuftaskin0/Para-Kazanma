@@ -155,7 +155,11 @@ class IddaaComOddsProvider:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
-        self.team_map = {self._normalize(k): v for k, v in self.DEFAULT_TEAM_ALIASES.items()}
+        self.team_map = {
+            self._normalize(comp) + "::" + self._normalize(team): target
+            for (comp, team), target in self.DEFAULT_SCOPED_TEAM_ALIASES.items()
+        }
+        # Explicit operator aliases may be global ("team") or scoped ("league::team").
         self.team_map.update({self._normalize(k): v for k, v in (team_map or {}).items()})
 
     @staticmethod
@@ -203,15 +207,7 @@ class IddaaComOddsProvider:
     ) -> tuple[str, bool]:
         normalized = self._normalize(value)
         scoped_key = self._normalize(competition) + "::" + normalized
-        scoped_defaults = {
-            self._normalize(comp) + "::" + self._normalize(team): target
-            for (comp, team), target in self.DEFAULT_SCOPED_TEAM_ALIASES.items()
-        }
-        alias = (
-            self.team_map.get(scoped_key)
-            or scoped_defaults.get(scoped_key)
-            or self.team_map.get(normalized)
-        )
+        alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
         return self._normalize(alias) if alias else normalized, bool(alias)
 
     @staticmethod
