@@ -1,6 +1,7 @@
 """Tests for V8 orchestration's strict historical data parsing."""
-from datetime import datetime, timezone
-from scripts.engine.runner import summarize_team_history, extract_team_slug
+from datetime import datetime, timedelta, timezone
+from scripts.engine.config import EngineConfig
+from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.errors import DataSourceError
@@ -75,3 +76,72 @@ def test_basketball_team_history_preserves_provider_error_detail():
         assert "provider rate limit" in str(exc)
     else:
         raise AssertionError("DataSourceError bekleniyordu.")
+
+
+
+class _ExistingPredictionStore:
+    def __init__(self, fixture, *, identity_match=True):
+        self.fixture = fixture
+        self.identity_match = identity_match
+
+    def existing_prediction_keys(self):
+        identity = (
+            {(self.fixture.identity, "default", "football-poisson-1.0")}
+            if self.identity_match else set()
+        )
+        event = (
+            (self.fixture.sport, self.fixture.home_name.casefold(),
+             self.fixture.away_name.casefold(), self.fixture.competition.casefold(),
+             self.fixture.kickoff.astimezone(timezone.utc).isoformat(),
+             "default", "football-poisson-1.0")
+        )
+        return identity, ({event} if not self.identity_match else set())
+
+    @staticmethod
+    def event_key_for_fixture(fixture, profile, model_version):
+        normalize = lambda value: " ".join(str(value).casefold().split())
+        return (
+            fixture.sport, normalize(fixture.home_name), normalize(fixture.away_name),
+            normalize(fixture.competition),
+            fixture.kickoff.astimezone(timezone.utc).isoformat(),
+            profile, model_version,
+        )
+
+
+def _run_already_saved_fixture(*, identity_match):
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(hours=4),
+        "SportScore", "saved-provider-id", {},
+    )
+    client = _FailingHistoryClient()
+    store = _ExistingPredictionStore(fixture, identity_match=identity_match)
+    runner = V8DailyRunner(
+        config=EngineConfig(), client=client, prediction_store=store
+    )
+    return runner._analyze_sport(
+        "football", client, now, fixtures=[fixture]
+    )
+
+
+def test_existing_provider_identity_skips_before_team_history_request():
+    results, count, blocked, saved, already_recorded = _run_already_saved_fixture(
+        identity_match=True
+    )
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 1
+    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI"
+    assert results[0]["bet_assessment"]["status"] == "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"
+
+
+def test_existing_exact_event_skips_before_team_history_request():
+    results, count, blocked, saved, already_recorded = _run_already_saved_fixture(
+        identity_match=False
+    )
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 1
+    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI"

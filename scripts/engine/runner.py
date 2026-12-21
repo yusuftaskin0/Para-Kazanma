@@ -195,6 +195,7 @@ class V8DailyRunner:
         sport_started = time.monotonic()
         _progress("sport_analysis_started", sport=sport, fixtures=len(fixtures))
         model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
+        model_version = model.VERSION
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
         history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
@@ -233,6 +234,29 @@ class V8DailyRunner:
             try:
                 if fixture.kickoff <= now:
                     continue
+
+                # Check immutable prediction keys before any provider team-history
+                # request. Existing matches must not trigger duplicate data pulls
+                # or be recalculated. A changed model VERSION still gets a fresh run.
+                identity_key = (fixture.identity, prediction_profile, model_version)
+                event_key = self.predictions.event_key_for_fixture(
+                    fixture, prediction_profile, model_version
+                )
+                if identity_key in existing_identity_keys or event_key in existing_event_keys:
+                    already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "TAHMİN ZATEN KAYITLI",
+                        "model_version": model_version,
+                        "simulation_skipped": (
+                            "Aynı maç/profil/model sürümü değişmez kayıt olarak mevcut."
+                        ),
+                        "bet_assessment": {
+                            "status": "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"
+                        },
+                    })
+                    continue
+
                 home_slug = extract_team_slug(fixture, "home")
                 away_slug = extract_team_slug(fixture, "away")
                 if not home_slug or not away_slug:
@@ -259,22 +283,6 @@ class V8DailyRunner:
                                     "quality": quality.score, "quality_notes": list(quality.notes)})
                     continue
                 prediction = model.predict(fixture, home_history, away_history, quality)
-                identity_key = (fixture.identity, prediction_profile, prediction.model_version)
-                event_key = self.predictions.event_key_for_fixture(
-                    fixture, prediction_profile, prediction.model_version
-                )
-                if identity_key in existing_identity_keys or event_key in existing_event_keys:
-                    already_recorded += 1
-                    results.append({
-                        "fixture": fixture, "decision": "TAHMİN ZATEN KAYITLI",
-                        "quality": quality.score,
-                        "probabilities": dict(prediction.probabilities),
-                        "model_version": prediction.model_version,
-                        "simulation_skipped": "Aynı maç/profil/model tahmini daha önce kaydedilmiş.",
-                        "bet_assessment": {"status": "EXISTING_IMMUTABLE_RECORD_NOT_REASSESSED"},
-                        "warnings": list(prediction.warnings),
-                    })
-                    continue
 
                 # Do not spend 800,000 simulation draws again on an immutable prediction.
                 simulation_started = time.monotonic()
