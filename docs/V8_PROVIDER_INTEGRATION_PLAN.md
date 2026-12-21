@@ -29,6 +29,8 @@ The zero-price Dino catalogue probe on 21 Dec 2026 confirmed 153 book entries, t
 
 The same catalogue did **not** provide a verified entry for Ethiopia Premier League, Ethiopian Higher League, SAR L, or UAE U19 Cup. Those competitions remain unmapped and are intentionally excluded from price matching. A similar-looking league code is not an acceptable substitute.
 
+A one-event live smoke was run against the catalogue-verified `saudi_arabia_first_division` code on 21 Dec 2026. Dino returned a current response (`as_of` age 0 seconds) but **zero events** for that league/date window, so there were no prices or usable markets to validate. The smoke is deliberately capped at one priced event and did not relax the 15-minute freshness rule. This confirms a current API response for that league query; it does not prove that the alias joins to a current SportScore fixture or that the provider has a fresh usable price.
+
 ## Latest full live run evidence (21 Dec 2026)
 
 Action #44 completed successfully:
