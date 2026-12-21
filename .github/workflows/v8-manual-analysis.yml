@@ -68,8 +68,17 @@ jobs:
         run: |
           python -m compileall -q scripts tests
           python -m pytest -q
+      - name: Verify Dino Markets iddaa access (zero-credit catalogs)
+        env:
+          DINO_API_KEY: ${{ secrets.DINO_API_KEY }}
+        run: python scripts/probe_dino_contract.py
+
       - name: Run V8.0
         env:
+          DINO_API_KEY: ${{ secrets.DINO_API_KEY }}
+          DINO_LEAGUE_MAP_JSON: ${{ vars.DINO_LEAGUE_MAP_JSON }}
+          DINO_MAX_ODDS_EVENTS_PER_RUN: "60"
+          DINO_MAX_LEAGUE_QUERIES: "20"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

@@ -1,0 +1,273 @@
+"""Unit tests for the iddaa_tr-to-SportScore odds adapter."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import os
+from unittest.mock import patch
+
+from scripts.engine.config import EngineConfig
+from scripts.engine.data.dino_markets import DinoIddaaOddsProvider, DinoMarketsClient
+from scripts.engine.errors import DataSourceError
+from scripts.engine.schemas import Fixture
+
+
+class FakeDinoClient:
+    def __init__(self, events=None, *, leagues=None, books=None, as_of=None):
+        self.events = list(events or [])
+        self.leagues = list(leagues or [{
+            "league": "epl", "sport": "soccer",
+            "name": "Premier League", "kind": "game",
+        }])
+        self.books = list(books or [{"key": "iddaa_tr", "name": "Iddaa"}])
+        self.as_of = as_of or datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc).isoformat()
+        self.calls = []
+
+    def list_books(self):
+        return self.books
+
+    def list_leagues(self):
+        return self.leagues
+
+    def get_odds(self, league, **kwargs):
+        self.calls.append((league, kwargs))
+        return {"as_of": self.as_of, "events": self.events, "next_cursor": None}
+
+
+class TestDinoOdds:
+    def setup_method(self):
+        self.now = datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc)
+        self.fixture = Fixture(
+            "football", "Home FC", "Away FC", "Premier League",
+            self.now + timedelta(hours=3), "SportScore", "ss-match-100",
+        )
+
+    def market(self, key, *, line=None, outcomes=None, updated_at=None):
+        row = {
+            "key": key, "period": "game", "main": True, "paused": False,
+            "updated_at": (updated_at or self.now - timedelta(minutes=2)).isoformat(),
+            "outcomes": outcomes or [],
+        }
+        if line is not None:
+            row["line"] = str(line)
+        return row
+
+    def event(self, *, home="Home FC", away="Away FC", kickoff=None, books=None):
+        return {
+            "id": "0123456789abcdef0123456789abcdef",
+            "kind": "game", "sport": "soccer", "league": "epl",
+            "start_time": (kickoff or self.fixture.kickoff).isoformat(),
+            "live": False, "status": "scheduled",
+            "home": {"name": home}, "away": {"name": away},
+            "books": books if books is not None else [{
+                "key": "iddaa_tr",
+                "markets": [
+                    self.market("moneyline_3way", outcomes=[
+                        {"side": "home", "price": "1.75"},
+                        {"side": "draw", "price": "3.40"},
+                        {"side": "away", "price": "4.80"},
+                    ]),
+                    self.market("total", line="2.5", outcomes=[
+                        {"side": "over", "price": "1.95"},
+                        {"side": "under", "price": "1.88"},
+                    ]),
+                ],
+            }],
+        }
+
+    def test_maps_exact_soccer_moneyline_and_total_to_sportscore_identity(self):
+        client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
+        snapshot, stats = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+            [self.fixture], now=self.now
+        )
+        assert snapshot.lookup(self.fixture) == {
+            "home_win": 1.75, "draw": 3.40, "away_win": 4.80,
+            "over_2_5": 1.95, "under_2_5": 1.88,
+        }
+        assert stats["fixtures_priced"] == 1
+        assert stats["events_matched"] == 1
+        assert client.calls[0][1]["books"] == "iddaa_tr"
+        assert client.calls[0][1]["status"] == "scheduled,delayed"
+
+    def test_fuzzy_team_name_match_is_never_used(self):
+        event = self.event(home="Home F.C.")
+        snapshot, stats = DinoIddaaOddsProvider(
+            FakeDinoClient([event], as_of=self.now.isoformat())
+        ).fetch_for_fixtures([self.fixture], now=self.now)
+        assert snapshot.lookup(self.fixture) is None
+        assert stats["fixtures_priced"] == 0
+
+    def test_kickoff_must_be_within_sixty_seconds(self):
+        event = self.event(kickoff=self.fixture.kickoff + timedelta(seconds=61))
+        snapshot, _ = DinoIddaaOddsProvider(
+            FakeDinoClient([event], as_of=self.now.isoformat())
+        ).fetch_for_fixtures([self.fixture], now=self.now)
+        assert snapshot.lookup(self.fixture) is None
+
+    def test_wrong_book_is_never_used(self):
+        other_book = [{
+            "key": "other_book", "markets": self.event()["books"][0]["markets"]
+        }]
+        event = self.event(books=other_book)
+        snapshot, _ = DinoIddaaOddsProvider(
+            FakeDinoClient([event], as_of=self.now.isoformat())
+        ).fetch_for_fixtures([self.fixture], now=self.now)
+        assert snapshot.lookup(self.fixture) is None
+
+    def test_stale_market_is_skipped(self):
+        old = self.market(
+            "moneyline_3way",
+            outcomes=[
+                {"side": "home", "price": "1.75"},
+                {"side": "draw", "price": "3.40"},
+                {"side": "away", "price": "4.80"},
+            ],
+            updated_at=self.now - timedelta(hours=25),
+        )
+        event = self.event(books=[{"key": "iddaa_tr", "markets": [old]}])
+        snapshot, stats = DinoIddaaOddsProvider(
+            FakeDinoClient([event], as_of=self.now.isoformat())
+        ).fetch_for_fixtures([self.fixture], now=self.now)
+        assert snapshot.lookup(self.fixture) is None
+        assert stats["stale_markets_skipped"] == 1
+
+    def test_duplicate_event_mapping_is_marked_ambiguous(self):
+        event = self.event()
+        snapshot, stats = DinoIddaaOddsProvider(
+            FakeDinoClient([event, dict(event)], as_of=self.now.isoformat())
+        ).fetch_for_fixtures([self.fixture], now=self.now)
+        assert snapshot.lookup(self.fixture) is None
+        assert stats["ambiguous_events_skipped"] >= 1
+
+    def test_unmapped_competition_is_not_guessed(self):
+        fixture = Fixture(
+            "football", "Home FC", "Away FC", "Unknown Cup",
+            self.fixture.kickoff, "SportScore", "ss-unknown",
+        )
+        client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
+        snapshot, stats = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+            [fixture], now=self.now
+        )
+        assert snapshot.lookup(fixture) is None
+        assert client.calls == []
+        assert stats["unmapped_competitions"] == ["football:Unknown Cup"]
+
+    def test_exact_league_override_is_supported(self):
+        fixture = Fixture(
+            "football", "Home FC", "Away FC", "My Local League",
+            self.fixture.kickoff, "SportScore", "ss-local",
+        )
+        client = FakeDinoClient([self.event()], as_of=self.now.isoformat())
+        provider = DinoIddaaOddsProvider(
+            client, league_map={"football:My Local League": "epl"}
+        )
+        snapshot, _ = provider.fetch_for_fixtures([fixture], now=self.now)
+        assert snapshot.lookup(fixture) is not None
+
+    def test_basketball_spread_only_maps_supported_home_probability(self):
+        fixture = Fixture(
+            "basketball", "Home Hoops", "Away Hoops", "NBA",
+            self.fixture.kickoff, "SportScore", "ss-basket-1",
+        )
+        event = {
+            "id": "1123456789abcdef0123456789abcdef",
+            "kind": "game", "sport": "basketball", "league": "nba",
+            "start_time": fixture.kickoff.isoformat(),
+            "live": False, "status": "scheduled",
+            "home": {"name": "Home Hoops"}, "away": {"name": "Away Hoops"},
+            "books": [{
+                "key": "iddaa_tr", "markets": [
+                    self.market("moneyline", outcomes=[
+                        {"side": "home", "price": "1.80"},
+                        {"side": "away", "price": "2.00"},
+                    ]),
+                    self.market("spread", outcomes=[
+                        {"side": "home", "point": "-5.5", "price": "1.91"},
+                        {"side": "away", "point": "5.5", "price": "1.91"},
+                    ]),
+                ],
+            }],
+        }
+        client = FakeDinoClient(
+            [event],
+            leagues=[{"league": "nba", "sport": "basketball", "name": "NBA", "kind": "game"}],
+            as_of=self.now.isoformat(),
+        )
+        snapshot, _ = DinoIddaaOddsProvider(client).fetch_for_fixtures(
+            [fixture], now=self.now
+        )
+        assert snapshot.lookup(fixture) == {
+            "home_win": 1.80,
+            "away_win": 2.00,
+            "home_margin_over_5_5": 1.91,
+        }
+
+    def test_client_sends_bearer_key_only_in_header(self):
+        class Response:
+            status_code = 200
+            headers = {}
+            def json(self):
+                return {"books": [{"key": "iddaa_tr"}]}
+            def close(self):
+                pass
+
+        class Session:
+            def __init__(self):
+                self.headers = {}
+                self.call = None
+            def get(self, url, **kwargs):
+                self.call = (url, kwargs)
+                return Response()
+
+        session = Session()
+        client = DinoMarketsClient("test-secret-never-log", session=session, max_retries=0)
+        assert client.list_books()[0]["key"] == "iddaa_tr"
+        url, kwargs = session.call
+        assert "test-secret-never-log" not in url
+        assert session.headers["Authorization"] == "Bearer test-secret-never-log"
+        assert "test-secret-never-log" not in str(kwargs.get("params"))
+
+    def test_http_error_does_not_echo_api_key(self):
+        class Response:
+            status_code = 401
+            headers = {}
+            def json(self):
+                raise AssertionError("401 yanıtı JSON olarak okunmamalı")
+            def close(self):
+                pass
+
+        class Session:
+            def __init__(self):
+                self.headers = {}
+            def get(self, url, **kwargs):
+                return Response()
+
+        client = DinoMarketsClient("top-secret", session=Session(), max_retries=0)
+        try:
+            client.list_books()
+        except DataSourceError as exc:
+            assert "401" in str(exc)
+            assert "top-secret" not in str(exc)
+        else:
+            raise AssertionError("401 DataSourceError üretmeliydi")
+
+    def test_config_reads_key_and_enforces_credit_budgets(self):
+        with patch.dict(os.environ, {
+            "DINO_API_KEY": "credential",
+            "DINO_MAX_ODDS_EVENTS_PER_RUN": "60",
+            "DINO_MAX_LEAGUE_QUERIES": "20",
+        }, clear=True):
+            config = EngineConfig.from_env()
+        assert config.dino_api_key == "credential"
+        assert config.dino_max_odds_events_per_run == 60
+        assert config.dino_max_league_queries == 20
+
+    def test_config_rejects_budget_above_limit(self):
+        with patch.dict(os.environ, {
+            "DINO_MAX_ODDS_EVENTS_PER_RUN": "1001",
+        }, clear=True):
+            try:
+                EngineConfig.from_env()
+            except Exception as exc:
+                assert "DINO_MAX_ODDS_EVENTS_PER_RUN" in str(exc)
+            else:
+                raise AssertionError("1000 üzerindeki günlük bütçe reddedilmeliydi")

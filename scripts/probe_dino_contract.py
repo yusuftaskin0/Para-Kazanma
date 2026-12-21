@@ -1,0 +1,58 @@
+"""Zero-price Dino Markets API connectivity probe for GitHub Actions."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.engine.data.dino_markets import DinoMarketsClient
+
+
+def run_probe(api_key: str | None) -> dict[str, int | str]:
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("DINO_API_KEY GitHub Actions secret eksik veya boş.")
+    client = DinoMarketsClient(api_key, timeout=15, max_retries=0)
+    try:
+        books = client.list_books()
+        leagues = client.list_leagues()
+        if not any(row.get("key") == "iddaa_tr" for row in books):
+            raise RuntimeError("Dino Markets /books kataloğunda iddaa_tr bulunamadı.")
+        supported = sum(
+            1 for row in leagues
+            if row.get("kind") == "game"
+            and row.get("sport") in {"soccer", "football", "basketball"}
+        )
+        return {
+            "status": "SUCCEEDED",
+            "iddaa_tr_available": "true",
+            "catalog_book_count": len(books),
+            "supported_game_league_count": supported,
+        }
+    finally:
+        client.close()
+
+
+def main() -> int:
+    try:
+        result = run_probe(os.getenv("DINO_API_KEY"))
+        print("DINO_MARKETS_CONNECTIVITY " + json.dumps(result, sort_keys=True))
+        print("No odds/prices were requested by this probe.")
+        return 0
+    except Exception as exc:
+        print(
+            "DINO_MARKETS_CONNECTIVITY_FAILED "
+            + json.dumps(
+                {"error_type": type(exc).__name__, "message": str(exc)[:240]},
+                sort_keys=True,
+            )
+        )
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,6 +11,7 @@ from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
 from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
+from .data.dino_markets import DinoIddaaOddsProvider, DinoMarketsClient
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
 from .models.basketball import BasketballPredictionModel
@@ -168,9 +169,14 @@ class V8DailyRunner:
     def _analyze_sport(
         self, sport: str, client: Any, now: datetime,
         odds_snapshot: IddaaOddsSnapshot | None = None,
+        fixtures: list[Fixture] | None = None,
     ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
-        fixtures = service.upcoming(now.date(), (now + timedelta(days=7)).date())
+        fixtures = (
+            fixtures
+            if fixtures is not None
+            else service.upcoming(now.date(), (now + timedelta(days=7)).date())
+        )
         results: list[dict[str, Any]] = []
         blocked = errors = saved = already_recorded = 0
         model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
@@ -359,6 +365,7 @@ class V8DailyRunner:
             client = SportScoreClient(timeout=self.config.api_timeout_seconds)
         else:
             client = self.client
+
         football: list[dict[str, Any]] = []
         basketball: list[dict[str, Any]] = []
         fixture_counts = {"football": 0, "basketball": 0}
@@ -366,39 +373,153 @@ class V8DailyRunner:
         source_errors: list[str] = []
         odds_warning: str | None = None
         odds_snapshot: IddaaOddsSnapshot | None = None
+        odds_provider_stats: dict[str, Any] | None = None
+
         try:
-            try:
-                odds_snapshot = IddaaOddsStore(IDDAA_ODDS_FILE).load_optional(now=now)
-                if odds_snapshot is None:
-                    odds_warning = (
-                        "iddaa.com oran snapshot bulunamadı; EV hesaplanmadı ve yeni kayıtlar ODDS_REQUIRED olarak işaretlendi."
+            # Fetch each SportScore fixture list once and share the same IDs
+            # between odds joining and the subsequent modelling pass.
+            upcoming_by_sport: dict[str, list[Fixture] | None] = {
+                "football": None,
+                "basketball": None,
+            }
+            for sport in ("football", "basketball"):
+                service = (
+                    FootballDataService(client)
+                    if sport == "football"
+                    else BasketballDataService(client)
+                )
+                try:
+                    upcoming = service.upcoming(
+                        now.date(), (now + timedelta(days=7)).date()
                     )
-                elif not odds_snapshot.fixtures:
-                    odds_warning = (
-                        "iddaa.com oran snapshot dosyası boş; EV hesaplanmadı ve hiçbir maç için oran avantajı üretilmedi."
+                    upcoming_by_sport[sport] = upcoming
+                    fixture_counts[sport] = len(upcoming)
+                except Exception as exc:
+                    source_errors.append(
+                        f"{sport}: {type(exc).__name__}: {str(exc)[:300]}"
                     )
-            except DataValidationError as exc:
-                odds_warning = f"iddaa.com odds snapshot geçersiz: {str(exc)[:240]}"
-                odds_snapshot = None
+
+            available_sports = [
+                sport for sport, rows in upcoming_by_sport.items()
+                if rows is not None
+            ]
+            if not available_sports:
+                raise RuntimeError(
+                    "Futbol ve basketbol fikstür kaynaklarının ikisi de başarısız: "
+                    + "; ".join(source_errors)
+                )
+
+            all_fixtures = [
+                fixture
+                for rows in upcoming_by_sport.values()
+                if rows is not None
+                for fixture in rows
+            ]
+
+            def load_manual_snapshot() -> IddaaOddsSnapshot | None:
+                nonlocal odds_warning
+                try:
+                    return IddaaOddsStore(IDDAA_ODDS_FILE).load_optional(now=now)
+                except DataValidationError as exc:
+                    odds_warning = (
+                        (odds_warning + " | ") if odds_warning else ""
+                    ) + f"Manuel iddaa.com snapshot geçersiz: {str(exc)[:180]}"
+                    return None
+
+            if self.config.dino_api_key:
+                dino_client = DinoMarketsClient(
+                    self.config.dino_api_key,
+                    timeout=self.config.api_timeout_seconds,
+                    max_retries=2,
+                )
+                try:
+                    league_map = DinoIddaaOddsProvider.parse_league_map(
+                        self.config.dino_league_map_json
+                    )
+                    provider = DinoIddaaOddsProvider(
+                        dino_client,
+                        max_odds_events=self.config.dino_max_odds_events_per_run,
+                        max_league_queries=self.config.dino_max_league_queries,
+                        league_map=league_map,
+                    )
+                    odds_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
+                        all_fixtures, now=now
+                    )
+                    odds_warning = (
+                        "Dino iddaa fiyat eşleştirme özeti: "
+                        f"{odds_provider_stats.get('fixtures_priced', 0)}/"
+                        f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
+                        f"{odds_provider_stats.get('leagues_queried', 0)} lig sorgulandı; "
+                        f"{odds_provider_stats.get('unmapped_competitions', [])[:8]} eşleşmeyen lig."
+                    )
+                    if odds_provider_stats.get("budget_exhausted"):
+                        odds_warning += " Oran sorgu bütçesi sınırına ulaşıldı."
+                    if odds_provider_stats.get("ambiguous_events_skipped"):
+                        odds_warning += (
+                            " Belirsiz maç eşleşmeleri atlandı: "
+                            f"{odds_provider_stats['ambiguous_events_skipped']}."
+                        )
+                except Exception as exc:
+                    odds_warning = (
+                        "Dino iddaa API erişimi/eşleştirmesi başarısız "
+                        f"({type(exc).__name__}); yalnızca taze manuel iddaa.com snapshot "
+                        "varsa yedek olarak kullanılacak."
+                    )
+                    odds_snapshot = load_manual_snapshot()
+                finally:
+                    dino_client.close()
+            else:
+                odds_warning = (
+                    "DINO_API_KEY tanımlı değil; otomatik iddaa oranı alınamadı. "
+                    "Yalnızca taze manuel iddaa.com snapshot varsa yedek olarak kullanılacak."
+                )
+                odds_snapshot = load_manual_snapshot()
+
+            if odds_snapshot is None:
+                fallback_note = (
+                    "iddaa.com oranı yok; EV hesaplanmayacak ve kayıtlar ODDS_REQUIRED kalacak."
+                )
+                odds_warning = (
+                    f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
+                )
+            elif not odds_snapshot.fixtures:
+                fallback_note = "iddaa.com snapshot boş; EV hesaplanmayacak."
+                odds_warning = (
+                    f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
+                )
 
             for sport in ("football", "basketball"):
+                fixtures_for_sport = upcoming_by_sport[sport]
+                if fixtures_for_sport is None:
+                    continue
                 try:
                     items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(
-                        sport, client, now, odds_snapshot=odds_snapshot
+                        sport,
+                        client,
+                        now,
+                        odds_snapshot=odds_snapshot,
+                        fixtures=fixtures_for_sport,
                     )
                     fixture_counts[sport] = count
                     blocked += blocked_count
                     saved += saved_count
                     already_recorded += duplicate_count
-                    errors += sum(1 for item in items if item.get("decision") == "ANALİZ HATASI")
+                    errors += sum(
+                        1 for item in items
+                        if item.get("decision") == "ANALİZ HATASI"
+                    )
                     (football if sport == "football" else basketball).extend(items)
                 except Exception as exc:
-                    source_errors.append(f"{sport}: {type(exc).__name__}: {str(exc)[:300]}")
-            if len(source_errors) == 2:
-                raise RuntimeError("Her iki spor veri kaynağı da başarısız: " + ", ".join(source_errors))
+                    source_errors.append(
+                        f"{sport} analiz hattı: {type(exc).__name__}: {str(exc)[:300]}"
+                    )
+
             generated_at = now.isoformat()
             statistical_report = self._statistical_report(
-                football, basketball, generated_at, self.config.min_data_quality,
+                football,
+                basketball,
+                generated_at,
+                self.config.min_data_quality,
                 self.config.min_pick_probability,
                 odds_available=bool(odds_snapshot and odds_snapshot.fixtures),
             )
@@ -410,39 +531,73 @@ class V8DailyRunner:
                     timeout=self.config.api_timeout_seconds,
                 )
             integration = self.pipeline.run(
-                statistical_report=statistical_report, sportscore_client=client,
+                statistical_report=statistical_report,
+                sportscore_client=client,
                 start_date=(now.date() - timedelta(days=7)).isoformat(),
-                end_date=now.date().isoformat(), generated_at=generated_at,
+                end_date=now.date().isoformat(),
+                generated_at=generated_at,
                 football_fixtures=fixture_counts["football"],
                 basketball_fixtures=fixture_counts["basketball"],
-                eligible=sum(1 for item in football + basketball if item.get("probabilities")),
-                blocked_quality=blocked, analysis_errors=errors,
-                saved_predictions=saved, already_recorded_predictions=already_recorded,
+                eligible=sum(
+                    1 for item in football + basketball if item.get("probabilities")
+                ),
+                blocked_quality=blocked,
+                analysis_errors=errors,
+                saved_predictions=saved,
+                already_recorded_predictions=already_recorded,
                 simulation_runs={
-                    "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
-                    "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
-                    "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
-                }, source_errors=source_errors + ([odds_warning] if odds_warning else []),
+                    "monte_carlo": sum(
+                        item.get("monte_carlo", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "stress_test": sum(
+                        item.get("stress_test", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "bootstrap": sum(
+                        item.get("bootstrap", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                },
+                source_errors=source_errors + ([odds_warning] if odds_warning else []),
                 minimum_data_quality=self.config.min_data_quality,
                 minimum_pick_probability=self.config.min_pick_probability,
                 odds_snapshot_captured_at=(
-                    odds_snapshot.captured_at.isoformat() if odds_snapshot else None
+                    odds_snapshot.captured_at.isoformat()
+                    if odds_snapshot else None
                 ),
                 analysis_error_details=self.analysis_error_details,
             )
-            return {"status": "SUCCEEDED", "fixtures": fixture_counts,
-                    "blocked_quality": blocked, "analysis_errors": errors,
-                    "saved_predictions": saved, "already_recorded_predictions": already_recorded,
-                    "simulation_runs": {
-                        "monte_carlo": sum(item.get("monte_carlo", {}).get("runs", 0) for item in football + basketball),
-                        "stress_test": sum(item.get("stress_test", {}).get("runs", 0) for item in football + basketball),
-                        "bootstrap": sum(item.get("bootstrap", {}).get("runs", 0) for item in football + basketball),
-                    }, "source_errors": source_errors + ([odds_warning] if odds_warning else []),
-                    "odds_snapshot_captured_at": (
-                        odds_snapshot.captured_at.isoformat() if odds_snapshot else None
+            return {
+                "status": "SUCCEEDED",
+                "fixtures": fixture_counts,
+                "blocked_quality": blocked,
+                "analysis_errors": errors,
+                "saved_predictions": saved,
+                "already_recorded_predictions": already_recorded,
+                "simulation_runs": {
+                    "monte_carlo": sum(
+                        item.get("monte_carlo", {}).get("runs", 0)
+                        for item in football + basketball
                     ),
-                    "analysis_error_details": list(self.analysis_error_details),
-                    "integration": integration}
+                    "stress_test": sum(
+                        item.get("stress_test", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "bootstrap": sum(
+                        item.get("bootstrap", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                },
+                "source_errors": source_errors + ([odds_warning] if odds_warning else []),
+                "odds_snapshot_captured_at": (
+                    odds_snapshot.captured_at.isoformat()
+                    if odds_snapshot else None
+                ),
+                "odds_provider_stats": odds_provider_stats,
+                "analysis_error_details": list(self.analysis_error_details),
+                "integration": integration,
+            }
         finally:
             if own_client:
                 client.close()

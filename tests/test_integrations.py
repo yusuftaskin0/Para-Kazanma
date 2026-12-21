@@ -320,7 +320,7 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
         odds_snapshot_captured_at="2026-12-20T18:00:00+00:00",
     )
     assert "Minimum model olasılığı eşiği: 70%" in report
-    assert "Misli oran snapshot zamanı: 2026-12-20T18:00:00+00:00" in report
+    assert "iddaa.com oran snapshot zamanı: 2026-12-20T18:00:00+00:00" in report
     assert "v8_matches_latest.md" in report
 
 if __name__ == "__main__":

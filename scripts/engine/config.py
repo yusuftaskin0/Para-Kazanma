@@ -39,6 +39,13 @@ def _positive_int(name: str, default: int, *, minimum: int = 1) -> int:
     return value
 
 
+def _bounded_int(name: str, default: int, *, minimum: int, maximum: int) -> int:
+    value = _positive_int(name, default, minimum=minimum)
+    if value > maximum:
+        raise ConfigurationError(f"{name} en fazla {maximum} olmalıdır.")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class EngineConfig:
     """Immutable settings; secrets are read but never logged."""
@@ -54,6 +61,10 @@ class EngineConfig:
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
     min_pick_probability: float = DEFAULT_MIN_PICK_PROBABILITY
+    dino_api_key: str | None = None
+    dino_league_map_json: str | None = None
+    dino_max_odds_events_per_run: int = 60
+    dino_max_league_queries: int = 20
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -87,6 +98,14 @@ class EngineConfig:
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID") or None,
             min_pick_probability=min_pick_probability,
+            dino_api_key=os.getenv("DINO_API_KEY") or None,
+            dino_league_map_json=os.getenv("DINO_LEAGUE_MAP_JSON") or None,
+            dino_max_odds_events_per_run=_bounded_int(
+                "DINO_MAX_ODDS_EVENTS_PER_RUN", 60, minimum=1, maximum=1000
+            ),
+            dino_max_league_queries=_bounded_int(
+                "DINO_MAX_LEAGUE_QUERIES", 20, minimum=1, maximum=100
+            ),
         )
 
 
