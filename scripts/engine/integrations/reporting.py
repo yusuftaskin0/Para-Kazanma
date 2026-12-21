@@ -134,6 +134,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- Brier: {overall.get('brier')}",
             f"- Log-loss: {overall.get('log_loss')}",
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
+            "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
         warning = performance.get("early_warning", {})
         lines.append(f"- 10 tahminlik erken uyarı penceresi hazır: {warning.get('ready', False)}")

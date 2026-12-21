@@ -328,5 +328,20 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
     assert "Dino/iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz." in report
     assert "v8_matches_latest.md" in report
 
+def test_summary_report_explains_correlated_market_observations():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        performance={
+            "settled_prediction_count": 2,
+            "market_observation_count": 10,
+            "overall": {"brier": 0.2, "log_loss": 0.5, "accuracy": 0.7},
+            "early_warning": {"ready": False},
+        },
+    )
+    assert "pazar gözlemi sayısı bağımsız maç sayısı değildir" in report
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -128,17 +128,21 @@ def summarize_team_history(
     *,
     as_of: datetime | None = None,
 ) -> tuple[TeamHistoryQuality, list[float], list[float]]:
-    """Use only finished, unambiguous team matches that occurred by the as-of time."""
+    """Use unique, finished and unambiguous team matches up to the as-of time."""
     cutoff = as_of or datetime.now(timezone.utc)
     if not isinstance(cutoff, datetime):
         raise DataValidationError("Team-history as_of timestamp must be a datetime.")
     if cutoff.tzinfo is None or cutoff.utcoffset() is None:
         raise DataValidationError("Team-history as_of timestamp must include a timezone.")
     cutoff = cutoff.astimezone(timezone.utc)
-    scored: list[float] = []
-    conceded: list[float] = []
-    dates: list[datetime] = []
-    target = team_name.strip().casefold()
+    target = " ".join(team_name.strip().casefold().split())
+
+    # The same provider fixture can appear more than once in a team-history
+    # payload. Deduplicate by its complete event tuple. If duplicate rows
+    # disagree on the score or side, quarantine that event instead of picking
+    # whichever record happened to arrive first.
+    events: dict[tuple[str, str, str, str], tuple[bool, int, int, datetime]] = {}
+    ambiguous: set[tuple[str, str, str, str]] = set()
     for row in rows:
         if not isinstance(row, Mapping) or not _finished(row):
             continue
@@ -146,17 +150,43 @@ def summarize_team_history(
         home_name, away_name = _team_name(home_obj), _team_name(away_obj)
         if not home_name or not away_name:
             continue
-        is_home, is_away = home_name.casefold() == target, away_name.casefold() == target
+        home_norm = " ".join(home_name.casefold().split())
+        away_norm = " ".join(away_name.casefold().split())
+        is_home, is_away = home_norm == target, away_norm == target
         if is_home == is_away:
             continue
         result = _scores(row)
         kickoff = _aware_time(row)
         if result is None or kickoff is None or kickoff > cutoff:
             continue
-        h, a = result
-        scored.append(float(h if is_home else a))
-        conceded.append(float(a if is_home else h))
-        dates.append(kickoff)
+        competition_value = _first(
+            row, ("competition", "league", "tournament", "competition_name", "league_name")
+        )
+        competition_name = _team_name(competition_value) or ""
+        competition_norm = " ".join(competition_name.casefold().split())
+        key = (
+            home_norm,
+            away_norm,
+            competition_norm,
+            kickoff.astimezone(timezone.utc).isoformat(),
+        )
+        if key in ambiguous:
+            continue
+        candidate = (is_home, result[0], result[1], kickoff)
+        previous = events.get(key)
+        if previous is None:
+            events[key] = candidate
+        elif previous[:3] != candidate[:3]:
+            events.pop(key, None)
+            ambiguous.add(key)
+        # An identical duplicate is deliberately ignored.
+
+    selected = sorted(events.values(), key=lambda item: item[3])
+    scored = [float(home_score if is_home else away_score)
+              for is_home, home_score, away_score, _ in selected]
+    conceded = [float(away_score if is_home else home_score)
+                for is_home, home_score, away_score, _ in selected]
+    dates = [kickoff for _, _, _, kickoff in selected]
     latest = max(dates) if dates else None
     summary = TeamHistoryQuality(
         matches=len(scored),
@@ -167,7 +197,6 @@ def summarize_team_history(
         conceded_std=stdev(conceded) if len(conceded) >= 2 else None,
     )
     return summary, scored, conceded
-
 
 class V8DailyRunner:
     def __init__(self, config: EngineConfig | None = None, *, client: Any = None,

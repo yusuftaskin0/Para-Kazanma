@@ -54,6 +54,40 @@ def test_team_history_uses_finished_matches_and_correct_team_side():
     assert summary.latest_match_at == datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
 
 
+def test_team_history_deduplicates_identical_finished_fixture_rows():
+    kickoff = "2026-12-01T12:00:00Z"
+    row = {
+        "status": "finished",
+        "home": {"name": "Home"},
+        "away": {"name": "Other"},
+        "competition": {"name": "League"},
+        "score": {"home": 3, "away": 1},
+        "start_time": kickoff,
+    }
+    summary, scored, conceded = summarize_team_history([row, dict(row)], "Home")
+    assert summary.matches == 1
+    assert scored == [3.0]
+    assert conceded == [1.0]
+
+
+def test_team_history_quarantines_conflicting_duplicate_scores():
+    base = {
+        "status": "finished",
+        "home": {"name": "Home"},
+        "away": {"name": "Other"},
+        "competition": "League",
+        "start_time": "2026-12-01T12:00:00Z",
+    }
+    rows = [
+        {**base, "score": {"home": 3, "away": 1}},
+        {**base, "score": {"home": 4, "away": 1}},
+    ]
+    summary, scored, conceded = summarize_team_history(rows, "Home")
+    assert summary.matches == 0
+    assert scored == []
+    assert conceded == []
+
+
 def test_team_history_excludes_future_finished_rows_as_of_run_time():
     as_of = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
     rows = [

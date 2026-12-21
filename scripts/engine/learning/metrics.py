@@ -25,8 +25,11 @@ def _finite_probability(value: Any) -> float:
 def calculate_metrics(observations: Iterable[dict[str, Any]], *, bins: int = 10) -> dict[str, Any]:
     """Calculate binary Brier, log loss, accuracy and equal-width calibration.
 
-    Each observation is one independently evaluated market event containing
-    probability, binary outcome, sport, competition and market identifiers.
+    Each row is one evaluated market observation with probability, binary
+    outcome, sport, competition and market identifiers. Several markets from
+    one fixture may be correlated; observation counts are not independent
+    fixture counts and aggregate metrics are descriptive, not confidence
+    intervals over independent matches.
     """
     if isinstance(bins, bool) or not isinstance(bins, int) or not 2 <= bins <= 20:
         raise DataValidationError("Kalibrasyon dilim sayısı 2-20 arasında olmalıdır.")
