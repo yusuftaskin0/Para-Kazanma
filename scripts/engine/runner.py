@@ -609,9 +609,10 @@ class V8DailyRunner:
                         error=f"{type(exc).__name__}: {str(exc)[:180]}",
                         duration_seconds=round(time.monotonic() - odds_started, 2),
                     )
+                    safe_error_detail = f"{type(exc).__name__}: {str(exc)[:180]}"
                     odds_warning = (
                         "Dino iddaa API erişimi/eşleştirmesi başarısız "
-                        f"({type(exc).__name__}); yalnızca taze manuel iddaa.com snapshot "
+                        f"({safe_error_detail}); yalnızca taze manuel iddaa.com snapshot "
                         "varsa yedek olarak kullanılacak."
                     )
                     odds_snapshot = load_manual_snapshot()
