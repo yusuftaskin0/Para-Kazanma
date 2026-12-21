@@ -242,26 +242,18 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(fixtures[0].source_payload["s"], "provider-status-code")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
     def test_reuses_saved_provider_id_for_exact_timezone_normalized_event(self):
         row = {
-            "home": "Alpha Club",
-            "away": "Beta Club",
+            "home": "Alpha Club", "away": "Beta Club",
             "competition": "Premier Competition",
             "time": "2027-01-01T17:00:00Z",
             "url": "https://sportscore.com/football/match/football-provider-id-new",
         }
         saved = [{
-            "provider": "SportScore",
-            "sport": "football",
+            "provider": "SportScore", "sport": "football",
             "provider_match_id": "football-provider-id-saved",
             "fixture_identity": "sportscore:football:football-provider-id-saved",
-            "home_name": " alpha   club ",
-            "away_name": "Beta Club",
+            "home_name": " alpha   club ", "away_name": "Beta Club",
             "competition": "Premier Competition",
             "kickoff": "2027-01-01T20:00:00+03:00",
         }]
@@ -278,19 +270,16 @@ if __name__ == "__main__":
 
     def test_saved_identity_is_not_reused_when_kickoff_differs(self):
         row = {
-            "home": "Alpha Club",
-            "away": "Beta Club",
+            "home": "Alpha Club", "away": "Beta Club",
             "competition": "Premier Competition",
             "time": "2027-01-02T17:00:00Z",
             "url": "https://sportscore.com/football/match/football-provider-id-new",
         }
         saved = [{
-            "provider": "SportScore",
-            "sport": "football",
+            "provider": "SportScore", "sport": "football",
             "provider_match_id": "football-provider-id-saved",
             "fixture_identity": "sportscore:football:football-provider-id-saved",
-            "home_name": "Alpha Club",
-            "away_name": "Beta Club",
+            "home_name": "Alpha Club", "away_name": "Beta Club",
             "competition": "Premier Competition",
             "kickoff": "2027-01-01T17:00:00Z",
         }]
@@ -300,8 +289,7 @@ if __name__ == "__main__":
             self.calls.append((sport, match_id, slug))
             return {"match": {
                 "id": "football-provider-id-new",
-                "home": "Alpha Club",
-                "away": "Beta Club",
+                "home": "Alpha Club", "away": "Beta Club",
                 "competition": "Premier Competition",
                 "time": "2027-01-02T17:00:00Z",
             }}
@@ -313,11 +301,8 @@ if __name__ == "__main__":
 
     def test_conflicting_saved_ids_are_quarantined_and_live_detail_is_used(self):
         base = {
-            "provider": "SportScore",
-            "sport": "football",
-            "fixture_identity": "sportscore:football:football-provider-id",
-            "home_name": "Alpha Club",
-            "away_name": "Beta Club",
+            "provider": "SportScore", "sport": "football",
+            "home_name": "Alpha Club", "away_name": "Beta Club",
             "competition": "Premier Competition",
             "kickoff": "2027-01-01T17:00:00Z",
         }
@@ -331,7 +316,8 @@ if __name__ == "__main__":
         self.assertEqual((cached, ambiguous), (0, 1))
         row = {
             "home": "Alpha Club", "away": "Beta Club",
-            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "competition": "Premier Competition",
+            "time": "2027-01-01T17:00:00Z",
             "url": "https://sportscore.com/football/match/football-provider-id-live",
         }
 
@@ -348,3 +334,8 @@ if __name__ == "__main__":
         resolved = self.client.resolve_fixture_identities("football", [row])
         self.assertEqual(resolved[0]["id"], "football-provider-id-live")
         self.assertEqual(len(self.calls), 1)
+
+
+
+if __name__ == "__main__":
+    unittest.main()
