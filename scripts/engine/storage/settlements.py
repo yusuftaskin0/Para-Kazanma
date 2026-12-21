@@ -376,7 +376,9 @@ def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[st
     return mismatches
 
 
-def _prediction_matches_fixture(prediction: dict[str, Any], fixture: Any) -> bool:
+def _prediction_matches_fixture(
+    prediction: dict[str, Any], fixture: Any, *, allow_team_time: bool = False
+) -> bool:
     if _provider_identity_matches(prediction, fixture):
         return True
     try:
@@ -393,6 +395,10 @@ def _prediction_matches_fixture(prediction: dict[str, Any], fixture: Any) -> boo
             return True
     except (KeyError, TypeError, ValueError, DataValidationError):
         pass
+    if allow_team_time:
+        prediction_team_time = _prediction_team_time_key(prediction)
+        if prediction_team_time is not None and prediction_team_time == _fixture_team_time_key(fixture):
+            return True
     return _prediction_slug_key(prediction) is not None and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
 
 
@@ -782,7 +788,14 @@ class SettlementStore:
                 # predictions by their original provider ID or saved event URL slug.
                 if callable(lookup_method):
                     for prediction in sport_predictions:
-                        if any(_prediction_matches_fixture(prediction, item.fixture) for item in results):
+                        if any(
+                            _prediction_matches_fixture(prediction, item.fixture)
+                            or (
+                                _prediction_team_time_key(prediction) in unique_team_time_keys
+                                and _prediction_matches_fixture(prediction, item.fixture, allow_team_time=True)
+                            )
+                            for item in results
+                        ):
                             continue
                         event = prediction.get("provider_event")
                         event = event if isinstance(event, dict) else {}
@@ -839,7 +852,10 @@ class SettlementStore:
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })
                                 continue
-                            if not _prediction_matches_fixture(prediction, detail_result.fixture):
+                            if not _prediction_matches_fixture(prediction, detail_result.fixture) and not (
+                                _prediction_team_time_key(prediction) in unique_team_time_keys
+                                and _prediction_matches_fixture(prediction, detail_result.fixture, allow_team_time=True)
+                            ):
                                 detail_mismatch += 1
                                 if len(detail_lookup_samples) < 5:
                                     detail_lookup_samples.append({
