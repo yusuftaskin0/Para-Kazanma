@@ -765,7 +765,7 @@ class V8DailyRunner:
                 odds_available=odds_snapshot_used_any,
                 odds_source=odds_snapshot.source if odds_snapshot_used_any and odds_snapshot else None,
                 odds_parity_verified=(
-                    odds_snapshot.parity_verified if odds_snapshot else None
+                    odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
                 ),
                 odds_provider_stats=odds_provider_stats,
             )
@@ -863,7 +863,7 @@ class V8DailyRunner:
                 ),
                 "odds_source": odds_snapshot.source if odds_snapshot else None,
                 "odds_parity_verified": (
-                    odds_snapshot.parity_verified if odds_snapshot else None
+                    odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
                 ),
                 "odds_provider_stats": odds_provider_stats,
                 "analysis_error_details": list(self.analysis_error_details),
