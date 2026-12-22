@@ -140,6 +140,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("detail_lookup_mismatch", "Maç kimliği uyuşmazlığı"),
                 ("detail_lookup_failed", "Detay isteği hatası"),
                 ("detail_lookup_queue_exhausted", "İstek kuyruğu dolduğu için detay araması durduruldu"),
+                ("detail_lookup_skipped_non_sportscore_predictions", "SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı"),
             )
             for key, label in labels:
                 value = stats.get(key)
