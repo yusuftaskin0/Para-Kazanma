@@ -370,3 +370,56 @@ def test_statistical_report_displays_candidate_odds_expiry():
     )
     assert "oran yakalama=2026-12-22T11:55:00+00:00" in report
     assert "son geçerlilik=2026-12-22T12:10:00+00:00" in report
+
+
+def test_detailed_match_report_hides_stale_odds_and_marks_non_candidate():
+    now = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League",
+        now + timedelta(hours=3), "SportScore", "stale-detail-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ",
+        "quality": 95,
+        "probabilities": {"home_win": 0.75},
+        "odds_quotes": {"home_win": 1.80},
+        "odds_captured_at": (now - timedelta(minutes=16)).isoformat(),
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "market": "home_win",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+        },
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "STALE_ODDS" in report
+    assert "GÖSTERİLMİYOR" in report
+    assert "EV=0.35" not in report
+    assert "Kaynak oranları: {'home_win': 1.8}" not in report
+
+
+def test_detailed_match_report_shows_fresh_odds_expiry():
+    now = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League",
+        now + timedelta(hours=3), "SportScore", "fresh-detail-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "TAHMİN KAYDEDİLDİ",
+        "quality": 95,
+        "odds_quotes": {"home_win": 1.80},
+        "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "bet_assessment": {
+            "status": "NO_POSITIVE_EXPECTED_VALUE",
+            "market": "home_win",
+            "probability": 0.65,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": -0.17,
+        },
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "Kaynak oranları: {'home_win': 1.8}" in report
+    assert "Oran geçerlilik üst sınırı: 2026-12-22T17:10:00+00:00" in report
