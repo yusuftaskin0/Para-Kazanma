@@ -399,6 +399,8 @@ class IddaaComOddsProvider:
 
         def as_date(value: date | str, field: str) -> date:
             if isinstance(value, datetime):
+                if value.tzinfo is None or value.utcoffset() is None:
+                    raise DataValidationError(f"{field} datetime timezone-aware olmalıdır.")
                 return value.astimezone(timezone.utc).date()
             if isinstance(value, date):
                 return value
@@ -483,7 +485,9 @@ class IddaaComOddsProvider:
                     not isinstance(comp_name, str) or not comp_name.strip()
                     or not isinstance(home, str) or not home.strip()
                     or not isinstance(away, str) or not away.strip()
-                    or event_id is None or isinstance(event_id, bool) or not str(event_id).strip()
+                    or isinstance(event_id, bool)
+                    or not isinstance(event_id, (int, str))
+                    or not str(event_id).strip()
                 ):
                     continue
                 stats["mbs_one_events"] += 1
