@@ -23,3 +23,5 @@ Simulation quality and selection validation: exact Poisson bootstrap, four-corne
 Live validation on main after V8.1 bounded settlement-detail queue handling and V8.2 iddaa team-slug coverage probe.
 
 Live V8 validation after provider search, ID diagnostics, and SportScore attribution updates.
+
+Live validation after bounded Telegram, accurate parity wording, and watchdog interval updates.
