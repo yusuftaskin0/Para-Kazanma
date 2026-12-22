@@ -7,7 +7,7 @@ until its replacement modules and integration tests are complete.
 ## Safety invariants
 
 - One shared 80/100 constant gates quality scoring, sport models, simulations and prediction persistence.
-- Previously persisted predictions are not re-simulated; exact event/profile/model keys prevent duplicate records across different provider IDs.
+- Previously persisted prediction records remain immutable; when the exact fixture has fresh iddaa.com prices, the current history/model/simulation is re-evaluated without appending or overwriting a duplicate record.
 - AI is optional Gemini commentary only; it cannot override Python outputs or block report persistence.
 
 - Only provider-issued match identifiers are accepted as fixture identities.
@@ -76,9 +76,9 @@ until its replacement modules and integration tests are complete.
   AI commentary, report writing, and Telegram notification.
 - `.github/workflows/v8-full-tests.yml`: compile and execute the complete
   test suite on the V8 branch and PRs to main.
-- `.github/workflows/v8-manual-analysis.yml`: manual V8 end-to-end run. It is
-  deliberately separate from the scheduled V7.3 workflow until real provider
-  payload compatibility and the first manual report have been reviewed.
+- `.github/workflows/v8-manual-analysis.yml`: daily 09:00 Europe/Istanbul and
+  manually triggered V8 end-to-end run. The daily schedule activates when the
+  V8 workflow is merged into GitHub's default branch; V7.3 is manual-only.
 
 ## Local test command
 
