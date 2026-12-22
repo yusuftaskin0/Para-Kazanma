@@ -14,7 +14,7 @@ A match is eligible for an actionable candidate only when all relevant checks pa
 4. Model probability is at least 70%.
 5. A matching iddaa.com market price exists and its capture time is no more than 15 minutes old when the final report is assembled.
 6. The selected market has positive expected value.
-7. Monte Carlo, stress and bootstrap results exist for that exact market; the bootstrap 95% interval is reported.
+7. Monte Carlo, stress and bootstrap point estimates for that exact market must each be at least 70%, and the bootstrap 95% lower bound must also be at least 70%.
 8. The fixture is still pre-match when its history and simulation work finish.
 
 Unknown, ambiguous, expired or missing data fails closed. No fuzzy team matching is used. A missing candidate is reported as **no bet**, not silently replaced with a weaker selection.
