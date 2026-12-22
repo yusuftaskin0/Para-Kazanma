@@ -343,6 +343,17 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
     assert "iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz." in report
     assert "v8_matches_latest.md" in report
 
+def test_summary_report_includes_required_sportscore_attribution():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        include_ai_section=False,
+    )
+    assert "Powered by SportScore" in report
+    assert "https://sportscore.com/" in report
+
+
 def test_summary_report_explains_correlated_market_observations():
     report = build_daily_report(
         engine_version="8.0", generated_at="now",
