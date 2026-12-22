@@ -1178,8 +1178,39 @@ class V8DailyRunner:
                         league_map=league_map,
                         team_map=team_map,
                     )
+                    supplemental_fixtures, supplemental_stats = (
+                        provider.discover_mbs_one_fixtures(
+                            client,
+                            all_fixtures,
+                            now=now,
+                            start_date=now.date(),
+                            end_date=(now + timedelta(days=7)).date(),
+                        )
+                    )
+                    combined_fixtures = [*all_fixtures, *supplemental_fixtures]
                     direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
-                        all_fixtures, now=datetime.now(timezone.utc)
+                        combined_fixtures, now=datetime.now(timezone.utc)
+                    )
+                    # Add iddaa-sourced fixtures to the analysis batch only after
+                    # the direct provider fetch succeeds. Their IDs remain in the
+                    # iddaa.com namespace; team histories are retrieved by exact
+                    # SportScore search slugs and still pass the normal quality gate.
+                    all_fixtures = combined_fixtures
+                    for supplemental_fixture in supplemental_fixtures:
+                        sport_rows = upcoming_by_sport.get(supplemental_fixture.sport)
+                        if sport_rows is None:
+                            sport_rows = []
+                            upcoming_by_sport[supplemental_fixture.sport] = sport_rows
+                        sport_rows.append(supplemental_fixture)
+                        fixture_counts[supplemental_fixture.sport] += 1
+                    available_sports = [
+                        sport for sport, rows in upcoming_by_sport.items()
+                        if rows is not None
+                    ]
+                    _progress(
+                        "iddaa_supplemental_fixtures_discovered",
+                        created=len(supplemental_fixtures),
+                        stats=supplemental_stats,
                     )
                 finally:
                     iddaa_client.close()
@@ -1198,6 +1229,7 @@ class V8DailyRunner:
                     kickoff_mismatches=odds_provider_stats.get("kickoff_mismatches", 0),
                     ambiguous_events=odds_provider_stats.get("ambiguous_events_skipped", 0),
                     team_aliases=odds_provider_stats.get("team_aliases_applied", 0),
+                    iddaa_supplemental_fixtures=len(supplemental_fixtures),
                     market_timestamp_available=odds_provider_stats.get("market_timestamp_available", False),
                     duration_seconds=round(time.monotonic() - odds_started, 2),
                 )
@@ -1210,6 +1242,7 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için atlandı; "
                     f"{odds_provider_stats.get('events_mbs_one', 0)} MBS=1 etkinlikten "
                     f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
+                    f"{len(supplemental_fixtures)} iddaa kaynaklı ek fikstür oluşturuldu; "
                     f"{odds_provider_stats.get('team_name_mismatches', 0)} gerçek takım adı uyuşmazlığı; "
                     f"{odds_provider_stats.get('events_without_fixture_at_kickoff', 0)} etkinlikte aynı saatte SportScore fikstürü yok; "
                     f"{odds_provider_stats.get('events_without_competition_fixture_at_kickoff', 0)} etkinlikte aynı saat/lig fikstürü yok; "
