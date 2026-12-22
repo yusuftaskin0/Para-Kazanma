@@ -13,7 +13,7 @@ from scripts.engine.config import PREDICTIONS_FILE, SETTLEMENTS_FILE
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.storage.predictions import PredictionStore
-from scripts.engine.storage.settlements import SettlementStore, _detail_fixture, _detail_result, _prediction_matches_fixture
+from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates, _detail_fixture, _detail_result, _prediction_matches_fixture
 
 
 def _status(payload: Any) -> str | None:
@@ -27,13 +27,15 @@ def _status(payload: Any) -> str | None:
     return str(value) if value is not None else None
 
 
-def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False):
+def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False, max_detail_lookups=20):
     reference = now or datetime.now(timezone.utc)
     if reference.tzinfo is None or reference.utcoffset() is None:
         raise ValueError("now timezone-aware olmalıdır.")
     reference = reference.astimezone(timezone.utc)
     if apply and settlement_store is None:
         raise ValueError("apply=True için settlement_store gereklidir")
+    if isinstance(max_detail_lookups, bool) or not isinstance(max_detail_lookups, int) or max_detail_lookups < 0:
+        raise ValueError("max_detail_lookups negatif olmayan tam sayı olmalıdır")
     settled_count = 0
     settled = {r.get("prediction_id") for r in settlements if isinstance(r, Mapping)}
     pending = []
@@ -48,6 +50,10 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             pending.append(dict(row))
 
     cache, output = {}, []
+    rotation = reference.toordinal() * 4 + reference.hour // 6
+    detail_candidates = _bounded_detail_candidates(pending, max_detail_lookups, rotation)
+    selected_ids = {row.get("prediction_id") for row in detail_candidates}
+    deferred_count = 0
     for row in pending:
         sport, meta = row["sport"], row.get("provider_event")
         meta = meta if isinstance(meta, Mapping) else {}
@@ -65,6 +71,11 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
                 "home": row.get("home_name"), "away": row.get("away_name"),
                 "status": "NO_LOOKUP_CANDIDATE", "provider_status": None,
                 "score": None, "lookup_attempts": 0}
+        if row.get("prediction_id") not in selected_ids:
+            item["status"] = "DEFERRED_LOOKUP_BUDGET"
+            deferred_count += 1
+            output.append(item)
+            continue
         for mode, candidate in lookups:
             key = (sport, mode, candidate)
             try:
@@ -139,12 +150,14 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
             "identity_mismatch": sum(r["status"] == "EVENT_IDENTITY_MISMATCH" for r in rows),
             "request_failed": sum(r["status"] == "REQUEST_FAILED" for r in rows),
             "no_lookup_candidate": sum(r["status"] == "NO_LOOKUP_CANDIDATE" for r in rows),
+            "deferred_by_lookup_budget": sum(r["status"] == "DEFERRED_LOOKUP_BUDGET" for r in rows),
             "provider_status_counts": status_counts,
             "provider_status_text_counts": status_text_counts,
         }
     verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
     return {"status": "SUCCEEDED", "read_only": not apply, "generated_at": reference.isoformat(),
             "pending_checked": len(output), "verified_finished": len(verified), "settled_count": settled_count, "apply_mode": bool(apply),
+            "detail_lookup_budget": max_detail_lookups, "deferred_by_lookup_budget": deferred_count,
             "by_sport": by_sport, "verified_samples": verified[:100],
             "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:100]}
 
