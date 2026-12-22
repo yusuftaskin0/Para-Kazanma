@@ -76,6 +76,26 @@ def test_probe_skips_settled_and_future_predictions():
     assert report["pending_checked"] == 0
     assert client.calls == []
 
+def test_probe_defers_excess_pending_lookups_without_losing_audit_rows():
+    rows = []
+    payloads = {}
+    for index in range(35):
+        row = make_prediction(f"ss-{index}")
+        row["prediction_id"] = f"prediction-{index}"
+        row["provider_event"] = {}
+        rows.append(row)
+        payloads[("football", f"ss-{index}", None)] = detail(
+            "upcoming", provider_id=f"ss-{index}"
+        )
+    client = FakeClient(payloads)
+    report = probe_pending_results(rows, [], client, now=NOW, max_detail_lookups=10)
+    assert report["pending_checked"] == 35
+    assert report["detail_lookup_budget"] == 10
+    assert report["deferred_by_lookup_budget"] == 25
+    assert len(client.calls) <= 10
+    assert sum(row["status"] == "DEFERRED_LOOKUP_BUDGET" for row in report["unresolved_samples"]) == 25
+
+
 def test_apply_mode_appends_only_verified_result():
     row = make_prediction()
     client = FakeClient({
@@ -146,7 +166,7 @@ def test_probe_keeps_all_unresolved_samples_for_audit():
         )
     client = FakeClient(payloads)
 
-    report = probe_pending_results(rows, [], client, now=NOW)
+    report = probe_pending_results(rows, [], client, now=NOW, max_detail_lookups=25)
 
     assert report["pending_checked"] == 25
     assert report["verified_finished"] == 0
