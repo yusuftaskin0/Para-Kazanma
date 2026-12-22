@@ -65,8 +65,12 @@ Famalicao → FC Famalicao ve NBA akışında Cleveland → Cleveland Cavaliers,
 New York → New York Knicks'tir. Bunlar global isim benzerliği kuralı değildir;
 yalnızca ilgili tam ad çiftleri için açık alias'tır.
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
-açık alias eklenebilir. Alias, takım adı veya başlama zamanı eşleşmesinin yerine
-geçmez.
+açık alias eklenebilir. 22 Aralık 2026 canlı eşleşme raporunda görülen Japonya
+İmparatorluk Kupası takım adları da lig kapsamlı olarak eşlendi:
+Shimizu → Shimizu S-Pulse, Kashima → Kashima Antlers,
+FC Machida Zelvia → Machida Zelvia, Kashiwa → Kashiwa Reysol,
+Yokohama → Yokohama FC ve Yokohama Marinos → Yokohama F. Marinos.
+Alias, takım adı veya başlama zamanı eşleşmesinin yerine geçmez.
 
 Takım alias örneği (yalnızca gerçek katalog farkı doğrulandıktan sonra):
 
