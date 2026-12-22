@@ -458,9 +458,25 @@ class V8DailyRunner:
                 results.append({
                     "fixture": fixture, "decision": decision, "quality": quality.score,
                     "probabilities": dict(prediction.probabilities),
-                    "monte_carlo": {"runs": simulation.monte_carlo.runs},
-                    "stress_test": {"runs": simulation.stress_test.runs},
-                    "bootstrap": {"runs": simulation.bootstrap.runs},
+                    "monte_carlo": {
+                        "runs": simulation.monte_carlo.runs,
+                        "method": simulation.monte_carlo.method,
+                        "probabilities": dict(simulation.monte_carlo.probabilities),
+                    },
+                    "stress_test": {
+                        "runs": simulation.stress_test.runs,
+                        "method": simulation.stress_test.method,
+                        "probabilities": dict(simulation.stress_test.probabilities),
+                    },
+                    "bootstrap": {
+                        "runs": simulation.bootstrap.runs,
+                        "method": simulation.bootstrap.method,
+                        "probabilities": dict(simulation.bootstrap.probabilities),
+                        "intervals_95": {
+                            key: list(value)
+                            for key, value in simulation.bootstrap.intervals_95.items()
+                        },
+                    },
                     "model_version": prediction.model_version,
                     "bet_assessment": (
                         saved_record.get("bet_assessment") if saved_record else None
@@ -626,6 +642,31 @@ class V8DailyRunner:
                             f"Oran={assessment.get('decimal_odds')} | "
                             f"EV={assessment.get('expected_value_per_unit')}"
                         )
+                        selected_market = assessment.get("market")
+                        if isinstance(selected_market, str):
+                            mc = item.get("monte_carlo", {}).get("probabilities", {})
+                            stress = item.get("stress_test", {}).get("probabilities", {})
+                            bootstrap = item.get("bootstrap", {}).get("probabilities", {})
+                            intervals = item.get("bootstrap", {}).get("intervals_95", {})
+                            if all(
+                                isinstance(values, Mapping)
+                                and isinstance(values.get(selected_market), (int, float))
+                                for values in (mc, stress, bootstrap)
+                            ):
+                                interval = intervals.get(selected_market) if isinstance(intervals, Mapping) else None
+                                interval_text = (
+                                    f"{float(interval[0]):.1%}–{float(interval[1]):.1%}"
+                                    if isinstance(interval, (list, tuple))
+                                    and len(interval) == 2
+                                    else "YOK"
+                                )
+                                lines.append(
+                                    f"- Simülasyon kontrolü ({selected_market}): "
+                                    f"MC={float(mc[selected_market]):.1%} | "
+                                    f"stres={float(stress[selected_market]):.1%} | "
+                                    f"bootstrap={float(bootstrap[selected_market]):.1%} | "
+                                    f"bootstrap %95 aralığı={interval_text}"
+                                )
                 if "warnings" in item:
                     lines.extend(f"- Model uyarısı: {warning}" for warning in item["warnings"])
                 lines.append("")
@@ -729,6 +770,48 @@ class V8DailyRunner:
             captured_at = datetime.fromisoformat(
                 str(raw_captured_at).replace("Z", "+00:00")
             ).astimezone(timezone.utc)
+            market = assessment.get("market")
+            def _simulation_probability(section: str) -> float | None:
+                block = item.get(section)
+                values = block.get("probabilities") if isinstance(block, Mapping) else None
+                value = values.get(market) if isinstance(values, Mapping) else None
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(float(value))
+                    or not 0.0 <= float(value) <= 1.0
+                ):
+                    return None
+                return float(value)
+
+            monte_carlo_probability = _simulation_probability("monte_carlo")
+            stress_probability = _simulation_probability("stress_test")
+            bootstrap_probability = _simulation_probability("bootstrap")
+            bootstrap_block = item.get("bootstrap")
+            intervals = bootstrap_block.get("intervals_95") if isinstance(bootstrap_block, Mapping) else None
+            interval = intervals.get(market) if isinstance(intervals, Mapping) else None
+            if not (
+                monte_carlo_probability is not None
+                and stress_probability is not None
+                and bootstrap_probability is not None
+                and isinstance(interval, (list, tuple))
+                and len(interval) == 2
+                and all(
+                    not isinstance(value, bool)
+                    and isinstance(value, (int, float))
+                    and math.isfinite(float(value))
+                    for value in interval
+                )
+                and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
+            ):
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
+                status_counts["SIMULATION_DATA_REQUIRED"] = (
+                    status_counts.get("SIMULATION_DATA_REQUIRED", 0) + 1
+                )
+                continue
+
             candidates.append({
                 "sport": fixture.sport,
                 "home": fixture.home_name,
@@ -740,6 +823,12 @@ class V8DailyRunner:
                 "decimal_odds": float(decimal_odds),
                 "edge": float(assessment["edge"]),
                 "expected_value_per_unit": float(expected_value),
+                "monte_carlo_probability": monte_carlo_probability,
+                "stress_test_probability": stress_probability,
+                "bootstrap_probability": bootstrap_probability,
+                "bootstrap_interval_95": [
+                    float(interval[0]), float(interval[1])
+                ],
                 "data_quality": int(quality),
                 "odds_source": item["odds_source"],
                 "odds_captured_at": captured_at.isoformat(),
