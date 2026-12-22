@@ -58,12 +58,22 @@ class DailyIntegrationPipeline:
             bet_candidates: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
+        recommendation_errors: list[str] = []
+        try:
+            recommendation_recording = self.learning.record_recommendations(
+                bet_candidates, recorded_at=generated_at
+            )
+        except Exception as exc:
+            recommendation_recording = {"appended": 0, "skipped": len(bet_candidates or [])}
+            recommendation_errors.append(
+                f"Öneri performans kaydı: {type(exc).__name__}: {str(exc)[:180]}"
+            )
         settled = self.settlements.reconcile_provider(
             sportscore_client, start_date, end_date
         )
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
         settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
-        all_source_errors = [*(source_errors or []), *reconciliation_errors]
+        all_source_errors = [*(source_errors or []), *reconciliation_errors, *recommendation_errors]
         performance = self.learning.append_evaluation()
         base_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
@@ -135,6 +145,7 @@ class DailyIntegrationPipeline:
             telegram_result = {"status": "FAILED", "error_code": "UNEXPECTED_DELIVERY_ERROR"}
         return {
             "settled_count": len(settled),
+            "recommendation_recording": recommendation_recording,
             "settlement_diagnostics": settlement_diagnostics,
             "source_errors": all_source_errors,
             "reconciliation_errors": reconciliation_errors,
