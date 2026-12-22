@@ -723,6 +723,9 @@ class V8DailyRunner:
             # revalidated at report time, not just positive-EV candidates.
             raw_captured_at = item.get("odds_captured_at")
             has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
+            if not has_price_snapshot and status != "ODDS_REQUIRED":
+                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                continue
             if has_price_snapshot:
                 try:
                     captured_at = datetime.fromisoformat(
