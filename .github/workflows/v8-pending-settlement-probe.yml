@@ -2,19 +2,8 @@ name: V8 verified pending settlement reconciliation
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v8.0-architecture
-    paths:
-      - .github/workflows/v8-pending-settlement-probe.yml
-      - scripts/probe_pending_settlements.py
-      - scripts/engine/storage/settlements.py
-      - scripts/engine/data/football.py
-      - scripts/engine/data/basketball.py
-      - scripts/sportscore_client.py
-      - scripts/probe_iddaa_com_matching.py
-      - scripts/probe_iddaa_com_contract.py
-      - scripts/engine/data/iddaa_com.py
+  # Settlement reconciliation runs on its six-hour schedule or explicit manual dispatch.
+  # Provider changes are validated by the dedicated V8 live-analysis and contract workflows.
   schedule:
     - cron: "13 */6 * * *"
 
@@ -28,11 +17,9 @@ concurrency:
 jobs:
   reconcile:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       PYTHONUNBUFFERED: "1"
-      IDDAA_COM_LEAGUE_MAP_JSON: ${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}
-      IDDAA_COM_TEAM_MAP_JSON: ${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
     steps:
       - name: Checkout feature branch
         uses: actions/checkout@v7
@@ -53,19 +40,12 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install engine dependencies
-        id: install
         run: python -m pip install -r requirements.txt
       - name: Verify and append only exact finished results
         run: |
           set -euo pipefail
           mkdir -p reports
           python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
-      - name: Probe live iddaa.com fixture and market matching
-        if: always() && steps.install.outcome == 'success'
-        run: |
-          set -euo pipefail
-          python scripts/probe_iddaa_com_contract.py
-          python scripts/probe_iddaa_com_matching.py | tee reports/iddaa_com_matching_probe.jsonl
       - name: Persist append-only verified settlements
         if: success()
         run: |
@@ -94,6 +74,5 @@ jobs:
           name: v8-verified-settlement-reconciliation
           path: |
             reports/pending_settlement_probe.jsonl
-            reports/iddaa_com_matching_probe.jsonl
           retention-days: 14
           if-no-files-found: warn
