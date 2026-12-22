@@ -834,6 +834,22 @@ class SettlementStore:
                 "samples": [],
             }
             diagnostic_pairs: set[tuple[str, str]] = set()
+            # Index immutable predictions by exact ordered team names once.
+            # The former raw-feed diagnostic scanned every pending prediction
+            # for every provider row (O(results * predictions)); this keeps
+            # the same exact comparison semantics while reducing the scan to
+            # only predictions for the same ordered team pair.
+            def _normalize_identity_name(value: Any) -> str:
+                return " ".join(str(value).casefold().split())
+
+            predictions_by_team_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
+            for prediction in sport_predictions:
+                pair = (
+                    _normalize_identity_name(prediction.get("home_name", "")),
+                    _normalize_identity_name(prediction.get("away_name", "")),
+                )
+                predictions_by_team_pair.setdefault(pair, []).append(prediction)
+
             class CountingClient:
                 def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
                     nonlocal raw_count, feed_date_queries
@@ -885,9 +901,15 @@ class SettlementStore:
                             raw_time = _raw_kickoff(raw) if isinstance(raw, dict) else None
                             if not raw_home or not raw_away:
                                 continue
-                            normalize = lambda value: " ".join(str(value).casefold().split())
-                            for prediction in sport_predictions:
-                                if normalize(raw_home) != normalize(prediction.get("home_name", "")) or normalize(raw_away) != normalize(prediction.get("away_name", "")):
+                            raw_pair = (
+                                _normalize_identity_name(raw_home),
+                                _normalize_identity_name(raw_away),
+                            )
+                            for prediction in predictions_by_team_pair.get(raw_pair, ()):
+                                if raw_pair != (
+                                    _normalize_identity_name(prediction.get("home_name", "")),
+                                    _normalize_identity_name(prediction.get("away_name", "")),
+                                ):
                                     continue
                                 prediction_id = str(prediction.get("prediction_id", ""))
                                 raw_id = _raw_provider_id(raw) or f"{normalize(raw_home)}|{normalize(raw_away)}|{raw_time}"
