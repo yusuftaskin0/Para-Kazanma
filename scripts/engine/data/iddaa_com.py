@@ -417,7 +417,7 @@ class IddaaComOddsProvider:
                     continue
                 stats["upcoming_events"] += 1
                 mbs = event.get("mbc")
-                if isinstance(mbs, bool) or mbs != 1:
+                if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
                     stats["events_mbs_not_one"] += 1
                     continue
                 comp = comp_by_id.get(str(event.get("ci")))
