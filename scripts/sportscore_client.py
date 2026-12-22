@@ -27,6 +27,7 @@ class SportScoreClient:
     MAX_BACKOFF = 30
     DEFAULT_MIN_REQUEST_INTERVAL = 1.0
     MAX_REQUEST_SLOT_WAIT = 60.0
+    MAX_DETAIL_LOOKUPS_PER_SPORT = 40
 
     def __init__(
         self,
@@ -751,6 +752,8 @@ class SportScoreClient:
         self,
         sport: str,
         rows: List[Dict[str, Any]],
+        *,
+        max_detail_lookups: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
         """
         Resolve SportScore summaries to provider-issued IDs.
@@ -764,6 +767,45 @@ class SportScoreClient:
         sport = self._validate_sport(sport)
         if not isinstance(rows, list):
             raise SportScoreError("SportScore fikstür kayıtları liste olmalıdır.")
+        lookup_budget = (
+            self.MAX_DETAIL_LOOKUPS_PER_SPORT
+            if max_detail_lookups is None else max_detail_lookups
+        )
+        if isinstance(lookup_budget, bool) or not isinstance(lookup_budget, int) or lookup_budget < 0:
+            raise ValueError("max_detail_lookups negatif olmayan tam sayı olmalıdır.")
+
+        # Spread the bounded live-detail budget across the candidate list.
+        # The daily rotation shifts by roughly one budget-window each day so
+        # low-priority fixtures are deferred, not permanently starved.
+        unique_candidates: List[str] = []
+        candidate_seen = set()
+        for candidate_row in rows:
+            if not isinstance(candidate_row, dict) or self._get_match_identity(candidate_row) is not None:
+                continue
+            event_key = self._event_identity_key(sport, candidate_row)
+            known_id = self._known_fixture_ids.get(event_key) if event_key else None
+            if known_id and event_key not in self._ambiguous_known_fixture_keys:
+                continue
+            try:
+                candidate_value = self._url_match_candidate(candidate_row.get("url"))
+            except (SportScoreError, ValueError, TypeError):
+                continue
+            if candidate_value not in candidate_seen:
+                candidate_seen.add(candidate_value)
+                unique_candidates.append(candidate_value)
+
+        if len(unique_candidates) <= lookup_budget:
+            selected_candidates = set(unique_candidates)
+        elif lookup_budget == 0:
+            selected_candidates = set()
+        else:
+            today = datetime.now(timezone.utc).date().toordinal()
+            rotation = (today * lookup_budget) % len(unique_candidates)
+            selected_indexes = {
+                (rotation + (index * len(unique_candidates)) // lookup_budget) % len(unique_candidates)
+                for index in range(lookup_budget)
+            }
+            selected_candidates = {unique_candidates[index] for index in selected_indexes}
 
         resolved: List[Dict[str, Any]] = []
         seen_ids = set()
@@ -772,6 +814,7 @@ class SportScoreClient:
         first_rejection: Optional[str] = None
         reused_count = 0
         detail_lookup_count = 0
+        detail_lookup_deferred = 0
 
         for row in rows:
             if not isinstance(row, dict):
@@ -802,6 +845,14 @@ class SportScoreClient:
 
             try:
                 candidate = self._url_match_candidate(row.get("url"))
+                if candidate not in selected_candidates:
+                    rejected += 1
+                    detail_lookup_deferred += 1
+                    first_rejection = first_rejection or (
+                        f"{sport} ayrıntı sorgu bütçesi ({lookup_budget}) doldu; "
+                        "kalan kimlikler sonraki çalıştırma turuna bırakıldı."
+                    )
+                    continue
                 if candidate not in detail_cache:
                     try:
                         detail_lookup_count += 1
@@ -859,7 +910,8 @@ class SportScoreClient:
         print(
             f"SportScore {sport}: {len(resolved)} doğrulanmış fikstür; "
             f"{reused_count} kayıtlı sağlayıcı kimliği yeniden kullanıldı; "
-            f"{detail_lookup_count} canlı ayrıntı sorgusu yapıldı; "
+            f"{detail_lookup_count}/{lookup_budget} bütçeli canlı ayrıntı sorgusu yapıldı; "
+            f"{detail_lookup_deferred} kayıt sonraki tura bırakıldı; "
             f"{rejected} kayıt reddedildi."
         )
         if rejected and first_rejection:
