@@ -118,7 +118,8 @@ def test_simulations_reject_low_quality():
 
 def test_football_bootstrap_uses_exact_truncated_poisson_probabilities():
     import numpy as np
-    from scripts.engine.simulation.football import _poisson_pmf_matrix, FootballPredictionModel
+    from scripts.engine.simulation.football import _poisson_pmf_matrix
+    from scripts.engine.models.football import FootballPredictionModel
 
     rates = np.array([0.05, 1.25, 2.75, 5.5])
     actual = _poisson_pmf_matrix(rates, FootballPredictionModel.GOAL_CAP)
