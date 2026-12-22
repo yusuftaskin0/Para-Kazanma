@@ -454,6 +454,17 @@ class V8DailyRunner:
         bet_status_counts: Mapping[str, int] | None = None,
         bet_candidates: list[dict[str, Any]] | None = None,
     ) -> str:
+        try:
+            report_reference = datetime.fromisoformat(
+                str(generated_at).replace("Z", "+00:00")
+            )
+            if report_reference.tzinfo is None or report_reference.utcoffset() is None:
+                report_reference = None
+            else:
+                report_reference = report_reference.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            report_reference = None
+
         if odds_provider_stats is not None:
             priced = int(odds_provider_stats.get("fixtures_priced", 0) or 0)
             considered = int(odds_provider_stats.get("fixtures_considered", 0) or 0)
@@ -514,18 +525,51 @@ class V8DailyRunner:
                         lines.append(f"- {market}: {probability:.4f}")
                 if "reason" in item:
                     lines.append(f"- Açıklama: {item['reason']}")
-                if item.get("odds_quotes"):
+                raw_odds_captured_at = item.get("odds_captured_at")
+                try:
+                    odds_captured_at = datetime.fromisoformat(
+                        str(raw_odds_captured_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    odds_captured_at = None
+                odds_are_fresh = (
+                    report_reference is not None
+                    and isinstance(odds_captured_at, datetime)
+                    and odds_captured_at.tzinfo is not None
+                    and odds_captured_at.utcoffset() is not None
+                    and timedelta(0)
+                    <= report_reference - odds_captured_at.astimezone(timezone.utc)
+                    <= IddaaOddsSnapshot.MAX_AGE
+                )
+                has_live_price = bool(item.get("odds_quotes"))
+                if has_live_price and odds_are_fresh:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
+                    lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
+                    lines.append(
+                        f"- Oran geçerlilik üst sınırı: "
+                        f"{(odds_captured_at.astimezone(timezone.utc) + IddaaOddsSnapshot.MAX_AGE).isoformat()}"
+                    )
+                elif has_live_price:
+                    lines.append(
+                        "- Kaynak oranları: GÖSTERİLMİYOR — STALE_ODDS; "
+                        "fiyat rapor üretiminde 15 dakikadan eski veya zaman damgası geçersiz."
+                    )
                 if item.get("bet_assessment"):
                     assessment = item["bet_assessment"]
-                    lines.append(
-                        "- Bahis filtresi: "
-                        f"{assessment.get('status')} | "
-                        f"Pazar={assessment.get('market')} | "
-                        f"Olasılık={assessment.get('probability')} | "
-                        f"Oran={assessment.get('decimal_odds')} | "
-                        f"EV={assessment.get('expected_value_per_unit')}"
-                    )
+                    if has_live_price and not odds_are_fresh:
+                        lines.append(
+                            "- Bahis filtresi: STALE_ODDS | Güncel aday değil; "
+                            "oran ve EV değerlendirmesi geçersiz kabul edildi."
+                        )
+                    else:
+                        lines.append(
+                            "- Bahis filtresi: "
+                            f"{assessment.get('status')} | "
+                            f"Pazar={assessment.get('market')} | "
+                            f"Olasılık={assessment.get('probability')} | "
+                            f"Oran={assessment.get('decimal_odds')} | "
+                            f"EV={assessment.get('expected_value_per_unit')}"
+                        )
                 if "warnings" in item:
                     lines.extend(f"- Model uyarısı: {warning}" for warning in item["warnings"])
                 lines.append("")
