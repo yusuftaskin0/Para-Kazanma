@@ -3,3 +3,5 @@ One-shot trigger for the V8 live validation run on v8.0-architecture. This file 
 Alias validation: live-verified iddaa fixture aliases included; see V8 provider tests.
 
 Live validation: Japanese Cup aliases and end-of-run odds freshness guard are in place.
+
+Final V8 end-to-end validation request: 244-test build, exact market aliases, 15-minute odds freshness, kickoff rechecks, simulation evidence, and probability-first ranking.
