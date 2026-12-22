@@ -46,7 +46,8 @@ def test_request_slot_wait_reserves_slot_when_queue_clears(monkeypatch):
     client._next_request_at = 5.2
     try:
         client._wait_for_request_slot(max_wait=1.0)
-        assert sleeps == [0.2]
-        assert client._next_request_at == 6.2
+        assert len(sleeps) == 1
+        assert abs(sleeps[0] - 0.2) < 1e-9
+        assert abs(client._next_request_at - 6.2) < 1e-9
     finally:
         client.close()
