@@ -728,13 +728,18 @@ class SettlementStore:
             "reason": reason.strip(),
         })
 
-    def reconcile(self, results: Iterable[_Result], *, settled_at: datetime | None = None) -> list[dict[str, Any]]:
+    def reconcile(
+        self, results: Iterable[_Result], *, settled_at: datetime | None = None,
+        competition_aliases: Mapping[str, str] | None = None,
+    ) -> list[dict[str, Any]]:
         """Settle all matching predictions; repeated runs remain idempotent per prediction."""
         if isinstance(results, (str, bytes)):
             raise DataValidationError("Sonuçlar liste/iterable olmalıdır.")
         created: list[dict[str, Any]] = []
         for result in results:
-            created.extend(self.settle(result, settled_at=settled_at))
+            created.extend(self.settle(
+                result, settled_at=settled_at, competition_aliases=competition_aliases
+            ))
         return created
 
     def reconcile_provider(
@@ -1465,7 +1470,10 @@ class SettlementStore:
         validation_errors_by_sport = {"football": 0, "basketball": 0}
         for result in all_results:
             try:
-                settled.extend(self.settle(result, settled_at=reference_time))
+                settled.extend(self.settle(
+                    result, settled_at=reference_time,
+                    competition_aliases=competition_aliases,
+                ))
             except DataValidationError as exc:
                 validation_errors += 1
                 validation_errors_by_sport[result.fixture.sport] += 1
