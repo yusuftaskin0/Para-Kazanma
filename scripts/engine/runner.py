@@ -730,7 +730,7 @@ class V8DailyRunner:
                 for candidate in bet_candidates[:10]:
                     lines.append(
                         f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
-                        f"{candidate['market']} | P={candidate['probability']:.1%} | "
+                        f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
                         f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
                         f"oran yakalama={candidate['odds_captured_at']} | "
@@ -833,15 +833,25 @@ class V8DailyRunner:
                 or isinstance(probability, bool)
                 or not math.isfinite(float(probability))
                 or probability < minimum_probability
+                or probability > 1.0
                 or not isinstance(decimal_odds, (int, float))
                 or isinstance(decimal_odds, bool)
                 or not math.isfinite(float(decimal_odds))
+                or decimal_odds <= 1.0
+                or decimal_odds > 10000.0
+                or not isinstance(assessment.get("market"), str)
+                or not assessment.get("market", "").strip()
+                or not isinstance(assessment.get("edge"), (int, float))
+                or isinstance(assessment.get("edge"), bool)
+                or not math.isfinite(float(assessment.get("edge")))
                 or not isinstance(expected_value, (int, float))
                 or isinstance(expected_value, bool)
                 or not math.isfinite(float(expected_value))
                 or expected_value <= 0
                 or not isinstance(quality, (int, float))
                 or isinstance(quality, bool)
+                or not math.isfinite(float(quality))
+                or not 0 <= float(quality) <= 100
                 or quality < minimum_quality
                 or item.get("odds_parity_verified") is not True
                 or item.get("odds_source") not in {
@@ -901,6 +911,7 @@ class V8DailyRunner:
                 "competition": fixture.competition,
                 "kickoff": fixture.kickoff.isoformat(),
                 "market": assessment.get("market"),
+                "mbs": 1,
                 "probability": float(probability),
                 "decimal_odds": float(decimal_odds),
                 "edge": float(assessment["edge"]),
