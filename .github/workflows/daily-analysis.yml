@@ -2,10 +2,7 @@
 name: QUANTITATIVE RISK ENGINE V7.3
 
 on:
-  schedule:
-    # Her gün 09:00 Türkiye saati (06:00 UTC)
-    - cron: "0 6 * * *"
-
+  # V7.3 remains available for an explicit legacy run only.
   workflow_dispatch:
 
 permissions:
