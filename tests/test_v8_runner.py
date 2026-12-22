@@ -318,6 +318,26 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
     assert non_iddaa == []
     assert no_parity == []
 
+    stale = {
+        **base,
+        "odds_captured_at": (now - timedelta(minutes=16)).isoformat(),
+    }
+    stale_statuses, stale_candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [stale], 0.70, 80, now=now
+    )
+    assert stale_statuses == {"STALE_ODDS": 1}
+    assert stale_candidates == []
+
+    future = {
+        **base,
+        "odds_captured_at": (now + timedelta(minutes=1)).isoformat(),
+    }
+    future_statuses, future_candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [future], 0.70, 80, now=now
+    )
+    assert future_statuses == {"STALE_ODDS": 1}
+    assert future_candidates == []
+
 
 def test_statistical_report_shows_explicit_no_bet_when_no_candidate():
     report = V8DailyRunner._statistical_report(
@@ -328,3 +348,25 @@ def test_statistical_report_shows_explicit_no_bet_when_no_candidate():
     assert "Oynanabilir bahis adayı kontrolü" in report
     assert "ODDS_REQUIRED: 3" in report
     assert "bahis önermiyor" in report
+
+
+def test_statistical_report_displays_candidate_odds_expiry():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-22T12:00:00+00:00",
+        bet_status_counts={"VALUE_CANDIDATE_REVIEW": 1},
+        bet_candidates=[{
+            "sport": "football",
+            "home": "Home",
+            "away": "Away",
+            "market": "home_win",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+            "data_quality": 95,
+            "kickoff": "2026-12-23T12:00:00+00:00",
+            "odds_captured_at": "2026-12-22T11:55:00+00:00",
+            "odds_valid_until": "2026-12-22T12:10:00+00:00",
+        }],
+    )
+    assert "oran yakalama=2026-12-22T11:55:00+00:00" in report
+    assert "son geçerlilik=2026-12-22T12:10:00+00:00" in report
