@@ -1,19 +1,19 @@
 # QUANTITATIVE RISK ENGINE V8.0
 
-- Zaman: 2026-12-22T15:22:02.577086+00:00
+- Zaman: 2026-12-22T15:32:25.124432+00:00
 - Minimum veri kalitesi eşiği: 80/100
 - Minimum model olasılığı eşiği: 70%
-- Oran durumu: Doğrudan iddaa.com akışı: 14/954 fikstür fiyatlandı (1.5%); yalnızca kesin maç/pazar eşleşmesi kullanılır.
+- Oran durumu: Doğrudan iddaa.com akışı: 14/949 fikstür fiyatlandı (1.5%); yalnızca kesin maç/pazar eşleşmesi kullanılır.
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - iddaa.com fiyat paritesi: DOĞRULANDI
 
 ## iddaa.com doğrudan market eşleştirme teşhisi
-- Değerlendirilen gelecek fikstür: 954
+- Değerlendirilen gelecek fikstür: 949
 - Eşlenen lig grubu: 0
 - Eşleşmeyen lig: 0
 - Sorgulanan lig: 0
-- Dönen etkinlik: 307
-- MBS=1 olmayan etkinlik: 266
+- Dönen etkinlik: 305
+- MBS=1 olmayan etkinlik: 265
 - Takım/lig/saat ile kimliği eşleşen etkinlik: 14
 - Kullanılabilir fiyatı eşleşen fikstür: 14
 - Kullanılabilir pazar fiyatı: 120
@@ -25,24 +25,17 @@
 
 ## FUTBOL
 
-### Al-Msnaa - Al Seeb SC
+### Jeddah Sports Club - Al-Anwar Club
 - Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
-### Jeddah Sports Club - Al-Anwar Club
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### İstanbul Başakşehir FK - Bursaspor
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### Kiko FC - Team dn1m1ghovkxmoep
-- Karar: VERİ KALİTESİ YETERSİZ
-- Veri kalitesi: 65/100
+- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### KOZAF - ASK Kourittenga
-- Karar: VERİ KALİTESİ YETERSİZ
-- Veri kalitesi: 75/100
+- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### AS Armee - AS Douanes Nouakchott
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -95,8 +88,8 @@
 - over_3_5: 0.3125
 - Kaynak oranları: {'over_2_5': 1.4, 'under_2_5': 2.19, 'over_3_5': 2.16, 'under_3_5': 1.42, 'home_win': 1.28, 'draw': 4.44, 'away_win': 5.98, 'btts_yes': 1.58, 'btts_no': 1.86, 'double_chance_x2': 2.46, 'double_chance_12': 1.06}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7544420676636104 | Oran=1.06 | EV=-0.20029140827657288
 - Simülasyon kontrolü (double_chance_12): MC=75.4% | stres=75.5% | bootstrap=77.5% | bootstrap %95 aralığı=74.3%–80.9%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -182,8 +175,8 @@
 - over_3_5: 0.5626
 - Kaynak oranları: {'over_2_5': 1.32, 'under_2_5': 2.41, 'over_3_5': 1.94, 'under_3_5': 1.52, 'home_win': 1.58, 'draw': 3.75, 'away_win': 3.7, 'btts_yes': 1.35, 'btts_no': 2.34, 'double_chance_1x': 1.12, 'double_chance_x2': 1.83, 'double_chance_12': 1.12}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=btts_yes | Olasılık=0.7452810724784392 | Oran=1.35 | EV=0.006129447845893088
 - Simülasyon kontrolü (btts_yes): MC=74.5% | stres=74.2% | bootstrap=73.8% | bootstrap %95 aralığı=65.3%–81.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -209,8 +202,8 @@
 - over_3_5: 0.4052
 - Kaynak oranları: {'over_2_5': 1.24, 'under_2_5': 2.76, 'over_3_5': 1.77, 'under_3_5': 1.65, 'btts_yes': 1.8, 'btts_no': 1.62, 'double_chance_x2': 4.22}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_2_5 | Olasılık=0.6272838652006543 | Oran=1.24 | EV=-0.22216800715118867
 - Simülasyon kontrolü (over_2_5): MC=62.7% | stres=62.6% | bootstrap=62.2% | bootstrap %95 aralığı=46.6%–75.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -292,8 +285,8 @@
 - over_3_5: 0.2387
 - Kaynak oranları: {'over_2_5': 1.75, 'under_2_5': 1.55, 'over_1_5': 1.16, 'under_1_5': 2.82, 'over_3_5': 3.01, 'under_3_5': 1.14, 'home_win': 2.05, 'draw': 2.9, 'away_win': 2.6, 'btts_yes': 1.58, 'btts_no': 1.72, 'double_chance_1x': 1.21, 'double_chance_x2': 1.36, 'double_chance_12': 1.16}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=under_3_5 | Olasılık=0.7612748568400336 | Oran=1.14 | EV=-0.1321466632023618
 - Simülasyon kontrolü (under_3_5): MC=76.2% | stres=76.1% | bootstrap=75.9% | bootstrap %95 aralığı=61.0%–88.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -319,8 +312,8 @@
 - over_3_5: 0.3274
 - Kaynak oranları: {'over_2_5': 1.45, 'under_2_5': 1.89, 'over_1_5': 1.06, 'under_1_5': 3.67, 'over_3_5': 2.28, 'under_3_5': 1.28, 'home_win': 1.53, 'draw': 3.43, 'away_win': 3.7, 'btts_yes': 1.45, 'btts_no': 1.89, 'double_chance_1x': 1.07, 'double_chance_x2': 1.71, 'double_chance_12': 1.09}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=over_1_5 | Olasılık=0.7832725605533517 | Oran=1.06 | EV=-0.1697310858134472
 - Simülasyon kontrolü (over_1_5): MC=78.3% | stres=78.3% | bootstrap=77.8% | bootstrap %95 aralığı=66.1%–86.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -390,8 +383,8 @@
 - over_3_5: 0.4200
 - Kaynak oranları: {'over_2_5': 1.64, 'under_2_5': 1.65, 'over_1_5': 1.13, 'under_1_5': 3.08, 'over_3_5': 2.73, 'under_3_5': 1.18, 'home_win': 4.07, 'draw': 3.3, 'away_win': 1.5, 'btts_yes': 1.62, 'btts_no': 1.67, 'double_chance_1x': 1.74, 'double_chance_12': 1.11}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=over_1_5 | Olasılık=0.8415645678252966 | Oran=1.13 | EV=-0.049032038357414875
 - Simülasyon kontrolü (over_1_5): MC=84.1% | stres=84.0% | bootstrap=83.7% | bootstrap %95 aralığı=74.5%–90.6%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -417,8 +410,8 @@
 - over_3_5: 0.4700
 - Kaynak oranları: {'over_2_5': 1.57, 'under_2_5': 1.73, 'over_1_5': 1.09, 'under_1_5': 3.31, 'over_3_5': 2.53, 'under_3_5': 1.22, 'home_win': 2.74, 'draw': 2.99, 'away_win': 1.94, 'btts_yes': 1.45, 'btts_no': 1.9, 'double_chance_1x': 1.41, 'double_chance_x2': 1.18, 'double_chance_12': 1.14}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=over_1_5 | Olasılık=0.8673176654066054 | Oran=1.09 | EV=-0.05462374470680009
 - Simülasyon kontrolü (over_1_5): MC=86.7% | stres=86.6% | bootstrap=86.1% | bootstrap %95 aralığı=76.7%–93.0%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3000,8 +2993,7 @@
 ## BASKETBOL
 
 ### KK Radnicki - Sloga
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### Lokomotiva Plzen - BK Olomoucko
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3084,8 +3076,8 @@
 - over_180_5: 0.2815
 - Kaynak oranları: {'home_win': 2.59, 'away_win': 1.19, 'home_margin_over_minus_5_5': 1.69, 'over_168_5': 1.63, 'under_168_5': 1.63}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6186920045196879 | Oran=1.19 | EV=-0.26375651462157146
 - Simülasyon kontrolü (away_win): MC=60.5% | stres=59.8% | bootstrap=62.2% | bootstrap %95 aralığı=48.2%–75.5%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3240,28 +3232,28 @@
 ### Hapoel Tel Aviv - Partizan Mozzart Bet Beograd
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5061
-- away_win: 0.4939
-- home_margin_over_minus_10_5: 0.7496
-- home_margin_over_minus_5_5: 0.6405
-- home_margin_over_minus_3_5: 0.5927
-- home_margin_over_3_5: 0.4192
-- home_margin_over_5_5: 0.3709
-- home_margin_over_10_5: 0.2602
-- under_154_5: 0.2388
-- over_154_5: 0.7612
-- under_159_5: 0.3457
-- over_159_5: 0.6543
-- under_170_5: 0.6150
-- over_170_5: 0.3850
-- under_175_5: 0.7277
-- over_175_5: 0.2723
+- home_win: 0.5062
+- away_win: 0.4938
+- home_margin_over_minus_10_5: 0.6588
+- home_margin_over_minus_5_5: 0.5877
+- home_margin_over_minus_3_5: 0.5583
+- home_margin_over_3_5: 0.4540
+- home_margin_over_5_5: 0.4245
+- home_margin_over_10_5: 0.3528
+- under_149_5: 0.3458
+- over_149_5: 0.6542
+- under_154_5: 0.4171
+- over_154_5: 0.5829
+- under_165_5: 0.5804
+- over_165_5: 0.4196
+- under_170_5: 0.6519
+- over_170_5: 0.3481
 - Kaynak oranları: {'home_win': 1.22, 'away_win': 2.47, 'home_margin_over_5_5': 1.63, 'over_166_5': 1.67, 'under_166_5': 1.59}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5060893594826914 | Oran=1.22 | EV=-0.38257098143111645
-- Simülasyon kontrolü (home_win): MC=50.5% | stres=50.6% | bootstrap=50.6% | bootstrap %95 aralığı=35.7%–65.0%
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5062289632202432 | Oran=1.22 | EV=-0.3824006648713033
+- Simülasyon kontrolü (home_win): MC=50.5% | stres=50.5% | bootstrap=50.6% | bootstrap %95 aralığı=36.1%–64.7%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
@@ -3288,8 +3280,8 @@
 - over_180_5: 0.2492
 - Kaynak oranları: {'home_win': 2.74, 'away_win': 1.17, 'home_margin_over_minus_6_5': 1.66, 'over_165_5': 1.63, 'under_165_5': 1.64}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.513499729181402 | Oran=2.74 | EV=0.40698925795704155
 - Simülasyon kontrolü (home_win): MC=51.2% | stres=51.3% | bootstrap=51.4% | bootstrap %95 aralığı=37.1%–65.7%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3318,8 +3310,8 @@
 - over_195_5: 0.2221
 - Kaynak oranları: {'home_win': 2.09, 'away_win': 1.34, 'home_margin_over_minus_4_5': 1.57, 'over_181_5': 1.6, 'under_181_5': 1.67}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6110536442212874 | Oran=1.34 | EV=-0.1811881167434749
 - Simülasyon kontrolü (away_win): MC=60.0% | stres=59.0% | bootstrap=61.5% | bootstrap %95 aralığı=47.3%–75.4%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3416,8 +3408,8 @@
 - over_195_5: 0.2766
 - Kaynak oranları: {'home_win': 2.32, 'away_win': 1.26, 'home_margin_over_minus_4_5': 1.7, 'over_186_5': 1.6, 'under_186_5': 1.66}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.574861827271085 | Oran=2.32 | EV=0.3336794392689173
 - Simülasyon kontrolü (home_win): MC=56.6% | stres=56.2% | bootstrap=57.8% | bootstrap %95 aralığı=42.9%–72.9%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3544,10 +3536,10 @@
 - over_230_5: 0.2976
 - under_235_5: 0.8076
 - over_235_5: 0.1924
-- Kaynak oranları: {'home_win': 1.61, 'away_win': 1.65, 'home_margin_over_2_5': 1.81, 'over_221_5': 1.62, 'under_221_5': 1.65}
+- Kaynak oranları: {'home_win': 1.61, 'away_win': 1.65, 'home_margin_over_2_5': 1.81, 'over_221_5': 1.6, 'under_221_5': 1.66}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.5044917367220677 | Oran=1.65 | EV=-0.1675886344085883
 - Simülasyon kontrolü (away_win): MC=50.4% | stres=50.3% | bootstrap=50.3% | bootstrap %95 aralığı=35.7%–64.4%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3768,8 +3760,8 @@
 - over_200_5: 0.3026
 - Kaynak oranları: {'home_win': 1.56, 'away_win': 1.72, 'home_margin_over_2_5': 1.78, 'over_181_5': 1.6, 'under_181_5': 1.66}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-22T15:21:13.257080+00:00
-- Oran geçerlilik üst sınırı: 2026-12-22T15:36:13.257080+00:00
+- Oran yakalama zamanı: 2026-12-22T15:31:39.734238+00:00
+- Oran geçerlilik üst sınırı: 2026-12-22T15:46:39.734238+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5452181579759758 | Oran=1.56 | EV=-0.1494596735574777
 - Simülasyon kontrolü (home_win): MC=54.3% | stres=54.1% | bootstrap=54.6% | bootstrap %95 aralığı=40.4%–68.6%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -4194,6 +4186,6 @@
 ## Oynanabilir bahis adayı kontrolü
 - BELOW_MINIMUM_CONFIDENCE: 8
 - NO_POSITIVE_EXPECTED_VALUE: 5
-- ODDS_REQUIRED: 929
-- VALUE_CANDIDATE_REVIEW: 1
-- ADAY (manuel kontrol): Inter Milan - Lazio | btts_yes | MBS=1 | P=74.5% | oran=1.35 | EV/birim=0.0061 | oran yakalama=2026-12-22T15:21:13.257080+00:00 | son geçerlilik=2026-12-22T15:36:13.257080+00:00
+- ODDS_REQUIRED: 926
+- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 1
+- Bu çalıştırmada bütün güvenlik kapılarını geçen pozitif-EV adayı yok; sistem bahis önermiyor.
