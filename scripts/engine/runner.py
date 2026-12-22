@@ -617,11 +617,35 @@ class V8DailyRunner:
             if not isinstance(assessment, Mapping):
                 continue
             status = str(assessment.get("status", "UNKNOWN"))
-            status_counts[status] = status_counts.get(status, 0) + 1
             probability = assessment.get("probability")
             decimal_odds = assessment.get("decimal_odds")
             expected_value = assessment.get("expected_value_per_unit")
             quality = item.get("quality")
+
+            # Every assessment that actually used a captured price must be
+            # revalidated at report time, not just positive-EV candidates.
+            raw_captured_at = item.get("odds_captured_at")
+            has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
+            if has_price_snapshot:
+                try:
+                    captured_at = datetime.fromisoformat(
+                        str(raw_captured_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    captured_at = None
+                snapshot_fresh = (
+                    isinstance(captured_at, datetime)
+                    and captured_at.tzinfo is not None
+                    and captured_at.utcoffset() is not None
+                    and timedelta(0)
+                    <= reference - captured_at.astimezone(timezone.utc)
+                    <= IddaaOddsSnapshot.MAX_AGE
+                )
+                if not snapshot_fresh:
+                    status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                    continue
+
+            status_counts[status] = status_counts.get(status, 0) + 1
             if (
                 status != "VALUE_CANDIDATE_REVIEW"
                 or assessment.get("probability_gate") != "PASS"
@@ -646,31 +670,9 @@ class V8DailyRunner:
                 }
             ):
                 continue
-            raw_captured_at = item.get("odds_captured_at")
-            try:
-                captured_at = datetime.fromisoformat(
-                    str(raw_captured_at).replace("Z", "+00:00")
-                )
-            except (TypeError, ValueError):
-                captured_at = None
-            if (
-                not isinstance(captured_at, datetime)
-                or captured_at.tzinfo is None
-                or captured_at.utcoffset() is None
-            ):
-                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
-                status_counts[status] -= 1
-                if status_counts[status] <= 0:
-                    status_counts.pop(status, None)
-                continue
-            captured_at = captured_at.astimezone(timezone.utc)
-            age = reference - captured_at
-            if age < timedelta(0) or age > IddaaOddsSnapshot.MAX_AGE:
-                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
-                status_counts[status] -= 1
-                if status_counts[status] <= 0:
-                    status_counts.pop(status, None)
-                continue
+            captured_at = datetime.fromisoformat(
+                str(raw_captured_at).replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
             candidates.append({
                 "sport": fixture.sport,
                 "home": fixture.home_name,
