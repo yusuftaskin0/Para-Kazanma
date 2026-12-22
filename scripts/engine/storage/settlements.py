@@ -1011,10 +1011,9 @@ class SettlementStore:
                         if detail_queue_exhausted:
                             break
                         if any(
-                            _prediction_matches_fixture(prediction, item.fixture, competition_aliases=competition_aliases)
-                            or (
-                                _prediction_team_time_key(prediction) in unique_team_time_keys
-                                and _prediction_matches_fixture(prediction, item.fixture, allow_team_time=True, competition_aliases=competition_aliases)
+                            _prediction_matches_fixture(
+                                prediction, item.fixture,
+                                competition_aliases=competition_aliases,
                             )
                             for item in results
                         ):
@@ -1108,14 +1107,11 @@ class SettlementStore:
                             detail_result = _detail_result(service_type, payload)
                             if detail_result is None:
                                 detail_fixture = _detail_fixture(service_type, payload)
-                                identity_matches = detail_fixture is not None and (
-                                    _prediction_matches_fixture(prediction, detail_fixture, competition_aliases=competition_aliases)
-                                    or (
-                                        _prediction_team_time_key(prediction) in unique_team_time_keys
-                                        and _prediction_matches_fixture(
-                                            prediction, detail_fixture, allow_team_time=True,
-                                            competition_aliases=competition_aliases,
-                                        )
+                                identity_matches = (
+                                    detail_fixture is not None
+                                    and _prediction_matches_fixture(
+                                        prediction, detail_fixture,
+                                        competition_aliases=competition_aliases,
                                     )
                                 )
                                 if detail_fixture is not None and not identity_matches:
@@ -1212,9 +1208,9 @@ class SettlementStore:
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })
                                 continue
-                            if not _prediction_matches_fixture(prediction, detail_result.fixture, competition_aliases=competition_aliases) and not (
-                                _prediction_team_time_key(prediction) in unique_team_time_keys
-                                and _prediction_matches_fixture(prediction, detail_result.fixture, allow_team_time=True, competition_aliases=competition_aliases)
+                            if not _prediction_matches_fixture(
+                                prediction, detail_result.fixture,
+                                competition_aliases=competition_aliases,
                             ):
                                 detail_mismatch += 1
                                 if len(detail_lookup_samples) < 5:
