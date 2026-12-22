@@ -85,6 +85,23 @@ def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same
     assert stats["events_identity_matched"] == 1
 
 
+def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
+    event = football_event(home="Home FC", away="Away")
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    provider = IddaaComOddsProvider(
+        client, team_map={"Home FC": "Home"}, clock=lambda: NOW
+    )
+
+    fixtures, stats = provider.discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1
+    assert fixtures[0].home_name == "Home"
+    assert fixtures[0].source_payload["iddaa_home_name"] == "Home FC"
+    assert stats["team_aliases_applied"] == 1
+
+
 def test_discover_mbs_one_skips_fuzzy_or_ambiguous_team_search_results():
     event = football_event()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
