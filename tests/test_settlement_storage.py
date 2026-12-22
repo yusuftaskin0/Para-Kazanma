@@ -349,7 +349,7 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         self.assertFalse(rows[0]["provider_identity_verified"])
-        self.assertEqual(rows[0]["event_field_mismatches"], [])
+        self.assertEqual(rows[0]["event_field_mismatches"], ["competition"])
 
     def test_team_and_kickoff_fallback_is_rejected_when_not_unique(self):
         fixture, _ = self.add_prediction()
