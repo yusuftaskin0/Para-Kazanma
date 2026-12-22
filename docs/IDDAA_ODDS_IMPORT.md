@@ -24,14 +24,26 @@ market listesi vardı. Bu sayılar anlık gözlemdir, sabit kapsama garantisi de
 Her push'ta `iddaa.com direct sportsbook contract probe` workflow'u sözleşmeyi
 yeniden kontrol eder.
 
-## Güncel eşleşme kapsamı (21 Aralık 2026)
+## Güncel eşleşme kapsamı (22 Aralık 2026)
 
-946 kayıtlı yaklaşan SportScore fikstürüyle yapılan salt-okunur karşılaştırmada
-268 iddaa.com etkinliği döndü. Etkinlik düzeyinde `mbc=1` filtresi 227 kaydı
-dışarıda bıraktı; kalan 41 etkinlikten 10'u tam maç kimliğiyle eşleşti. Bu eşleşmelerin 9'u futbol,
-1'i basketboldu ve toplam 115 market fiyatı bağlandı. Kalan 31 MBS=1 etkinlikte
-takım adı eşleşmesi
-sağlanamadı. Eşleşmeyen fikstürler için oran uydurulmaz ve EV üretilmez.
+22 Aralık 2026 tarihli V8 canlı analizinde 949 gelecek SportScore fikstürü
+karşılaştırıldı. iddaa.com akışı 305 etkinlik döndürdü. Etkinlik düzeyinde
+`mbc=1` olmayan 265 etkinlik güvenlik gereği dışarıda bırakıldı; kalan
+40 etkinliğin 14'ü SportScore ile tam spor/lig/takım/başlama zamanı kimliği
+üzerinden eşleşti. Bu 14 fikstürde 120 market fiyatı bağlandı.
+
+- Eşleşen fiyatlı fikstür: 14/949 (%1,5).
+- MBS=1 olmayan ve dışarıda bırakılan etkinlik: 265.
+- Tam kimlik eşleşmesi: 14.
+- Kalan MBS=1 etkinliklerde 9 kayıt için aynı başlangıç saatinde SportScore
+  fikstürü bulunmadı; 17 kayıt için aynı saat/lig kimliği bulunmadı.
+- Gerçek takım adı uyuşmazlığı: 0; belirsiz eşleşme: 0.
+- Canlı doğrulanmış açık alias kullanımı: 21.
+
+Bu, iddaa.com kataloğunun tamamının SportScore fikstürleriyle eşleştiği anlamına
+gelmez. Yalnızca 14 kesin eşleşme oran değerlendirmesine alınmıştır; kalan
+maçlar `ODDS_REQUIRED` kalır. MBS=1 olmayan etkinliklere, başka maça veya
+benzer isimli takıma oran bağlanmaz.
 
 ## GitHub ayarları
 
@@ -65,12 +77,15 @@ Famalicao → FC Famalicao ve NBA akışında Cleveland → Cleveland Cavaliers,
 New York → New York Knicks'tir. Bunlar global isim benzerliği kuralı değildir;
 yalnızca ilgili tam ad çiftleri için açık alias'tır.
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
-açık alias eklenebilir. 22 Aralık 2026 canlı eşleşme raporunda görülen Japonya
-İmparatorluk Kupası takım adları da lig kapsamlı olarak eşlendi:
-Shimizu → Shimizu S-Pulse, Kashima → Kashima Antlers,
-FC Machida Zelvia → Machida Zelvia, Kashiwa → Kashiwa Reysol,
-Yokohama → Yokohama FC ve Yokohama Marinos → Yokohama F. Marinos.
-Alias, takım adı veya başlama zamanı eşleşmesinin yerine geçmez.
+açık alias eklenebilir. 22 Aralık 2026 canlı eşleşme raporunda doğrulanan
+lig kapsamlı alias'lar arasında EuroLeague'de Beşiktaş/Besiktas,
+Fenerbahçe/Fenerbahçe Tarfin, Hapoel Tel Aviv/Hap Tel Aviv ve
+Partizan/Partizan Mozzart Bet Beograd; NBA'de Washington/Washington Wizards
+ve Toronto/Toronto Raptors bulunur. Japonya İmparatorluk Kupası'nda Shimizu →
+Shimizu S-Pulse, Kashima → Kashima Antlers, FC Machida Zelvia → Machida Zelvia,
+Kashiwa → Kashiwa Reysol, Yokohama → Yokohama FC ve Yokohama Marinos →
+Yokohama F. Marinos eşleşmeleri de doğrulanmıştır. Alias, takım adı veya
+başlama zamanı eşleşmesinin yerine geçmez.
 
 Takım alias örneği (yalnızca gerçek katalog farkı doğrulandıktan sonra):
 
