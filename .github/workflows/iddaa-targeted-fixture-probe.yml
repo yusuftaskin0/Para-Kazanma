@@ -1,0 +1,48 @@
+name: iddaa MBS=1 targeted fixture coverage probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, v8.0-architecture]
+    paths:
+      - ".github/v8-targeted-fixture-probe-trigger"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sportscore-provider-api
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IDDAA_COM_LEAGUE_MAP_JSON: \${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}
+      IDDAA_COM_TEAM_MAP_JSON: \${{ vars.IDDAA_COM_TEAM_MAP_JSON }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Restore immutable runtime prediction cache
+        run: |
+          git fetch origin v8-runtime-state --depth=1
+          git checkout FETCH_HEAD -- data
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Probe targeted competition fixtures
+        run: python scripts/probe_iddaa_com_matching.py --targeted
+      - name: Upload diagnostic
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: iddaa-targeted-fixture-probe
+          path: reports/iddaa_targeted_fixture_probe.json
+          if-no-files-found: warn
+          retention-days: 14
