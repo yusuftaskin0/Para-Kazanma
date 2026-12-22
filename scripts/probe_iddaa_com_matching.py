@@ -96,14 +96,15 @@ def probe_targeted_competition_fixtures(
     fixtures: list,
     *,
     now: datetime,
-    max_queries: int = 12,
+    max_queries: int = 40,
 ) -> dict:
-    """Read-only exact-identity probe using unfiltered daily SportScore fixtures.
+    """Read-only exact-identity probe with daily and team-scoped fixture queries.
 
-    The SportScore competition query parameter is not assumed to accept display
-    names. Each sport/date is fetched once, then strict team, competition and
-    kickoff checks are performed locally. Potential league aliases are reported
-    for review only and are never applied automatically.
+    SportScore's competition display-name filter returned empty results in the
+    previous live probe. This version uses unfiltered daily fixtures first, then
+    the provider's team filter for events omitted by the 100-row daily cap.
+    Every match is still checked locally against exact teams, competition and
+    kickoff. Alias candidates are diagnostic only and never auto-applied.
     """
     competitions = iddaa.list_competitions()
     comp_by_id = {
@@ -153,7 +154,23 @@ def probe_targeted_competition_fixtures(
                 "away_normalized": away,
             })
 
-    ordered_groups = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+    def matching_candidates(event: dict, rows: list[dict]) -> list[tuple[dict, str, datetime]]:
+        candidates = []
+        for row in rows:
+            home = provider._normalize(_raw_team_name(row, "home"))
+            away = provider._normalize(_raw_team_name(row, "away"))
+            competition_name = _raw_competition_name(row)
+            kickoff = _raw_kickoff(row)
+            if (
+                home == event["home_normalized"]
+                and away == event["away_normalized"]
+                and kickoff is not None
+                and abs((kickoff - event["kickoff"]).total_seconds())
+                <= provider.KICKOFF_TOLERANCE.total_seconds()
+            ):
+                candidates.append((row, competition_name, kickoff))
+        return candidates
+
     query_count = returned_rows = 0
     exact_matches: list[dict] = []
     same_team_time_matches: list[dict] = []
@@ -162,50 +179,74 @@ def probe_targeted_competition_fixtures(
     attempted_groups: list[dict] = []
     alias_evidence: dict[tuple[str, str], list[dict]] = {}
 
-    for (sport, day), events in ordered_groups:
+    for (sport, day), events in sorted(groups.items(), key=lambda item: (-len(item[1]), item[0])):
         if query_count >= max_queries:
             break
-        query_count += 1
         group_report = {
             "sport": sport, "date": day,
             "unmatched_mbs_one_events": len(events),
-            "query_mode": "unfiltered_daily_fixtures",
+            "daily_query": None, "team_queries": [],
         }
+        daily_rows: list[dict] = []
+        query_count += 1
         try:
-            # Do not send competition display names as API filters: the provider
-            # endpoint may require internal IDs/slugs and can silently return [].
-            rows = sportscore.get_fixtures(
+            daily_rows = sportscore.get_fixtures(
                 sport=sport, match_date=day, status="upcoming", limit=100,
             )
+            returned_rows += len(daily_rows)
+            group_report["daily_query"] = {
+                "rows_returned": len(daily_rows),
+                "possibly_truncated_at_provider_limit": len(daily_rows) >= 100,
+            }
         except Exception as exc:
             errors.append({
-                "sport": sport, "date": day,
+                "sport": sport, "date": day, "query_mode": "daily",
                 "error": f"{type(exc).__name__}: {str(exc)[:160]}",
             })
-            group_report["error"] = type(exc).__name__
-            attempted_groups.append(group_report)
-            continue
+            group_report["daily_query"] = {"error": type(exc).__name__}
 
-        returned_rows += len(rows)
-        group_exact = group_team_time = group_ambiguous = 0
         for event in events:
-            candidates = []
-            for row in rows:
-                home = provider._normalize(_raw_team_name(row, "home"))
-                away = provider._normalize(_raw_team_name(row, "away"))
-                competition_name = _raw_competition_name(row)
-                kickoff = _raw_kickoff(row)
-                if (
-                    home == event["home_normalized"]
-                    and away == event["away_normalized"]
-                    and kickoff is not None
-                    and abs((kickoff - event["kickoff"]).total_seconds())
-                    <= provider.KICKOFF_TOLERANCE.total_seconds()
-                ):
-                    candidates.append((row, competition_name, kickoff))
+            candidates = matching_candidates(event, daily_rows)
+            query_variants: list[str] = []
+            if not candidates:
+                # The SportScore fixtures API documents team as a slug.
+                # Try the slug first; raw display name is only a fallback.
+                for variant in (_competition_slug(event["home"]), event["home"]):
+                    if variant and variant not in query_variants:
+                        query_variants.append(variant)
+                for team_query in query_variants:
+                    if query_count >= max_queries:
+                        break
+                    query_count += 1
+                    try:
+                        team_rows = sportscore.get_fixtures(
+                            sport=sport, match_date=day, status="upcoming",
+                            team=team_query, limit=100,
+                        )
+                        returned_rows += len(team_rows)
+                        team_candidates = matching_candidates(event, team_rows)
+                        group_report["team_queries"].append({
+                            "event_id": event["event_id"],
+                            "team_query": team_query,
+                            "rows_returned": len(team_rows),
+                            "exact_team_kickoff_candidates": len(team_candidates),
+                        })
+                        if team_candidates:
+                            candidates = team_candidates
+                            break
+                    except Exception as exc:
+                        errors.append({
+                            "sport": sport, "date": day, "event_id": event["event_id"],
+                            "team_query": team_query,
+                            "error": f"{type(exc).__name__}: {str(exc)[:160]}",
+                        })
+                        group_report["team_queries"].append({
+                            "event_id": event["event_id"],
+                            "team_query": team_query,
+                            "error": type(exc).__name__,
+                        })
 
             if len(candidates) > 1:
-                group_ambiguous += 1
                 ambiguous_matches.append({
                     "event_id": event["event_id"], "sport": sport,
                     "home": event["home"], "away": event["away"],
@@ -233,7 +274,6 @@ def probe_targeted_competition_fixtures(
                     row.get("id") or row.get("match_id") or row.get("matchId")
                 ),
             }
-            group_team_time += 1
             same_team_time_matches.append(candidate)
             mapped_competition = provider.league_map.get(
                 provider_competition, provider_competition
@@ -245,16 +285,18 @@ def probe_targeted_competition_fixtures(
                     (provider_competition, event["competition"]), []
                 ).append(candidate)
 
-        group_report.update({
-            "rows_returned": len(rows),
-            "possibly_truncated_at_provider_limit": len(rows) >= 100,
-            "same_teams_and_kickoff_matches": group_team_time,
-            "exact_competition_matches": sum(
-                1 for item in exact_matches
-                if item["sport"] == sport and item["kickoff"][:10] == day
-            ),
-            "ambiguous_team_and_kickoff_matches": group_ambiguous,
-        })
+        group_report["exact_event_matches"] = sum(
+            1 for item in exact_matches
+            if item["sport"] == sport and item["kickoff"][:10] == day
+        )
+        group_report["same_teams_and_kickoff_matches"] = sum(
+            1 for item in same_team_time_matches
+            if item["sport"] == sport and item["kickoff"][:10] == day
+        )
+        group_report["ambiguous_team_and_kickoff_matches"] = sum(
+            1 for item in ambiguous_matches
+            if item["sport"] == sport and item["kickoff"][:10] == day
+        )
         attempted_groups.append(group_report)
 
     alias_candidates = []
@@ -272,9 +314,7 @@ def probe_targeted_competition_fixtures(
         })
 
     return {
-        "enabled": True,
-        "max_queries": max_queries,
-        "queries_made": query_count,
+        "enabled": True, "max_queries": max_queries, "queries_made": query_count,
         "fixture_rows_returned": returned_rows,
         "unmatched_mbs_one_groups": len(groups),
         "groups_attempted": attempted_groups,
@@ -332,7 +372,7 @@ def main() -> int:
             team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
             provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
             targeted = probe_targeted_competition_fixtures(
-                sportscore, iddaa, provider, saved_fixtures, now=now, max_queries=12
+                sportscore, iddaa, provider, saved_fixtures, now=now, max_queries=40
             )
         finally:
             iddaa.close()
