@@ -2,6 +2,10 @@ name: V8 verified pending settlement reconciliation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [v8.0-architecture]
+    paths:
+      - .github/v8-provider-validation-trigger
   # Settlement reconciliation runs on its six-hour schedule or explicit manual dispatch.
   # Provider changes are validated by the dedicated V8 live-analysis and contract workflows.
   schedule:

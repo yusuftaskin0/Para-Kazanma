@@ -2,6 +2,10 @@ name: iddaa.com direct sportsbook and odds matching probe
 
 on:
   workflow_dispatch:
+  push:
+    branches: [v8.0-architecture]
+    paths:
+      - .github/v8-provider-validation-trigger
   schedule:
     - cron: "31 */6 * * *"
 
