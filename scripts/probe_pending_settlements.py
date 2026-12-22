@@ -27,7 +27,7 @@ def _status(payload: Any) -> str | None:
     return str(value) if value is not None else None
 
 
-def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False, max_detail_lookups=20):
+def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False, max_detail_lookups=8):
     reference = now or datetime.now(timezone.utc)
     if reference.tzinfo is None or reference.utcoffset() is None:
         raise ValueError("now timezone-aware olmalıdır.")
