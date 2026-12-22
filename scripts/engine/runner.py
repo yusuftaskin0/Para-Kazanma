@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 import math
 from statistics import mean, stdev
 import time
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from .config import EngineConfig, IDDAA_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
@@ -212,6 +212,7 @@ class V8DailyRunner:
         self, sport: str, client: Any, now: datetime,
         odds_snapshot: IddaaOddsSnapshot | None = None,
         fixtures: list[Fixture] | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = (
@@ -219,6 +220,17 @@ class V8DailyRunner:
             if fixtures is not None
             else service.upcoming(now.date(), (now + timedelta(days=7)).date())
         )
+
+        def current_time() -> datetime:
+            value = clock() if clock is not None else now
+            if (
+                not isinstance(value, datetime)
+                or value.tzinfo is None
+                or value.utcoffset() is None
+            ):
+                raise DataValidationError("Maç analiz saati timezone-aware datetime olmalıdır.")
+            return value.astimezone(timezone.utc)
+
         results: list[dict[str, Any]] = []
         blocked = errors = saved = already_recorded = 0
         sport_started = time.monotonic()
@@ -261,7 +273,13 @@ class V8DailyRunner:
                 total=len(fixtures), event=f"{fixture.home_name} - {fixture.away_name}",
             )
             try:
-                if fixture.kickoff <= now:
+                fixture_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= fixture_now:
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_BEFORE_ANALYSIS",
+                    })
                     continue
 
                 # Existing records stay immutable. Re-run the model only when
@@ -278,7 +296,7 @@ class V8DailyRunner:
                 existing_live_odds = (
                     odds_snapshot.lookup(fixture)
                     if is_existing_prediction and odds_snapshot is not None
-                    and odds_snapshot.is_fresh()
+                    and odds_snapshot.is_fresh(now=fixture_now)
                     else None
                 )
                 if is_existing_prediction and not existing_live_odds:
@@ -307,15 +325,38 @@ class V8DailyRunner:
                     continue
                 home_rows = load_history(home_slug)
                 away_rows = load_history(away_slug)
+                history_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= history_now:
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ ANALİZ SIRASINDA BAŞLADI — ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_DURING_HISTORY_FETCH",
+                    })
+                    continue
+                if is_existing_prediction and (
+                    odds_snapshot is None
+                    or not odds_snapshot.is_fresh(now=history_now)
+                    or not odds_snapshot.lookup(fixture)
+                ):
+                    already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "TAHMİN ZATEN KAYITLI — ORAN ANALİZ SIRASINDA ESKİDİ",
+                        "bet_assessment": {
+                            "status": "STALE_ODDS",
+                            "note": "Mevcut tahmin yeniden analiz edilirken iddaa.com fiyatının 15 dakikalık süresi doldu.",
+                        },
+                    })
+                    continue
                 home_history, hs, hc = summarize_team_history(
-                    home_rows, fixture.home_name, as_of=now
+                    home_rows, fixture.home_name, as_of=history_now
                 )
                 away_history, aws, awc = summarize_team_history(
-                    away_rows, fixture.away_name, as_of=now
+                    away_rows, fixture.away_name, as_of=history_now
                 )
                 quality = assess_data_quality(
                     fixture, home_history, away_history,
-                    source_fetched_at=now, now=now,
+                    source_fetched_at=now, now=history_now,
                     minimum_score=self.config.min_data_quality,
                 )
                 if not quality.eligible or quality.score < self.config.min_data_quality:
@@ -348,7 +389,22 @@ class V8DailyRunner:
                     event=f"{fixture.home_name} - {fixture.away_name}",
                     duration_seconds=round(time.monotonic() - simulation_started, 2),
                 )
-                matching_odds = odds_snapshot.lookup(fixture) if odds_snapshot else None
+                assessment_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= assessment_now:
+                    if is_existing_prediction:
+                        already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ SİMÜLASYON SIRASINDA BAŞLADI — ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_DURING_SIMULATION",
+                    })
+                    continue
+                matching_odds = (
+                    odds_snapshot.lookup(fixture)
+                    if odds_snapshot is not None
+                    and odds_snapshot.is_fresh(now=assessment_now)
+                    else None
+                )
                 saved_record: dict[str, Any] | None = None
                 if is_existing_prediction:
                     # Recalculate with today's team history/model and the current
@@ -385,7 +441,7 @@ class V8DailyRunner:
                                 if odds_snapshot is not None else False
                             ),
                             minimum_pick_probability=self.config.min_pick_probability,
-                            profile=prediction_profile, recorded_at=now
+                            profile=prediction_profile, recorded_at=assessment_now
                         )
                         saved += 1
                         decision = "TAHMİN KAYDEDİLDİ"
@@ -933,6 +989,7 @@ class V8DailyRunner:
                         now,
                         odds_snapshot=analysis_odds_snapshot,
                         fixtures=fixtures_for_sport,
+                        clock=lambda: datetime.now(timezone.utc),
                     )
                     fixture_counts[sport] = count
                     blocked += blocked_count
