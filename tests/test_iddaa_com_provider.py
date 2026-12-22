@@ -56,6 +56,7 @@ def test_direct_football_prices_join_only_exact_fixture_and_mbs_one():
     prices = snapshot.lookup(fixture)
     assert snapshot.source == "iddaa.com:sportsbookv2"
     assert snapshot.parity_verified is True
+    assert snapshot.mbs_one_verified is True
     assert prices["home_win"] == 1.8
     assert prices["draw"] == 3.4
     assert prices["away_win"] == 4.2
