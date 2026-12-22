@@ -625,15 +625,47 @@ class V8DailyRunner:
                     and fixture.kickoff.astimezone(timezone.utc) > report_reference
                 )
                 mbs_one_verified = item.get("odds_mbs_one_verified") is True
-                odds_block_reason = None
+                snapshot_block_reason = None
                 if has_live_price:
                     if not mbs_one_verified:
-                        odds_block_reason = "MBS_NOT_VERIFIED"
+                        snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
-                        odds_block_reason = "KICKOFF_PASSED"
+                        snapshot_block_reason = "KICKOFF_PASSED"
                     elif not odds_are_fresh:
-                        odds_block_reason = "STALE_ODDS"
-                if has_live_price and odds_block_reason is None:
+                        snapshot_block_reason = "STALE_ODDS"
+
+                assessment = item.get("bet_assessment")
+                needs_selected_quote = (
+                    isinstance(assessment, Mapping)
+                    and (
+                        assessment.get("status") == "VALUE_CANDIDATE_REVIEW"
+                        or assessment.get("decimal_odds") is not None
+                    )
+                )
+                selected_market = assessment.get("market") if isinstance(assessment, Mapping) else None
+                quote_map = item.get("odds_quotes")
+                selected_quote = (
+                    quote_map.get(selected_market)
+                    if isinstance(quote_map, Mapping) and isinstance(selected_market, str)
+                    else None
+                )
+                selected_decimal = assessment.get("decimal_odds") if isinstance(assessment, Mapping) else None
+                selected_quote_matches = (
+                    isinstance(selected_quote, (int, float))
+                    and not isinstance(selected_quote, bool)
+                    and math.isfinite(float(selected_quote))
+                    and float(selected_quote) > 1.0
+                    and isinstance(selected_decimal, (int, float))
+                    and not isinstance(selected_decimal, bool)
+                    and math.isfinite(float(selected_decimal))
+                    and math.isclose(float(selected_quote), float(selected_decimal), rel_tol=0.0, abs_tol=1e-9)
+                )
+                assessment_block_reason = snapshot_block_reason
+                if assessment_block_reason is None and needs_selected_quote:
+                    if not has_live_price or not selected_quote_matches:
+                        assessment_block_reason = "ODDS_REQUIRED"
+
+                if has_live_price and snapshot_block_reason is None:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
                     lines.append("- MBS doğrulaması: 1 (DOĞRULANDI)")
                     lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
@@ -643,15 +675,14 @@ class V8DailyRunner:
                     )
                 elif has_live_price:
                     lines.append(
-                        f"- Kaynak oranları: GÖSTERİLMİYOR — {odds_block_reason}; "
+                        f"- Kaynak oranları: GÖSTERİLMİYOR — {snapshot_block_reason}; "
                         "fiyat, MBS veya maç zamanı güncel aday koşullarını karşılamıyor."
                     )
-                if item.get("bet_assessment"):
-                    assessment = item["bet_assessment"]
-                    if has_live_price and odds_block_reason is not None:
+                if isinstance(assessment, Mapping):
+                    if assessment_block_reason is not None:
                         lines.append(
-                            f"- Bahis filtresi: {odds_block_reason} | Güncel aday değil; "
-                            "oran ve EV değerlendirmesi geçersiz kabul edildi."
+                            f"- Bahis filtresi: {assessment_block_reason} | Güncel aday değil; "
+                            "oran ve EV değerlendirmesi geçerli kabul edilmedi."
                         )
                     else:
                         lines.append(
