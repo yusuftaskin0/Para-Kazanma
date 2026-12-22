@@ -904,6 +904,23 @@ class V8DailyRunner:
                 )
                 continue
 
+            # The simulation ensemble must independently clear the same
+            # probability floor. A wide bootstrap interval below the floor
+            # is uncertainty, not a safe candidate.
+            if (
+                monte_carlo_probability < minimum_probability
+                or stress_probability < minimum_probability
+                or bootstrap_probability < minimum_probability
+                or float(interval[0]) < minimum_probability
+            ):
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
+                status_counts["SIMULATION_CONFIDENCE_BELOW_MINIMUM"] = (
+                    status_counts.get("SIMULATION_CONFIDENCE_BELOW_MINIMUM", 0) + 1
+                )
+                continue
+
             candidates.append({
                 "sport": fixture.sport,
                 "home": fixture.home_name,
