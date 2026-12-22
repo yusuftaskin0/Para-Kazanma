@@ -50,6 +50,193 @@ def load_saved_prediction_rows(path: Path = PREDICTIONS_FILE) -> list[dict]:
     return rows
 
 
+
+def _raw_team_name(row: dict, side: str) -> str:
+    value = row.get(side) or row.get(f"{side}_team") or row.get(f"{side}Team")
+    if isinstance(value, dict):
+        value = value.get("name") or value.get("title")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _raw_competition_name(row: dict) -> str:
+    value = row.get("competition") or row.get("league") or row.get("tournament")
+    if isinstance(value, dict):
+        value = value.get("name") or value.get("title")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _raw_kickoff(row: dict) -> datetime | None:
+    value = row.get("time") or row.get("kickoff") or row.get("start_time") or row.get("date")
+    try:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            stamp = float(value)
+            if stamp > 10_000_000_000:
+                stamp /= 1000
+            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+        if isinstance(value, str):
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else None
+    except (OverflowError, OSError, TypeError, ValueError):
+        return None
+    return None
+
+
+def _competition_slug(value: str) -> str:
+    import re
+    import unicodedata
+    ascii_value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_value.casefold()).strip("-")
+
+
+def probe_targeted_competition_fixtures(
+    sportscore: SportScoreClient,
+    iddaa: IddaaComClient,
+    provider: IddaaComOddsProvider,
+    fixtures: list,
+    *,
+    now: datetime,
+    max_queries: int = 12,
+) -> dict:
+    """Read-only probe; it never relaxes team, competition or kickoff matching."""
+    competitions = iddaa.list_competitions()
+    comp_by_id = {
+        str(row.get("i")): row for row in competitions
+        if isinstance(row, dict) and row.get("i") is not None
+    }
+    groups: dict[tuple[str, str, str], list[dict]] = {}
+    for sport_id, sport in ((1, "football"), (2, "basketball")):
+        for event in iddaa.get_events(sport_id):
+            if event.get("mbc") != 1 or isinstance(event.get("mbc"), bool):
+                continue
+            stamp = event.get("d")
+            if isinstance(stamp, bool) or not isinstance(stamp, (int, float)):
+                continue
+            try:
+                kickoff = datetime.fromtimestamp(float(stamp), tz=timezone.utc)
+            except (OverflowError, OSError, ValueError):
+                continue
+            if kickoff <= now:
+                continue
+            competition = comp_by_id.get(str(event.get("ci")))
+            comp_name = competition.get("n") if isinstance(competition, dict) else None
+            if not isinstance(comp_name, str) or not comp_name.strip():
+                continue
+            home, _ = provider._normalize_team(event.get("hn"), comp_name)
+            away, _ = provider._normalize_team(event.get("an"), comp_name)
+            matched = any(
+                fixture.sport == sport
+                and provider._normalize(fixture.home_name) == home
+                and provider._normalize(fixture.away_name) == away
+                and provider._normalize(provider.league_map.get(fixture.competition, fixture.competition))
+                == provider._normalize(comp_name)
+                and abs((fixture.kickoff.astimezone(timezone.utc) - kickoff).total_seconds())
+                <= provider.KICKOFF_TOLERANCE.total_seconds()
+                for fixture in fixtures
+            )
+            if matched:
+                continue
+            key = (sport, comp_name.strip(), kickoff.date().isoformat())
+            groups.setdefault(key, []).append({
+                "event_id": str(event.get("i")),
+                "home": str(event.get("hn") or ""),
+                "away": str(event.get("an") or ""),
+                "kickoff": kickoff,
+                "home_normalized": home,
+                "away_normalized": away,
+            })
+
+    ordered_groups = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+    query_count = returned_rows = 0
+    exact_matches = []
+    errors = []
+    attempted_groups = []
+    seen_queries = set()
+    for (sport, comp_name, day), events in ordered_groups:
+        variants = [
+            key for key, value in provider.league_map.items()
+            if provider._normalize(value) == provider._normalize(comp_name)
+        ]
+        variants.extend([comp_name, _competition_slug(comp_name)])
+        unique_variants = []
+        for variant in variants:
+            if isinstance(variant, str) and variant.strip() and variant not in unique_variants:
+                unique_variants.append(variant.strip())
+        group_report = {
+            "sport": sport, "iddaa_competition": comp_name, "date": day,
+            "unmatched_mbs_one_events": len(events), "queries": [],
+        }
+        for competition_query in unique_variants:
+            if query_count >= max_queries:
+                break
+            query_key = (sport, day, competition_query.casefold())
+            if query_key in seen_queries:
+                continue
+            seen_queries.add(query_key)
+            query_count += 1
+            try:
+                rows = sportscore.get_fixtures(
+                    sport=sport, match_date=day, status="upcoming",
+                    competition=competition_query, limit=100,
+                )
+            except Exception as exc:
+                errors.append({
+                    "sport": sport, "competition": comp_name,
+                    "query": competition_query,
+                    "error": f"{type(exc).__name__}: {str(exc)[:160]}",
+                })
+                group_report["queries"].append({
+                    "competition_query": competition_query, "error": type(exc).__name__,
+                })
+                continue
+            returned_rows += len(rows)
+            found = []
+            for event in events:
+                for row in rows:
+                    home = provider._normalize(_raw_team_name(row, "home"))
+                    away = provider._normalize(_raw_team_name(row, "away"))
+                    comp = _raw_competition_name(row)
+                    kickoff = _raw_kickoff(row)
+                    if (
+                        home == event["home_normalized"]
+                        and away == event["away_normalized"]
+                        and comp
+                        and provider._normalize(provider.league_map.get(comp, comp))
+                        == provider._normalize(comp_name)
+                        and kickoff is not None
+                        and abs((kickoff - event["kickoff"]).total_seconds())
+                        <= provider.KICKOFF_TOLERANCE.total_seconds()
+                    ):
+                        found.append({
+                            "event_id": event["event_id"], "home": event["home"],
+                            "away": event["away"], "kickoff": event["kickoff"].isoformat(),
+                            "provider_home": _raw_team_name(row, "home"),
+                            "provider_away": _raw_team_name(row, "away"),
+                            "provider_competition": comp,
+                            "provider_kickoff": kickoff.isoformat(),
+                            "provider_match_id": row.get("id") or row.get("match_id") or row.get("matchId"),
+                        })
+            group_report["queries"].append({
+                "competition_query": competition_query,
+                "rows_returned": len(rows), "exact_event_matches": len(found),
+            })
+            exact_matches.extend(found)
+            if found:
+                break
+        attempted_groups.append(group_report)
+        if query_count >= max_queries:
+            break
+
+    return {
+        "enabled": True, "max_queries": max_queries, "queries_made": query_count,
+        "fixture_rows_returned": returned_rows,
+        "unmatched_mbs_one_groups": len(groups),
+        "groups_attempted": attempted_groups,
+        "exact_event_matches": exact_matches,
+        "query_errors": errors,
+        "note": "Diagnostic only; exact team, competition and kickoff checks remain mandatory.",
+    }
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     config = EngineConfig.from_env()
