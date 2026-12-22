@@ -102,31 +102,52 @@ class BasketballSimulationEngine:
             ("Skorlar normal dağılımdan örneklenip en yakın tam sayıya yuvarlanır.",),
         )
 
-        # 2) Stress: expected scores perturbed by independent +/-10%.
-        home_factor = rng_stress.uniform(0.90, 1.10, stress_runs)
-        away_factor = rng_stress.uniform(0.90, 1.10, stress_runs)
-        stress_home = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_home * home_factor, home_sd)))
-        stress_away = np.maximum(0, np.rint(rng_stress.normal(prediction.expected_away * away_factor, away_sd)))
-        stress_home, stress_away = self._resolve_overtime_ties(stress_home, stress_away, rng_stress)
-        stress_probs = binary_outcome_probabilities(stress_home, stress_away)
-        stress_total = stress_home + stress_away
-        stress_margin = stress_home - stress_away
-        for market in prediction.probabilities:
-            parsed = _total_market_line(market)
-            if parsed is not None:
-                direction, line = parsed
-                stress_probs[market] = (
-                    float(np.mean(stress_total > line))
-                    if direction == "over" else float(np.mean(stress_total < line))
-                )
+        # 2) Stress: evaluate all four +/-10% expected-score shock corners.
+        # For each market retain the least favorable scenario probability.
+        scenario_runs = [stress_runs // 4] * 4
+        for index in range(stress_runs % 4):
+            scenario_runs[index] += 1
+        scenario_probabilities = []
+        for (home_factor, away_factor), runs in zip(
+            ((0.90, 0.90), (0.90, 1.10), (1.10, 0.90), (1.10, 1.10)),
+            scenario_runs,
+        ):
+            if runs <= 0:
                 continue
-            margin_line = _margin_market_line(market)
-            if margin_line is not None:
-                stress_probs[market] = float(np.mean(stress_margin > margin_line))
+            stress_home = np.maximum(
+                0, np.rint(rng_stress.normal(prediction.expected_home * home_factor, home_sd, runs))
+            )
+            stress_away = np.maximum(
+                0, np.rint(rng_stress.normal(prediction.expected_away * away_factor, away_sd, runs))
+            )
+            stress_home, stress_away = self._resolve_overtime_ties(
+                stress_home, stress_away, rng_stress
+            )
+            scenario_probs = binary_outcome_probabilities(stress_home, stress_away)
+            stress_total = stress_home + stress_away
+            stress_margin = stress_home - stress_away
+            for market in prediction.probabilities:
+                parsed = _total_market_line(market)
+                if parsed is not None:
+                    direction, line = parsed
+                    scenario_probs[market] = (
+                        float(np.mean(stress_total > line))
+                        if direction == "over" else float(np.mean(stress_total < line))
+                    )
+                    continue
+                margin_line = _margin_market_line(market)
+                if margin_line is not None:
+                    scenario_probs[market] = float(np.mean(stress_margin > margin_line))
+            scenario_probabilities.append(scenario_probs)
+        stress_probs = {
+            market: min(values[market] for values in scenario_probabilities if market in values)
+            for market in prediction.probabilities
+            if any(market in values for values in scenario_probabilities)
+        }
         stress = SimulationResult(
-            "randomized_score_stress", stress_runs, stress_probs, {},
+            "four_corner_worst_case_score_stress", stress_runs, stress_probs, {},
             int(streams[1].generate_state(1)[0]),
-            ("Her iki takımın beklenen sayısı bağımsız olarak ±%10 değiştirilir; aralık varsayımsaldır.",),
+            ("Beklenen sayılar dört ±%10 şok köşesinde ayrı hesaplanır; her pazar için en düşük senaryo olasılığı raporlanır. Bu aralık varsayımsaldır.",),
         )
 
         # 3) Nonparametric bootstrap of all four raw team-history arrays.
