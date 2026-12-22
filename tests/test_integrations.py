@@ -51,9 +51,24 @@ class IntegrationTests(unittest.TestCase):
         response = self.response({}, status=503)
         response.raise_for_status.side_effect = requests.HTTPError(response=response)
         session.post.return_value = response
-        result = GeminiClient("secret", session=session).review("report")
+        result = GeminiClient("secret", max_retries=0, session=session).review("report")
         self.assertEqual(result.status, "FAILED")
         self.assertEqual(result.error_code, "HTTP_503")
+
+    def test_gemini_retries_transient_503_then_succeeds(self):
+        session = Mock()
+        busy = self.response({}, status=503)
+        busy.raise_for_status.side_effect = requests.HTTPError(response=busy)
+        success = self.response({
+            "candidates": [{"content": {"parts": [{"text": "review after retry"}]}}]
+        })
+        session.post.side_effect = [busy, success]
+        from unittest.mock import patch
+        with patch("scripts.engine.integrations.ai.time.sleep"):
+            result = GeminiClient("secret", max_retries=2, session=session).review("report")
+        self.assertEqual(result.status, "SUCCEEDED")
+        self.assertEqual(result.text, "review after retry")
+        self.assertEqual(session.post.call_count, 2)
 
     def test_gemini_timeout_is_reported_without_raising(self):
         session = Mock()
