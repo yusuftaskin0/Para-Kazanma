@@ -7,3 +7,5 @@ Live validation: Japanese Cup aliases and end-of-run odds freshness guard are in
 Final V8 end-to-end validation request: 244-test build, exact market aliases, 15-minute odds freshness, kickoff rechecks, simulation evidence, and probability-first ranking.
 
 Final MBS integrity validation: manual iddaa snapshots require per-fixture integer mbs=1; candidates require MBS verification and exact selected-market quote equality.
+
+Final V8 validation: require integer MBS=1, exact selected-market price, simulation probabilities and bootstrap 95% lower bound >=70%.
