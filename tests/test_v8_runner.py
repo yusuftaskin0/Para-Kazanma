@@ -1016,3 +1016,47 @@ def test_fixture_starting_during_simulation_is_never_saved_as_pre_match(tmp_path
     assert already_recorded == 0
     assert results[0]["skip_reason"] == "KICKOFF_PASSED_DURING_SIMULATION"
     assert store.existing_prediction_keys() == (set(), set())
+
+
+def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "alternate-market-robustness", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 95,
+        "probabilities": {"home_win": 0.76, "double_chance_1x": 0.82},
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.76,
+            "decimal_odds": 1.60,
+            "expected_value_per_unit": 0.216,
+            "edge": 0.135,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_mbs_one_verified": True,
+        "odds_captured_at": now.isoformat(),
+        "odds_quotes": {"home_win": 1.60, "double_chance_1x": 1.25},
+        "monte_carlo": {"probabilities": {"home_win": 0.74, "double_chance_1x": 0.84}},
+        "stress_test": {"probabilities": {"home_win": 0.69, "double_chance_1x": 0.81}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.75, "double_chance_1x": 0.83},
+            "intervals_95": {
+                "home_win": [0.72, 0.78],
+                "double_chance_1x": [0.80, 0.86],
+            },
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
+    assert len(candidates) == 1
+    assert candidates[0]["market"] == "double_chance_1x"
+    assert candidates[0]["ensemble_floor"] == 0.80
+    assert candidates[0]["probability"] == 0.82
