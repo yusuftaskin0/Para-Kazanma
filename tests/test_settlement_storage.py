@@ -694,6 +694,41 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_attempted"], 0)
         self.assertEqual(stats["detail_lookup_skipped_non_sportscore_predictions"], 1)
 
+    def test_iddaa_prediction_can_settle_from_exact_finished_feed_without_detail_lookup(self):
+        fixture, _ = self.add_prediction(
+            provider="iddaa.com", provider_match_id="iddaa-event-123"
+        )
+
+        class FeedOnlyClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport != "football":
+                    return []
+                return [{
+                    "id": "sportscore-finished-123",
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "start_time": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": 2,
+                    "away_score": 1,
+                }]
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("iddaa event IDs must not be sent to SportScore details")
+
+        rows = self.store.reconcile_provider(
+            FeedOnlyClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "SETTLED")
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_skipped_non_sportscore_predictions"], 1)
+
     def test_rate_limited_detail_queue_defers_remaining_predictions_without_failure(self):
         fixture, _ = self.add_prediction()
 
