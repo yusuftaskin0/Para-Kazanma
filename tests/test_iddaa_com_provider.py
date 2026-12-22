@@ -281,3 +281,89 @@ def test_iddaa_join_rejects_kickoff_drift_over_five_minutes():
     assert snapshot.lookup(fixture) is None
     assert stats["kickoff_mismatches"] == 1
     assert stats["events_without_fixture_at_kickoff"] == 0
+
+
+def test_live_observed_japanese_cup_competition_alias_joins_exact_event():
+    fixture = make_fixture(
+        competition="Japanese Emperor's Cup",
+        home="Sanfrecce Hiroshima",
+        away="Gamba Osaka",
+    )
+    event = football_event(
+        home="Sanfrecce Hiroshima",
+        away="Gamba Osaka",
+        competition_id=50,
+    )
+    client = FakeIddaaClient(
+        [{"i": 50, "n": "Japonya İmparatorluk Kupası", "si": "1"}],
+        football=[event],
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+
+
+def test_live_observed_euroleague_team_aliases_join_exact_event():
+    fixtures = [
+        make_fixture(
+            sport="basketball",
+            competition="EuroLeague",
+            home="Besiktas",
+            away="Fenerbahçe Tarfin",
+        ),
+        make_fixture(
+            sport="basketball",
+            competition="EuroLeague",
+            home="Hapoel Tel Aviv",
+            away="Partizan Mozzart Bet Beograd",
+        ),
+    ]
+    events = [
+        {
+            "i": 501, "d": fixtures[0].kickoff.timestamp(), "ci": 51,
+            "hn": "Beşiktaş", "an": "Fenerbahçe", "mbc": 1,
+            "m": [{"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.8}, {"n": "2", "odd": 2.0}]}],
+        },
+        {
+            "i": 502, "d": fixtures[1].kickoff.timestamp(), "ci": 51,
+            "hn": "Hap Tel Aviv", "an": "Partizan", "mbc": 1,
+            "m": [{"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.7}, {"n": "2", "odd": 2.1}]}],
+        },
+    ]
+    client = FakeIddaaClient(
+        [{"i": 51, "n": "Euroleague", "si": "2"}],
+        basketball=events,
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        fixtures, now=NOW
+    )
+    assert snapshot.lookup(fixtures[0]) == {"home_win": 1.8, "away_win": 2.0}
+    assert snapshot.lookup(fixtures[1]) == {"home_win": 1.7, "away_win": 2.1}
+    assert stats["fixtures_priced"] == 2
+    assert stats["team_aliases_applied"] == 4
+
+
+def test_live_observed_nba_short_team_names_join_exact_event():
+    fixture = make_fixture(
+        sport="basketball",
+        competition="National Basketball Association",
+        home="Washington Wizards",
+        away="Toronto Raptors",
+    )
+    event = {
+        "i": 503, "d": fixture.kickoff.timestamp(), "ci": 52,
+        "hn": "Washington", "an": "Toronto", "mbc": 1,
+        "m": [{"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.9}, {"n": "2", "odd": 1.9}]}],
+    }
+    client = FakeIddaaClient(
+        [{"i": 52, "n": "ABD Amerika Basketbol Ligi", "si": "2"}],
+        basketball=[event],
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+    assert snapshot.lookup(fixture) == {"home_win": 1.9, "away_win": 1.9}
+    assert stats["fixtures_priced"] == 1
+    assert stats["team_aliases_applied"] == 2
