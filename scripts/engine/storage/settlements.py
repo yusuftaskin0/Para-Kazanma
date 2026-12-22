@@ -982,11 +982,24 @@ class SettlementStore:
                     ):
                         configured_detail_budget = 40
                     detail_lookup_budget = max(1, min(40, configured_detail_budget))
+                    # Only SportScore-issued IDs/slugs may be sent to SportScore's
+                    # detail endpoint. iddaa.com event IDs belong to a different
+                    # namespace; those predictions can still settle via exact
+                    # team/competition/kickoff matches in the verified results feed.
+                    detail_provider_predictions = [
+                        row for row in sport_predictions
+                        if str(row.get("provider") or "SportScore").casefold() == "sportscore"
+                    ]
+                    detail_skipped_non_sportscore = max(
+                        0, len(sport_predictions) - len(detail_provider_predictions)
+                    )
                     rotation = reference_time.toordinal() * 4 + reference_time.hour // 6
                     detail_candidates = _bounded_detail_candidates(
-                        sport_predictions, detail_lookup_budget, rotation
+                        detail_provider_predictions, detail_lookup_budget, rotation
                     )
-                    detail_deferred = max(0, len(sport_predictions) - len(detail_candidates))
+                    detail_deferred = max(
+                        0, len(detail_provider_predictions) - len(detail_candidates)
+                    )
                     for candidate_index, prediction in enumerate(detail_candidates):
                         if detail_queue_exhausted:
                             break
@@ -1357,6 +1370,9 @@ class SettlementStore:
                     "detail_lookup_attempted": detail_attempted,
                     "detail_lookup_budget": detail_lookup_budget if callable(lookup_method) else 0,
                     "detail_lookup_deferred_predictions": detail_deferred if callable(lookup_method) else 0,
+                    "detail_lookup_skipped_non_sportscore_predictions": (
+                        detail_skipped_non_sportscore if callable(lookup_method) else 0
+                    ),
                     "detail_lookup_queue_exhausted": detail_queue_exhausted,
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
