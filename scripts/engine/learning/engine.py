@@ -173,6 +173,141 @@ class LearningEngine:
                     })
         return observations
 
+    def recommendation_performance(self) -> dict[str, Any]:
+        """Measure only fully gated, price-backed recommendations after verified settlement."""
+        predictions = self._read_jsonl(self.predictions_path, "Tahminler")
+        settlements = self._read_jsonl(self.settlements_path, "Sonuçlar")
+        by_identity = {
+            row.get("fixture_identity"): row
+            for row in settlements
+            if row.get("status") == "SETTLED" and isinstance(row.get("fixture_identity"), str)
+        }
+        status_counts: dict[str, int] = {}
+        seen_events: set[tuple[str, str, str, str]] = set()
+        qualified = settled = wins = losses = 0
+        net_units = 0.0
+        odds_values: list[float] = []
+        probabilities: list[float] = []
+        expected_values: list[float] = []
+
+        for prediction in sorted(predictions, key=lambda row: str(row.get("recorded_at", ""))):
+            assessment = prediction.get("bet_assessment")
+            if not isinstance(assessment, Mapping):
+                continue
+            status = str(assessment.get("status", "UNKNOWN"))
+            status_counts[status] = status_counts.get(status, 0) + 1
+            if status != "VALUE_CANDIDATE_REVIEW" or assessment.get("probability_gate") != "PASS":
+                continue
+            fixture_identity = prediction.get("fixture_identity")
+            market = assessment.get("market")
+            probability = assessment.get("probability")
+            decimal_odds = assessment.get("decimal_odds")
+            expected_value = assessment.get("expected_value_per_unit")
+            quality = prediction.get("data_quality")
+            quality_score = quality.get("score") if isinstance(quality, Mapping) else None
+            odds = prediction.get("odds")
+            captured_raw = prediction.get("odds_captured_at")
+            kickoff_raw = prediction.get("kickoff")
+            recorded_raw = prediction.get("recorded_at")
+            try:
+                captured = datetime.fromisoformat(str(captured_raw).replace("Z", "+00:00"))
+                kickoff = datetime.fromisoformat(str(kickoff_raw).replace("Z", "+00:00"))
+                recorded = datetime.fromisoformat(str(recorded_raw).replace("Z", "+00:00"))
+            except (TypeError, ValueError):
+                continue
+            if any(value.tzinfo is None or value.utcoffset() is None for value in (captured, kickoff, recorded)):
+                continue
+            captured, kickoff, recorded = (
+                value.astimezone(timezone.utc) for value in (captured, kickoff, recorded)
+            )
+            if (
+                not isinstance(fixture_identity, str) or not fixture_identity
+                or not isinstance(market, str) or not market
+                or not isinstance(probability, (int, float)) or isinstance(probability, bool)
+                or not math.isfinite(float(probability)) or not 0.70 <= float(probability) <= 1.0
+                or not isinstance(decimal_odds, (int, float)) or isinstance(decimal_odds, bool)
+                or not math.isfinite(float(decimal_odds)) or not 1.0 < float(decimal_odds) <= 10000.0
+                or not isinstance(expected_value, (int, float)) or isinstance(expected_value, bool)
+                or not math.isfinite(float(expected_value)) or float(expected_value) <= 0
+                or not isinstance(quality_score, (int, float)) or isinstance(quality_score, bool)
+                or float(quality_score) < 80
+                or quality.get("eligible") is not True
+                or prediction.get("odds_parity_verified") is not True
+                or prediction.get("odds_source") != "iddaa.com:sportsbookv2"
+                or not isinstance(odds, Mapping)
+                or market not in odds
+                or not math.isclose(float(odds[market]), float(decimal_odds), rel_tol=0.0, abs_tol=1e-9)
+                or captured > kickoff
+                or abs((recorded - captured).total_seconds()) > 900
+            ):
+                continue
+
+            simulations = prediction.get("simulations")
+            if not isinstance(simulations, Mapping):
+                continue
+            mc = simulations.get("monte_carlo", {}).get("probabilities", {}) if isinstance(simulations.get("monte_carlo"), Mapping) else {}
+            stress = simulations.get("stress_test", {}).get("probabilities", {}) if isinstance(simulations.get("stress_test"), Mapping) else {}
+            bootstrap = simulations.get("bootstrap", {}).get("probabilities", {}) if isinstance(simulations.get("bootstrap"), Mapping) else {}
+            intervals = simulations.get("bootstrap", {}).get("intervals_95", {}) if isinstance(simulations.get("bootstrap"), Mapping) else {}
+            interval = intervals.get(market) if isinstance(intervals, Mapping) else None
+            sim_values = [mc.get(market), stress.get(market), bootstrap.get(market)]
+            if not all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                and math.isfinite(float(value)) and float(value) >= 0.70
+                for value in sim_values
+            ):
+                continue
+            if not (
+                isinstance(interval, (list, tuple)) and len(interval) == 2
+                and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in interval)
+                and 0.70 <= float(interval[0]) <= float(interval[1]) <= 1.0
+            ):
+                continue
+
+            event_key = (
+                str(prediction.get("sport", "")), fixture_identity,
+                str(prediction.get("profile", "default")),
+                str(prediction.get("model_version", "")),
+            )
+            if event_key in seen_events:
+                continue
+            seen_events.add(event_key)
+            qualified += 1
+            odds_values.append(float(decimal_odds))
+            probabilities.append(float(probability))
+            expected_values.append(float(expected_value))
+            settlement = by_identity.get(fixture_identity)
+            actual = settlement.get("actual_outcomes") if isinstance(settlement, Mapping) else None
+            if not isinstance(actual, Mapping) or market not in actual:
+                continue
+            outcome = actual[market]
+            if outcome not in (True, False, 0, 1):
+                continue
+            settled += 1
+            if bool(outcome):
+                wins += 1
+                net_units += float(decimal_odds) - 1.0
+            else:
+                losses += 1
+                net_units -= 1.0
+
+        return {
+            "definition": "Only persisted VALUE_CANDIDATE_REVIEW selections passing MBS=1, odds parity/freshness, data quality >=80, probability >=70%, positive EV, and MC/stress/bootstrap lower-bound gates. One unit flat stake; excludes commission.",
+            "assessment_status_counts": status_counts,
+            "qualified_recommendations": qualified,
+            "settled_qualified_recommendations": settled,
+            "pending_qualified_recommendations": qualified - settled,
+            "wins": wins,
+            "losses": losses,
+            "hit_rate": wins / settled if settled else None,
+            "net_units": net_units if settled else None,
+            "roi": net_units / settled if settled else None,
+            "average_decimal_odds": sum(odds_values) / len(odds_values) if odds_values else None,
+            "average_model_probability": sum(probabilities) / len(probabilities) if probabilities else None,
+            "average_expected_value_per_unit": sum(expected_values) / len(expected_values) if expected_values else None,
+            "note": "Yeterli sayıda sonuçlandırılmış ve tüm kapıları geçmiş kayıt yoksa kazanma oranı hesaplanmaz; genel pazar doğruluğu bahis kazanma oranı yerine kullanılamaz.",
+        }
+
     def evaluate(self) -> dict[str, Any]:
         observations = self.observations()
         prediction_order = list(dict.fromkeys(row["prediction_id"] for row in observations))
@@ -185,6 +320,7 @@ class LearningEngine:
             "deduplication": dict(self.last_deduplication_stats),
             "overall": calculate_metrics(observations),
             "by_sport_league_market": grouped_metrics(observations),
+            "qualified_recommendation_performance": self.recommendation_performance(),
             "early_warning": {
                 "batch_size": self.batch_size,
                 "ready": len(recent_ids) >= self.batch_size,
