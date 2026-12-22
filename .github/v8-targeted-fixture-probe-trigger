@@ -1,1 +1,2 @@
 Run a read-only targeted SportScore competition-filter probe for unmatched iddaa.com MBS=1 events. Do not alter production matching or place bets.
+Retry targeted MBS=1 competition fixture probe after defaulting blank alias JSON variables to {}.
