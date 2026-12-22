@@ -1207,6 +1207,35 @@ class SettlementStore:
                 matched_fixture_ids: set[str] = set()
                 matched_result_ids: set[str] = set()
                 result_event_keys: set[tuple[str, str, str, str, str]] = set()
+
+                # Build exact-match indexes once. The old nested result/prediction
+                # scan repeated several timestamp/name normalizations for every
+                # pair; these indexes preserve all strict matching rules while
+                # limiting each result to plausible exact-key candidates.
+                provider_prediction_index: dict[tuple[str, str], list[int]] = {}
+                event_prediction_index: dict[tuple[str, str, str, str, str], list[int]] = {}
+                slug_prediction_index: dict[tuple[str, str, str, str, str], list[int]] = {}
+                team_time_prediction_index: dict[tuple[str, str, str, str], list[int]] = {}
+                for prediction_index, prediction_row in enumerate(sport_predictions):
+                    provider_name = prediction_row.get("provider")
+                    provider_match_id = prediction_row.get("provider_match_id")
+                    if (
+                        isinstance(provider_name, str)
+                        and isinstance(provider_match_id, (str, int))
+                        and not isinstance(provider_match_id, bool)
+                    ):
+                        provider_key = (provider_name.strip().casefold(), str(provider_match_id))
+                        provider_prediction_index.setdefault(provider_key, []).append(prediction_index)
+                    event_key = _prediction_event_key(prediction_row)
+                    if event_key is not None:
+                        event_prediction_index.setdefault(event_key, []).append(prediction_index)
+                    slug_key = _prediction_slug_key(prediction_row)
+                    if slug_key is not None:
+                        slug_prediction_index.setdefault(slug_key, []).append(prediction_index)
+                    team_time_key = _prediction_team_time_key(prediction_row)
+                    if team_time_key is not None and team_time_key in unique_team_time_keys:
+                        team_time_prediction_index.setdefault(team_time_key, []).append(prediction_index)
+
                 for item in results:
                     result_fixture = item.fixture
                     result_key = _event_key(
@@ -1216,7 +1245,19 @@ class SettlementStore:
                     )
                     result_event_keys.add(result_key)
                     result_slug_key = _fixture_slug_key(result_fixture)
-                    for row in sport_predictions:
+                    result_team_time_key = _fixture_team_time_key(result_fixture)
+                    provider_key = (
+                        str(getattr(result_fixture, "provider", "")).strip().casefold(),
+                        str(getattr(result_fixture, "provider_match_id", "")),
+                    )
+                    candidate_indexes = set(provider_prediction_index.get(provider_key, ()))
+                    candidate_indexes.update(event_prediction_index.get(result_key, ()))
+                    if result_team_time_key is not None and result_team_time_key in unique_team_time_keys:
+                        candidate_indexes.update(team_time_prediction_index.get(result_team_time_key, ()))
+                    if result_slug_key is not None:
+                        candidate_indexes.update(slug_prediction_index.get(result_slug_key, ()))
+                    for prediction_index in sorted(candidate_indexes):
+                        row = sport_predictions[prediction_index]
                         method = None
                         if _provider_identity_time_compatible(row, result_fixture):
                             method = "provider_identity"
