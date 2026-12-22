@@ -973,7 +973,15 @@ class SettlementStore:
                     # authoritative; detail fallbacks are spread across pending
                     # events and capped per sport/run so reconciliation cannot wait
                     # indefinitely behind a long serial request queue.
-                    detail_lookup_budget = 20
+                    configured_detail_budget = getattr(
+                        client, "MAX_DETAIL_LOOKUPS_PER_SPORT", 40
+                    )
+                    if (
+                        isinstance(configured_detail_budget, bool)
+                        or not isinstance(configured_detail_budget, int)
+                    ):
+                        configured_detail_budget = 40
+                    detail_lookup_budget = max(1, min(40, configured_detail_budget))
                     rotation = reference_time.toordinal() * 4 + reference_time.hour // 6
                     detail_candidates = _bounded_detail_candidates(
                         sport_predictions, detail_lookup_budget, rotation
