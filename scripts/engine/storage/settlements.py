@@ -131,6 +131,18 @@ def _fixture_slug_key(fixture: Any) -> tuple[str, str, str, str, str] | None:
         return None
 
 
+def _bounded_detail_candidates(rows: list[dict[str, Any]], limit: int, rotation: int = 0) -> list[dict[str, Any]]:
+    """Select a deterministic, evenly distributed slice for bounded provider lookups."""
+    if limit < 1:
+        return []
+    if len(rows) <= limit:
+        return list(rows)
+    count = len(rows)
+    offset = rotation % count
+    indexes = sorted({(offset + (index * count) // limit) % count for index in range(limit)})
+    return [rows[index] for index in indexes]
+
+
 def _raw_first(raw: Any, keys: tuple[str, ...]) -> Any:
     if not isinstance(raw, dict):
         return None
@@ -750,7 +762,7 @@ class SettlementStore:
             "matched_but_not_settled": 0, "unsettled_past_predictions": 0,
             "strict_provider_slug_fallback_fixtures": 0,
             "strict_team_kickoff_fallback_fixtures": 0,
-            "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
+            "detail_lookup_attempted": 0, "detail_lookup_matched": 0,\n            "detail_lookup_deferred_predictions": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
             "detail_lookup_rescheduled": 0, "detail_nonstarted_statuses": 0,
             "detail_status_conflicts": 0,
@@ -933,7 +945,17 @@ class SettlementStore:
                 # by the upcoming feed. Resolve only already-started, still-pending
                 # predictions by their original provider ID or saved event URL slug.
                 if callable(lookup_method):
-                    for prediction in sport_predictions:
+                    # Detail endpoints are rate-limited. The finished feed remains
+                    # authoritative; detail fallbacks are spread across pending
+                    # events and capped per sport/run so reconciliation cannot wait
+                    # indefinitely behind a long serial request queue.
+                    detail_lookup_budget = 30
+                    rotation = reference_time.toordinal() * 4 + reference_time.hour // 6
+                    detail_candidates = _bounded_detail_candidates(
+                        sport_predictions, detail_lookup_budget, rotation
+                    )
+                    detail_deferred = max(0, len(sport_predictions) - len(detail_candidates))
+                    for prediction in detail_candidates:
                         if any(
                             _prediction_matches_fixture(prediction, item.fixture)
                             or (
@@ -959,6 +981,8 @@ class SettlementStore:
                                 lookups.append(("slug", lookup_slug.strip()))
                         seen_lookup: set[tuple[str, str]] = set()
                         for mode, value in lookups:
+                            if detail_attempted >= detail_lookup_budget:
+                                break
                             if (mode, value) in seen_lookup:
                                 continue
                             seen_lookup.add((mode, value))
@@ -1275,7 +1299,7 @@ class SettlementStore:
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
                     "unmatched_finished_results", "past_predictions_without_result",
                     "strict_provider_slug_fallback_fixtures", "strict_team_kickoff_fallback_fixtures",
-                    "detail_lookup_attempted", "detail_lookup_matched",
+                    "detail_lookup_attempted", "detail_lookup_matched",\n                    "detail_lookup_deferred_predictions",
                     "detail_lookup_not_finished", "detail_lookup_mismatch",
                     "detail_lookup_rescheduled", "detail_nonstarted_statuses",
                     "detail_status_conflicts", "detail_lookup_failed",
