@@ -19,7 +19,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
       PYTHONUNBUFFERED: "1"
       IDDAA_COM_LEAGUE_MAP_JSON: ${{ vars.IDDAA_COM_LEAGUE_MAP_JSON }}

@@ -10,11 +10,44 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.engine.config import EngineConfig
+from scripts.engine.config import EngineConfig, PREDICTIONS_FILE
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from scripts.sportscore_client import SportScoreClient
+
+
+def load_saved_prediction_rows(path: Path = PREDICTIONS_FILE) -> list[dict]:
+    """Load persisted prediction objects used to prime exact SportScore IDs.
+
+    Only the SportScore client's exact event-tuple cache can reuse these IDs.
+    Invalid records fail the diagnostic closed instead of silently weakening
+    fixture identity checks.
+    """
+    source = Path(path)
+    if not source.exists():
+        return []
+    try:
+        lines = source.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise RuntimeError(f"Saved V8 predictions could not be read: {source}") from exc
+
+    rows: list[dict] = []
+    for line_number, line in enumerate(lines, start=1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"Invalid JSON in saved V8 predictions at line {line_number}."
+            ) from exc
+        if not isinstance(row, dict):
+            raise RuntimeError(
+                f"Saved V8 prediction at line {line_number} is not an object."
+            )
+        rows.append(row)
+    return rows
 
 
 def main() -> int:
@@ -28,6 +61,24 @@ def main() -> int:
         min_request_interval=1.25,
     )
     try:
+        saved_predictions = load_saved_prediction_rows()
+        cached_ids, ambiguous_saved_events = sportscore.set_known_fixture_identities(
+            saved_predictions
+        )
+        print(
+            "[IDDAA_PROBE_IDENTITY_CACHE] "
+            + json.dumps(
+                {
+                    "saved_prediction_rows": len(saved_predictions),
+                    "exact_provider_ids_cached": cached_ids,
+                    "ambiguous_saved_events_quarantined": ambiguous_saved_events,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            ),
+            flush=True,
+        )
+
         football = FootballDataService(sportscore).upcoming(
             now.date(), end_date, limit_per_day=100
         )
@@ -72,6 +123,9 @@ def main() -> int:
             "end": end_date.isoformat(),
             "source": "live SportScore upcoming fixtures",
         },
+        "saved_prediction_rows": len(saved_predictions),
+        "exact_provider_ids_cached": cached_ids,
+        "ambiguous_saved_events_quarantined": ambiguous_saved_events,
         "football_fixtures": len(football),
         "basketball_fixtures": len(basketball),
         "upcoming_fixtures": len(fixtures),
