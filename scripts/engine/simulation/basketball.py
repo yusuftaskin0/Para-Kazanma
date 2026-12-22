@@ -8,7 +8,7 @@ from ..errors import DataValidationError
 from ..models.common import ModelPrediction
 from .common import (
     SimulationBundle, SimulationResult, binary_outcome_probabilities,
-    history_array, percentile_intervals, validate_counts, validate_prediction,
+    history_array, normal_cdf_array, percentile_intervals, validate_counts, validate_prediction,
 )
 
 
@@ -146,10 +146,7 @@ class BasketballSimulationEngine:
         margin_sd_b = np.sqrt(boot_home_sd ** 2 + boot_away_sd ** 2)
         total_mean_b = home_mean_b + away_mean_b
         total_sd_b = margin_sd_b
-        home_win_b = 0.5 * (1.0 + np.fromiter(
-            (math.erf(float(v) / math.sqrt(2.0)) for v in margin_mean_b / margin_sd_b),
-            dtype=float, count=n
-        ))
+        home_win_b = normal_cdf_array(margin_mean_b / margin_sd_b)
         boot_samples = {
             "home_win": home_win_b,
             "away_win": 1.0 - home_win_b,
@@ -157,24 +154,13 @@ class BasketballSimulationEngine:
         for market in prediction.probabilities:
             margin_line = _margin_market_line(market)
             if margin_line is not None:
-                boot_samples[market] = 0.5 * (
-                    1.0 + np.fromiter(
-                        (
-                            math.erf(float(v) / math.sqrt(2.0))
-                            for v in (margin_mean_b - margin_line) / margin_sd_b
-                        ),
-                        dtype=float, count=n
-                    )
-                )
+                boot_samples[market] = normal_cdf_array((margin_mean_b - margin_line) / margin_sd_b)
         for market in prediction.probabilities:
             parsed = _total_market_line(market)
             if parsed is None:
                 continue
             direction, line = parsed
-            under_b = 0.5 * (1.0 + np.fromiter(
-                (math.erf(float(v) / math.sqrt(2.0)) for v in (line - total_mean_b) / total_sd_b),
-                dtype=float, count=n
-            ))
+            under_b = normal_cdf_array((line - total_mean_b) / total_sd_b)
             boot_samples[market] = under_b if direction == "under" else 1.0 - under_b
         boot_probs = {key: float(np.mean(values)) for key, values in boot_samples.items()}
         bootstrap = SimulationResult(
