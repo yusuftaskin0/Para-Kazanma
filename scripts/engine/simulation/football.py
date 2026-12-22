@@ -67,6 +67,22 @@ def _poisson_cdf_array(rate: np.ndarray, max_goals: int) -> np.ndarray:
     return np.clip(cumulative, 0.0, 1.0)
 
 
+def _poisson_pmf_matrix(rate: np.ndarray, max_goals: int) -> np.ndarray:
+    """Return normalized, truncated Poisson PMFs for a vector of rates."""
+    rates = np.asarray(rate, dtype=float)
+    if rates.ndim != 1 or not np.all(np.isfinite(rates)) or np.any(rates <= 0):
+        raise DataValidationError("Bootstrap Poisson oranları pozitif ve sonlu olmalıdır.")
+    pmf = np.empty((len(rates), max_goals + 1), dtype=float)
+    pmf[:, 0] = np.exp(-rates)
+    for goals in range(1, max_goals + 1):
+        pmf[:, goals] = pmf[:, goals - 1] * rates / goals
+    totals = pmf.sum(axis=1)
+    if np.any(~np.isfinite(totals)) or np.any(totals <= 0):
+        raise DataValidationError("Bootstrap Poisson olasılıkları normalize edilemedi.")
+    pmf /= totals[:, None]
+    return pmf
+
+
 class FootballSimulationEngine:
     """Poisson goal simulations with three independent random streams."""
 
@@ -134,18 +150,23 @@ class FootballSimulationEngine:
         awc_b = rng_boot.choice(awc, size=(n, len(awc)), replace=True).mean(axis=1)
         home_rate_b = np.maximum(0.05, ((hs_b + awc_b) / 2.0) * (home_rate / max(0.05, (np.mean(hs) + np.mean(awc)) / 2.0)))
         away_rate_b = np.maximum(0.05, ((aws_b + hc_b) / 2.0) * (away_rate / max(0.05, (np.mean(aws) + np.mean(hc)) / 2.0)))
-        # Approximate each resampled parameter set's conditional probabilities
-        # using a continuity-corrected normal approximation to the Skellam
-        # goal difference; this yields a distribution of probabilities rather
-        # than misleading percentiles of single binary match outcomes.
-        total_rate_b = home_rate_b + away_rate_b
-        margin_sd_b = np.sqrt(np.maximum(total_rate_b, 1e-9))
-        home_win_b = 1.0 - normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
-        draw_b = normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b) - normal_cdf_array((-0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
+        # Compute exact conditional market probabilities for every bootstrap
+        # parameter draw using the same discrete Poisson score model as the
+        # production predictor. This avoids the former normal/Skellam
+        # approximation and preserves integer-goal, draw and half-line logic.
+        home_pmf_b = _poisson_pmf_matrix(home_rate_b, self.GOAL_CAP)
+        away_pmf_b = _poisson_pmf_matrix(away_rate_b, self.GOAL_CAP)
+        away_cdf_b = np.cumsum(away_pmf_b, axis=1)
+        home_win_b = np.zeros(n, dtype=float)
+        draw_b = np.zeros(n, dtype=float)
+        for goals in range(self.GOAL_CAP + 1):
+            draw_b += home_pmf_b[:, goals] * away_pmf_b[:, goals]
+            if goals:
+                home_win_b += home_pmf_b[:, goals] * away_cdf_b[:, goals - 1]
         away_win_b = np.clip(1.0 - home_win_b - draw_b, 0.0, 1.0)
         btts_b = (
-            (1.0 - np.exp(-home_rate_b))
-            * (1.0 - np.exp(-away_rate_b))
+            (1.0 - home_pmf_b[:, 0])
+            * (1.0 - away_pmf_b[:, 0])
         )
         boot_samples = {
             "home_win": home_win_b,
@@ -168,9 +189,14 @@ class FootballSimulationEngine:
                 if parsed is None:
                     continue
                 direction, line = parsed
-                under_b = _poisson_cdf_array(
-                    total_rate_b, int(math.floor(line))
-                )
+                under_b = np.zeros(n, dtype=float)
+                for home_goals in range(self.GOAL_CAP + 1):
+                    max_away_goals = math.ceil(line - home_goals) - 1
+                    if max_away_goals >= 0:
+                        under_b += (
+                            home_pmf_b[:, home_goals]
+                            * away_cdf_b[:, min(max_away_goals, self.GOAL_CAP)]
+                        )
                 boot_samples[market] = (
                     under_b if direction == "under" else 1.0 - under_b
                 )
