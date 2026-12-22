@@ -21,3 +21,5 @@ Final main-branch verification after append-only qualified recommendation journa
 Simulation quality and selection validation: exact Poisson bootstrap, four-corner worst-case stress tests, and all-market robust selection using conservative ensemble floor.
 
 Live validation on main after V8.1 bounded settlement-detail queue handling and V8.2 iddaa team-slug coverage probe.
+
+Live V8 validation after provider search, ID diagnostics, and SportScore attribution updates.
