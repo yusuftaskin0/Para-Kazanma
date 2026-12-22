@@ -485,8 +485,9 @@ class IddaaComOddsProvider:
                     continue
                 stats["mbs_one_events"] += 1
 
-                normalized_home, _ = self._normalize_team(home, comp_name)
-                normalized_away, _ = self._normalize_team(away, comp_name)
+                normalized_home, home_aliased = self._normalize_team(home, comp_name)
+                normalized_away, away_aliased = self._normalize_team(away, comp_name)
+                stats["team_aliases_applied"] += int(home_aliased) + int(away_aliased)
                 already_covered = any(
                     fixture.sport == sport
                     and self._normalize(fixture.home_name) == normalized_home
@@ -504,7 +505,7 @@ class IddaaComOddsProvider:
                     continue
 
                 resolved: dict[str, str | None] = {}
-                for side, team_name in (("home", home.strip()), ("away", away.strip())):
+                for side, team_name in (("home", normalized_home), ("away", normalized_away)):
                     cache_key = (sport, self._normalize(team_name))
                     if cache_key in search_cache:
                         stats["search_cache_hits"] += 1
@@ -550,8 +551,8 @@ class IddaaComOddsProvider:
 
                 fixture = Fixture(
                     sport=sport,
-                    home_name=home.strip(),
-                    away_name=away.strip(),
+                    home_name=normalized_home,
+                    away_name=normalized_away,
                     competition=comp_name.strip(),
                     kickoff=kickoff,
                     provider="iddaa.com",
@@ -561,8 +562,10 @@ class IddaaComOddsProvider:
                         "iddaa_event_id": str(event_id).strip(),
                         "mbc": 1,
                         "competition": comp_name.strip(),
-                        "home": {"name": home.strip(), "slug": resolved["home"]},
-                        "away": {"name": away.strip(), "slug": resolved["away"]},
+                        "iddaa_home_name": home.strip(),
+                        "iddaa_away_name": away.strip(),
+                        "home": {"name": normalized_home, "slug": resolved["home"]},
+                        "away": {"name": normalized_away, "slug": resolved["away"]},
                         "home_slug": resolved["home"],
                         "away_slug": resolved["away"],
                     },
@@ -571,7 +574,8 @@ class IddaaComOddsProvider:
                 if len(stats["created_samples"]) < 10:
                     stats["created_samples"].append({
                         "event_id": str(event_id), "sport": sport,
-                        "home": home.strip(), "away": away.strip(),
+                        "home": normalized_home, "away": normalized_away,
+                        "iddaa_home": home.strip(), "iddaa_away": away.strip(),
                         "competition": comp_name.strip(),
                         "kickoff": kickoff.isoformat(),
                     })
