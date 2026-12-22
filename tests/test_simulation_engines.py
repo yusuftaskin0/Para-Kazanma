@@ -114,3 +114,52 @@ def test_simulations_reject_low_quality():
             away_scored=[1, 2, 0], away_conceded=[0, 1, 2],
             monte_carlo_runs=10, stress_runs=10, bootstrap_runs=10,
         )
+
+
+def test_football_bootstrap_uses_exact_truncated_poisson_probabilities():
+    import numpy as np
+    from scripts.engine.simulation.football import _poisson_pmf_matrix, FootballPredictionModel
+
+    rates = np.array([0.05, 1.25, 2.75, 5.5])
+    actual = _poisson_pmf_matrix(rates, FootballPredictionModel.GOAL_CAP)
+    expected = np.vstack([
+        np.asarray(FootballPredictionModel._poisson_pmf(float(rate), FootballPredictionModel.GOAL_CAP))
+        for rate in rates
+    ])
+    assert np.allclose(actual, expected, rtol=1e-12, atol=1e-12)
+    assert np.allclose(actual.sum(axis=1), 1.0, rtol=0.0, atol=1e-12)
+
+
+def test_both_sports_use_worst_case_four_corner_stress():
+    q = DataQuality(95, True)
+    football_fixture = make_fixture("football")
+    football_home = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.2, 0.9, 1, 1)
+    football_away = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.1, 1.2, 1, 1)
+    football_prediction = FootballPredictionModel().predict(
+        football_fixture, football_home, football_away, q
+    )
+    fh = histories("football")
+    football_result = FootballSimulationEngine().run(
+        football_prediction, home_scored=fh[0], home_conceded=fh[1],
+        away_scored=fh[2], away_conceded=fh[3], seed=11,
+        monte_carlo_runs=400, stress_runs=400, bootstrap_runs=200,
+    )
+    assert football_result.stress_test.method == "four_corner_worst_case_rate_stress"
+    assert set(football_prediction.probabilities).issubset(football_result.stress_test.probabilities)
+    assert all(0.0 <= value <= 1.0 for value in football_result.stress_test.probabilities.values())
+
+    basketball_fixture = make_fixture("basketball")
+    basketball_home = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 110, 106, 8, 7)
+    basketball_away = TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 108, 109, 9, 8)
+    basketball_prediction = BasketballPredictionModel().predict(
+        basketball_fixture, basketball_home, basketball_away, q
+    )
+    bh = histories("basketball")
+    basketball_result = BasketballSimulationEngine().run(
+        basketball_prediction, home_scored=bh[0], home_conceded=bh[1],
+        away_scored=bh[2], away_conceded=bh[3], seed=11,
+        monte_carlo_runs=400, stress_runs=400, bootstrap_runs=200,
+    )
+    assert basketball_result.stress_test.method == "four_corner_worst_case_score_stress"
+    assert set(basketball_prediction.probabilities).issubset(basketball_result.stress_test.probabilities)
+    assert all(0.0 <= value <= 1.0 for value in basketball_result.stress_test.probabilities.values())
