@@ -65,6 +65,9 @@ def test_direct_football_prices_join_only_exact_fixture_and_mbs_one():
     assert prices["btts_yes"] == 1.9
     assert prices["double_chance_x2"] == 1.7
     assert stats["fixtures_priced"] == 1
+    assert stats["events_mbs_one"] == 1
+    assert stats["mbs_one_identity_match_rate"] == 1.0
+    assert stats["mbs_one_priced_rate"] == 1.0
     assert client.calls == [1]
 
 
