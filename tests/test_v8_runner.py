@@ -149,7 +149,7 @@ class _ExistingPredictionStore:
         self.fixture = fixture
         self.identity_match = identity_match
 
-    def existing_prediction_keys(self):
+    def existing_prediction_keys(self, competition_aliases=None):
         identity = (
             {(self.fixture.identity, "default", "football-poisson-1.0")}
             if self.identity_match else set()
