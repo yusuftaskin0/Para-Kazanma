@@ -740,6 +740,7 @@ class V8DailyRunner:
                         f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
                         f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
+                        f"dayanıklılık tabanı={candidate.get('ensemble_floor', 0.0):.1%} | "
                         f"oran yakalama={candidate['odds_captured_at']} | "
                         f"son geçerlilik={candidate['odds_valid_until']}"
                     )
