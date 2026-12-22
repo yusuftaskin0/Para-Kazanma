@@ -98,7 +98,7 @@ class SavedPredictionLoaderTests(unittest.TestCase):
 
         self.assertEqual(len(sportscore.calls), 2)
         self.assertNotIn("competition", sportscore.calls[0])
-        self.assertEqual(sportscore.calls[1]["team"], "Home FC")
+        self.assertEqual(sportscore.calls[1]["team"], "home-fc")
         self.assertEqual(len(result["exact_event_matches"]), 1)
         self.assertEqual(
             result["exact_event_matches"][0]["provider_match_id"], "provider-124"
