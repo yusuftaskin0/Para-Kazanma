@@ -63,7 +63,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         for candidate in bet_candidates[:10]:
             lines.append(
                 f"- {candidate.get('sport')} | {candidate.get('home')} - {candidate.get('away')} | "
-                f"{candidate.get('market')} | P={float(candidate.get('probability', 0.0)):.1%} | "
+                f"{candidate.get('market')} | MBS={candidate.get('mbs', 1)} | "
+                f"P={float(candidate.get('probability', 0.0)):.1%} | "
                 f"oran={float(candidate.get('decimal_odds', 0.0)):.2f} | "
                 f"EV/birim={float(candidate.get('expected_value_per_unit', 0.0)):.4f} | "
                 f"MC={float(candidate.get('monte_carlo_probability', 0.0)):.1%} | "
