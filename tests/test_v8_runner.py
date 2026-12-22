@@ -447,6 +447,7 @@ def test_statistical_report_displays_candidate_odds_expiry():
             "probability": 0.75,
             "decimal_odds": 1.80,
             "expected_value_per_unit": 0.35,
+            "mbs": 1,
             "data_quality": 95,
             "kickoff": "2026-12-23T12:00:00+00:00",
             "odds_captured_at": "2026-12-22T11:55:00+00:00",
