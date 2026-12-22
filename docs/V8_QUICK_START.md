@@ -23,13 +23,9 @@ Unknown, ambiguous, expired or missing data fails closed. No fuzzy team matching
 
 ### Manual run
 
-In the repository on GitHub:
+Before V8 is merged, GitHub's manual-dispatch button may not be available because GitHub only accepts `workflow_dispatch` for workflows present on the default branch. Feature-branch live validation is therefore triggered by the controlled push validation path; the repository maintainer does not need to edit code or start Actions manually for that check.
 
-1. Open **Actions**.
-2. Select **QUANTITATIVE RISK ENGINE V8 daily and manual analysis**.
-3. Choose **Run workflow**.
-4. Select branch `v8.0-architecture` while validating the feature branch.
-5. Start the workflow and wait for the completed run.
+After V8 is merged into the default branch, a manual run can be started from **Actions** → **QUANTITATIVE RISK ENGINE V8 daily and manual analysis** → **Run workflow**, selecting the desired branch.
 
 For normal operation, the daily schedule is set to 09:00 Europe/Istanbul. GitHub only runs scheduled workflows from the repository's default branch, so the schedule becomes active only after the V8 pull request is approved and merged into `main`.
 
