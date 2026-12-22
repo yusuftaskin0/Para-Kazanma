@@ -649,7 +649,7 @@ class SettlementStoreTests(unittest.TestCase):
     def test_reconciliation_uses_provider_declared_40_lookup_budget(self):
         for index in range(45):
             self.add_prediction(
-                kickoff=self.now - timedelta(hours=1),
+                kickoff=self.now + timedelta(hours=1),
                 provider_match_id=f"provider-{index}",
                 home=f"Home {index}",
                 away=f"Away {index}",
@@ -666,7 +666,8 @@ class SettlementStoreTests(unittest.TestCase):
                 return {"match": {}}
 
         self.store.reconcile_provider(
-            BudgetClient(), "2026-01-01", "2026-01-01", settled_at=self.now,
+            BudgetClient(), "2026-01-01", "2026-01-01",
+            settled_at=self.now + timedelta(hours=2),
         )
         stats = self.store.last_reconciliation_stats["by_sport"]["football"]
         self.assertEqual(stats["detail_lookup_budget"], 40)
