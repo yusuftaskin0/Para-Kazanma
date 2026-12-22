@@ -950,7 +950,7 @@ class SettlementStore:
                     # authoritative; detail fallbacks are spread across pending
                     # events and capped per sport/run so reconciliation cannot wait
                     # indefinitely behind a long serial request queue.
-                    detail_lookup_budget = 30
+                    detail_lookup_budget = 20
                     rotation = reference_time.toordinal() * 4 + reference_time.hour // 6
                     detail_candidates = _bounded_detail_candidates(
                         sport_predictions, detail_lookup_budget, rotation
@@ -1266,7 +1266,7 @@ class SettlementStore:
                     "unmatched_finished_results": len(unmatched_results),
                     "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
                     "detail_lookup_attempted": detail_attempted,
-                    "detail_lookup_budget": 30 if callable(lookup_method) else 0,
+                    "detail_lookup_budget": 20 if callable(lookup_method) else 0,
                     "detail_lookup_deferred_predictions": detail_deferred if callable(lookup_method) else 0,
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
