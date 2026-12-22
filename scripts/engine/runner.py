@@ -213,6 +213,7 @@ class V8DailyRunner:
         odds_snapshot: IddaaOddsSnapshot | None = None,
         fixtures: list[Fixture] | None = None,
         clock: Callable[[], datetime] | None = None,
+        competition_aliases: Mapping[str, str] | None = None,
     ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = (
@@ -240,7 +241,9 @@ class V8DailyRunner:
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
         history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
-        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys()
+        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys(
+            competition_aliases=competition_aliases
+        )
         prediction_profile = "default"
 
         def load_history(slug: str) -> list[dict[str, Any]]:
@@ -287,7 +290,8 @@ class V8DailyRunner:
                 # otherwise avoid duplicate work and report the missing price.
                 identity_key = (fixture.identity, prediction_profile, model_version)
                 event_key = self.predictions.event_key_for_fixture(
-                    fixture, prediction_profile, model_version
+                    fixture, prediction_profile, model_version,
+                    competition_aliases=competition_aliases,
                 )
                 is_existing_prediction = (
                     identity_key in existing_identity_keys
@@ -1155,6 +1159,7 @@ class V8DailyRunner:
             )
             odds_started = time.monotonic()
             direct_snapshot: IddaaOddsSnapshot | None = None
+            league_map: dict[str, str] = {}
             try:
                 iddaa_client = IddaaComClient(
                     timeout=self.config.api_timeout_seconds,
@@ -1323,6 +1328,7 @@ class V8DailyRunner:
                         odds_snapshot=analysis_odds_snapshot,
                         fixtures=fixtures_for_sport,
                         clock=lambda: datetime.now(timezone.utc),
+                        competition_aliases=league_map,
                     )
                     fixture_counts[sport] = count
                     blocked += blocked_count
