@@ -55,9 +55,10 @@ class SettlementStoreTests(unittest.TestCase):
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
         provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
+        competition="League",
     ):
         fixture = Fixture(
-            sport, home, away, "League", kickoff or self.now + timedelta(hours=2),
+            sport, home, away, competition, kickoff or self.now + timedelta(hours=2),
             provider, provider_match_id, source_payload or {},
         )
         if sport == "football":
@@ -195,6 +196,7 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.reconcile_provider(
             FakeClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
+            competition_aliases={"EuroLeague": "Euroleague"},
         )
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(row["result_source"] == "SportScore" for row in rows))
@@ -218,7 +220,7 @@ class SettlementStoreTests(unittest.TestCase):
                     "id": fixture.provider_match_id,
                     "home": fixture.home_name,
                     "away": fixture.away_name,
-                    "competition": fixture.competition,
+                    "competition": "EuroLeague",
                     "time": fixture.kickoff.isoformat(),
                     "status": "finished",
                     "home_score": 2,
@@ -696,7 +698,8 @@ class SettlementStoreTests(unittest.TestCase):
 
     def test_iddaa_prediction_can_settle_from_exact_finished_feed_without_detail_lookup(self):
         fixture, _ = self.add_prediction(
-            provider="iddaa.com", provider_match_id="iddaa-event-123"
+            provider="iddaa.com", provider_match_id="iddaa-event-123",
+            competition="Euroleague",
         )
 
         class FeedOnlyClient:
