@@ -36,8 +36,11 @@ class DailyIntegrationPipeline:
                 gemini_key, model=gemini_model, timeout=min(timeout, 8), max_retries=0
             )
         )
+        # Notification is best-effort after reports are persisted. Keep its
+        # worst-case latency bounded so Telegram outages cannot stall V8.
         self.telegram = telegram or TelegramClient(
-            telegram_token, telegram_chat_id, timeout=timeout
+            telegram_token, telegram_chat_id,
+            timeout=min(timeout, 10), max_attempts=2,
         )
         self.settlements = SettlementStore(predictions_path, settlements_path)
         self.learning = LearningEngine(
@@ -136,7 +139,11 @@ class DailyIntegrationPipeline:
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         matches_latest = self.reports_dir / "v8_matches_latest.md"
         matches_temporary = matches_latest.with_suffix(".md.tmp")
-        matches_temporary.write_text(statistical_report, encoding="utf-8")
+        matches_report = (
+            statistical_report.rstrip()
+            + "\n\nPowered by SportScore — https://sportscore.com/\n"
+        )
+        matches_temporary.write_text(matches_report, encoding="utf-8")
         matches_temporary.replace(matches_latest)
         latest = self.reports_dir / "v8_latest.md"
         temporary = latest.with_suffix(".md.tmp")

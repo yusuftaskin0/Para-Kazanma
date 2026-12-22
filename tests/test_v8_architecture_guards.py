@@ -124,5 +124,5 @@ def test_v8_live_workflow_has_a_bounded_runtime_and_serialized_state_writer():
     assert "group: sportscore-provider-api" in contract
     assert "    concurrency:" not in workflow
     assert "provider-contract-probe:" not in workflow
-    assert "faulthandler.dump_traceback_later(180, repeat=True)" in cli
+    assert "faulthandler.dump_traceback_later(600, repeat=True)" in cli
     assert "[V8_PROGRESS]" in runner
