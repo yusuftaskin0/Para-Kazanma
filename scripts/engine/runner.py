@@ -834,8 +834,15 @@ class V8DailyRunner:
                 "odds_captured_at": captured_at.isoformat(),
                 "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
             })
+        # The user's priority is the highest-probability safe option; EV
+        # breaks ties only after probability, bootstrap lower bound and stress.
         candidates.sort(
-            key=lambda row: (row["expected_value_per_unit"], row["probability"]),
+            key=lambda row: (
+                row["probability"],
+                row["bootstrap_interval_95"][0],
+                row["stress_test_probability"],
+                row["expected_value_per_unit"],
+            ),
             reverse=True,
         )
         return status_counts, candidates
