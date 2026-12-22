@@ -163,11 +163,16 @@ class _ExistingPredictionStore:
         return identity, ({event} if not self.identity_match else set())
 
     @staticmethod
-    def event_key_for_fixture(fixture, profile, model_version):
+    def event_key_for_fixture(fixture, profile, model_version, competition_aliases=None):
         normalize = lambda value: " ".join(str(value).casefold().split())
+        aliases = {
+            normalize(key): normalize(value)
+            for key, value in (competition_aliases or {}).items()
+        }
+        competition = normalize(fixture.competition)
         return (
             fixture.sport, normalize(fixture.home_name), normalize(fixture.away_name),
-            normalize(fixture.competition),
+            aliases.get(competition, competition),
             fixture.kickoff.astimezone(timezone.utc).isoformat(),
             profile, model_version,
         )
