@@ -11,6 +11,23 @@ from scripts.engine.simulation.football import FootballSimulationEngine
 from scripts.engine.simulation.basketball import BasketballSimulationEngine
 
 
+def test_vectorized_normal_cdf_matches_erf_to_tight_tolerance():
+    import math
+    import numpy as np
+    from scripts.engine.simulation.common import normal_cdf_array
+
+    values = np.linspace(-8.0, 8.0, 2001)
+    expected = np.fromiter(
+        (0.5 * (1.0 + math.erf(float(value) / math.sqrt(2.0))) for value in values),
+        dtype=float,
+        count=len(values),
+    )
+    actual = normal_cdf_array(values)
+    assert np.max(np.abs(actual - expected)) < 8e-8
+    assert np.all(np.diff(actual) >= 0.0)
+    assert np.all((actual >= 0.0) & (actual <= 1.0))
+
+
 def make_fixture(sport):
     return Fixture(sport, "Home", "Away", "League", datetime(2026, 12, 20, tzinfo=timezone.utc), "provider", "id-1")
 
