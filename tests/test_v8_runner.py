@@ -512,6 +512,96 @@ def test_detailed_match_report_shows_fresh_odds_expiry():
     assert "Oran geçerlilik üst sınırı: 2026-12-22T17:10:00+00:00" in report
 
 
+def test_detailed_match_report_never_shows_ev_without_matching_quote():
+    now = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League",
+        now + timedelta(hours=3), "SportScore", "missing-selected-quote", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "TAHMİN KAYDEDİLDİ",
+        "quality": 95,
+        "odds_quotes": {"away_win": 2.10},
+        "odds_mbs_one_verified": True,
+        "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "market": "home_win",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+        },
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "ODDS_REQUIRED" in report
+    assert "EV=0.35" not in report
+
+
+def test_detailed_match_report_hides_price_without_mbs_verification():
+    now = datetime(2026, 12, 22, 17, 0, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League",
+        now + timedelta(hours=3), "SportScore", "no-mbs-verified", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "TAHMİN KAYDEDİLDİ",
+        "quality": 95,
+        "odds_quotes": {"home_win": 1.80},
+        "odds_mbs_one_verified": False,
+        "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "market": "home_win",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+        },
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "MBS_NOT_VERIFIED" in report
+    assert "EV=0.35" not in report
+    assert "Kaynak oranları: {'home_win': 1.8}" not in report
+
+
+def test_candidate_is_rejected_if_kickoff_passes_before_report_generation():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now - timedelta(seconds=1),
+        "SportScore", "kickoff-passed-at-report", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 95,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+            "edge": 0.10,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_mbs_one_verified": True,
+        "odds_captured_at": now.isoformat(),
+        "odds_quotes": {"home_win": 1.80},
+        "monte_carlo": {"probabilities": {"home_win": 0.75}},
+        "stress_test": {"probabilities": {"home_win": 0.74}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.75},
+            "intervals_95": {"home_win": [0.71, 0.78]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"KICKOFF_PASSED": 1}
+    assert candidates == []
+
+
 def test_stale_prices_are_not_counted_as_current_non_candidate_assessments():
     now = datetime.now(timezone.utc)
     fixture = Fixture(
