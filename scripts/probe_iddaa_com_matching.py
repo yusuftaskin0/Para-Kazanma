@@ -5,6 +5,7 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -240,8 +241,68 @@ def probe_targeted_competition_fixtures(
 def main() -> int:
     now = datetime.now(timezone.utc)
     config = EngineConfig.from_env()
-    end_date = (now + timedelta(days=7)).date()
 
+    if "--targeted" in sys.argv[1:]:
+        saved_predictions = load_saved_prediction_rows()
+        saved_fixtures = []
+        for row in saved_predictions:
+            sport = row.get("sport")
+            home = row.get("home_name") or row.get("home")
+            away = row.get("away_name") or row.get("away")
+            competition = row.get("competition")
+            try:
+                kickoff = datetime.fromisoformat(
+                    str(row.get("kickoff")).replace("Z", "+00:00")
+                )
+            except (TypeError, ValueError):
+                continue
+            if (
+                sport not in {"football", "basketball"}
+                or not isinstance(home, str) or not home.strip()
+                or not isinstance(away, str) or not away.strip()
+                or not isinstance(competition, str) or not competition.strip()
+                or kickoff.tzinfo is None or kickoff.utcoffset() is None
+                or kickoff.astimezone(timezone.utc) <= now
+            ):
+                continue
+            saved_fixtures.append(SimpleNamespace(
+                sport=sport, home_name=home, away_name=away,
+                competition=competition, kickoff=kickoff,
+            ))
+
+        sportscore = SportScoreClient(
+            timeout=config.api_timeout_seconds,
+            max_retries=1,
+            min_request_interval=1.25,
+        )
+        iddaa = IddaaComClient(timeout=config.api_timeout_seconds, max_retries=1)
+        try:
+            aliases = IddaaComOddsProvider.parse_league_map(config.iddaa_com_league_map_json)
+            team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
+            provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
+            targeted = probe_targeted_competition_fixtures(
+                sportscore, iddaa, provider, saved_fixtures, now=now, max_queries=12
+            )
+        finally:
+            iddaa.close()
+            sportscore.close()
+
+        report = {
+            "status": "SUCCEEDED",
+            "captured_at": now.isoformat(),
+            "saved_prediction_rows": len(saved_predictions),
+            "saved_upcoming_fixture_rows": len(saved_fixtures),
+            "targeted_competition_probe": targeted,
+        }
+        Path("reports").mkdir(parents=True, exist_ok=True)
+        Path("reports/iddaa_targeted_fixture_probe.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        print("IDDAA_COM_MATCHING_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+        return 0
+
+    end_date = (now + timedelta(days=7)).date()
     sportscore = SportScoreClient(
         timeout=config.api_timeout_seconds,
         max_retries=1,
@@ -283,11 +344,6 @@ def main() -> int:
         provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
         snapshot, stats = provider.fetch_for_fixtures(fixtures, now=now)
 
-        targeted = None
-        if "--targeted" in sys.argv[1:]:
-            targeted = probe_targeted_competition_fixtures(
-                sportscore, iddaa, provider, fixtures, now=now, max_queries=12
-            )
     finally:
         iddaa.close()
         sportscore.close()
@@ -323,13 +379,6 @@ def main() -> int:
         "stats": stats,
         "sample_priced_fixtures": samples,
     }
-    if targeted is not None:
-        report["targeted_competition_probe"] = targeted
-        Path("reports").mkdir(parents=True, exist_ok=True)
-        Path("reports/iddaa_targeted_fixture_probe.json").write_text(
-            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
     print("IDDAA_COM_MATCHING_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     return 0
 
