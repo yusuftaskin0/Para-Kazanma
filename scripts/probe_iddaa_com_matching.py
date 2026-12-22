@@ -247,6 +247,7 @@ def main() -> int:
         max_retries=1,
         min_request_interval=1.25,
     )
+    iddaa = IddaaComClient(timeout=config.api_timeout_seconds, max_retries=1)
     try:
         saved_predictions = load_saved_prediction_rows()
         cached_ids, ambiguous_saved_events = sportscore.set_known_fixture_identities(
@@ -272,22 +273,24 @@ def main() -> int:
         basketball = BasketballDataService(sportscore).upcoming(
             now.date(), end_date, limit_per_day=100
         )
-    finally:
-        sportscore.close()
+        fixtures_by_identity = {
+            fixture.identity: fixture for fixture in [*football, *basketball]
+        }
+        fixtures = list(fixtures_by_identity.values())
 
-    fixtures_by_identity = {
-        fixture.identity: fixture for fixture in [*football, *basketball]
-    }
-    fixtures = list(fixtures_by_identity.values())
-
-    aliases = IddaaComOddsProvider.parse_league_map(config.iddaa_com_league_map_json)
-    team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
-    iddaa = IddaaComClient(timeout=config.api_timeout_seconds, max_retries=1)
-    try:
+        aliases = IddaaComOddsProvider.parse_league_map(config.iddaa_com_league_map_json)
+        team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
         provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
         snapshot, stats = provider.fetch_for_fixtures(fixtures, now=now)
+
+        targeted = None
+        if "--targeted" in sys.argv[1:]:
+            targeted = probe_targeted_competition_fixtures(
+                sportscore, iddaa, provider, fixtures, now=now, max_queries=12
+            )
     finally:
         iddaa.close()
+        sportscore.close()
 
     samples = []
     for key, prices in list(snapshot.fixtures.items())[:20]:
@@ -320,6 +323,13 @@ def main() -> int:
         "stats": stats,
         "sample_priced_fixtures": samples,
     }
+    if targeted is not None:
+        report["targeted_competition_probe"] = targeted
+        Path("reports").mkdir(parents=True, exist_ok=True)
+        Path("reports/iddaa_targeted_fixture_probe.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
     print("IDDAA_COM_MATCHING_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     return 0
 
