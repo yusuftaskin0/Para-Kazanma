@@ -698,3 +698,37 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
     assert statuses == {"VALUE_CANDIDATE_REVIEW": 2}
     assert candidates[0]["home"] == "Safer Home"
     assert candidates[0]["probability"] == 0.82
+
+
+def test_value_candidate_without_any_price_snapshot_is_rejected_cleanly():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "candidate-without-any-odds", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 95,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+            "edge": 0.10,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "monte_carlo": {"probabilities": {"home_win": 0.75}},
+        "stress_test": {"probabilities": {"home_win": 0.74}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.75},
+            "intervals_95": {"home_win": [0.71, 0.78]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"STALE_ODDS": 1}
+    assert candidates == []
