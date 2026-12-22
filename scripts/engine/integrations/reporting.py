@@ -56,14 +56,19 @@ def build_daily_report(*, engine_version: str, generated_at: str,
     else:
         lines.append("- Bu çalıştırmada bahis değerlendirme kaydı bulunamadı.")
     if bet_candidates:
-        lines.append("- Pozitif EV ve en az %70 model olasılığı koşulunu geçen adaylar (manuel kontrol gerekir):")
+        lines.append(
+            "- Adaylar yalnızca rapor üretildiği anda 15 dakikadan yeni fiyatla listelenir; "
+            "kupon öncesi iddaa.com'da fiyat ve MBS yeniden doğrulanmalıdır:"
+        )
         for candidate in bet_candidates[:10]:
             lines.append(
                 f"- {candidate.get('sport')} | {candidate.get('home')} - {candidate.get('away')} | "
                 f"{candidate.get('market')} | P={float(candidate.get('probability', 0.0)):.1%} | "
                 f"oran={float(candidate.get('decimal_odds', 0.0)):.2f} | "
                 f"EV/birim={float(candidate.get('expected_value_per_unit', 0.0)):.4f} | "
-                f"kalite={candidate.get('data_quality')} | {candidate.get('kickoff')}"
+                f"kalite={candidate.get('data_quality')} | {candidate.get('kickoff')} | "
+                f"oran yakalama={candidate.get('odds_captured_at')} | "
+                f"son geçerlilik={candidate.get('odds_valid_until')}"
             )
     else:
         lines.append("- Bu çalıştırmada bütün kapıları geçen pozitif-EV bahis adayı yok; bahis önerilmiyor.")
