@@ -447,6 +447,8 @@ class IddaaComOddsProvider:
 
         for sport_id, sport in ((1, "football"), (2, "basketball")):
             for event in self.client.get_events(sport_id):
+                if len(supplemental) >= max_supplemental_fixtures:
+                    break
                 if not isinstance(event, Mapping):
                     continue
                 stats["events_seen"] += 1
@@ -478,7 +480,7 @@ class IddaaComOddsProvider:
                     not isinstance(comp_name, str) or not comp_name.strip()
                     or not isinstance(home, str) or not home.strip()
                     or not isinstance(away, str) or not away.strip()
-                    or event_id is None or not str(event_id).strip()
+                    or event_id is None or isinstance(event_id, bool) or not str(event_id).strip()
                 ):
                     continue
                 stats["mbs_one_events"] += 1
