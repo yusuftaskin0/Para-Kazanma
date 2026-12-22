@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -25,7 +26,8 @@ class LearningEngine:
                  history_path: str | Path, state_path: str | Path,
                  *, batch_size: int = 10, minimum_holdout: int = 30,
                  minimum_improvement: float = 0.005,
-                 parameter_bounds: Mapping[str, tuple[float, float]] | None = None):
+                 parameter_bounds: Mapping[str, tuple[float, float]] | None = None,
+                 recommendations_path: str | Path | None = None):
         if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
             raise DataValidationError("batch_size pozitif tam sayı olmalıdır.")
         if isinstance(minimum_holdout, bool) or not isinstance(minimum_holdout, int) or minimum_holdout < 1:
@@ -36,6 +38,7 @@ class LearningEngine:
         self.settlements_path = Path(settlements_path)
         self.history_path = Path(history_path)
         self.state_path = Path(state_path)
+        self.recommendations_path = Path(recommendations_path) if recommendations_path is not None else self.predictions_path.parent / "recommendations.jsonl"
         self.batch_size = batch_size
         self.minimum_holdout = minimum_holdout
         self.minimum_improvement = float(minimum_improvement)
@@ -173,111 +176,163 @@ class LearningEngine:
                     })
         return observations
 
+    @staticmethod
+    def _recommendation_is_qualified(row: Mapping[str, Any]) -> bool:
+        """Recheck every gate before a stored recommendation enters hit-rate metrics."""
+        if row.get("status") != "RECOMMENDED" or row.get("gates_passed") is not True:
+            return False
+        try:
+            captured = datetime.fromisoformat(str(row.get("odds_captured_at", "")).replace("Z", "+00:00"))
+            recorded = datetime.fromisoformat(str(row.get("recorded_at", "")).replace("Z", "+00:00"))
+            kickoff = datetime.fromisoformat(str(row.get("kickoff", "")).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            return False
+        if any(value.tzinfo is None or value.utcoffset() is None for value in (captured, recorded, kickoff)):
+            return False
+        captured, recorded, kickoff = (
+            value.astimezone(timezone.utc) for value in (captured, recorded, kickoff)
+        )
+        probability = row.get("probability")
+        decimal_odds = row.get("decimal_odds")
+        expected_value = row.get("expected_value_per_unit")
+        edge = row.get("edge")
+        quality = row.get("data_quality")
+        interval = row.get("bootstrap_interval_95")
+        numeric = (probability, decimal_odds, expected_value, edge, quality,
+                   row.get("monte_carlo_probability"), row.get("stress_test_probability"),
+                   row.get("bootstrap_probability"))
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            for value in numeric
+        ):
+            return False
+        return bool(
+            isinstance(row.get("fixture_identity"), str) and row.get("fixture_identity")
+            and row.get("sport") in {"football", "basketball"}
+            and isinstance(row.get("market"), str) and row.get("market")
+            and isinstance(row.get("model_version"), str) and row.get("model_version")
+            and row.get("mbs") == 1
+            and row.get("odds_source") == "iddaa.com:sportsbookv2"
+            and row.get("odds_parity_verified") is True
+            and row.get("selected_quote_verified") is True
+            and 0.70 <= float(probability) <= 1.0
+            and 1.0 < float(decimal_odds) <= 10000.0
+            and float(expected_value) > 0.0
+            and float(quality) >= 80.0
+            and all(float(value) >= 0.70 for value in numeric[5:])
+            and isinstance(interval, (list, tuple)) and len(interval) == 2
+            and all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                and math.isfinite(float(value)) for value in interval
+            )
+            and 0.70 <= float(interval[0]) <= float(interval[1]) <= 1.0
+            and captured <= recorded <= kickoff
+            and (recorded - captured).total_seconds() <= 900
+        )
+
+    def record_recommendations(
+        self, candidates: list[dict[str, Any]] | None, *, recorded_at: datetime | str
+    ) -> dict[str, int]:
+        """Append one auditable recommendation per event/market/model, never duplicate it."""
+        if candidates is None:
+            candidates = []
+        if not isinstance(candidates, list):
+            raise DataValidationError("Bahis önerileri liste olmalıdır.")
+        if isinstance(recorded_at, str):
+            try:
+                recorded = datetime.fromisoformat(recorded_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise DataValidationError("recorded_at geçerli ISO-8601 olmalıdır.") from exc
+        else:
+            recorded = recorded_at
+        if not isinstance(recorded, datetime) or recorded.tzinfo is None or recorded.utcoffset() is None:
+            raise DataValidationError("recorded_at timezone-aware olmalıdır.")
+        recorded = recorded.astimezone(timezone.utc)
+
+        self.recommendations_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.recommendations_path.with_suffix(self.recommendations_path.suffix + ".lock")
+        appended = skipped = 0
+        try:
+            with lock_path.open("a+", encoding="utf-8") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                try:
+                    existing = self._read_jsonl(self.recommendations_path, "Bahis önerileri")
+                    known = {
+                        row.get("recommendation_id") for row in existing
+                        if isinstance(row.get("recommendation_id"), str)
+                    }
+                    output_rows = []
+                    for candidate in candidates:
+                        if not isinstance(candidate, Mapping):
+                            skipped += 1
+                            continue
+                        row = dict(candidate)
+                        row["recorded_at"] = recorded.isoformat()
+                        row["status"] = "RECOMMENDED"
+                        row["gates_passed"] = True
+                        identity_parts = (
+                            str(row.get("fixture_identity", "")),
+                            str(row.get("market", "")),
+                            str(row.get("kickoff", "")),
+                            str(row.get("model_version", "")),
+                        )
+                        recommendation_id = hashlib.sha256("|".join(identity_parts).encode("utf-8")).hexdigest()
+                        row["recommendation_id"] = recommendation_id
+                        if recommendation_id in known or not self._recommendation_is_qualified(row):
+                            skipped += 1
+                            continue
+                        known.add(recommendation_id)
+                        output_rows.append(json.dumps(
+                            row, ensure_ascii=False, sort_keys=True,
+                            allow_nan=False, separators=(",", ":")
+                        ) + "\n")
+                    if output_rows:
+                        fd = os.open(
+                            self.recommendations_path,
+                            os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600
+                        )
+                        with os.fdopen(fd, "a", encoding="utf-8") as output:
+                            output.writelines(output_rows)
+                            output.flush()
+                            os.fsync(output.fileno())
+                        appended = len(output_rows)
+                finally:
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except (OSError, TypeError, ValueError) as exc:
+            raise PersistenceError("Nitelikli bahis önerileri kaydedilemedi.") from exc
+        return {"appended": appended, "skipped": skipped}
+
     def recommendation_performance(self) -> dict[str, Any]:
-        """Measure only fully gated, price-backed recommendations after verified settlement."""
-        predictions = self._read_jsonl(self.predictions_path, "Tahminler")
+        """Measure only persisted, fully gated recommendations after verified settlement."""
+        recommendations = self._read_jsonl(self.recommendations_path, "Bahis önerileri")
         settlements = self._read_jsonl(self.settlements_path, "Sonuçlar")
-        by_identity = {
+        settlement_by_identity = {
             row.get("fixture_identity"): row
             for row in settlements
             if row.get("status") == "SETTLED" and isinstance(row.get("fixture_identity"), str)
         }
-        status_counts: dict[str, int] = {}
-        seen_events: set[tuple[str, str, str, str]] = set()
+        seen_ids: set[str] = set()
         qualified = settled = wins = losses = 0
         net_units = 0.0
         odds_values: list[float] = []
         probabilities: list[float] = []
         expected_values: list[float] = []
-
-        for prediction in sorted(predictions, key=lambda row: str(row.get("recorded_at", ""))):
-            assessment = prediction.get("bet_assessment")
-            if not isinstance(assessment, Mapping):
+        for row in recommendations:
+            recommendation_id = row.get("recommendation_id")
+            if not isinstance(recommendation_id, str) or recommendation_id in seen_ids:
                 continue
-            status = str(assessment.get("status", "UNKNOWN"))
-            status_counts[status] = status_counts.get(status, 0) + 1
-            if status != "VALUE_CANDIDATE_REVIEW" or assessment.get("probability_gate") != "PASS":
+            seen_ids.add(recommendation_id)
+            if not self._recommendation_is_qualified(row):
                 continue
-            fixture_identity = prediction.get("fixture_identity")
-            market = assessment.get("market")
-            probability = assessment.get("probability")
-            decimal_odds = assessment.get("decimal_odds")
-            expected_value = assessment.get("expected_value_per_unit")
-            quality = prediction.get("data_quality")
-            quality_score = quality.get("score") if isinstance(quality, Mapping) else None
-            odds = prediction.get("odds")
-            captured_raw = prediction.get("odds_captured_at")
-            kickoff_raw = prediction.get("kickoff")
-            recorded_raw = prediction.get("recorded_at")
-            try:
-                captured = datetime.fromisoformat(str(captured_raw).replace("Z", "+00:00"))
-                kickoff = datetime.fromisoformat(str(kickoff_raw).replace("Z", "+00:00"))
-                recorded = datetime.fromisoformat(str(recorded_raw).replace("Z", "+00:00"))
-            except (TypeError, ValueError):
-                continue
-            if any(value.tzinfo is None or value.utcoffset() is None for value in (captured, kickoff, recorded)):
-                continue
-            captured, kickoff, recorded = (
-                value.astimezone(timezone.utc) for value in (captured, kickoff, recorded)
-            )
-            if (
-                not isinstance(fixture_identity, str) or not fixture_identity
-                or not isinstance(market, str) or not market
-                or not isinstance(probability, (int, float)) or isinstance(probability, bool)
-                or not math.isfinite(float(probability)) or not 0.70 <= float(probability) <= 1.0
-                or not isinstance(decimal_odds, (int, float)) or isinstance(decimal_odds, bool)
-                or not math.isfinite(float(decimal_odds)) or not 1.0 < float(decimal_odds) <= 10000.0
-                or not isinstance(expected_value, (int, float)) or isinstance(expected_value, bool)
-                or not math.isfinite(float(expected_value)) or float(expected_value) <= 0
-                or not isinstance(quality_score, (int, float)) or isinstance(quality_score, bool)
-                or float(quality_score) < 80
-                or quality.get("eligible") is not True
-                or prediction.get("odds_parity_verified") is not True
-                or prediction.get("odds_source") != "iddaa.com:sportsbookv2"
-                or not isinstance(odds, Mapping)
-                or market not in odds
-                or not math.isclose(float(odds[market]), float(decimal_odds), rel_tol=0.0, abs_tol=1e-9)
-                or captured > kickoff
-                or abs((recorded - captured).total_seconds()) > 900
-            ):
-                continue
-
-            simulations = prediction.get("simulations")
-            if not isinstance(simulations, Mapping):
-                continue
-            mc = simulations.get("monte_carlo", {}).get("probabilities", {}) if isinstance(simulations.get("monte_carlo"), Mapping) else {}
-            stress = simulations.get("stress_test", {}).get("probabilities", {}) if isinstance(simulations.get("stress_test"), Mapping) else {}
-            bootstrap = simulations.get("bootstrap", {}).get("probabilities", {}) if isinstance(simulations.get("bootstrap"), Mapping) else {}
-            intervals = simulations.get("bootstrap", {}).get("intervals_95", {}) if isinstance(simulations.get("bootstrap"), Mapping) else {}
-            interval = intervals.get(market) if isinstance(intervals, Mapping) else None
-            sim_values = [mc.get(market), stress.get(market), bootstrap.get(market)]
-            if not all(
-                isinstance(value, (int, float)) and not isinstance(value, bool)
-                and math.isfinite(float(value)) and float(value) >= 0.70
-                for value in sim_values
-            ):
-                continue
-            if not (
-                isinstance(interval, (list, tuple)) and len(interval) == 2
-                and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in interval)
-                and 0.70 <= float(interval[0]) <= float(interval[1]) <= 1.0
-            ):
-                continue
-
-            event_key = (
-                str(prediction.get("sport", "")), fixture_identity,
-                str(prediction.get("profile", "default")),
-                str(prediction.get("model_version", "")),
-            )
-            if event_key in seen_events:
-                continue
-            seen_events.add(event_key)
             qualified += 1
-            odds_values.append(float(decimal_odds))
-            probabilities.append(float(probability))
-            expected_values.append(float(expected_value))
-            settlement = by_identity.get(fixture_identity)
+            decimal_odds = float(row["decimal_odds"])
+            odds_values.append(decimal_odds)
+            probabilities.append(float(row["probability"]))
+            expected_values.append(float(row["expected_value_per_unit"]))
+            settlement = settlement_by_identity.get(row.get("fixture_identity"))
             actual = settlement.get("actual_outcomes") if isinstance(settlement, Mapping) else None
+            market = row.get("market")
             if not isinstance(actual, Mapping) or market not in actual:
                 continue
             outcome = actual[market]
@@ -286,14 +341,13 @@ class LearningEngine:
             settled += 1
             if bool(outcome):
                 wins += 1
-                net_units += float(decimal_odds) - 1.0
+                net_units += decimal_odds - 1.0
             else:
                 losses += 1
                 net_units -= 1.0
 
         return {
-            "definition": "Only persisted VALUE_CANDIDATE_REVIEW selections passing MBS=1, odds parity/freshness, data quality >=80, probability >=70%, positive EV, and MC/stress/bootstrap lower-bound gates. One unit flat stake; excludes commission.",
-            "assessment_status_counts": status_counts,
+            "definition": "Only persisted picks passing MBS=1, exact iddaa.com quote/parity, freshness <=15 minutes, data quality >=80, model/MC/stress/bootstrap probability >=70%, and bootstrap 95% lower bound >=70%. One unit flat stake; excludes commission.",
             "qualified_recommendations": qualified,
             "settled_qualified_recommendations": settled,
             "pending_qualified_recommendations": qualified - settled,
@@ -305,7 +359,7 @@ class LearningEngine:
             "average_decimal_odds": sum(odds_values) / len(odds_values) if odds_values else None,
             "average_model_probability": sum(probabilities) / len(probabilities) if probabilities else None,
             "average_expected_value_per_unit": sum(expected_values) / len(expected_values) if expected_values else None,
-            "note": "Yeterli sayıda sonuçlandırılmış ve tüm kapıları geçmiş kayıt yoksa kazanma oranı hesaplanmaz; genel pazar doğruluğu bahis kazanma oranı yerine kullanılamaz.",
+            "note": "Gerçek bahis kazanma oranı yalnızca kaydedilmiş, tüm kapıları geçmiş öneriler sonuçlandığında hesaplanır. Genel pazar doğruluğu bu oranın yerine geçmez.",
         }
 
     def evaluate(self) -> dict[str, Any]:
