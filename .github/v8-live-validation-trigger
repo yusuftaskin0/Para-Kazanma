@@ -15,3 +15,5 @@ Controlled re-validation: current feature head after verified settlement reconci
 Current-head end-to-end validation after exact saved-ID cache fix in the iddaa matching probe.
 
 Final live validation after rate-limited settlement lookup caps (20 detail lookups per sport, 8 diagnostic lookups), MBS=1 coverage diagnostics, and qualified recommendation performance metrics.
+
+Live validation: rotating 40-request fixture identity budget plus 60-second request-queue deadline.
