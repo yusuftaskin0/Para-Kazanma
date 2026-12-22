@@ -102,6 +102,28 @@ def football_outcome_probabilities(home: np.ndarray, away: np.ndarray) -> dict[s
     return {"home_win": home_win / total, "draw": draw / total, "away_win": away_win / total}
 
 
+def normal_cdf_array(values: np.ndarray) -> np.ndarray:
+    """Fast vectorized standard-normal CDF (maximum absolute error < 8e-8).
+
+    Abramowitz-Stegun 7.1.26 avoids Python-level per-element math.erf loops
+    while retaining effectively identical probabilities for bootstrap runs.
+    """
+    z = np.asarray(values, dtype=float)
+    absolute = np.abs(z)
+    t = 1.0 / (1.0 + 0.2316419 * absolute)
+    density = 0.3989422804014327 * np.exp(-0.5 * absolute * absolute)
+    tail = density * t * (
+        0.319381530 + t * (
+            -0.356563782 + t * (
+                1.781477937 + t * (
+                    -1.821255978 + t * 1.330274429
+                )
+            )
+        )
+    )
+    return np.where(z >= 0.0, 1.0 - tail, tail)
+
+
 def percentile_intervals(samples: Mapping[str, np.ndarray]) -> dict[str, tuple[float, float]]:
     result = {}
     for key, values in samples.items():
