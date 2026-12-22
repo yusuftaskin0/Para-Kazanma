@@ -988,7 +988,6 @@ class V8DailyRunner:
                     odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
                 ),
                 "odds_provider_stats": odds_provider_stats,
-                "existing_odds_review": existing_odds_review,
                 "bet_status_counts": bet_status_counts,
                 "bet_candidates": bet_candidates,
                 "analysis_error_details": list(self.analysis_error_details),
