@@ -429,6 +429,7 @@ class IddaaComOddsProvider:
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
             "search_requests": 0, "search_cache_hits": 0,
             "missing_home_slug": 0, "missing_away_slug": 0,
+            "team_aliases_applied": 0,
             "ambiguous_team_searches": 0, "search_errors": [],
             "created_samples": [], "skipped_samples": [],
         }
