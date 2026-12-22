@@ -132,6 +132,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("unsettled_past_predictions", "Henüz sonuçlandırılmamış geçmiş tahmin"),
                 ("settled_predictions", "Bu sporda yeni sonuçlandırılan tahmin"),
                 ("detail_lookup_attempted", "Detay araması denemesi"),
+                ("detail_lookup_budget", "Çalıştırma başına detay sorgu bütçesi"),
+                ("detail_lookup_deferred_predictions", "Sonraki uzlaştırma turuna bırakılan tahmin"),
                 ("detail_lookup_matched", "Detay aramasıyla doğrulanan"),
                 ("detail_lookup_not_finished", "Tamamlanmamış/geçersiz detay yanıtı"),
                 ("detail_lookup_mismatch", "Maç kimliği uyuşmazlığı"),
@@ -175,6 +177,23 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         ])
         warning = performance.get("early_warning", {})
         lines.append(f"- 10 tahminlik erken uyarı penceresi hazır: {warning.get('ready', False)}")
+        recommendation = performance.get("qualified_recommendation_performance", {})
+        if recommendation:
+            hit_rate = recommendation.get("hit_rate")
+            roi = recommendation.get("roi")
+            lines.extend([
+                "",
+                "### Yalnızca tüm güvenlik kapılarını geçen bahis önerileri",
+                f"- Nitelikli öneri sayısı: {recommendation.get('qualified_recommendations', 0)}",
+                f"- Sonucu doğrulanmış nitelikli öneri: {recommendation.get('settled_qualified_recommendations', 0)}",
+                f"- Sonuç bekleyen nitelikli öneri: {recommendation.get('pending_qualified_recommendations', 0)}",
+                f"- Kazanma oranı: {f'{hit_rate:.1%}' if isinstance(hit_rate, (int, float)) else 'HESAPLANAMADI'}",
+                f"- Kazanç/kayıp: {recommendation.get('wins', 0)}/{recommendation.get('losses', 0)}",
+                f"- 1 birim sabit bahis varsayımıyla net birim: {recommendation.get('net_units') if recommendation.get('net_units') is not None else 'HESAPLANAMADI'}",
+                f"- ROI: {f'{roi:.1%}' if isinstance(roi, (int, float)) else 'HESAPLANAMADI'}",
+                f"- Ölçüm kuralı: {recommendation.get('definition', '')}",
+                f"- Not: {recommendation.get('note', '')}",
+            ])
     else:
         lines.append("- Performans verisi henüz mevcut değil.")
     if include_ai_section:
