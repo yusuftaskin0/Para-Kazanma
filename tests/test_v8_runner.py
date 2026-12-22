@@ -297,6 +297,12 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
         "fixture": fixture, "quality": 90, "bet_assessment": assessment,
         "odds_source": "iddaa.com:sportsbookv2", "odds_parity_verified": True,
         "odds_captured_at": now.isoformat(),
+        "monte_carlo": {"probabilities": {"home_win": 0.72}},
+        "stress_test": {"probabilities": {"home_win": 0.71}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.72},
+            "intervals_95": {"home_win": [0.70, 0.74]},
+        },
     }
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [base], 0.70, 80
@@ -304,6 +310,9 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
     assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
     assert len(candidates) == 1
     assert candidates[0]["market"] == "home_win"
+    assert candidates[0]["monte_carlo_probability"] == 0.72
+    assert candidates[0]["stress_test_probability"] == 0.71
+    assert candidates[0]["bootstrap_interval_95"] == [0.70, 0.74]
 
     _, low_quality = V8DailyRunner._build_bet_opportunity_summary(
         [{**base, "quality": 79}], 0.70, 80
@@ -609,3 +618,33 @@ def test_odds_expiring_during_simulation_are_not_used_for_assessment():
     assert results[0]["bet_assessment"]["status"] == "ODDS_REQUIRED"
     assert results[0]["odds_quotes"] is None
     assert results[0]["odds_captured_at"] is None
+
+
+def test_positive_ev_candidate_requires_all_simulation_evidence():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "missing-simulation-evidence", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 95,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.75,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.35,
+            "edge": 0.10,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_captured_at": now.isoformat(),
+        "odds_quotes": {"home_win": 1.80},
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"SIMULATION_DATA_REQUIRED": 1}
+    assert candidates == []
