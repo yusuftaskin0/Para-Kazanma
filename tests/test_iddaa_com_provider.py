@@ -70,7 +70,7 @@ def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same
     fixtures, discovery = provider.discover_mbs_one_fixtures(
         sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
     )
-    assert len(fixtures) == 1
+    assert len(fixtures) == 1, discovery
     fixture = fixtures[0]
     assert fixture.provider == "iddaa.com"
     assert fixture.provider_match_id == "123"
@@ -96,7 +96,7 @@ def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
     fixtures, stats = provider.discover_mbs_one_fixtures(
         sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
     )
-    assert len(fixtures) == 1
+    assert len(fixtures) == 1, stats
     assert fixtures[0].home_name == "Home"
     assert fixtures[0].source_payload["iddaa_home_name"] == "Home FC"
     assert stats["team_aliases_applied"] == 1
