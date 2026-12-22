@@ -59,6 +59,51 @@ def _raw_team_name(row: dict, side: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def _raw_provider_id(row: dict) -> str | None:
+    """Return only an ID field actually supplied by SportScore."""
+    for key in ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk"):
+        value = row.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return None
+
+
+def _exact_team_search_slugs(payload: dict, expected_name: str, provider: IddaaComOddsProvider) -> list[str]:
+    """Extract only canonical team slugs whose returned display name is exact."""
+    found: list[str] = []
+
+    def visit(node, in_team_group: bool = False) -> None:
+        if isinstance(node, list):
+            for item in node:
+                visit(item, in_team_group)
+            return
+        if not isinstance(node, dict):
+            return
+
+        name = node.get("name") or node.get("title") or node.get("display_name")
+        kind = str(node.get("type") or node.get("entity_type") or node.get("category") or "").casefold()
+        url = node.get("url") or node.get("site_url") or node.get("path") or ""
+        is_team = in_team_group or "team" in kind or (
+            isinstance(url, str) and "/team/" in url.casefold()
+        )
+        slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
+        if not isinstance(slug, str) and isinstance(url, str) and "/team/" in url.casefold():
+            slug = url.rstrip("/").split("/")[-1]
+        if (
+            is_team and isinstance(name, str) and isinstance(slug, str)
+            and slug.strip()
+            and provider._normalize(name) == provider._normalize(expected_name)
+        ):
+            if slug.strip() not in found:
+                found.append(slug.strip())
+
+        for key, value in node.items():
+            visit(value, in_team_group or str(key).casefold() in {"team", "teams"})
+
+    visit(payload)
+    return found
+
+
 def _raw_competition_name(row: dict) -> str:
     value = row.get("competition") or row.get("league") or row.get("tournament")
     if isinstance(value, dict):
@@ -185,7 +230,7 @@ def probe_targeted_competition_fixtures(
         group_report = {
             "sport": sport, "date": day,
             "unmatched_mbs_one_events": len(events),
-            "daily_query": None, "team_queries": [],
+            "daily_query": None, "team_queries": [], "search_queries": [],
         }
         daily_rows: list[dict] = []
         query_count += 1
@@ -210,10 +255,9 @@ def probe_targeted_competition_fixtures(
             query_variants: list[str] = []
             if not candidates:
                 # The SportScore fixtures API documents team as a slug.
-                # Try the slug first; raw display name is only a fallback.
-                for variant in (_competition_slug(event["home"]), event["home"]):
-                    if variant and variant not in query_variants:
-                        query_variants.append(variant)
+                guessed_slug = _competition_slug(event["home"])
+                if guessed_slug:
+                    query_variants.append(guessed_slug)
                 for team_query in query_variants:
                     if query_count >= max_queries:
                         break
@@ -246,6 +290,63 @@ def probe_targeted_competition_fixtures(
                             "error": type(exc).__name__,
                         })
 
+            if not candidates:
+                # Resolve canonical slugs through SportScore search. A returned
+                # result is used only when its team display name exactly matches
+                # the iddaa.com name; fuzzy search hits are never accepted.
+                for team_name in (event["home"], event["away"]):
+                    if query_count >= max_queries:
+                        break
+                    query_count += 1
+                    try:
+                        search_payload = sportscore.search(team_name, sport=sport, limit=10)
+                        slugs = _exact_team_search_slugs(search_payload, team_name, provider)
+                        group_report["search_queries"].append({
+                            "event_id": event["event_id"], "query": team_name,
+                            "exact_name_team_slugs": slugs[:5],
+                        })
+                    except Exception as exc:
+                        errors.append({
+                            "sport": sport, "date": day, "event_id": event["event_id"],
+                            "search_query": team_name,
+                            "error": f"{type(exc).__name__}: {str(exc)[:160]}",
+                        })
+                        group_report["search_queries"].append({
+                            "event_id": event["event_id"], "query": team_name,
+                            "error": type(exc).__name__,
+                        })
+                        continue
+
+                    for canonical_slug in slugs[:2]:
+                        if query_count >= max_queries:
+                            break
+                        query_count += 1
+                        try:
+                            team_rows = sportscore.get_fixtures(
+                                sport=sport, match_date=day, status="upcoming",
+                                team=canonical_slug, limit=100,
+                            )
+                            returned_rows += len(team_rows)
+                            team_candidates = matching_candidates(event, team_rows)
+                            group_report["team_queries"].append({
+                                "event_id": event["event_id"],
+                                "team_query": canonical_slug,
+                                "query_source": "exact_name_search",
+                                "rows_returned": len(team_rows),
+                                "exact_team_kickoff_candidates": len(team_candidates),
+                            })
+                            if team_candidates:
+                                candidates = team_candidates
+                                break
+                        except Exception as exc:
+                            errors.append({
+                                "sport": sport, "date": day, "event_id": event["event_id"],
+                                "team_query": canonical_slug,
+                                "error": f"{type(exc).__name__}: {str(exc)[:160]}",
+                            })
+                    if candidates:
+                        break
+
             if len(candidates) > 1:
                 ambiguous_matches.append({
                     "event_id": event["event_id"], "sport": sport,
@@ -270,9 +371,12 @@ def probe_targeted_competition_fixtures(
                 "provider_competition": provider_competition,
                 "kickoff": event["kickoff"].isoformat(),
                 "provider_kickoff": provider_kickoff.isoformat(),
-                "provider_match_id": (
-                    row.get("id") or row.get("match_id") or row.get("matchId")
-                ),
+                "provider_match_id": _raw_provider_id(row),
+                "provider_row_keys": sorted(str(key) for key in row.keys())[:50],
+                "provider_identity_fields": {
+                    key: row.get(key) for key in ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk")
+                    if row.get(key) is not None
+                },
             }
             same_team_time_matches.append(candidate)
             mapped_competition = provider.league_map.get(
@@ -372,7 +476,7 @@ def main() -> int:
             team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
             provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
             targeted = probe_targeted_competition_fixtures(
-                sportscore, iddaa, provider, saved_fixtures, now=now, max_queries=40
+                sportscore, iddaa, provider, saved_fixtures, now=now, max_queries=100
             )
         finally:
             iddaa.close()

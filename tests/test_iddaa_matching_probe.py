@@ -10,6 +10,8 @@ from scripts.engine.data.iddaa_com import IddaaComOddsProvider
 from scripts.probe_iddaa_com_matching import (
     load_saved_prediction_rows,
     probe_targeted_competition_fixtures,
+    _exact_team_search_slugs,
+    _raw_provider_id,
 )
 
 
@@ -103,6 +105,24 @@ class SavedPredictionLoaderTests(unittest.TestCase):
         self.assertEqual(
             result["exact_event_matches"][0]["provider_match_id"], "provider-124"
         )
+
+    def test_search_slug_extraction_requires_exact_team_name_and_team_group(self):
+        provider = IddaaComOddsProvider(object())
+        payload = {
+            "teams": [
+                {"name": "Home FC", "slug": "home-canonical", "url": "/football/team/home-canonical/"},
+                {"name": "Home FC B", "slug": "home-b"},
+            ],
+            "players": [{"name": "Home FC", "slug": "home-player"}],
+        }
+        self.assertEqual(
+            _exact_team_search_slugs(payload, "Home FC", provider),
+            ["home-canonical"],
+        )
+
+    def test_provider_id_diagnostic_accepts_all_real_provider_id_fields(self):
+        self.assertEqual(_raw_provider_id({"fixtureId": "fixture-9"}), "fixture-9")
+        self.assertIsNone(_raw_provider_id({"home": "Home FC", "away": "Away FC"}))
 
     def test_loads_jsonl_objects_in_order(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -34,6 +34,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
         f"- Oran snapshot zamanı: {odds_snapshot_captured_at or 'YOK'}",
         f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
+        "- Spor fikstür/sonuç sağlayıcısı: Powered by SportScore — https://sportscore.com/",
         f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
         "- Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md",
         f"- Kalite nedeniyle engellenen: {blocked_quality}",
@@ -138,6 +139,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("detail_lookup_not_finished", "Tamamlanmamış/geçersiz detay yanıtı"),
                 ("detail_lookup_mismatch", "Maç kimliği uyuşmazlığı"),
                 ("detail_lookup_failed", "Detay isteği hatası"),
+                ("detail_lookup_queue_exhausted", "İstek kuyruğu dolduğu için detay araması durduruldu"),
             )
             for key, label in labels:
                 value = stats.get(key)

@@ -257,6 +257,17 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Gemini", report)
         self.assertNotIn("OpenRouter", report)
 
+    def test_pipeline_caps_optional_gemini_review_to_one_short_attempt(self):
+        pipeline = DailyIntegrationPipeline(
+            gemini_key="test-key",
+            telegram_token=None,
+            telegram_chat_id=None,
+            timeout=20,
+            telegram=type("NoopTelegram", (), {"send": lambda self, message: {"status": "SUCCEEDED"}})(),
+        )
+        self.assertEqual(pipeline.ai.gemini.timeout, 8)
+        self.assertEqual(pipeline.ai.gemini.max_retries, 0)
+
     def test_pipeline_saves_report_when_ai_provider_raises(self):
         class RaisingAI:
             def review(self, *args, **kwargs):
@@ -342,6 +353,30 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
     assert "iddaa.com fiyat paritesi: DOĞRULANMADI — EV/value kapalı" in report
     assert "iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz." in report
     assert "v8_matches_latest.md" in report
+
+def test_summary_report_exposes_deferred_provider_detail_queue():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        settlement_diagnostics={
+            "by_sport": {"football": {"detail_lookup_queue_exhausted": True}}
+        },
+        include_ai_section=False,
+    )
+    assert "İstek kuyruğu dolduğu için detay araması durduruldu: True" in report
+
+
+def test_summary_report_includes_required_sportscore_attribution():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        include_ai_section=False,
+    )
+    assert "Powered by SportScore" in report
+    assert "https://sportscore.com/" in report
+
 
 def test_summary_report_explains_correlated_market_observations():
     report = build_daily_report(

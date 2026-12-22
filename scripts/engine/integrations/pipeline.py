@@ -30,7 +30,11 @@ class DailyIntegrationPipeline:
                  ai_service: AIReviewService | None = None,
                  telegram: TelegramClient | None = None):
         self.ai = ai_service or AIReviewService(
-            GeminiClient(gemini_key, model=gemini_model, timeout=timeout)
+            # Gemini is optional commentary; one short attempt must never
+            # delay the deterministic analysis, settlement or Telegram report.
+            GeminiClient(
+                gemini_key, model=gemini_model, timeout=min(timeout, 8), max_retries=0
+            )
         )
         self.telegram = telegram or TelegramClient(
             telegram_token, telegram_chat_id, timeout=timeout

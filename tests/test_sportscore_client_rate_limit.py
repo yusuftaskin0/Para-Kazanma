@@ -81,3 +81,21 @@ def test_detail_lookup_defers_quickly_when_request_queue_is_saturated(monkeypatc
         assert sleeps == [0.25]
     finally:
         client.close()
+
+def test_search_uses_documented_query_sport_and_limit_parameters():
+    client = SportScoreClient()
+    captured = {}
+
+    def fake_get(url, params):
+        captured["url"] = url
+        captured["params"] = params
+        return {"teams": []}
+
+    client._get = fake_get
+    try:
+        result = client.search("Home FC", sport="football", limit=5)
+        assert result == {"teams": []}
+        assert captured["url"].endswith("/search/")
+        assert captured["params"] == {"q": "Home FC", "limit": 5, "sport": "football"}
+    finally:
+        client.close()
