@@ -51,3 +51,33 @@ def test_request_slot_wait_reserves_slot_when_queue_clears(monkeypatch):
         assert abs(client._next_request_at - 6.2) < 1e-9
     finally:
         client.close()
+
+def test_detail_lookup_defers_quickly_when_request_queue_is_saturated(monkeypatch):
+    from scripts.sportscore_client import SportScoreRequestDeferred
+
+    current = [0.0]
+    sleeps = []
+
+    def fake_monotonic():
+        return current[0]
+
+    def fake_sleep(delay):
+        sleeps.append(delay)
+        current[0] += delay
+
+    monkeypatch.setattr("scripts.sportscore_client.time.monotonic", fake_monotonic)
+    monkeypatch.setattr("scripts.sportscore_client.time.sleep", fake_sleep)
+
+    client = SportScoreClient(min_request_interval=1.0)
+    client._next_request_at = 10.0
+    try:
+        try:
+            client.get_match_details(
+                "football", match_id="fixture-1", max_retries=0, max_slot_wait=0.25
+            )
+            assert False, "Expected the detail lookup to be deferred"
+        except SportScoreRequestDeferred as exc:
+            assert exc.defer_remaining_detail_lookups is True
+        assert sleeps == [0.25]
+    finally:
+        client.close()

@@ -14,7 +14,15 @@ class SportScoreError(Exception):
     """SportScore API hataları."""
 
 
+class SportScoreRequestDeferred(SportScoreError):
+    """A rate-limited request was deferred instead of waiting behind the queue."""
+
+    defer_remaining_detail_lookups = True
+
+
 class SportScoreClient:
+    supports_bounded_detail_wait = True
+
     WIDGET_BASE_URL = "https://sportscore.com/api/widget"
     FIXTURES_BASE_URL = "https://sportscore.com/api/v1"
 
@@ -191,11 +199,13 @@ class SportScoreClient:
         *,
         max_retries: Optional[int] = None,
         timeout: Optional[int] = None,
+        max_slot_wait: Optional[float] = None,
     ) -> Any:
         self._ensure_open()
 
         retry_count = self.max_retries if max_retries is None else max_retries
         request_timeout = self.timeout if timeout is None else timeout
+        request_slot_wait = self.MAX_REQUEST_SLOT_WAIT if max_slot_wait is None else max_slot_wait
         if isinstance(request_timeout, bool) or not isinstance(request_timeout, int) or request_timeout <= 0:
             raise ValueError("timeout pozitif tam sayı olmalıdır.")
         if isinstance(retry_count, bool) or not isinstance(retry_count, int) or not 0 <= retry_count <= 10:
@@ -207,7 +217,12 @@ class SportScoreClient:
             response = None
 
             try:
-                self._wait_for_request_slot()
+                try:
+                    self._wait_for_request_slot(max_wait=request_slot_wait)
+                except SportScoreError as exc:
+                    if max_slot_wait is not None:
+                        raise SportScoreRequestDeferred(str(exc)) from exc
+                    raise
                 response = self.session.get(
                     url,
                     params=params,
@@ -380,6 +395,7 @@ class SportScoreClient:
         *,
         max_retries: Optional[int] = None,
         timeout: Optional[int] = None,
+        max_slot_wait: Optional[float] = None,
     ) -> Any:
 
         sport = self._validate_sport(sport)
@@ -404,6 +420,7 @@ class SportScoreClient:
             params,
             max_retries=max_retries,
             timeout=timeout,
+            max_slot_wait=max_slot_wait,
         )
 
     def get_basketball_leaders(

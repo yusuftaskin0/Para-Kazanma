@@ -646,6 +646,33 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["unmatched_finished_results"], 0)
         self.assertEqual(stats["past_predictions_without_result"], 0)
 
+    def test_rate_limited_detail_queue_defers_remaining_predictions_without_failure(self):
+        fixture, _ = self.add_prediction()
+
+        class DeferredQueueError(Exception):
+            defer_remaining_detail_lookups = True
+
+        class DeferredClient:
+            supports_bounded_detail_wait = True
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None,
+                                  max_retries=None, timeout=None, max_slot_wait=None):
+                raise DeferredQueueError("request queue saturated")
+
+        rows = self.store.reconcile_provider(
+            DeferredClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(rows, [])
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_attempted"], 1)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 1)
+        self.assertTrue(stats["detail_lookup_queue_exhausted"])
+        self.assertEqual(stats["detail_lookup_failed"], 0)
+
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
         result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))

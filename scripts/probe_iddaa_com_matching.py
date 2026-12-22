@@ -98,13 +98,19 @@ def probe_targeted_competition_fixtures(
     now: datetime,
     max_queries: int = 12,
 ) -> dict:
-    """Read-only probe; it never relaxes team, competition or kickoff matching."""
+    """Read-only exact-identity probe using unfiltered daily SportScore fixtures.
+
+    The SportScore competition query parameter is not assumed to accept display
+    names. Each sport/date is fetched once, then strict team, competition and
+    kickoff checks are performed locally. Potential league aliases are reported
+    for review only and are never applied automatically.
+    """
     competitions = iddaa.list_competitions()
     comp_by_id = {
         str(row.get("i")): row for row in competitions
         if isinstance(row, dict) and row.get("i") is not None
     }
-    groups: dict[tuple[str, str, str], list[dict]] = {}
+    groups: dict[tuple[str, str], list[dict]] = {}
     for sport_id, sport in ((1, "football"), (2, "basketball")):
         for event in iddaa.get_events(sport_id):
             if event.get("mbc") != 1 or isinstance(event.get("mbc"), bool):
@@ -136,11 +142,12 @@ def probe_targeted_competition_fixtures(
             )
             if matched:
                 continue
-            key = (sport, comp_name.strip(), kickoff.date().isoformat())
+            key = (sport, kickoff.date().isoformat())
             groups.setdefault(key, []).append({
                 "event_id": str(event.get("i")),
                 "home": str(event.get("hn") or ""),
                 "away": str(event.get("an") or ""),
+                "competition": comp_name.strip(),
                 "kickoff": kickoff,
                 "home_normalized": home,
                 "away_normalized": away,
@@ -148,95 +155,139 @@ def probe_targeted_competition_fixtures(
 
     ordered_groups = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
     query_count = returned_rows = 0
-    exact_matches = []
-    errors = []
-    attempted_groups = []
-    seen_queries = set()
-    for (sport, comp_name, day), events in ordered_groups:
-        variants = [
-            key for key, value in provider.league_map.items()
-            if provider._normalize(value) == provider._normalize(comp_name)
-        ]
-        variants.extend([comp_name, _competition_slug(comp_name)])
-        unique_variants = []
-        for variant in variants:
-            if isinstance(variant, str) and variant.strip() and variant not in unique_variants:
-                unique_variants.append(variant.strip())
-        group_report = {
-            "sport": sport, "iddaa_competition": comp_name, "date": day,
-            "unmatched_mbs_one_events": len(events), "queries": [],
-        }
-        for competition_query in unique_variants:
-            if query_count >= max_queries:
-                break
-            query_key = (sport, day, competition_query.casefold())
-            if query_key in seen_queries:
-                continue
-            seen_queries.add(query_key)
-            query_count += 1
-            try:
-                rows = sportscore.get_fixtures(
-                    sport=sport, match_date=day, status="upcoming",
-                    competition=competition_query, limit=100,
-                )
-            except Exception as exc:
-                errors.append({
-                    "sport": sport, "competition": comp_name,
-                    "query": competition_query,
-                    "error": f"{type(exc).__name__}: {str(exc)[:160]}",
-                })
-                group_report["queries"].append({
-                    "competition_query": competition_query, "error": type(exc).__name__,
-                })
-                continue
-            returned_rows += len(rows)
-            found = []
-            for event in events:
-                for row in rows:
-                    home = provider._normalize(_raw_team_name(row, "home"))
-                    away = provider._normalize(_raw_team_name(row, "away"))
-                    comp = _raw_competition_name(row)
-                    kickoff = _raw_kickoff(row)
-                    if (
-                        home == event["home_normalized"]
-                        and away == event["away_normalized"]
-                        and comp
-                        and provider._normalize(provider.league_map.get(comp, comp))
-                        == provider._normalize(comp_name)
-                        and kickoff is not None
-                        and abs((kickoff - event["kickoff"]).total_seconds())
-                        <= provider.KICKOFF_TOLERANCE.total_seconds()
-                    ):
-                        found.append({
-                            "event_id": event["event_id"], "home": event["home"],
-                            "away": event["away"], "kickoff": event["kickoff"].isoformat(),
-                            "provider_home": _raw_team_name(row, "home"),
-                            "provider_away": _raw_team_name(row, "away"),
-                            "provider_competition": comp,
-                            "provider_kickoff": kickoff.isoformat(),
-                            "provider_match_id": row.get("id") or row.get("match_id") or row.get("matchId"),
-                        })
-            group_report["queries"].append({
-                "competition_query": competition_query,
-                "rows_returned": len(rows), "exact_event_matches": len(found),
-            })
-            exact_matches.extend(found)
-            if found:
-                break
-        attempted_groups.append(group_report)
+    exact_matches: list[dict] = []
+    same_team_time_matches: list[dict] = []
+    ambiguous_matches: list[dict] = []
+    errors: list[dict] = []
+    attempted_groups: list[dict] = []
+    alias_evidence: dict[tuple[str, str], list[dict]] = {}
+
+    for (sport, day), events in ordered_groups:
         if query_count >= max_queries:
             break
+        query_count += 1
+        group_report = {
+            "sport": sport, "date": day,
+            "unmatched_mbs_one_events": len(events),
+            "query_mode": "unfiltered_daily_fixtures",
+        }
+        try:
+            # Do not send competition display names as API filters: the provider
+            # endpoint may require internal IDs/slugs and can silently return [].
+            rows = sportscore.get_fixtures(
+                sport=sport, match_date=day, status="upcoming", limit=100,
+            )
+        except Exception as exc:
+            errors.append({
+                "sport": sport, "date": day,
+                "error": f"{type(exc).__name__}: {str(exc)[:160]}",
+            })
+            group_report["error"] = type(exc).__name__
+            attempted_groups.append(group_report)
+            continue
+
+        returned_rows += len(rows)
+        group_exact = group_team_time = group_ambiguous = 0
+        for event in events:
+            candidates = []
+            for row in rows:
+                home = provider._normalize(_raw_team_name(row, "home"))
+                away = provider._normalize(_raw_team_name(row, "away"))
+                competition_name = _raw_competition_name(row)
+                kickoff = _raw_kickoff(row)
+                if (
+                    home == event["home_normalized"]
+                    and away == event["away_normalized"]
+                    and kickoff is not None
+                    and abs((kickoff - event["kickoff"]).total_seconds())
+                    <= provider.KICKOFF_TOLERANCE.total_seconds()
+                ):
+                    candidates.append((row, competition_name, kickoff))
+
+            if len(candidates) > 1:
+                group_ambiguous += 1
+                ambiguous_matches.append({
+                    "event_id": event["event_id"], "sport": sport,
+                    "home": event["home"], "away": event["away"],
+                    "iddaa_competition": event["competition"],
+                    "kickoff": event["kickoff"].isoformat(),
+                    "candidate_provider_competitions": sorted({
+                        comp for _, comp, _ in candidates if comp
+                    }),
+                })
+                continue
+            if not candidates:
+                continue
+
+            row, provider_competition, provider_kickoff = candidates[0]
+            candidate = {
+                "event_id": event["event_id"], "sport": sport,
+                "home": event["home"], "away": event["away"],
+                "iddaa_competition": event["competition"],
+                "provider_home": _raw_team_name(row, "home"),
+                "provider_away": _raw_team_name(row, "away"),
+                "provider_competition": provider_competition,
+                "kickoff": event["kickoff"].isoformat(),
+                "provider_kickoff": provider_kickoff.isoformat(),
+                "provider_match_id": (
+                    row.get("id") or row.get("match_id") or row.get("matchId")
+                ),
+            }
+            group_team_time += 1
+            same_team_time_matches.append(candidate)
+            mapped_competition = provider.league_map.get(
+                provider_competition, provider_competition
+            )
+            if provider._normalize(mapped_competition) == provider._normalize(event["competition"]):
+                exact_matches.append(candidate)
+            elif provider_competition:
+                alias_evidence.setdefault(
+                    (provider_competition, event["competition"]), []
+                ).append(candidate)
+
+        group_report.update({
+            "rows_returned": len(rows),
+            "possibly_truncated_at_provider_limit": len(rows) >= 100,
+            "same_teams_and_kickoff_matches": group_team_time,
+            "exact_competition_matches": sum(
+                1 for item in exact_matches
+                if item["sport"] == sport and item["kickoff"][:10] == day
+            ),
+            "ambiguous_team_and_kickoff_matches": group_ambiguous,
+        })
+        attempted_groups.append(group_report)
+
+    alias_candidates = []
+    for (provider_competition, iddaa_competition), evidence in sorted(alias_evidence.items()):
+        alias_candidates.append({
+            "sportscore_competition": provider_competition,
+            "iddaa_competition": iddaa_competition,
+            "supporting_exact_team_kickoff_pairs": len(evidence),
+            "event_ids": [item["event_id"] for item in evidence[:10]],
+            "review_status": (
+                "multiple_exact_event_pairs_review_required"
+                if len(evidence) >= 2 else "single_exact_event_pair_review_required"
+            ),
+            "auto_applied": False,
+        })
 
     return {
-        "enabled": True, "max_queries": max_queries, "queries_made": query_count,
+        "enabled": True,
+        "max_queries": max_queries,
+        "queries_made": query_count,
         "fixture_rows_returned": returned_rows,
         "unmatched_mbs_one_groups": len(groups),
         "groups_attempted": attempted_groups,
         "exact_event_matches": exact_matches,
+        "same_teams_and_kickoff_matches": same_team_time_matches,
+        "competition_alias_candidates": alias_candidates,
+        "ambiguous_matches": ambiguous_matches,
         "query_errors": errors,
-        "note": "Diagnostic only; exact team, competition and kickoff checks remain mandatory.",
+        "note": (
+            "Diagnostic only. Alias candidates are not applied automatically; "
+            "production joins still require exact team, competition and kickoff identity."
+        ),
     }
-
 
 def main() -> int:
     now = datetime.now(timezone.utc)
