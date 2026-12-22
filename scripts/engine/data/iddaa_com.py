@@ -161,6 +161,13 @@ class IddaaComOddsProvider:
         ("Euroleague", "Partizan"): "Partizan Mozzart Bet Beograd",
         ("ABD Amerika Basketbol Ligi", "Washington"): "Washington Wizards",
         ("ABD Amerika Basketbol Ligi", "Toronto"): "Toronto Raptors",
+        # Japanese Emperor's Cup names observed together with exact kickoff/league candidates.
+        ("Japonya İmparatorluk Kupası", "Shimizu"): "Shimizu S-Pulse",
+        ("Japonya İmparatorluk Kupası", "Kashima"): "Kashima Antlers",
+        ("Japonya İmparatorluk Kupası", "FC Machida Zelvia"): "Machida Zelvia",
+        ("Japonya İmparatorluk Kupası", "Kashiwa"): "Kashiwa Reysol",
+        ("Japonya İmparatorluk Kupası", "Yokohama"): "Yokohama FC",
+        ("Japonya İmparatorluk Kupası", "Yokohama Marinos"): "Yokohama F. Marinos",
     }
 
     def __init__(
