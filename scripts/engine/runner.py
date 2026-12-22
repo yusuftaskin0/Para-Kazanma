@@ -870,98 +870,173 @@ class V8DailyRunner:
                 str(raw_captured_at).replace("Z", "+00:00")
             ).astimezone(timezone.utc)
             market = assessment.get("market")
-            def _simulation_probability(section: str) -> float | None:
-                block = item.get(section)
-                values = block.get("probabilities") if isinstance(block, Mapping) else None
-                value = values.get(market) if isinstance(values, Mapping) else None
-                if (
-                    isinstance(value, bool)
-                    or not isinstance(value, (int, float))
-                    or not math.isfinite(float(value))
-                    or not 0.0 <= float(value) <= 1.0
-                ):
-                    return None
-                return float(value)
-
-            monte_carlo_probability = _simulation_probability("monte_carlo")
-            stress_probability = _simulation_probability("stress_test")
-            bootstrap_probability = _simulation_probability("bootstrap")
+            quote_map = item.get("odds_quotes")
+            model_probabilities = item.get("probabilities")
+            if not isinstance(model_probabilities, Mapping):
+                model_probabilities = {
+                    market: probability
+                } if isinstance(market, str) else {}
+            monte_carlo_values = (
+                item.get("monte_carlo", {}).get("probabilities", {})
+                if isinstance(item.get("monte_carlo"), Mapping) else {}
+            )
+            stress_values = (
+                item.get("stress_test", {}).get("probabilities", {})
+                if isinstance(item.get("stress_test"), Mapping) else {}
+            )
             bootstrap_block = item.get("bootstrap")
-            intervals = bootstrap_block.get("intervals_95") if isinstance(bootstrap_block, Mapping) else None
-            interval = intervals.get(market) if isinstance(intervals, Mapping) else None
-            if not (
-                monte_carlo_probability is not None
-                and stress_probability is not None
-                and bootstrap_probability is not None
-                and isinstance(interval, (list, tuple))
-                and len(interval) == 2
-                and all(
-                    not isinstance(value, bool)
-                    and isinstance(value, (int, float))
-                    and math.isfinite(float(value))
-                    for value in interval
+            bootstrap_values = (
+                bootstrap_block.get("probabilities", {})
+                if isinstance(bootstrap_block, Mapping) else {}
+            )
+            intervals = (
+                bootstrap_block.get("intervals_95", {})
+                if isinstance(bootstrap_block, Mapping) else {}
+            )
+
+            qualified_for_event: list[dict[str, Any]] = []
+            had_positive_ev_market = False
+            had_incomplete_simulation = False
+            had_robustness_failure = False
+            for candidate_market, raw_model_probability in model_probabilities.items():
+                if not isinstance(candidate_market, str) or not candidate_market:
+                    continue
+                if (
+                    isinstance(raw_model_probability, bool)
+                    or not isinstance(raw_model_probability, (int, float))
+                    or not math.isfinite(float(raw_model_probability))
+                ):
+                    continue
+                market_probability = float(raw_model_probability)
+                raw_quote = (
+                    quote_map.get(candidate_market)
+                    if isinstance(quote_map, Mapping) else None
                 )
-                and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
-            ):
+                if (
+                    isinstance(raw_quote, bool)
+                    or not isinstance(raw_quote, (int, float))
+                    or not math.isfinite(float(raw_quote))
+                    or float(raw_quote) <= 1.0
+                    or float(raw_quote) > 10000.0
+                    or market_probability < minimum_probability
+                    or market_probability > 1.0
+                ):
+                    continue
+                market_odds = float(raw_quote)
+                market_ev = market_probability * market_odds - 1.0
+                if market_ev <= 0.0:
+                    continue
+                had_positive_ev_market = True
+
+                def _market_probability(values: Any) -> float | None:
+                    value = values.get(candidate_market) if isinstance(values, Mapping) else None
+                    if (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(float(value))
+                        or not 0.0 <= float(value) <= 1.0
+                    ):
+                        return None
+                    return float(value)
+
+                mc_probability = _market_probability(monte_carlo_values)
+                stress_market_probability = _market_probability(stress_values)
+                bootstrap_market_probability = _market_probability(bootstrap_values)
+                interval = intervals.get(candidate_market) if isinstance(intervals, Mapping) else None
+                if not (
+                    mc_probability is not None
+                    and stress_market_probability is not None
+                    and bootstrap_market_probability is not None
+                    and isinstance(interval, (list, tuple))
+                    and len(interval) == 2
+                    and all(
+                        not isinstance(value, bool)
+                        and isinstance(value, (int, float))
+                        and math.isfinite(float(value))
+                        for value in interval
+                    )
+                    and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
+                ):
+                    had_incomplete_simulation = True
+                    continue
+
+                interval_low, interval_high = float(interval[0]), float(interval[1])
+                if (
+                    mc_probability < minimum_probability
+                    or stress_market_probability < minimum_probability
+                    or bootstrap_market_probability < minimum_probability
+                    or interval_low < minimum_probability
+                ):
+                    had_robustness_failure = True
+                    continue
+
+                # This is a conservative cross-method floor, not a calibrated
+                # probability. It ranks candidates by their weakest independent
+                # model/simulation check while EV remains tied to model p.
+                ensemble_floor = min(
+                    market_probability, mc_probability,
+                    stress_market_probability, bootstrap_market_probability,
+                    interval_low,
+                )
+                qualified_for_event.append({
+                    "fixture_identity": fixture.identity,
+                    "model_version": item.get("model_version"),
+                    "odds_parity_verified": True,
+                    "selected_quote_verified": True,
+                    "sport": fixture.sport,
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "kickoff": fixture.kickoff.isoformat(),
+                    "market": candidate_market,
+                    "mbs": 1,
+                    "probability": market_probability,
+                    "decimal_odds": market_odds,
+                    "edge": market_probability - (1.0 / market_odds),
+                    "expected_value_per_unit": market_ev,
+                    "monte_carlo_probability": mc_probability,
+                    "stress_test_probability": stress_market_probability,
+                    "bootstrap_probability": bootstrap_market_probability,
+                    "bootstrap_interval_95": [interval_low, interval_high],
+                    "ensemble_floor": ensemble_floor,
+                    "data_quality": int(quality),
+                    "odds_source": item["odds_source"],
+                    "odds_captured_at": captured_at.isoformat(),
+                    "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
+                })
+
+            if not qualified_for_event:
                 status_counts[status] -= 1
                 if status_counts[status] <= 0:
                     status_counts.pop(status, None)
-                status_counts["SIMULATION_DATA_REQUIRED"] = (
-                    status_counts.get("SIMULATION_DATA_REQUIRED", 0) + 1
+                reason = (
+                    "SIMULATION_DATA_REQUIRED" if had_incomplete_simulation
+                    else "SIMULATION_CONFIDENCE_BELOW_MINIMUM" if had_robustness_failure
+                    else "NO_MARKET_PASSED_ALL_GATES" if had_positive_ev_market
+                    else "NO_POSITIVE_EXPECTED_VALUE"
                 )
+                status_counts[reason] = status_counts.get(reason, 0) + 1
                 continue
 
-            # The simulation ensemble must independently clear the same
-            # probability floor. A wide bootstrap interval below the floor
-            # is uncertainty, not a safe candidate.
-            if (
-                monte_carlo_probability < minimum_probability
-                or stress_probability < minimum_probability
-                or bootstrap_probability < minimum_probability
-                or float(interval[0]) < minimum_probability
-            ):
-                status_counts[status] -= 1
-                if status_counts[status] <= 0:
-                    status_counts.pop(status, None)
-                status_counts["SIMULATION_CONFIDENCE_BELOW_MINIMUM"] = (
-                    status_counts.get("SIMULATION_CONFIDENCE_BELOW_MINIMUM", 0) + 1
-                )
-                continue
-
-            candidates.append({
-                "fixture_identity": fixture.identity,
-                "model_version": item.get("model_version"),
-                "odds_parity_verified": True,
-                "selected_quote_verified": True,
-                "sport": fixture.sport,
-                "home": fixture.home_name,
-                "away": fixture.away_name,
-                "competition": fixture.competition,
-                "kickoff": fixture.kickoff.isoformat(),
-                "market": assessment.get("market"),
-                "mbs": 1,
-                "probability": float(probability),
-                "decimal_odds": float(decimal_odds),
-                "edge": float(assessment["edge"]),
-                "expected_value_per_unit": float(expected_value),
-                "monte_carlo_probability": monte_carlo_probability,
-                "stress_test_probability": stress_probability,
-                "bootstrap_probability": bootstrap_probability,
-                "bootstrap_interval_95": [
-                    float(interval[0]), float(interval[1])
-                ],
-                "data_quality": int(quality),
-                "odds_source": item["odds_source"],
-                "odds_captured_at": captured_at.isoformat(),
-                "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
-            })
-        # The user's priority is the highest-probability safe option; EV
-        # breaks ties only after probability, bootstrap lower bound and stress.
+            # Keep only one market per fixture so correlated markets from the
+            # same event cannot crowd out independent opportunities.
+            qualified_for_event.sort(
+                key=lambda row: (
+                    row["ensemble_floor"],
+                    row["bootstrap_interval_95"][0],
+                    row["stress_test_probability"],
+                    row["probability"],
+                    row["expected_value_per_unit"],
+                ),
+                reverse=True,
+            )
+            candidates.append(qualified_for_event[0])
         candidates.sort(
             key=lambda row: (
-                row["probability"],
+                row["ensemble_floor"],
                 row["bootstrap_interval_95"][0],
                 row["stress_test_probability"],
+                row["probability"],
                 row["expected_value_per_unit"],
             ),
             reverse=True,
