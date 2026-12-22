@@ -15,3 +15,5 @@ Controlled re-validation: current feature head after verified settlement reconci
 Current-head end-to-end validation after exact saved-ID cache fix in the iddaa matching probe.
 
 Live validation on main: bounded SportScore request queue, rotated 20-detail lookup budget, exact MBS=1 coverage denominator, and settled qualified-bet performance journal.
+
+Final main-branch verification after append-only qualified recommendation journal, strict MBS=1 checks, bounded SportScore requests, and rotated settlement reconciliation.
