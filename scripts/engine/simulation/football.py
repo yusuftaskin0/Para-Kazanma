@@ -10,7 +10,7 @@ from ..errors import DataValidationError
 from ..models.common import ModelPrediction
 from .common import (
     SimulationBundle, SimulationResult, football_outcome_probabilities,
-    history_array, percentile_intervals, validate_counts, validate_prediction,
+    history_array, normal_cdf_array, percentile_intervals, validate_counts, validate_prediction,
 )
 
 
@@ -138,9 +138,6 @@ class FootballSimulationEngine:
         # using a continuity-corrected normal approximation to the Skellam
         # goal difference; this yields a distribution of probabilities rather
         # than misleading percentiles of single binary match outcomes.
-        def normal_cdf_array(z: np.ndarray) -> np.ndarray:
-            return 0.5 * (1.0 + np.fromiter((math.erf(float(v) / np.sqrt(2.0)) for v in z), dtype=float, count=len(z)))
-
         total_rate_b = home_rate_b + away_rate_b
         margin_sd_b = np.sqrt(np.maximum(total_rate_b, 1e-9))
         home_win_b = 1.0 - normal_cdf_array((0.5 - (home_rate_b - away_rate_b)) / margin_sd_b)
