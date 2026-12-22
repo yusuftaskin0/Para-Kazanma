@@ -54,11 +54,11 @@ class SettlementStoreTests(unittest.TestCase):
 
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
-        provider_match_id="id-77", home="Home", away="Away",
+        provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
     ):
         fixture = Fixture(
             sport, home, away, "League", kickoff or self.now + timedelta(hours=2),
-            "SportScore", provider_match_id, source_payload or {},
+            provider, provider_match_id, source_payload or {},
         )
         if sport == "football":
             probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
@@ -673,6 +673,26 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_budget"], 40)
         self.assertEqual(stats["detail_lookup_attempted"], 40)
         self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
+
+    def test_iddaa_sourced_predictions_are_not_sent_to_sportscore_detail_endpoint(self):
+        fixture, _ = self.add_prediction(provider="iddaa.com", provider_match_id="iddaa-event-123")
+
+        class IdOnlyClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("iddaa.com event IDs must not be queried as SportScore IDs")
+
+        self.store.reconcile_provider(
+            IdOnlyClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=2),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_skipped_non_sportscore_predictions"], 1)
 
     def test_rate_limited_detail_queue_defers_remaining_predictions_without_failure(self):
         fixture, _ = self.add_prediction()
