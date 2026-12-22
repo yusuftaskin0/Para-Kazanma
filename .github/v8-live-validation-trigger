@@ -1,0 +1,15 @@
+One-shot trigger for the V8 live validation run on v8.0-architecture. This file has no runtime effect.
+
+Alias validation: live-verified iddaa fixture aliases included; see V8 provider tests.
+
+Live validation: Japanese Cup aliases and end-of-run odds freshness guard are in place.
+
+Final V8 end-to-end validation request: 244-test build, exact market aliases, 15-minute odds freshness, kickoff rechecks, simulation evidence, and probability-first ranking.
+
+Final MBS integrity validation: manual iddaa snapshots require per-fixture integer mbs=1; candidates require MBS verification and exact selected-market quote equality.
+
+Final V8 validation: require integer MBS=1, exact selected-market price, simulation probabilities and bootstrap 95% lower bound >=70%.
+
+Controlled re-validation: current feature head after verified settlement reconciliation, CI checks, and exact iddaa.com matching probe.
+
+Current-head end-to-end validation after exact saved-ID cache fix in the iddaa matching probe.

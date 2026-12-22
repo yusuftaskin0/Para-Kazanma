@@ -1,0 +1,1364 @@
+"""End-to-end V8 daily sports analysis orchestration."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+import math
+from statistics import mean, stdev
+import time
+from typing import Any, Callable, Mapping
+
+from .config import EngineConfig, IDDAA_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
+from .data.basketball import BasketballDataService
+from .data.football import FootballDataService
+from .data.quality import TeamHistoryQuality, assess_data_quality
+from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
+from .data.iddaa_com import IddaaComClient, IddaaComOddsProvider
+from .errors import DataValidationError, PersistenceError
+from .integrations.pipeline import DailyIntegrationPipeline
+from .models.basketball import BasketballPredictionModel
+from .models.football import FootballPredictionModel
+from .schemas import Fixture
+from .simulation.basketball import BasketballSimulationEngine
+from .simulation.football import FootballSimulationEngine
+from .storage.predictions import PredictionStore, _bet_assessment
+
+
+def _progress(stage: str, **fields: Any) -> None:
+    """Emit a structured, timestamped heartbeat to the Actions log."""
+    timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    details = " ".join(
+        f"{key}={str(value).replace(chr(10), ' ')[:180]}"
+        for key, value in sorted(fields.items())
+        if value is not None
+    )
+    suffix = f" {details}" if details else ""
+    print(f"[V8_PROGRESS] {timestamp} {stage}{suffix}", flush=True)
+
+
+def _first(mapping: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
+    for key in keys:
+        value = mapping.get(key)
+        if value is not None and value != "":
+            return value
+    return None
+
+
+def _team_object(raw: Mapping[str, Any], side: str) -> Any:
+    aliases = ("home", "home_team", "homeTeam") if side == "home" else ("away", "away_team", "awayTeam")
+    value = _first(raw, aliases)
+    if value is None and isinstance(raw.get("teams"), Mapping):
+        value = raw["teams"].get(side)
+    return value
+
+
+def _team_name(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, Mapping):
+        item = _first(value, ("name", "title", "short_name", "shortName"))
+        return str(item).strip() if item is not None else None
+    return None
+
+
+def extract_team_slug(fixture: Fixture, side: str) -> str | None:
+    if side not in {"home", "away"}:
+        raise ValueError("side home veya away olmalıdır.")
+    raw = fixture.source_payload
+    value = _team_object(raw, side)
+    if isinstance(value, Mapping):
+        slug = _first(value, ("slug", "team_slug", "teamSlug", "url_slug"))
+        if isinstance(slug, str) and slug.strip():
+            return slug.strip()
+    slug = _first(raw, (f"{side}_slug", f"{side}Slug", f"{side}_team_slug"))
+    return slug.strip() if isinstance(slug, str) and slug.strip() else None
+
+
+def _aware_time(raw: Mapping[str, Any]) -> datetime | None:
+    value = _first(raw, ("kickoff", "start_time", "startTime", "date", "datetime", "timestamp", "time"))
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        stamp = float(value)
+        if stamp > 10_000_000_000:
+            stamp /= 1000
+        try:
+            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None
+    if isinstance(value, str):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else None
+        except ValueError:
+            return None
+    return None
+
+
+def _finished(raw: Mapping[str, Any]) -> bool:
+    status = _first(raw, ("status", "match_status", "matchStatus"))
+    if isinstance(status, Mapping):
+        status = _first(status, ("name", "short", "type"))
+    return isinstance(status, str) and status.strip().lower() in {
+        "finished", "ft", "full_time", "full-time", "ended", "completed"
+    }
+
+
+def _scores(raw: Mapping[str, Any]) -> tuple[int, int] | None:
+    score = raw.get("score")
+    if isinstance(score, Mapping):
+        home = _first(score, ("home", "home_score", "homeScore"))
+        away = _first(score, ("away", "away_score", "awayScore"))
+    else:
+        home = _first(raw, ("home_score", "homeScore", "score_home"))
+        away = _first(raw, ("away_score", "awayScore", "score_away"))
+    try:
+        if isinstance(home, bool) or isinstance(away, bool) or home is None or away is None:
+            return None
+        h, a = int(home), int(away)
+        if str(home).strip() not in {str(h), f"{h}.0"} or str(away).strip() not in {str(a), f"{a}.0"}:
+            return None
+        if h < 0 or a < 0:
+            return None
+        return h, a
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def summarize_team_history(
+    rows: list[dict[str, Any]],
+    team_name: str,
+    *,
+    as_of: datetime | None = None,
+) -> tuple[TeamHistoryQuality, list[float], list[float]]:
+    """Use unique, finished and unambiguous team matches up to the as-of time."""
+    cutoff = as_of or datetime.now(timezone.utc)
+    if not isinstance(cutoff, datetime):
+        raise DataValidationError("Team-history as_of timestamp must be a datetime.")
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise DataValidationError("Team-history as_of timestamp must include a timezone.")
+    cutoff = cutoff.astimezone(timezone.utc)
+    target = " ".join(team_name.strip().casefold().split())
+
+    # The same provider fixture can appear more than once in a team-history
+    # payload. Deduplicate by its complete event tuple. If duplicate rows
+    # disagree on the score or side, quarantine that event instead of picking
+    # whichever record happened to arrive first.
+    events: dict[tuple[str, str, str, str], tuple[bool, int, int, datetime]] = {}
+    ambiguous: set[tuple[str, str, str, str]] = set()
+    for row in rows:
+        if not isinstance(row, Mapping) or not _finished(row):
+            continue
+        home_obj, away_obj = _team_object(row, "home"), _team_object(row, "away")
+        home_name, away_name = _team_name(home_obj), _team_name(away_obj)
+        if not home_name or not away_name:
+            continue
+        home_norm = " ".join(home_name.casefold().split())
+        away_norm = " ".join(away_name.casefold().split())
+        is_home, is_away = home_norm == target, away_norm == target
+        if is_home == is_away:
+            continue
+        result = _scores(row)
+        kickoff = _aware_time(row)
+        if result is None or kickoff is None or kickoff > cutoff:
+            continue
+        competition_value = _first(
+            row, ("competition", "league", "tournament", "competition_name", "league_name")
+        )
+        competition_name = _team_name(competition_value) or ""
+        competition_norm = " ".join(competition_name.casefold().split())
+        key = (
+            home_norm,
+            away_norm,
+            competition_norm,
+            kickoff.astimezone(timezone.utc).isoformat(),
+        )
+        if key in ambiguous:
+            continue
+        candidate = (is_home, result[0], result[1], kickoff)
+        previous = events.get(key)
+        if previous is None:
+            events[key] = candidate
+        elif previous[:3] != candidate[:3]:
+            events.pop(key, None)
+            ambiguous.add(key)
+        # An identical duplicate is deliberately ignored.
+
+    selected = sorted(events.values(), key=lambda item: item[3])
+    scored = [float(home_score if is_home else away_score)
+              for is_home, home_score, away_score, _ in selected]
+    conceded = [float(away_score if is_home else home_score)
+                for is_home, home_score, away_score, _ in selected]
+    dates = [kickoff for _, _, _, kickoff in selected]
+    latest = max(dates) if dates else None
+    summary = TeamHistoryQuality(
+        matches=len(scored),
+        latest_match_at=latest,
+        scored_mean=mean(scored) if scored else None,
+        conceded_mean=mean(conceded) if conceded else None,
+        scored_std=stdev(scored) if len(scored) >= 2 else None,
+        conceded_std=stdev(conceded) if len(conceded) >= 2 else None,
+    )
+    return summary, scored, conceded
+
+class V8DailyRunner:
+    def __init__(self, config: EngineConfig | None = None, *, client: Any = None,
+                 prediction_store: PredictionStore | None = None,
+                 integration_pipeline: DailyIntegrationPipeline | None = None):
+        self.config = config or EngineConfig.from_env()
+        self.client = client
+        self.predictions = prediction_store or PredictionStore(PREDICTIONS_FILE)
+        self.pipeline = integration_pipeline
+        self.analysis_error_details: list[dict[str, str]] = []
+
+    def _analyze_sport(
+        self, sport: str, client: Any, now: datetime,
+        odds_snapshot: IddaaOddsSnapshot | None = None,
+        fixtures: list[Fixture] | None = None,
+        clock: Callable[[], datetime] | None = None,
+    ) -> tuple[list[dict[str, Any]], int, int, int, int]:
+        service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
+        fixtures = (
+            fixtures
+            if fixtures is not None
+            else service.upcoming(now.date(), (now + timedelta(days=7)).date())
+        )
+
+        def current_time() -> datetime:
+            value = clock() if clock is not None else now
+            if (
+                not isinstance(value, datetime)
+                or value.tzinfo is None
+                or value.utcoffset() is None
+            ):
+                raise DataValidationError("Maç analiz saati timezone-aware datetime olmalıdır.")
+            return value.astimezone(timezone.utc)
+
+        results: list[dict[str, Any]] = []
+        blocked = errors = saved = already_recorded = 0
+        sport_started = time.monotonic()
+        _progress("sport_analysis_started", sport=sport, fixtures=len(fixtures))
+        model = FootballPredictionModel() if sport == "football" else BasketballPredictionModel()
+        model_version = model.VERSION
+        simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
+
+        history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
+        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys()
+        prediction_profile = "default"
+
+        def load_history(slug: str) -> list[dict[str, Any]]:
+            if slug not in history_cache:
+                history_started = time.monotonic()
+                _progress("team_history_started", sport=sport, slug=slug)
+                try:
+                    history_cache[slug] = service.team_history(slug, limit=20)
+                    _progress(
+                        "team_history_completed", sport=sport, slug=slug,
+                        rows=len(history_cache[slug]),
+                        duration_seconds=round(time.monotonic() - history_started, 2),
+                    )
+                except Exception as exc:
+                    history_cache[slug] = exc
+                    _progress(
+                        "team_history_failed", sport=sport, slug=slug,
+                        error=f"{type(exc).__name__}: {str(exc)[:140]}",
+                        duration_seconds=round(time.monotonic() - history_started, 2),
+                    )
+            cached = history_cache[slug]
+            if isinstance(cached, Exception):
+                raise cached
+            return cached
+
+        for fixture_index, fixture in enumerate(fixtures, 1):
+            fixture_started = time.monotonic()
+            _progress(
+                "fixture_started", sport=sport, index=fixture_index,
+                total=len(fixtures), event=f"{fixture.home_name} - {fixture.away_name}",
+            )
+            try:
+                fixture_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= fixture_now:
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_BEFORE_ANALYSIS",
+                    })
+                    continue
+
+                # Existing records stay immutable. Re-run the model only when
+                # this exact upcoming fixture has a fresh, exact-identity price;
+                # otherwise avoid duplicate work and report the missing price.
+                identity_key = (fixture.identity, prediction_profile, model_version)
+                event_key = self.predictions.event_key_for_fixture(
+                    fixture, prediction_profile, model_version
+                )
+                is_existing_prediction = (
+                    identity_key in existing_identity_keys
+                    or event_key in existing_event_keys
+                )
+                existing_live_odds = (
+                    odds_snapshot.lookup(fixture)
+                    if is_existing_prediction and odds_snapshot is not None
+                    and odds_snapshot.is_fresh(now=fixture_now)
+                    else None
+                )
+                if is_existing_prediction and not existing_live_odds:
+                    already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK",
+                        "model_version": model_version,
+                        "simulation_skipped": (
+                            "Tahmin zaten kayıtlı; güncel ve tam maç kimliğiyle "
+                            "eşleşen iddaa.com fiyatı bulunmadığından aday üretilemez."
+                        ),
+                        "bet_assessment": {
+                            "status": "ODDS_REQUIRED",
+                            "note": "Güncel, birebir iddaa.com oranı bulunamadı.",
+                        },
+                    })
+                    continue
+
+                home_slug = extract_team_slug(fixture, "home")
+                away_slug = extract_team_slug(fixture, "away")
+                if not home_slug or not away_slug:
+                    blocked += 1
+                    results.append({"fixture": fixture, "decision": "VERİ KALİTESİ YETERSİZ",
+                                    "reason": "Sağlayıcı takım geçmişi için gerekli slug alanını vermedi."})
+                    continue
+                home_rows = load_history(home_slug)
+                away_rows = load_history(away_slug)
+                history_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= history_now:
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ ANALİZ SIRASINDA BAŞLADI — ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_DURING_HISTORY_FETCH",
+                    })
+                    continue
+                if is_existing_prediction and (
+                    odds_snapshot is None
+                    or not odds_snapshot.is_fresh(now=history_now)
+                    or not odds_snapshot.lookup(fixture)
+                ):
+                    already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "TAHMİN ZATEN KAYITLI — ORAN ANALİZ SIRASINDA ESKİDİ",
+                        "bet_assessment": {
+                            "status": "STALE_ODDS",
+                            "note": "Mevcut tahmin yeniden analiz edilirken iddaa.com fiyatının 15 dakikalık süresi doldu.",
+                        },
+                    })
+                    continue
+                home_history, hs, hc = summarize_team_history(
+                    home_rows, fixture.home_name, as_of=history_now
+                )
+                away_history, aws, awc = summarize_team_history(
+                    away_rows, fixture.away_name, as_of=history_now
+                )
+                quality = assess_data_quality(
+                    fixture, home_history, away_history,
+                    source_fetched_at=now, now=history_now,
+                    minimum_score=self.config.min_data_quality,
+                )
+                if not quality.eligible or quality.score < self.config.min_data_quality:
+                    blocked += 1
+                    results.append({"fixture": fixture, "decision": "VERİ KALİTESİ YETERSİZ",
+                                    "quality": quality.score, "quality_notes": list(quality.notes)})
+                    continue
+                prediction = model.predict(fixture, home_history, away_history, quality)
+
+                # A price-matched existing fixture is freshly modelled and simulated;
+                # only its immutable stored record is left untouched.
+                simulation_started = time.monotonic()
+                _progress(
+                    "simulation_started", sport=sport,
+                    event=f"{fixture.home_name} - {fixture.away_name}",
+                    monte_carlo=self.config.monte_carlo_runs,
+                    stress=self.config.stress_runs,
+                    bootstrap=self.config.bootstrap_runs,
+                )
+                simulation = simulator.run(
+                    prediction, home_scored=hs, home_conceded=hc,
+                    away_scored=aws, away_conceded=awc,
+                    seed=self.config.random_seed,
+                    monte_carlo_runs=self.config.monte_carlo_runs,
+                    stress_runs=self.config.stress_runs,
+                    bootstrap_runs=self.config.bootstrap_runs,
+                )
+                _progress(
+                    "simulation_completed", sport=sport,
+                    event=f"{fixture.home_name} - {fixture.away_name}",
+                    duration_seconds=round(time.monotonic() - simulation_started, 2),
+                )
+                assessment_now = current_time()
+                if fixture.kickoff.astimezone(timezone.utc) <= assessment_now:
+                    if is_existing_prediction:
+                        already_recorded += 1
+                    results.append({
+                        "fixture": fixture,
+                        "decision": "MAÇ SİMÜLASYON SIRASINDA BAŞLADI — ATLANDI",
+                        "skip_reason": "KICKOFF_PASSED_DURING_SIMULATION",
+                    })
+                    continue
+                matching_odds = (
+                    odds_snapshot.lookup(fixture)
+                    if odds_snapshot is not None
+                    and odds_snapshot.is_fresh(now=assessment_now)
+                    else None
+                )
+                saved_record: dict[str, Any] | None = None
+                if is_existing_prediction:
+                    # Recalculate with today's team history/model and the current
+                    # exact price, but never append a duplicate forecast record.
+                    already_recorded += 1
+                    saved_record = {
+                        "bet_assessment": _bet_assessment(
+                            prediction.probabilities,
+                            matching_odds,
+                            self.config.min_pick_probability,
+                            odds_parity_verified=(
+                                odds_snapshot.parity_verified
+                                if odds_snapshot is not None else False
+                            ),
+                        )
+                    }
+                    decision = "MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ"
+                else:
+                    try:
+                        saved_record = self.predictions.save(
+                            fixture, quality, prediction, simulation,
+                            odds=matching_odds,
+                            odds_captured_at=(
+                                odds_snapshot.captured_at
+                                if odds_snapshot is not None and matching_odds is not None
+                                else None
+                            ),
+                            odds_source=(
+                                odds_snapshot.source if odds_snapshot is not None
+                                else "no_odds"
+                            ),
+                            odds_parity_verified=(
+                                odds_snapshot.parity_verified
+                                if odds_snapshot is not None else False
+                            ),
+                            minimum_pick_probability=self.config.min_pick_probability,
+                            profile=prediction_profile, recorded_at=assessment_now
+                        )
+                        saved += 1
+                        decision = "TAHMİN KAYDEDİLDİ"
+                        existing_identity_keys.add(identity_key)
+                        existing_event_keys.add(event_key)
+                    except PersistenceError as exc:
+                        if "zaten kayıtlı" in str(exc):
+                            already_recorded += 1
+                            decision = "TAHMİN ZATEN KAYITLI"
+                            existing_identity_keys.add(identity_key)
+                            existing_event_keys.add(event_key)
+                        else:
+                            raise
+                results.append({
+                    "fixture": fixture, "decision": decision, "quality": quality.score,
+                    "probabilities": dict(prediction.probabilities),
+                    "monte_carlo": {
+                        "runs": simulation.monte_carlo.runs,
+                        "method": simulation.monte_carlo.method,
+                        "probabilities": dict(simulation.monte_carlo.probabilities),
+                    },
+                    "stress_test": {
+                        "runs": simulation.stress_test.runs,
+                        "method": simulation.stress_test.method,
+                        "probabilities": dict(simulation.stress_test.probabilities),
+                    },
+                    "bootstrap": {
+                        "runs": simulation.bootstrap.runs,
+                        "method": simulation.bootstrap.method,
+                        "probabilities": dict(simulation.bootstrap.probabilities),
+                        "intervals_95": {
+                            key: list(value)
+                            for key, value in simulation.bootstrap.intervals_95.items()
+                        },
+                    },
+                    "model_version": prediction.model_version,
+                    "bet_assessment": (
+                        saved_record.get("bet_assessment") if saved_record else None
+                    ),
+                    "odds_quotes": matching_odds,
+                    "odds_captured_at": (
+                        odds_snapshot.captured_at.isoformat()
+                        if odds_snapshot is not None and matching_odds is not None else None
+                    ),
+                    "odds_source": odds_snapshot.source if odds_snapshot else None,
+                    "odds_parity_verified": (
+                        odds_snapshot.parity_verified if odds_snapshot else None
+                    ),
+                    "odds_mbs_one_verified": (
+                        odds_snapshot.mbs_one_verified is True
+                        if odds_snapshot is not None and matching_odds is not None
+                        else False
+                    ),
+                    "warnings": list(prediction.warnings),
+                })
+            except Exception as exc:
+                errors += 1
+                reason = f"{type(exc).__name__}: {str(exc)[:240]}"
+                self.analysis_error_details.append({
+                    "sport": sport,
+                    "fixture": f"{fixture.home_name} - {fixture.away_name}",
+                    "reason": reason,
+                })
+                results.append({"fixture": fixture, "decision": "ANALİZ HATASI",
+                                "reason": reason})
+            finally:
+                _progress(
+                    "fixture_completed", sport=sport, index=fixture_index,
+                    total=len(fixtures), duration_seconds=round(time.monotonic() - fixture_started, 2),
+                )
+        _progress(
+            "sport_analysis_completed", sport=sport, fixtures=len(fixtures),
+            blocked=blocked, saved=saved, already_recorded=already_recorded,
+            errors=errors, duration_seconds=round(time.monotonic() - sport_started, 2),
+        )
+        return results, len(fixtures), blocked, saved, already_recorded
+
+    @staticmethod
+    def _statistical_report(
+        football: list[dict[str, Any]], basketball: list[dict[str, Any]],
+        generated_at: str, minimum_data_quality: int = 80,
+        minimum_pick_probability: float = 0.70,
+        odds_available: bool = False,
+        odds_source: str | None = None,
+        odds_parity_verified: bool | None = None,
+        odds_provider_stats: Mapping[str, Any] | None = None,
+        bet_status_counts: Mapping[str, int] | None = None,
+        bet_candidates: list[dict[str, Any]] | None = None,
+    ) -> str:
+        try:
+            report_reference = datetime.fromisoformat(
+                str(generated_at).replace("Z", "+00:00")
+            )
+            if report_reference.tzinfo is None or report_reference.utcoffset() is None:
+                report_reference = None
+            else:
+                report_reference = report_reference.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            report_reference = None
+
+        if odds_provider_stats is not None:
+            priced = int(odds_provider_stats.get("fixtures_priced", 0) or 0)
+            considered = int(odds_provider_stats.get("fixtures_considered", 0) or 0)
+            percent = priced / considered if considered else 0.0
+            odds_note = (
+                f"Doğrudan iddaa.com akışı: {priced}/{considered} fikstür fiyatlandı "
+                f"({percent:.1%}); yalnızca kesin maç/pazar eşleşmesi kullanılır."
+            )
+        elif odds_available and odds_parity_verified is False:
+            odds_note = "iddaa.com fiyat kaynağı doğrulanmadı; EV/value hesabı kapalı."
+        elif odds_available:
+            odds_note = "iddaa.com oran snapshot yüklendi; yalnızca birebir maç ve pazar eşleşmesi kullanıldı."
+        else:
+            odds_note = "Kullanılabilir iddaa.com oran snapshot bulunamadı; EV hesaplanmadı."
+        lines = [
+            "# QUANTITATIVE RISK ENGINE V8.0", "",
+            f"- Zaman: {generated_at}",
+            f"- Minimum veri kalitesi eşiği: {minimum_data_quality}/100",
+            f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
+            f"- Oran durumu: {odds_note}",
+            f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
+            f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
+            "",
+        ]
+        if odds_provider_stats is not None:
+            stats = odds_provider_stats
+            lines.extend([
+                "## iddaa.com doğrudan market eşleştirme teşhisi",
+                f"- Değerlendirilen gelecek fikstür: {stats.get('fixtures_considered', 0)}",
+                f"- Eşlenen lig grubu: {stats.get('mapped_competition_count', 0)}",
+                f"- Eşleşmeyen lig: {stats.get('unmapped_competition_count', 0)}",
+                f"- Sorgulanan lig: {stats.get('leagues_queried', 0)}",
+                f"- Dönen etkinlik: {stats.get('events_returned', 0)}",
+                f"- MBS=1 olmayan etkinlik: {stats.get('events_mbs_not_one', 0)}",
+                f"- Takım/lig/saat ile kimliği eşleşen etkinlik: {stats.get('events_identity_matched', 0)}",
+                f"- Kullanılabilir fiyatı eşleşen fikstür: {stats.get('fixtures_priced', 0)}",
+                f"- Kullanılabilir pazar fiyatı: {stats.get('prices_mapped', 0)}",
+                f"- Takım adı uyuşmazlığı: {stats.get('team_name_mismatches', stats.get('event_team_name_mismatch_skipped', 0))}",
+                f"- Başlama zamanı uyuşmazlığı: {stats.get('kickoff_mismatches', stats.get('event_kickoff_mismatch_skipped', 0))}",
+                f"- Güncellik nedeniyle atlanan market: {stats.get('stale_markets_skipped', 0)}",
+                f"- Eşleşen etkinlikte kullanılabilir market bulunamadı: {stats.get('events_without_usable_markets', 0)}",
+                f"- Eşleşmeyen lig adları (ilk 8): {stats.get('unmapped_competitions', [])[:8]}",
+                "",
+            ])
+        for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
+            lines.extend([f"## {sport}", ""])
+            if not items:
+                lines.append("- Fikstür bulunamadı.")
+            for item in items:
+                fixture = item.get("fixture")
+                label = (f"{fixture.home_name} - {fixture.away_name}" if isinstance(fixture, Fixture) else "Bilinmeyen maç")
+                lines.append(f"### {label}")
+                lines.append(f"- Karar: {item.get('decision')}")
+                if "quality" in item:
+                    lines.append(f"- Veri kalitesi: {item['quality']}/100")
+                if "probabilities" in item:
+                    for market, probability in item["probabilities"].items():
+                        lines.append(f"- {market}: {probability:.4f}")
+                if "reason" in item:
+                    lines.append(f"- Açıklama: {item['reason']}")
+                raw_odds_captured_at = item.get("odds_captured_at")
+                try:
+                    odds_captured_at = datetime.fromisoformat(
+                        str(raw_odds_captured_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    odds_captured_at = None
+                odds_are_fresh = (
+                    report_reference is not None
+                    and isinstance(odds_captured_at, datetime)
+                    and odds_captured_at.tzinfo is not None
+                    and odds_captured_at.utcoffset() is not None
+                    and timedelta(0)
+                    <= report_reference - odds_captured_at.astimezone(timezone.utc)
+                    <= IddaaOddsSnapshot.MAX_AGE
+                )
+                has_live_price = bool(item.get("odds_quotes"))
+                fixture_is_upcoming = (
+                    isinstance(fixture, Fixture)
+                    and report_reference is not None
+                    and fixture.kickoff.astimezone(timezone.utc) > report_reference
+                )
+                mbs_one_verified = item.get("odds_mbs_one_verified") is True
+                snapshot_block_reason = None
+                if has_live_price:
+                    if not mbs_one_verified:
+                        snapshot_block_reason = "MBS_NOT_VERIFIED"
+                    elif not fixture_is_upcoming:
+                        snapshot_block_reason = "KICKOFF_PASSED"
+                    elif not odds_are_fresh:
+                        snapshot_block_reason = "STALE_ODDS"
+
+                assessment = item.get("bet_assessment")
+                needs_selected_quote = (
+                    isinstance(assessment, Mapping)
+                    and (
+                        assessment.get("status") == "VALUE_CANDIDATE_REVIEW"
+                        or assessment.get("decimal_odds") is not None
+                    )
+                )
+                selected_market = assessment.get("market") if isinstance(assessment, Mapping) else None
+                quote_map = item.get("odds_quotes")
+                selected_quote = (
+                    quote_map.get(selected_market)
+                    if isinstance(quote_map, Mapping) and isinstance(selected_market, str)
+                    else None
+                )
+                selected_decimal = assessment.get("decimal_odds") if isinstance(assessment, Mapping) else None
+                selected_quote_matches = (
+                    isinstance(selected_quote, (int, float))
+                    and not isinstance(selected_quote, bool)
+                    and math.isfinite(float(selected_quote))
+                    and float(selected_quote) > 1.0
+                    and isinstance(selected_decimal, (int, float))
+                    and not isinstance(selected_decimal, bool)
+                    and math.isfinite(float(selected_decimal))
+                    and math.isclose(float(selected_quote), float(selected_decimal), rel_tol=0.0, abs_tol=1e-9)
+                )
+                assessment_block_reason = snapshot_block_reason
+                if assessment_block_reason is None and needs_selected_quote:
+                    if not has_live_price or not selected_quote_matches:
+                        assessment_block_reason = "ODDS_REQUIRED"
+
+                if has_live_price and snapshot_block_reason is None:
+                    lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
+                    lines.append("- MBS doğrulaması: 1 (DOĞRULANDI)")
+                    lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
+                    lines.append(
+                        f"- Oran geçerlilik üst sınırı: "
+                        f"{(odds_captured_at.astimezone(timezone.utc) + IddaaOddsSnapshot.MAX_AGE).isoformat()}"
+                    )
+                elif has_live_price:
+                    lines.append(
+                        f"- Kaynak oranları: GÖSTERİLMİYOR — {snapshot_block_reason}; "
+                        "fiyat, MBS veya maç zamanı güncel aday koşullarını karşılamıyor."
+                    )
+                if isinstance(assessment, Mapping):
+                    if assessment_block_reason is not None:
+                        lines.append(
+                            f"- Bahis filtresi: {assessment_block_reason} | Güncel aday değil; "
+                            "oran ve EV değerlendirmesi geçerli kabul edilmedi."
+                        )
+                    else:
+                        lines.append(
+                            "- Bahis filtresi: "
+                            f"{assessment.get('status')} | "
+                            f"Pazar={assessment.get('market')} | "
+                            f"Olasılık={assessment.get('probability')} | "
+                            f"Oran={assessment.get('decimal_odds')} | "
+                            f"EV={assessment.get('expected_value_per_unit')}"
+                        )
+                        selected_market = assessment.get("market")
+                        if isinstance(selected_market, str):
+                            mc = item.get("monte_carlo", {}).get("probabilities", {})
+                            stress = item.get("stress_test", {}).get("probabilities", {})
+                            bootstrap = item.get("bootstrap", {}).get("probabilities", {})
+                            intervals = item.get("bootstrap", {}).get("intervals_95", {})
+                            if all(
+                                isinstance(values, Mapping)
+                                and isinstance(values.get(selected_market), (int, float))
+                                for values in (mc, stress, bootstrap)
+                            ):
+                                interval = intervals.get(selected_market) if isinstance(intervals, Mapping) else None
+                                interval_text = (
+                                    f"{float(interval[0]):.1%}–{float(interval[1]):.1%}"
+                                    if isinstance(interval, (list, tuple))
+                                    and len(interval) == 2
+                                    else "YOK"
+                                )
+                                lines.append(
+                                    f"- Simülasyon kontrolü ({selected_market}): "
+                                    f"MC={float(mc[selected_market]):.1%} | "
+                                    f"stres={float(stress[selected_market]):.1%} | "
+                                    f"bootstrap={float(bootstrap[selected_market]):.1%} | "
+                                    f"bootstrap %95 aralığı={interval_text}"
+                                )
+                if "warnings" in item:
+                    lines.extend(f"- Model uyarısı: {warning}" for warning in item["warnings"])
+                lines.append("")
+        lines.append("> AI yorumları istatistiksel doğrulama değildir; kazanç garantisi verilmez.")
+        if bet_status_counts is not None:
+            lines.extend(["", "## Oynanabilir bahis adayı kontrolü"])
+            if bet_status_counts:
+                lines.extend(f"- {status}: {count}" for status, count in sorted(bet_status_counts.items()))
+            if bet_candidates:
+                for candidate in bet_candidates[:10]:
+                    lines.append(
+                        f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
+                        f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
+                        f"oran={candidate['decimal_odds']:.2f} | "
+                        f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
+                        f"oran yakalama={candidate['odds_captured_at']} | "
+                        f"son geçerlilik={candidate['odds_valid_until']}"
+                    )
+            else:
+                lines.append("- Bu çalıştırmada bütün güvenlik kapılarını geçen pozitif-EV adayı yok; sistem bahis önermiyor.")
+        return "\n".join(lines) + "\n"
+
+    @staticmethod
+    def _build_bet_opportunity_summary(
+        results: list[dict[str, Any]],
+        minimum_probability: float = 0.70,
+        minimum_quality: int = 80,
+        *,
+        now: datetime | None = None,
+    ) -> tuple[dict[str, int], list[dict[str, Any]]]:
+        """Expose only exact, positive-EV candidates whose captured odds are still fresh."""
+        reference = now or datetime.now(timezone.utc)
+        if (
+            not isinstance(reference, datetime)
+            or reference.tzinfo is None
+            or reference.utcoffset() is None
+        ):
+            raise DataValidationError("Aday değerlendirme zamanı timezone-aware olmalıdır.")
+        reference = reference.astimezone(timezone.utc)
+        status_counts: dict[str, int] = {}
+        candidates: list[dict[str, Any]] = []
+        for item in results:
+            fixture = item.get("fixture")
+            assessment = item.get("bet_assessment")
+            if not isinstance(assessment, Mapping):
+                continue
+            status = str(assessment.get("status", "UNKNOWN"))
+            probability = assessment.get("probability")
+            decimal_odds = assessment.get("decimal_odds")
+            expected_value = assessment.get("expected_value_per_unit")
+            quality = item.get("quality")
+
+            # Every assessment that actually used a captured price must be
+            # revalidated at report time, not just positive-EV candidates.
+            raw_captured_at = item.get("odds_captured_at")
+            has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
+            if not has_price_snapshot and status != "ODDS_REQUIRED":
+                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                continue
+            if has_price_snapshot:
+                try:
+                    captured_at = datetime.fromisoformat(
+                        str(raw_captured_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    captured_at = None
+                snapshot_fresh = (
+                    isinstance(captured_at, datetime)
+                    and captured_at.tzinfo is not None
+                    and captured_at.utcoffset() is not None
+                    and timedelta(0)
+                    <= reference - captured_at.astimezone(timezone.utc)
+                    <= IddaaOddsSnapshot.MAX_AGE
+                )
+                if not snapshot_fresh:
+                    status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                    continue
+
+            if status == "VALUE_CANDIDATE_REVIEW":
+                if item.get("odds_mbs_one_verified") is not True:
+                    status_counts["MBS_NOT_VERIFIED"] = status_counts.get("MBS_NOT_VERIFIED", 0) + 1
+                    continue
+                selected_market = assessment.get("market")
+                quote_map = item.get("odds_quotes")
+                quote = (
+                    quote_map.get(selected_market)
+                    if isinstance(quote_map, Mapping) and isinstance(selected_market, str)
+                    else None
+                )
+                quote_is_exact = (
+                    isinstance(quote, (int, float))
+                    and not isinstance(quote, bool)
+                    and math.isfinite(float(quote))
+                    and float(quote) > 1.0
+                    and isinstance(decimal_odds, (int, float))
+                    and not isinstance(decimal_odds, bool)
+                    and math.isfinite(float(decimal_odds))
+                    and math.isclose(float(quote), float(decimal_odds), rel_tol=0.0, abs_tol=1e-9)
+                )
+                if not quote_is_exact:
+                    status_counts["ODDS_REQUIRED"] = status_counts.get("ODDS_REQUIRED", 0) + 1
+                    continue
+                if not isinstance(fixture, Fixture) or fixture.kickoff.astimezone(timezone.utc) <= reference:
+                    status_counts["KICKOFF_PASSED"] = status_counts.get("KICKOFF_PASSED", 0) + 1
+                    continue
+
+            status_counts[status] = status_counts.get(status, 0) + 1
+            if (
+                status != "VALUE_CANDIDATE_REVIEW"
+                or assessment.get("probability_gate") != "PASS"
+                or not isinstance(fixture, Fixture)
+                or not isinstance(probability, (int, float))
+                or isinstance(probability, bool)
+                or not math.isfinite(float(probability))
+                or probability < minimum_probability
+                or probability > 1.0
+                or not isinstance(decimal_odds, (int, float))
+                or isinstance(decimal_odds, bool)
+                or not math.isfinite(float(decimal_odds))
+                or decimal_odds <= 1.0
+                or decimal_odds > 10000.0
+                or not isinstance(assessment.get("market"), str)
+                or not assessment.get("market", "").strip()
+                or not isinstance(assessment.get("edge"), (int, float))
+                or isinstance(assessment.get("edge"), bool)
+                or not math.isfinite(float(assessment.get("edge")))
+                or not isinstance(expected_value, (int, float))
+                or isinstance(expected_value, bool)
+                or not math.isfinite(float(expected_value))
+                or expected_value <= 0
+                or not isinstance(quality, (int, float))
+                or isinstance(quality, bool)
+                or not math.isfinite(float(quality))
+                or not 0 <= float(quality) <= 100
+                or quality < minimum_quality
+                or item.get("odds_parity_verified") is not True
+                or item.get("odds_source") not in {
+                    "iddaa.com:sportsbookv2", "manual_iddaa_com"
+                }
+            ):
+                continue
+            captured_at = datetime.fromisoformat(
+                str(raw_captured_at).replace("Z", "+00:00")
+            ).astimezone(timezone.utc)
+            market = assessment.get("market")
+            def _simulation_probability(section: str) -> float | None:
+                block = item.get(section)
+                values = block.get("probabilities") if isinstance(block, Mapping) else None
+                value = values.get(market) if isinstance(values, Mapping) else None
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(float(value))
+                    or not 0.0 <= float(value) <= 1.0
+                ):
+                    return None
+                return float(value)
+
+            monte_carlo_probability = _simulation_probability("monte_carlo")
+            stress_probability = _simulation_probability("stress_test")
+            bootstrap_probability = _simulation_probability("bootstrap")
+            bootstrap_block = item.get("bootstrap")
+            intervals = bootstrap_block.get("intervals_95") if isinstance(bootstrap_block, Mapping) else None
+            interval = intervals.get(market) if isinstance(intervals, Mapping) else None
+            if not (
+                monte_carlo_probability is not None
+                and stress_probability is not None
+                and bootstrap_probability is not None
+                and isinstance(interval, (list, tuple))
+                and len(interval) == 2
+                and all(
+                    not isinstance(value, bool)
+                    and isinstance(value, (int, float))
+                    and math.isfinite(float(value))
+                    for value in interval
+                )
+                and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
+            ):
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
+                status_counts["SIMULATION_DATA_REQUIRED"] = (
+                    status_counts.get("SIMULATION_DATA_REQUIRED", 0) + 1
+                )
+                continue
+
+            # The simulation ensemble must independently clear the same
+            # probability floor. A wide bootstrap interval below the floor
+            # is uncertainty, not a safe candidate.
+            if (
+                monte_carlo_probability < minimum_probability
+                or stress_probability < minimum_probability
+                or bootstrap_probability < minimum_probability
+                or float(interval[0]) < minimum_probability
+            ):
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
+                status_counts["SIMULATION_CONFIDENCE_BELOW_MINIMUM"] = (
+                    status_counts.get("SIMULATION_CONFIDENCE_BELOW_MINIMUM", 0) + 1
+                )
+                continue
+
+            candidates.append({
+                "sport": fixture.sport,
+                "home": fixture.home_name,
+                "away": fixture.away_name,
+                "competition": fixture.competition,
+                "kickoff": fixture.kickoff.isoformat(),
+                "market": assessment.get("market"),
+                "mbs": 1,
+                "probability": float(probability),
+                "decimal_odds": float(decimal_odds),
+                "edge": float(assessment["edge"]),
+                "expected_value_per_unit": float(expected_value),
+                "monte_carlo_probability": monte_carlo_probability,
+                "stress_test_probability": stress_probability,
+                "bootstrap_probability": bootstrap_probability,
+                "bootstrap_interval_95": [
+                    float(interval[0]), float(interval[1])
+                ],
+                "data_quality": int(quality),
+                "odds_source": item["odds_source"],
+                "odds_captured_at": captured_at.isoformat(),
+                "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
+            })
+        # The user's priority is the highest-probability safe option; EV
+        # breaks ties only after probability, bootstrap lower bound and stress.
+        candidates.sort(
+            key=lambda row: (
+                row["probability"],
+                row["bootstrap_interval_95"][0],
+                row["stress_test_probability"],
+                row["expected_value_per_unit"],
+            ),
+            reverse=True,
+        )
+        return status_counts, candidates
+
+    def run(self) -> dict[str, Any]:
+        ensure_runtime_directories()
+        self.analysis_error_details = []
+        run_started = time.monotonic()
+        now = datetime.now(timezone.utc)
+        _progress(
+            "run_started", at=now.isoformat(),
+            min_data_quality=self.config.min_data_quality,
+            min_pick_probability=self.config.min_pick_probability,
+            monte_carlo=self.config.monte_carlo_runs,
+            stress=self.config.stress_runs,
+            bootstrap=self.config.bootstrap_runs,
+        )
+        own_client = self.client is None
+        if own_client:
+            from scripts.sportscore_client import SportScoreClient
+            # The production run uses a smaller retry ceiling than the generic
+            # client default so a rate-limited endpoint cannot stall the batch.
+            client = SportScoreClient(
+                timeout=self.config.api_timeout_seconds,
+                max_retries=2,
+            )
+        else:
+            client = self.client
+
+        football: list[dict[str, Any]] = []
+        basketball: list[dict[str, Any]] = []
+        fixture_counts = {"football": 0, "basketball": 0}
+        blocked = errors = saved = already_recorded = 0
+        source_errors: list[str] = []
+        odds_warning: str | None = None
+        odds_snapshot: IddaaOddsSnapshot | None = None
+        odds_provider_stats: dict[str, Any] | None = None
+
+        try:
+            # Keep saved forecasts immutable, but review their current market odds.
+            list_records = getattr(self.predictions, "list_records", None)
+            existing_prediction_rows = list_records() if callable(list_records) else []
+            identity_cache_loader = getattr(client, "set_known_fixture_identities", None)
+            if callable(identity_cache_loader):
+                cached_identity_count, ambiguous_identity_count = identity_cache_loader(
+                    existing_prediction_rows
+                )
+                _progress(
+                    "fixture_identity_cache_loaded",
+                    prediction_records=len(existing_prediction_rows),
+                    reusable_exact_ids=cached_identity_count,
+                    ambiguous_exact_events=ambiguous_identity_count,
+                )
+
+            # Fetch each SportScore fixture list once and share the same IDs
+            # between odds joining and the subsequent modelling pass.
+            upcoming_by_sport: dict[str, list[Fixture] | None] = {
+                "football": None,
+                "basketball": None,
+            }
+            for sport in ("football", "basketball"):
+                service = (
+                    FootballDataService(client)
+                    if sport == "football"
+                    else BasketballDataService(client)
+                )
+                feed_started = time.monotonic()
+                _progress("fixture_feed_started", sport=sport)
+                try:
+                    upcoming = service.upcoming(
+                        now.date(), (now + timedelta(days=7)).date()
+                    )
+                    upcoming_by_sport[sport] = upcoming
+                    fixture_counts[sport] = len(upcoming)
+                    _progress(
+                        "fixture_feed_completed", sport=sport, fixtures=len(upcoming),
+                        duration_seconds=round(time.monotonic() - feed_started, 2),
+                    )
+                except Exception as exc:
+                    source_errors.append(
+                        f"{sport}: {type(exc).__name__}: {str(exc)[:300]}"
+                    )
+                    _progress(
+                        "fixture_feed_failed", sport=sport,
+                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                        duration_seconds=round(time.monotonic() - feed_started, 2),
+                    )
+
+            available_sports = [
+                sport for sport, rows in upcoming_by_sport.items()
+                if rows is not None
+            ]
+            if not available_sports:
+                raise RuntimeError(
+                    "Futbol ve basketbol fikstür kaynaklarının ikisi de başarısız: "
+                    + "; ".join(source_errors)
+                )
+
+            all_fixtures = [
+                fixture
+                for rows in upcoming_by_sport.values()
+                if rows is not None
+                for fixture in rows
+            ]
+
+            def load_manual_snapshot() -> IddaaOddsSnapshot | None:
+                nonlocal odds_warning
+                try:
+                    return IddaaOddsStore(IDDAA_ODDS_FILE).load_optional(now=now)
+                except DataValidationError as exc:
+                    odds_warning = (
+                        (odds_warning + " | ") if odds_warning else ""
+                    ) + f"Manuel iddaa.com snapshot geçersiz: {str(exc)[:180]}"
+                    return None
+
+            _progress(
+                "odds_fetch_started", fixtures=len(all_fixtures),
+                source="iddaa.com:sportsbookv2",
+            )
+            odds_started = time.monotonic()
+            direct_snapshot: IddaaOddsSnapshot | None = None
+            try:
+                iddaa_client = IddaaComClient(
+                    timeout=self.config.api_timeout_seconds,
+                    max_retries=1,
+                )
+                try:
+                    league_map = IddaaComOddsProvider.parse_league_map(
+                        self.config.iddaa_com_league_map_json
+                    )
+                    team_map = IddaaComOddsProvider.parse_team_map(
+                        self.config.iddaa_com_team_map_json
+                    )
+                    provider = IddaaComOddsProvider(
+                        iddaa_client,
+                        league_map=league_map,
+                        team_map=team_map,
+                    )
+                    direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
+                        all_fixtures, now=datetime.now(timezone.utc)
+                    )
+                finally:
+                    iddaa_client.close()
+
+                _progress(
+                    "odds_fetch_completed",
+                    source="iddaa.com:sportsbookv2",
+                    fixtures_priced=odds_provider_stats.get("fixtures_priced", 0),
+                    events_returned=odds_provider_stats.get("events_returned", 0),
+                    identity_matches=odds_provider_stats.get("events_identity_matched", 0),
+                    mbs_not_one=odds_provider_stats.get("events_mbs_not_one", 0),
+                    team_name_mismatches=odds_provider_stats.get("team_name_mismatches", 0),
+                    competition_mismatches=odds_provider_stats.get("competition_mismatches", 0),
+                    kickoff_mismatches=odds_provider_stats.get("kickoff_mismatches", 0),
+                    ambiguous_events=odds_provider_stats.get("ambiguous_events_skipped", 0),
+                    team_aliases=odds_provider_stats.get("team_aliases_applied", 0),
+                    market_timestamp_available=odds_provider_stats.get("market_timestamp_available", False),
+                    duration_seconds=round(time.monotonic() - odds_started, 2),
+                )
+                odds_warning = (
+                    "Doğrudan iddaa.com fiyat eşleştirme özeti: "
+                    f"{odds_provider_stats.get('fixtures_priced', 0)}/"
+                    f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
+                    f"{odds_provider_stats.get('events_returned', 0)} etkinlik döndü; "
+                    f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
+                    f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için atlandı; "
+                    f"{odds_provider_stats.get('team_name_mismatches', 0)} gerçek takım adı uyuşmazlığı; "
+                    f"{odds_provider_stats.get('events_without_fixture_at_kickoff', 0)} etkinlikte aynı saatte SportScore fikstürü yok; "
+                    f"{odds_provider_stats.get('events_without_competition_fixture_at_kickoff', 0)} etkinlikte aynı saat/lig fikstürü yok; "
+                    f"{odds_provider_stats.get('competition_mismatches', 0)} lig ve "
+                    f"{odds_provider_stats.get('kickoff_mismatches', 0)} başlama zamanı uyuşmazlığı; "
+                    f"{odds_provider_stats.get('ambiguous_events_skipped', 0)} belirsiz eşleşme atlandı; "
+                    f"{odds_provider_stats.get('team_aliases_applied', 0)} açık takım alias'ı kullanıldı. "
+                    "Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. "
+                    f"Örnek lig uyuşmazlıkları: {odds_provider_stats.get('competition_mismatch_samples', [])[:3]}; "
+                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:3]}; "
+                    f"eşlenmeyen ligler: {odds_provider_stats.get('unmapped_competitions', [])[:8]}."
+                )
+                if not direct_snapshot.fixtures:
+                    manual_snapshot = load_manual_snapshot()
+                    if manual_snapshot is not None:
+                        odds_snapshot = manual_snapshot
+                        odds_warning += " Doğrudan akışta eşleşme bulunmadığı için taze manuel iddaa.com snapshot kullanıldı."
+                    else:
+                        odds_snapshot = direct_snapshot
+                        odds_warning += " Eşleşen MBS=1 fiyat yok; EV/value kapalı kalacak."
+                else:
+                    odds_snapshot = direct_snapshot
+            except Exception as exc:
+                _progress(
+                    "odds_fetch_failed",
+                    source="iddaa.com:sportsbookv2",
+                    error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                    duration_seconds=round(time.monotonic() - odds_started, 2),
+                )
+                safe_error_detail = f"{type(exc).__name__}: {str(exc)[:180]}"
+                odds_warning = (
+                    "Doğrudan iddaa.com oran akışı başarısız "
+                    f"({safe_error_detail}); taze manuel iddaa.com snapshot yedek olarak deneniyor."
+                )
+                odds_snapshot = load_manual_snapshot()
+
+            if odds_snapshot is None:
+                fallback_note = (
+                    "iddaa.com oranı yok; EV hesaplanmayacak ve kayıtlar ODDS_REQUIRED kalacak."
+                )
+                odds_warning = (
+                    f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
+                )
+            elif not odds_snapshot.fixtures:
+                fallback_note = "iddaa.com snapshot boş; EV hesaplanmayacak."
+                odds_warning = (
+                    f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
+                )
+
+            odds_snapshot_used_any = False
+            for sport in ("football", "basketball"):
+                fixtures_for_sport = upcoming_by_sport[sport]
+                if fixtures_for_sport is None:
+                    continue
+                analysis_odds_snapshot = odds_snapshot
+                if analysis_odds_snapshot is not None and not analysis_odds_snapshot.is_fresh():
+                    analysis_odds_snapshot = None
+                    odds_warning = (
+                        (odds_warning + " | ") if odds_warning else ""
+                    ) + "iddaa.com snapshot 15 dakikalık gözlem süresini aştı; bu spor için odds/EV kapatıldı."
+                    _progress("odds_snapshot_expired", sport=sport)
+                if analysis_odds_snapshot is not None and analysis_odds_snapshot.fixtures:
+                    odds_snapshot_used_any = True
+                analysis_started = time.monotonic()
+                _progress(
+                    "sport_analysis_dispatch", sport=sport,
+                    fixtures=len(fixtures_for_sport),
+                    odds_available=bool(analysis_odds_snapshot and analysis_odds_snapshot.fixtures),
+                )
+                try:
+                    items, count, blocked_count, saved_count, duplicate_count = self._analyze_sport(
+                        sport,
+                        client,
+                        now,
+                        odds_snapshot=analysis_odds_snapshot,
+                        fixtures=fixtures_for_sport,
+                        clock=lambda: datetime.now(timezone.utc),
+                    )
+                    fixture_counts[sport] = count
+                    blocked += blocked_count
+                    saved += saved_count
+                    already_recorded += duplicate_count
+                    errors += sum(
+                        1 for item in items
+                        if item.get("decision") == "ANALİZ HATASI"
+                    )
+                    (football if sport == "football" else basketball).extend(items)
+                    _progress(
+                        "sport_analysis_dispatch_completed", sport=sport,
+                        duration_seconds=round(time.monotonic() - analysis_started, 2),
+                    )
+                except Exception as exc:
+                    _progress(
+                        "sport_analysis_dispatch_failed", sport=sport,
+                        error=f"{type(exc).__name__}: {str(exc)[:180]}",
+                        duration_seconds=round(time.monotonic() - analysis_started, 2),
+                    )
+                    source_errors.append(
+                        f"{sport} analiz hattı: {type(exc).__name__}: {str(exc)[:300]}"
+                    )
+
+            report_time = datetime.now(timezone.utc)
+            generated_at = report_time.isoformat()
+            bet_status_counts, bet_candidates = self._build_bet_opportunity_summary(
+                football + basketball,
+                self.config.min_pick_probability,
+                self.config.min_data_quality,
+                now=report_time,
+            )
+            statistical_report = self._statistical_report(
+                football,
+                basketball,
+                generated_at,
+                self.config.min_data_quality,
+                self.config.min_pick_probability,
+                odds_available=odds_snapshot_used_any,
+                odds_source=odds_snapshot.source if odds_snapshot_used_any and odds_snapshot else None,
+                odds_parity_verified=(
+                    odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
+                ),
+                odds_provider_stats=odds_provider_stats,
+                bet_status_counts=bet_status_counts,
+                bet_candidates=bet_candidates,
+            )
+            if self.pipeline is None:
+                self.pipeline = DailyIntegrationPipeline(
+                    gemini_key=self.config.gemini_api_key,
+                    telegram_token=self.config.telegram_bot_token,
+                    telegram_chat_id=self.config.telegram_chat_id,
+                    timeout=self.config.api_timeout_seconds,
+                )
+            _progress("integration_pipeline_started")
+            integration_started = time.monotonic()
+            integration = self.pipeline.run(
+                statistical_report=statistical_report,
+                sportscore_client=client,
+                start_date=(now.date() - timedelta(days=7)).isoformat(),
+                end_date=now.date().isoformat(),
+                generated_at=generated_at,
+                football_fixtures=fixture_counts["football"],
+                basketball_fixtures=fixture_counts["basketball"],
+                eligible=sum(
+                    1 for item in football + basketball if item.get("probabilities")
+                ),
+                blocked_quality=blocked,
+                analysis_errors=errors,
+                saved_predictions=saved,
+                already_recorded_predictions=already_recorded,
+                simulation_runs={
+                    "monte_carlo": sum(
+                        item.get("monte_carlo", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "stress_test": sum(
+                        item.get("stress_test", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "bootstrap": sum(
+                        item.get("bootstrap", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                },
+                source_errors=source_errors + ([odds_warning] if odds_warning else []),
+                minimum_data_quality=self.config.min_data_quality,
+                minimum_pick_probability=self.config.min_pick_probability,
+                odds_snapshot_captured_at=(
+                    odds_snapshot.captured_at.isoformat()
+                    if odds_snapshot else None
+                ),
+                odds_source=odds_snapshot.source if odds_snapshot else None,
+                odds_parity_verified=(
+                    odds_snapshot.parity_verified if odds_snapshot else None
+                ),
+                analysis_error_details=self.analysis_error_details,
+                bet_status_counts=bet_status_counts,
+                bet_candidates=bet_candidates,
+            )
+            _progress(
+                "integration_pipeline_completed",
+                duration_seconds=round(time.monotonic() - integration_started, 2),
+                telegram_status=getattr(integration.get("telegram"), "status", None)
+                if not isinstance(integration.get("telegram"), dict)
+                else integration.get("telegram", {}).get("status"),
+            )
+            _progress(
+                "run_completed",
+                fixtures=fixture_counts,
+                blocked_quality=blocked,
+                analysis_errors=errors,
+                saved_predictions=saved,
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )
+            return {
+                "status": "SUCCEEDED",
+                "fixtures": fixture_counts,
+                "blocked_quality": blocked,
+                "analysis_errors": errors,
+                "saved_predictions": saved,
+                "already_recorded_predictions": already_recorded,
+                "simulation_runs": {
+                    "monte_carlo": sum(
+                        item.get("monte_carlo", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "stress_test": sum(
+                        item.get("stress_test", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                    "bootstrap": sum(
+                        item.get("bootstrap", {}).get("runs", 0)
+                        for item in football + basketball
+                    ),
+                },
+                "source_errors": source_errors + ([odds_warning] if odds_warning else []),
+                "odds_snapshot_captured_at": (
+                    odds_snapshot.captured_at.isoformat()
+                    if odds_snapshot else None
+                ),
+                "odds_source": odds_snapshot.source if odds_snapshot else None,
+                "odds_parity_verified": (
+                    odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
+                ),
+                "odds_provider_stats": odds_provider_stats,
+                "bet_status_counts": bet_status_counts,
+                "bet_candidates": bet_candidates,
+                "analysis_error_details": list(self.analysis_error_details),
+                "integration": integration,
+            }
+        except Exception as exc:
+            _progress(
+                "run_failed",
+                error=f"{type(exc).__name__}: {str(exc)[:220]}",
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )
+            raise
+        finally:
+            if own_client:
+                _progress("sportscore_client_closing")
+                client.close()
+            _progress(
+                "run_finalized",
+                duration_seconds=round(time.monotonic() - run_started, 2),
+            )

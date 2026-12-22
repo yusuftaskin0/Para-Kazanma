@@ -1,0 +1,256 @@
+"""Read-only probe for unresolved past V8 predictions."""
+from __future__ import annotations
+import argparse, json, sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.engine.config import PREDICTIONS_FILE, SETTLEMENTS_FILE
+from scripts.engine.data.basketball import BasketballDataService
+from scripts.engine.data.football import FootballDataService
+from scripts.engine.storage.predictions import PredictionStore
+from scripts.engine.storage.settlements import SettlementStore, _detail_fixture, _detail_result, _prediction_matches_fixture
+
+
+def _status(payload: Any) -> str | None:
+    raw = payload.get("match") if isinstance(payload, Mapping) else None
+    if not isinstance(raw, Mapping) and isinstance(payload, Mapping):
+        data = payload.get("data")
+        raw = data.get("match") if isinstance(data, Mapping) else None
+    value = (raw.get("status") or raw.get("match_status") or raw.get("matchStatus")) if isinstance(raw, Mapping) else None
+    if isinstance(value, Mapping):
+        value = value.get("name") or value.get("short") or value.get("type")
+    return str(value) if value is not None else None
+
+
+def probe_pending_results(predictions, settlements, client, *, now=None, settlement_store=None, apply=False):
+    reference = now or datetime.now(timezone.utc)
+    if reference.tzinfo is None or reference.utcoffset() is None:
+        raise ValueError("now timezone-aware olmalıdır.")
+    reference = reference.astimezone(timezone.utc)
+    if apply and settlement_store is None:
+        raise ValueError("apply=True için settlement_store gereklidir")
+    settled_count = 0
+    settled = {r.get("prediction_id") for r in settlements if isinstance(r, Mapping)}
+    pending = []
+    for row in predictions:
+        if not isinstance(row, Mapping) or row.get("prediction_id") in settled or row.get("sport") not in {"football", "basketball"}:
+            continue
+        try:
+            kickoff = datetime.fromisoformat(str(row.get("kickoff", "")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if kickoff.tzinfo is not None and kickoff.utcoffset() is not None and kickoff.astimezone(timezone.utc) <= reference:
+            pending.append(dict(row))
+
+    cache, output = {}, []
+    for row in pending:
+        sport, meta = row["sport"], row.get("provider_event")
+        meta = meta if isinstance(meta, Mapping) else {}
+        slug, provider_id = meta.get("lookup_slug"), row.get("provider_match_id")
+        lookups = []
+        if sport == "basketball" and isinstance(slug, str) and slug.strip():
+            lookups.append(("slug", slug.strip()))
+        if isinstance(provider_id, (str, int)) and not isinstance(provider_id, bool) and str(provider_id).strip():
+            lookups.append(("id", str(provider_id).strip()))
+        if sport != "basketball" and isinstance(slug, str) and slug.strip():
+            lookups.append(("slug", slug.strip()))
+
+        item = {"prediction_id": str(row.get("prediction_id", ""))[:12],
+                "sport": sport, "kickoff": row.get("kickoff"),
+                "home": row.get("home_name"), "away": row.get("away_name"),
+                "status": "NO_LOOKUP_CANDIDATE", "provider_status": None,
+                "score": None, "lookup_attempts": 0}
+        for mode, candidate in lookups:
+            key = (sport, mode, candidate)
+            try:
+                if key not in cache:
+                    kwargs = {"sport": sport, "max_retries": 1, "timeout": 10}
+                    kwargs["match_id" if mode == "id" else "slug"] = candidate
+                    cache[key] = client.get_match_details(**kwargs)
+                payload = cache[key]
+                item["lookup_attempts"] += 1
+                item["provider_status"] = _status(payload)
+                raw_detail = payload.get("match") if isinstance(payload, Mapping) else None
+                if isinstance(raw_detail, Mapping):
+                    item["provider_status_text"] = raw_detail.get("status_text")
+                    item["provider_time"] = raw_detail.get("time")
+                    item["provider_home"] = raw_detail.get("home")
+                    item["provider_away"] = raw_detail.get("away")
+                    item["provider_competition"] = raw_detail.get("competition")
+                    item["provider_scores"] = {
+                        "home": raw_detail.get("home_score"),
+                        "away": raw_detail.get("away_score"),
+                    }
+            except Exception as exc:
+                item["lookup_attempts"] += 1
+                item["status"] = "REQUEST_FAILED"
+                item["error_type"] = type(exc).__name__
+                continue
+            service = FootballDataService if sport == "football" else BasketballDataService
+            result = _detail_result(service, payload)
+            if result is None:
+                detail_fixture = _detail_fixture(service, payload)
+                if detail_fixture is not None and not _prediction_matches_fixture(row, detail_fixture):
+                    item["status"] = "EVENT_IDENTITY_MISMATCH"
+                else:
+                    item["status"] = "NOT_FINISHED_OR_INVALID_DETAIL"
+                continue
+            if not _prediction_matches_fixture(row, result.fixture):
+                item["status"] = "EVENT_IDENTITY_MISMATCH"
+                continue
+            item["status"] = "VERIFIED_FINISHED"
+            item["score"] = {"home": result.home_score, "away": result.away_score}
+            item["result_provider_match_id"] = result.fixture.provider_match_id
+            if apply:
+                try:
+                    rows = settlement_store.settle(result, settled_at=reference)
+                    item["settled"] = bool(rows)
+                    settled_count += len(rows)
+                except Exception as exc:
+                    item["settled"] = False
+                    item["settlement_error_type"] = type(exc).__name__
+                    item["status"] = "SETTLEMENT_WRITE_FAILED"
+            break
+        output.append(item)
+
+    by_sport = {}
+    for sport in ("football", "basketball"):
+        rows = [r for r in output if r["sport"] == sport]
+        status_counts = {}
+        status_text_counts = {}
+        for item in rows:
+            provider_status = item.get("provider_status")
+            provider_status_text = item.get("provider_status_text")
+            if isinstance(provider_status, str) and provider_status.strip():
+                key = provider_status.strip()
+                status_counts[key] = status_counts.get(key, 0) + 1
+            if isinstance(provider_status_text, str) and provider_status_text.strip():
+                key = provider_status_text.strip()
+                status_text_counts[key] = status_text_counts.get(key, 0) + 1
+        by_sport[sport] = {
+            "pending_checked": len(rows),
+            "verified_finished": sum(r["status"] == "VERIFIED_FINISHED" for r in rows),
+            "not_finished_or_invalid": sum(r["status"] == "NOT_FINISHED_OR_INVALID_DETAIL" for r in rows),
+            "identity_mismatch": sum(r["status"] == "EVENT_IDENTITY_MISMATCH" for r in rows),
+            "request_failed": sum(r["status"] == "REQUEST_FAILED" for r in rows),
+            "no_lookup_candidate": sum(r["status"] == "NO_LOOKUP_CANDIDATE" for r in rows),
+            "provider_status_counts": status_counts,
+            "provider_status_text_counts": status_text_counts,
+        }
+    verified = [r for r in output if r["status"] == "VERIFIED_FINISHED"]
+    return {"status": "SUCCEEDED", "read_only": not apply, "generated_at": reference.isoformat(),
+            "pending_checked": len(output), "verified_finished": len(verified), "settled_count": settled_count, "apply_mode": bool(apply),
+            "by_sport": by_sport, "verified_samples": verified[:100],
+            "unresolved_samples": [r for r in output if r["status"] != "VERIFIED_FINISHED"][:100]}
+
+
+
+def reconcile_pending_results_from_feed(predictions, settlement_store, client, *, now=None):
+    """Use SportScore finished feeds first, then strict ID/slug detail fallback."""
+    reference = now or datetime.now(timezone.utc)
+    if reference.tzinfo is None or reference.utcoffset() is None:
+        raise ValueError("now timezone-aware olmalıdır.")
+    reference = reference.astimezone(timezone.utc)
+    settlements = settlement_store.list_records()
+    settled_ids = {
+        row.get("prediction_id") for row in settlements if isinstance(row, Mapping)
+    }
+    pending_dates = []
+    for row in predictions:
+        if not isinstance(row, Mapping) or row.get("prediction_id") in settled_ids:
+            continue
+        if row.get("sport") not in {"football", "basketball"}:
+            continue
+        try:
+            kickoff = datetime.fromisoformat(str(row.get("kickoff", "")).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        if kickoff.tzinfo is not None and kickoff.utcoffset() is not None:
+            kickoff = kickoff.astimezone(timezone.utc)
+            if kickoff <= reference:
+                pending_dates.append(kickoff.date())
+    if not pending_dates:
+        return {
+            "status": "SUCCEEDED", "read_only": False,
+            "generated_at": reference.isoformat(), "pending_checked": 0,
+            "verified_finished": 0, "settled_count": 0, "apply_mode": True,
+            "by_sport": {}, "errors": [], "unresolved_samples": [],
+        }
+
+    start_date = min(pending_dates)
+    end_date = reference.date()
+    feed_window_truncated = False
+    earliest_allowed = end_date - timedelta(days=90)
+    if start_date < earliest_allowed:
+        start_date = earliest_allowed
+        feed_window_truncated = True
+
+    created = settlement_store.reconcile_provider(
+        client, start_date.isoformat(), end_date.isoformat(), settled_at=reference
+    )
+    stats = settlement_store.last_reconciliation_stats
+    errors = list(settlement_store.last_reconciliation_errors)
+    by_sport = stats.get("by_sport", {})
+    pending_checked = sum(
+        int(row.get("pending_past_kickoff_predictions", 0) or 0)
+        for row in by_sport.values() if isinstance(row, Mapping)
+    )
+    verified_finished = int(stats.get("accepted_finished_results", 0) or 0)
+    unresolved_samples = []
+    for sport, sport_stats in by_sport.items():
+        if not isinstance(sport_stats, Mapping):
+            continue
+        for sample in sport_stats.get("pending_prediction_samples", []):
+            if isinstance(sample, Mapping):
+                unresolved_samples.append({"sport": sport, **dict(sample)})
+    return {
+        "status": "SUCCEEDED" if not errors else "SUCCEEDED_WITH_WARNINGS",
+        "read_only": False, "generated_at": reference.isoformat(),
+        "pending_checked": pending_checked,
+        "verified_finished": verified_finished,
+        "settled_count": len(created), "apply_mode": True,
+        "feed_window": {"start": start_date.isoformat(), "end": end_date.isoformat(),
+                        "truncated_to_90_days": feed_window_truncated},
+        "by_sport": by_sport, "reconciliation_stats": stats,
+        "errors": errors, "unresolved_samples": unresolved_samples[:20],
+    }
+
+def main():
+    parser = argparse.ArgumentParser(description="Read-only or append verified V8 settlements.")
+    parser.add_argument("--apply", action="store_true", help="Append only provider-verified finished results.")
+    args = parser.parse_args()
+    predictions = PredictionStore(PREDICTIONS_FILE).list_records()
+    settlement_store = SettlementStore(PREDICTIONS_FILE, SETTLEMENTS_FILE)
+    settlements = settlement_store.list_records()
+    from scripts.sportscore_client import SportScoreClient
+    client = SportScoreClient(timeout=15, max_retries=1, min_request_interval=1.25)
+    try:
+        if args.apply:
+            report = reconcile_pending_results_from_feed(
+                predictions, settlement_store, client
+            )
+            # Re-query only the still-unsettled records. This is read-only and
+            # distinguishes missing provider results from finished-but-unmatched
+            # events without weakening the settlement identity rules.
+            remaining = probe_pending_results(
+                PredictionStore(PREDICTIONS_FILE).list_records(),
+                settlement_store.list_records(),
+                client,
+            )
+            report["remaining_diagnostic"] = remaining
+            report["remaining_pending_after_apply"] = remaining["pending_checked"]
+            report["verified_finished_not_yet_settled"] = remaining["verified_finished"]
+        else:
+            report = probe_pending_results(predictions, settlements, client)
+        print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+    finally:
+        client.close()
+
+
+if __name__ == "__main__":
+    main()

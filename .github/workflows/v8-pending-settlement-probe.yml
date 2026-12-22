@@ -1,0 +1,82 @@
+name: V8 verified pending settlement reconciliation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v8.0-architecture]
+    paths:
+      - .github/v8-provider-validation-trigger
+  # Settlement reconciliation runs on its six-hour schedule or explicit manual dispatch.
+  # Provider changes are validated by the dedicated V8 live-analysis and contract workflows.
+  schedule:
+    - cron: "13 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sportscore-provider-api
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Restore immutable V8 runtime snapshot
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
+            git fetch origin v8-runtime-state
+            git checkout FETCH_HEAD -- data
+          else
+            echo "No V8 runtime state branch exists." >&2
+            exit 1
+          fi
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install engine dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify and append only exact finished results
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
+      - name: Persist append-only verified settlements
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v8-settlement-snapshot
+          cp -a data /tmp/v8-settlement-snapshot/data
+          cp -a reports /tmp/v8-settlement-snapshot/reports
+          git config user.name "quantitative-risk-engine"
+          git config user.email "actions@github.com"
+          git fetch origin v8-runtime-state
+          git checkout -B v8-runtime-state origin/v8-runtime-state
+          cp -a /tmp/v8-settlement-snapshot/data/. data/
+          mkdir -p reports
+          cp -a /tmp/v8-settlement-snapshot/reports/. reports/
+          git add data/settlements.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
+            git push origin HEAD:v8-runtime-state
+          else
+            echo "No newly verified settlements to persist."
+          fi
+      - name: Upload settlement evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-verified-settlement-reconciliation
+          path: |
+            reports/pending_settlement_probe.jsonl
+          retention-days: 14
+          if-no-files-found: warn

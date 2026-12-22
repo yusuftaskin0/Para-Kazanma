@@ -1,9 +1,11 @@
 
 import re
+import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 import requests
 
@@ -23,12 +25,14 @@ class SportScoreClient:
     MAX_RETRIES = 4
     BACKOFF_FACTOR = 1.5
     MAX_BACKOFF = 30
+    DEFAULT_MIN_REQUEST_INTERVAL = 1.0
 
     def __init__(
         self,
         timeout: int = DEFAULT_TIMEOUT,
         max_retries: int = MAX_RETRIES,
-        backoff_factor: float = BACKOFF_FACTOR
+        backoff_factor: float = BACKOFF_FACTOR,
+        min_request_interval: float = DEFAULT_MIN_REQUEST_INTERVAL,
     ):
         if not isinstance(timeout, int) or isinstance(timeout, bool):
             raise ValueError("timeout tam sayı olmalı.")
@@ -44,10 +48,20 @@ class SportScoreClient:
 
         if backoff_factor < 0:
             raise ValueError("backoff_factor negatif olamaz.")
+        if isinstance(min_request_interval, bool) or not isinstance(min_request_interval, (int, float)) or min_request_interval < 0:
+            raise ValueError("min_request_interval negatif olmayan sayı olmalıdır.")
 
         self.timeout = timeout
         self.max_retries = max_retries
         self.backoff_factor = backoff_factor
+        self.min_request_interval = float(min_request_interval)
+        self._request_lock = threading.Lock()
+        self._next_request_at = 0.0
+
+        # Previously resolved provider IDs are reused only for an exact,
+        # timezone-normalized event tuple. Conflicts are quarantined.
+        self._known_fixture_ids: Dict[tuple, str] = {}
+        self._ambiguous_known_fixture_keys: set[tuple] = set()
 
         self.session = requests.Session()
 
@@ -147,27 +161,53 @@ class SportScoreClient:
         except (TypeError, ValueError, OverflowError):
             return None
 
+    def _wait_for_request_slot(self) -> None:
+        """Reserve spaced request starts without holding the scheduler lock while waiting."""
+        while True:
+            with self._request_lock:
+                now = time.monotonic()
+                delay = self._next_request_at - now
+                if delay <= 0:
+                    self._next_request_at = now + self.min_request_interval
+                    return
+
+            # Sleeping outside the lock lets other callers wait independently.
+            # Re-check after waking so delayed threads can never violate the
+            # minimum interval between actual request starts.
+            time.sleep(delay)
+
     def _get(
         self,
         url: str,
-        params: Dict[str, Any]
+        params: Dict[str, Any],
+        *,
+        max_retries: Optional[int] = None,
+        timeout: Optional[int] = None,
     ) -> Any:
         self._ensure_open()
 
+        retry_count = self.max_retries if max_retries is None else max_retries
+        request_timeout = self.timeout if timeout is None else timeout
+        if isinstance(request_timeout, bool) or not isinstance(request_timeout, int) or request_timeout <= 0:
+            raise ValueError("timeout pozitif tam sayı olmalıdır.")
+        if isinstance(retry_count, bool) or not isinstance(retry_count, int) or not 0 <= retry_count <= 10:
+            raise ValueError("max_retries 0 ile 10 arasında olmalıdır.")
+
         last_error = None
 
-        for attempt in range(self.max_retries + 1):
+        for attempt in range(retry_count + 1):
             response = None
 
             try:
+                self._wait_for_request_slot()
                 response = self.session.get(
                     url,
                     params=params,
-                    timeout=self.timeout
+                    timeout=request_timeout
                 )
 
                 if response.status_code == 429 or response.status_code >= 500:
-                    if attempt < self.max_retries:
+                    if attempt < retry_count:
                         retry_after = self._retry_after(response)
 
                         delay = (
@@ -218,7 +258,7 @@ class SportScoreClient:
                 if response is not None:
                     response.close()
 
-            if attempt < self.max_retries:
+            if attempt < retry_count:
                 delay = min(
                     self.MAX_BACKOFF,
                     self.backoff_factor * (2 ** attempt)
@@ -227,7 +267,7 @@ class SportScoreClient:
 
         raise SportScoreError(
             f"API isteği başarısız oldu. "
-            f"Deneme sayısı: {self.max_retries + 1}. "
+            f"Deneme sayısı: {retry_count + 1}. "
             f"Son hata: {last_error}"
         )
 
@@ -328,7 +368,10 @@ class SportScoreClient:
         self,
         sport: str,
         match_id: Optional[str] = None,
-        slug: Optional[str] = None
+        slug: Optional[str] = None,
+        *,
+        max_retries: Optional[int] = None,
+        timeout: Optional[int] = None,
     ) -> Any:
 
         sport = self._validate_sport(sport)
@@ -350,7 +393,9 @@ class SportScoreClient:
 
         return self._get(
             f"{self.WIDGET_BASE_URL}/match/",
-            params
+            params,
+            max_retries=max_retries,
+            timeout=timeout,
         )
 
     def get_basketball_leaders(
@@ -520,13 +565,300 @@ class SportScoreClient:
         API'nin sağladığı kimlik alanlarından kayıt anahtarı üretir.
         """
 
-        for key in ("id", "match_id", "fixture_id", "pk"):
+        for key in ("id", "match_id", "matchId", "fixture_id", "fixtureId", "pk"):
             value = match.get(key)
 
             if value is not None and str(value).strip():
                 return str(value).strip()
 
         return None
+
+    @staticmethod
+    def _identity_text(value: Any) -> Optional[str]:
+        if isinstance(value, str):
+            return value.strip().casefold() or None
+        if isinstance(value, dict):
+            for key in ("name", "title", "short_name", "shortName"):
+                candidate = value.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    return candidate.strip().casefold()
+        return None
+
+    @staticmethod
+    def _identity_time(value: Any) -> Optional[datetime]:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            stamp = float(value)
+            if stamp > 10_000_000_000:
+                stamp /= 1000.0
+            try:
+                return datetime.fromtimestamp(stamp, tz=timezone.utc)
+            except (OverflowError, OSError, ValueError):
+                return None
+
+        if not isinstance(value, str) or not value.strip():
+            return None
+
+        try:
+            parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            return None
+
+        return parsed.astimezone(timezone.utc)
+
+    @classmethod
+    def _same_fixture_event(
+        cls,
+        summary: Dict[str, Any],
+        detail: Dict[str, Any],
+    ) -> bool:
+        """Require exact teams, competition and timezone-aware kickoff equality."""
+        for field in ("home", "away", "competition"):
+            expected = cls._identity_text(summary.get(field))
+            actual = cls._identity_text(detail.get(field))
+            if expected is None or actual is None or expected != actual:
+                return False
+
+        expected_time = cls._identity_time(summary.get("time"))
+        actual_time = cls._identity_time(detail.get("time"))
+        return expected_time is not None and expected_time == actual_time
+
+    @classmethod
+    def _event_identity_key(
+        cls, sport: str, record: Dict[str, Any]
+    ) -> Optional[tuple]:
+        """Build an exact event key; incomplete or timezone-naive events are unusable."""
+        if not isinstance(record, dict):
+            return None
+        home = cls._identity_text(
+            next((record.get(key) for key in
+                  ("home", "home_team", "homeTeam", "home_name", "homeName")
+                  if record.get(key) not in (None, "")), None)
+        )
+        away = cls._identity_text(
+            next((record.get(key) for key in
+                  ("away", "away_team", "awayTeam", "away_name", "awayName")
+                  if record.get(key) not in (None, "")), None)
+        )
+        competition = cls._identity_text(
+            next((record.get(key) for key in
+                  ("competition", "league", "tournament", "competition_name", "league_name")
+                  if record.get(key) not in (None, "")), None)
+        )
+        raw_time = next((record.get(key) for key in
+                         ("time", "kickoff", "start_time", "startTime", "date", "datetime", "timestamp")
+                         if record.get(key) not in (None, "")), None)
+        kickoff = cls._identity_time(raw_time)
+        if not all((home, away, competition, kickoff)):
+            return None
+        return (
+            sport,
+            " ".join(home.split()),
+            " ".join(away.split()),
+            " ".join(competition.split()),
+            kickoff.astimezone(timezone.utc).isoformat(),
+        )
+
+    def set_known_fixture_identities(
+        self, prediction_rows: List[Dict[str, Any]]
+    ) -> tuple[int, int]:
+        """
+        Prime exact-event reuse from immutable prediction records.
+
+        Only SportScore-issued IDs whose saved fixture identity is internally
+        consistent are accepted. If one exact event maps to multiple provider
+        IDs, that event is marked ambiguous and never reused from this cache.
+        """
+        if not isinstance(prediction_rows, list):
+            raise SportScoreError("Kayıtlı fikstür kimlikleri liste olmalıdır.")
+
+        known: Dict[tuple, str] = {}
+        ambiguous: set[tuple] = set()
+        for row in prediction_rows:
+            if not isinstance(row, dict):
+                continue
+            provider = row.get("provider")
+            sport = row.get("sport")
+            provider_id = row.get("provider_match_id")
+            fixture_identity = row.get("fixture_identity")
+            if (
+                not isinstance(provider, str)
+                or provider.strip().casefold() != "sportscore"
+                or not isinstance(sport, str)
+                or sport.strip().casefold() not in self.SUPPORTED_SPORTS
+                or not isinstance(provider_id, str)
+                or not provider_id.strip()
+                or fixture_identity != f"sportscore:{sport.strip().casefold()}:{provider_id.strip()}"
+            ):
+                continue
+
+            normalized_sport = sport.strip().casefold()
+            key = self._event_identity_key(normalized_sport, {
+                "home": row.get("home_name"),
+                "away": row.get("away_name"),
+                "competition": row.get("competition"),
+                "kickoff": row.get("kickoff"),
+            })
+            if key is None or key in ambiguous:
+                continue
+            saved_id = provider_id.strip()
+            previous = known.get(key)
+            if previous is None:
+                known[key] = saved_id
+            elif previous != saved_id:
+                known.pop(key, None)
+                ambiguous.add(key)
+
+        self._known_fixture_ids = known
+        self._ambiguous_known_fixture_keys = ambiguous
+        return len(known), len(ambiguous)
+
+    @staticmethod
+    def _url_match_candidate(raw_url: Any) -> str:
+        if not isinstance(raw_url, str) or not raw_url.strip():
+            raise SportScoreError("SportScore fikstüründe maç URL alanı yok.")
+
+        url = raw_url.strip()
+        if url.startswith("/"):
+            url = "https://sportscore.com" + url
+
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.hostname not in {
+            "sportscore.com", "www.sportscore.com"
+        }:
+            raise SportScoreError("SportScore maç URL alanının alan adı güvenilir değil.")
+
+        segments = [part for part in parsed.path.split("/") if part]
+        if len(segments) < 3:
+            raise SportScoreError("SportScore maç URL biçimi beklenen yapıda değil.")
+
+        candidate = segments[-1]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{6,100}", candidate):
+            raise SportScoreError("SportScore maç URL kimlik/slug bölümü geçersiz.")
+
+        return candidate
+
+    def resolve_fixture_identities(
+        self,
+        sport: str,
+        rows: List[Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """
+        Resolve SportScore summaries to provider-issued IDs.
+
+        Basketball slugs are not unique across season meetings. Therefore each
+        returned detail must match the exact teams, competition and kickoff.
+        A bad/ambiguous row is rejected individually; it must not discard other
+        valid fixtures. Detail lookups are cached per URL candidate and use a
+        short retry budget to avoid long serial retry storms.
+        """
+        sport = self._validate_sport(sport)
+        if not isinstance(rows, list):
+            raise SportScoreError("SportScore fikstür kayıtları liste olmalıdır.")
+
+        resolved: List[Dict[str, Any]] = []
+        seen_ids = set()
+        detail_cache: Dict[str, Any] = {}
+        rejected = 0
+        first_rejection: Optional[str] = None
+        reused_count = 0
+        detail_lookup_count = 0
+
+        for row in rows:
+            if not isinstance(row, dict):
+                rejected += 1
+                first_rejection = first_rejection or "Kayıt nesne biçiminde değil."
+                continue
+
+            existing_id = self._get_match_identity(row)
+            if existing_id is not None:
+                if existing_id not in seen_ids:
+                    seen_ids.add(existing_id)
+                    resolved.append(dict(row))
+                continue
+
+            # Reuse only an ID stored earlier by SportScore for the exact same
+            # home/away/competition/kickoff tuple. Ambiguous keys fall through
+            # to the normal live detail validation path.
+            event_key = self._event_identity_key(sport, row)
+            known_id = self._known_fixture_ids.get(event_key) if event_key else None
+            if known_id and event_key not in self._ambiguous_known_fixture_keys:
+                if known_id not in seen_ids:
+                    reused = dict(row)
+                    reused["id"] = known_id
+                    seen_ids.add(known_id)
+                    resolved.append(reused)
+                    reused_count += 1
+                continue
+
+            try:
+                candidate = self._url_match_candidate(row.get("url"))
+                if candidate not in detail_cache:
+                    try:
+                        detail_lookup_count += 1
+                        if sport == "football":
+                            detail_cache[candidate] = self.get_match_details(
+                                sport, match_id=candidate, max_retries=0, timeout=8
+                            )
+                        else:
+                            detail_cache[candidate] = self.get_match_details(
+                                sport, slug=candidate, max_retries=0, timeout=8
+                            )
+                    except SportScoreError as exc:
+                        # Cache failures too: repeated fixtures with the same slug
+                        # must not trigger another retry storm against the provider.
+                        detail_cache[candidate] = exc
+
+                cached_detail = detail_cache[candidate]
+                if isinstance(cached_detail, SportScoreError):
+                    raise SportScoreError(str(cached_detail))
+                payload = cached_detail
+                detail = payload.get("match") if isinstance(payload, dict) else None
+                if not isinstance(detail, dict):
+                    raise SportScoreError("Maç ayrıntısı geçerli match nesnesi döndürmedi.")
+
+                provider_id = self._get_match_identity(detail)
+                if provider_id is None:
+                    raise SportScoreError("Maç ayrıntısında sağlayıcı kimliği yok.")
+
+                if not self._same_fixture_event(row, detail):
+                    raise SportScoreError(
+                        "Slug çözümlemesi takım, lig veya başlama zamanı eşleşmedi."
+                    )
+
+                merged = dict(row)
+                merged.update(detail)
+                if self._get_match_identity(merged) != provider_id:
+                    raise SportScoreError("Gerçek sağlayıcı kimliği birleştirme sonrası doğrulanamadı.")
+
+                if provider_id not in seen_ids:
+                    seen_ids.add(provider_id)
+                    resolved.append(merged)
+
+            except (SportScoreError, ValueError, TypeError) as exc:
+                rejected += 1
+                first_rejection = first_rejection or str(exc)[:180]
+                continue
+
+        if not resolved and rows:
+            raise SportScoreError(
+                f"{sport} fikstürlerinde doğrulanmış maç kimliği elde edilemedi; "
+                f"{rejected}/{len(rows)} kayıt reddedildi. İlk neden: "
+                f"{first_rejection or 'bilinmeyen doğrulama hatası'}"
+            )
+
+        print(
+            f"SportScore {sport}: {len(resolved)} doğrulanmış fikstür; "
+            f"{reused_count} kayıtlı sağlayıcı kimliği yeniden kullanıldı; "
+            f"{detail_lookup_count} canlı ayrıntı sorgusu yapıldı; "
+            f"{rejected} kayıt reddedildi."
+        )
+        if rejected and first_rejection:
+            print(f"SportScore {sport} ilk kimlik reddi: {first_rejection}")
+
+        return resolved
 
     # ---------------------------------------------------------
     # SESSION MANAGEMENT

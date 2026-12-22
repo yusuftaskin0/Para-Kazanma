@@ -2,10 +2,7 @@
 name: QUANTITATIVE RISK ENGINE V7.3
 
 on:
-  schedule:
-    # Her gün 09:00 Türkiye saati (06:00 UTC)
-    - cron: "0 6 * * *"
-
+  # V7.3 remains available for an explicit legacy run only.
   workflow_dispatch:
 
 permissions:
@@ -30,12 +27,12 @@ jobs:
 
     steps:
       - name: Repository checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Python kurulumu
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
