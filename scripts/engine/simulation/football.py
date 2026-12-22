@@ -170,12 +170,12 @@ class FootballSimulationEngine:
         # parameter draw using the same discrete Poisson score model as the
         # production predictor. This avoids the former normal/Skellam
         # approximation and preserves integer-goal, draw and half-line logic.
-        home_pmf_b = _poisson_pmf_matrix(home_rate_b, self.GOAL_CAP)
-        away_pmf_b = _poisson_pmf_matrix(away_rate_b, self.GOAL_CAP)
+        home_pmf_b = _poisson_pmf_matrix(home_rate_b, 12)
+        away_pmf_b = _poisson_pmf_matrix(away_rate_b, 12)
         away_cdf_b = np.cumsum(away_pmf_b, axis=1)
         home_win_b = np.zeros(n, dtype=float)
         draw_b = np.zeros(n, dtype=float)
-        for goals in range(self.GOAL_CAP + 1):
+        for goals in range(13):
             draw_b += home_pmf_b[:, goals] * away_pmf_b[:, goals]
             if goals:
                 home_win_b += home_pmf_b[:, goals] * away_cdf_b[:, goals - 1]
@@ -206,12 +206,12 @@ class FootballSimulationEngine:
                     continue
                 direction, line = parsed
                 under_b = np.zeros(n, dtype=float)
-                for home_goals in range(self.GOAL_CAP + 1):
+                for home_goals in range(13):
                     max_away_goals = math.ceil(line - home_goals) - 1
                     if max_away_goals >= 0:
                         under_b += (
                             home_pmf_b[:, home_goals]
-                            * away_cdf_b[:, min(max_away_goals, self.GOAL_CAP)]
+                            * away_cdf_b[:, min(max_away_goals, 12)]
                         )
                 boot_samples[market] = (
                     under_b if direction == "under" else 1.0 - under_b
