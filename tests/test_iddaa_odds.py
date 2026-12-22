@@ -32,12 +32,29 @@ class IddaaOddsStoreTests(unittest.TestCase):
                 "sport": "football",
                 "provider": "SportScore",
                 "provider_match_id": "fixture-123",
+                "mbs": 1,
                 "markets": {"home_win": 1.85, "draw": 3.2, "away_win": 4.1},
             }],
         }
 
     def write(self, payload):
         self.path.write_text(json.dumps(payload), encoding="utf-8")
+
+    def test_manual_snapshot_requires_explicit_mbs_one(self):
+        payload = self.payload()
+        payload["fixtures"][0].pop("mbs")
+        self.write(payload)
+        with self.assertRaises(DataValidationError):
+            IddaaOddsStore(self.path).load_optional(now=self.now)
+
+    def test_manual_snapshot_rejects_mbs_other_than_one(self):
+        for value in (0, 2, "1", True, 1.0):
+            payload = self.payload()
+            payload["fixtures"][0]["mbs"] = value
+            self.write(payload)
+            with self.subTest(mbs=value):
+                with self.assertRaises(DataValidationError):
+                    IddaaOddsStore(self.path).load_optional(now=self.now)
 
     def test_rejects_non_iddaa_bookmaker(self):
         payload = self.payload()
@@ -51,6 +68,7 @@ class IddaaOddsStoreTests(unittest.TestCase):
         snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
         self.assertIsNotNone(snapshot)
         self.assertEqual(snapshot.lookup(self.fixture)["home_win"], 1.85)
+        self.assertTrue(snapshot.mbs_one_verified)
 
     def test_snapshot_freshness_accepts_exact_15_minute_boundary(self):
         self.write(self.payload())
