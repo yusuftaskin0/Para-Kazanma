@@ -125,6 +125,35 @@ Fiyatı 1.00'dan büyük olmayan, geçersiz, eksik veya yinelenen sonuç seçene
 kullanılmaz. Aynı market anahtarı birden fazla kez çelişkili gelirse ilgili anahtar
 atılır. Modelin üretmediği çizgi için EV hesaplanmaz.
 
+## Manuel snapshot biçimi ve MBS doğrulaması
+
+Doğrudan bülten akışı kullanılamadığında manuel yedek yalnızca aynı katı şartlarla kabul edilir. Her `fixtures[]` satırında `mbs` alanı tam sayı olarak `1` olmalıdır. Alanın eksik olması, `0`, `2`, `1.0`, metin `"1"` veya boolean olması tüm snapshot'ı geçersiz kılar. Böylece manuel yedek, doğrudan akışın MBS=1 filtresini atlayamaz.
+
+Örnek `data/iddaa_odds.json`:
+
+```json
+{
+  "schema_version": 1,
+  "bookmaker": "iddaa.com",
+  "captured_at": "2026-12-22T15:05:00+00:00",
+  "fixtures": [
+    {
+      "sport": "football",
+      "provider": "SportScore",
+      "provider_match_id": "EXACT_SPORTSCORE_FIXTURE_ID",
+      "mbs": 1,
+      "markets": {
+        "home_win": 1.85,
+        "draw": 3.20,
+        "away_win": 4.10
+      }
+    }
+  ]
+}
+```
+
+`provider_match_id` SportScore fikstüründeki tam sağlayıcı kimliği olmalıdır; takım adına veya benzerliğe göre eşleştirme yapılmaz. `mbs=1` alanı da iddaa.com etkinliğinde kullanıcı tarafından doğrulanmış olmalıdır. `captured_at` en fazla 15 dakikalık olmalı ve her pazar fiyatı doğrudan aynı maçın iddaa.com fiyatı olmalıdır.
+
 ## Tazelik ve yedek davranışı
 
 - Her çalışma doğrudan iddaa.com akışını yeniden alır.
@@ -133,8 +162,8 @@ atılır. Modelin üretmediği çizgi için EV hesaplanmaz.
   uygulanır; bu, kaynağın her market için ayrı güncelleme zamanı sağladığı
   iddiası değildir.
 - Doğrudan akış başarısızsa veya hiç MBS=1 fiyat eşleşmesi üretemezse, yalnızca
-  `data/iddaa_odds.json` içindeki şeması doğrulanmış ve 15 dakikadan yeni manuel
-  iddaa.com snapshot yedek olarak kullanılabilir.
+  her fikstür satırında `mbs: 1` doğrulanan, şeması geçerli ve 15 dakikadan yeni
+  `data/iddaa_odds.json` manuel iddaa.com snapshot yedek olarak kullanılabilir.
 - Doğrudan akış kısmi eşleşme sağlarsa farklı zamanlı manuel fiyatlarla sessizce
   birleştirilmez. Eşleşmeyen maç/pazar `ODDS_REQUIRED` kalır.
 - Hiçbir durumda başka bahis şirketi fiyatı iddaa.com fiyatı gibi kullanılmaz.
