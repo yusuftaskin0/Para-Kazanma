@@ -7,6 +7,7 @@ import unittest
 from scripts.engine.errors import DataValidationError
 from scripts.engine.learning.metrics import calculate_metrics, grouped_metrics
 from scripts.engine.learning.engine import LearningEngine
+from scripts.engine.integrations.reporting import build_daily_report
 
 
 class LearningMetricsTests(unittest.TestCase):
@@ -166,6 +167,28 @@ class LearningEngineTests(unittest.TestCase):
         metrics = self.engine.recommendation_performance()
         self.assertEqual(metrics["qualified_recommendations"], 0)
         self.assertIsNone(metrics["hit_rate"])
+
+    def test_report_separates_market_accuracy_from_qualified_bet_hit_rate(self):
+        report = build_daily_report(
+            engine_version="8.0.0", generated_at="2026-01-01T00:00:00+00:00",
+            football_fixtures=0, basketball_fixtures=0, eligible=0,
+            blocked_quality=0, analysis_errors=0, saved_predictions=0,
+            performance={
+                "settled_prediction_count": 10, "market_observation_count": 100,
+                "overall": {"brier": .2, "log_loss": .6, "accuracy": .74},
+                "early_warning": {"ready": True},
+                "qualified_recommendation_performance": {
+                    "qualified_recommendations": 0, "settled_qualified_recommendations": 0,
+                    "pending_qualified_recommendations": 0, "hit_rate": None,
+                    "wins": 0, "losses": 0, "net_units": None, "roi": None,
+                    "definition": "fully gated picks only", "note": "not enough picks",
+                },
+            },
+        )
+        self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
+        self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
+        self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
+
 
     def test_evaluation_without_records_is_empty_not_fake(self):
         report = self.engine.evaluate()
