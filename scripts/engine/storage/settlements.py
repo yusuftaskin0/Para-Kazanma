@@ -1355,7 +1355,7 @@ class SettlementStore:
                     "unmatched_finished_results": len(unmatched_results),
                     "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
                     "detail_lookup_attempted": detail_attempted,
-                    "detail_lookup_budget": 20 if callable(lookup_method) else 0,
+                    "detail_lookup_budget": detail_lookup_budget if callable(lookup_method) else 0,
                     "detail_lookup_deferred_predictions": detail_deferred if callable(lookup_method) else 0,
                     "detail_lookup_queue_exhausted": detail_queue_exhausted,
                     "detail_lookup_matched": detail_matched,
