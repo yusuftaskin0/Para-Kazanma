@@ -2,13 +2,62 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import tempfile
 import unittest
 
-from scripts.probe_iddaa_com_matching import load_saved_prediction_rows
+from scripts.engine.data.iddaa_com import IddaaComOddsProvider
+from scripts.probe_iddaa_com_matching import (
+    load_saved_prediction_rows,
+    probe_targeted_competition_fixtures,
+)
 
 
 class SavedPredictionLoaderTests(unittest.TestCase):
+    def test_targeted_probe_fetches_unfiltered_daily_fixtures_and_checks_exact_identity(self):
+        kickoff = datetime(2026, 12, 24, 18, 0, tzinfo=timezone.utc)
+
+        class FakeIddaa:
+            def list_competitions(self):
+                return [{"i": 7, "n": "Premier League"}]
+
+            def get_events(self, sport_id):
+                if sport_id != 1:
+                    return []
+                return [{
+                    "i": 123, "mbc": 1, "d": kickoff.timestamp(),
+                    "ci": 7, "hn": "Home FC", "an": "Away FC",
+                }]
+
+        class FakeSportScore:
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures(self, **kwargs):
+                self.calls.append(kwargs)
+                return [{
+                    "id": "provider-123", "home": "Home FC", "away": "Away FC",
+                    "competition": "English Premier League",
+                    "start_time": kickoff.isoformat(),
+                }]
+
+        sportscore = FakeSportScore()
+        provider = IddaaComOddsProvider(
+            object(), league_map={"English Premier League": "Premier League"}
+        )
+        result = probe_targeted_competition_fixtures(
+            sportscore, FakeIddaa(), provider, [],
+            now=kickoff - timedelta(days=1), max_queries=4,
+        )
+
+        self.assertEqual(len(sportscore.calls), 1)
+        self.assertNotIn("competition", sportscore.calls[0])
+        self.assertEqual(result["queries_made"], 1)
+        self.assertEqual(len(result["exact_event_matches"]), 1)
+        self.assertEqual(
+            result["exact_event_matches"][0]["provider_match_id"], "provider-123"
+        )
+
     def test_loads_jsonl_objects_in_order(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "predictions.jsonl"
