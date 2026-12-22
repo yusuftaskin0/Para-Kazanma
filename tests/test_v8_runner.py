@@ -821,6 +821,57 @@ def test_positive_ev_candidate_requires_all_simulation_evidence():
     assert candidates == []
 
 
+def test_candidate_requires_simulation_points_and_bootstrap_lower_bound_at_least_70_percent():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "wide-bootstrap-interval", {},
+    )
+    base = {
+        "fixture": fixture,
+        "quality": 95,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.745,
+            "decimal_odds": 1.35,
+            "expected_value_per_unit": 0.006,
+            "edge": 0.01,
+            "market": "btts_yes",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_mbs_one_verified": True,
+        "odds_captured_at": now.isoformat(),
+        "odds_quotes": {"btts_yes": 1.35},
+        "monte_carlo": {"probabilities": {"btts_yes": 0.745}},
+        "stress_test": {"probabilities": {"btts_yes": 0.742}},
+        "bootstrap": {
+            "probabilities": {"btts_yes": 0.738},
+            "intervals_95": {"btts_yes": [0.653, 0.812]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [base], 0.70, 80, now=now
+    )
+    assert statuses == {"SIMULATION_CONFIDENCE_BELOW_MINIMUM": 1}
+    assert candidates == []
+
+    low_stress = {
+        **base,
+        "stress_test": {"probabilities": {"btts_yes": 0.699}},
+        "bootstrap": {
+            "probabilities": {"btts_yes": 0.72},
+            "intervals_95": {"btts_yes": [0.70, 0.78]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [low_stress], 0.70, 80, now=now
+    )
+    assert statuses == {"SIMULATION_CONFIDENCE_BELOW_MINIMUM": 1}
+    assert candidates == []
+
+
 def test_candidate_ranking_prioritizes_probability_before_expected_value():
     now = datetime.now(timezone.utc)
     high_probability_fixture = Fixture(
@@ -854,7 +905,7 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
             "bootstrap": {
                 "probabilities": {"home_win": probability - 0.01},
                 "intervals_95": {
-                    "home_win": [probability - 0.05, probability + 0.02]
+                    "home_win": [probability - 0.04, probability + 0.02]
                 },
             },
         }
