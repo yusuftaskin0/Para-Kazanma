@@ -559,7 +559,10 @@ class SettlementStore:
             raise PersistenceError("Sonuç kaydı güvenli biçimde yazılamadı.") from exc
         return record
 
-    def settle(self, result: _Result, *, settled_at: datetime | None = None) -> list[dict[str, Any]]:
+    def settle(
+        self, result: _Result, *, settled_at: datetime | None = None,
+        competition_aliases: Mapping[str, str] | None = None,
+    ) -> list[dict[str, Any]]:
         if not isinstance(result, (FootballResult, BasketballResult)):
             raise DataValidationError("Doğrulanmış FootballResult veya BasketballResult gerekli.")
         fixture = result.fixture
@@ -598,20 +601,14 @@ class SettlementStore:
         result_key = _event_key(
             sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
             competition=fixture.competition, kickoff=kickoff,
+            competition_aliases=competition_aliases,
         )
         result_slug_key = _fixture_slug_key(fixture)
-        result_team_time_key = _fixture_team_time_key(fixture)
-        team_time_candidates = [
-            row for row in all_predictions
-            if result_team_time_key is not None
-            and _prediction_team_time_key(row) == result_team_time_key
-        ]
-        team_time_fallback_allowed = len(team_time_candidates) == 1
         predictions_by_id: dict[str, dict[str, Any]] = {}
         match_methods: dict[str, str] = {}
         match_priority = {
             "provider_identity": 0, "strict_event_fallback": 1,
-            "strict_provider_slug_fallback": 2, "strict_team_kickoff_fallback": 3,
+            "strict_provider_slug_fallback": 2,
         }
         for row in all_predictions:
             prediction_id = row.get("prediction_id")
@@ -621,12 +618,12 @@ class SettlementStore:
             if _provider_identity_time_compatible(row, fixture):
                 method = "provider_identity"
             else:
-                prediction_team_time = _prediction_team_time_key(row)
                 try:
                     prediction_key = _event_key(
                         sport=row.get("sport", ""), home=row.get("home_name", ""),
                         away=row.get("away_name", ""), competition=row.get("competition", ""),
                         kickoff=datetime.fromisoformat(row["kickoff"]),
+                        competition_aliases=competition_aliases,
                     )
                 except (KeyError, TypeError, ValueError, DataValidationError):
                     prediction_key = None
@@ -634,8 +631,6 @@ class SettlementStore:
                     method = "strict_event_fallback"
                 elif result_slug_key is not None and _prediction_slug_key(row) == result_slug_key:
                     method = "strict_provider_slug_fallback"
-                elif team_time_fallback_allowed and prediction_team_time == result_team_time_key:
-                    method = "strict_team_kickoff_fallback"
             if method is None:
                 continue
             previous = match_methods.get(prediction_id)
@@ -662,11 +657,12 @@ class SettlementStore:
             prediction_key = _event_key(
                 sport=prediction.get("sport", ""), home=prediction.get("home_name", ""),
                 away=prediction.get("away_name", ""), competition=prediction.get("competition", ""),
-                kickoff=pred_kickoff,
+                kickoff=pred_kickoff, competition_aliases=competition_aliases,
             )
             result_key = _event_key(
                 sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
                 competition=fixture.competition, kickoff=kickoff,
+                competition_aliases=competition_aliases,
             )
             match_method = match_methods[prediction["prediction_id"]]
             identity_match = (
@@ -679,11 +675,7 @@ class SettlementStore:
                     and _prediction_slug_key(prediction) is not None
                     and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
                 )
-                team_time_match = (
-                    match_method == "strict_team_kickoff_fallback"
-                    and _prediction_team_time_key(prediction) == _fixture_team_time_key(fixture)
-                )
-                if not slug_match and not team_time_match:
+                if not slug_match:
                     raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
