@@ -484,3 +484,128 @@ def test_priced_candidate_without_capture_time_is_fail_closed():
     )
     assert statuses == {"STALE_ODDS": 1}
     assert candidates == []
+
+
+def test_fixture_starting_during_history_fetch_is_skipped_before_simulation(tmp_path):
+    from scripts.engine.storage.predictions import PredictionStore
+
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(minutes=5),
+        "SportScore", "kickoff-crossed-during-history",
+        {
+            "home": {"name": "Home", "slug": "home"},
+            "away": {"name": "Away", "slug": "away"},
+        },
+    )
+
+    class GoodHistoryClient:
+        def get_team_matches(self, sport, slug, limit):
+            target = "Home" if slug == "home" else "Away"
+            rows = []
+            for index in range(8):
+                if target == "Home":
+                    home, away = "Home", f"Opponent {index}"
+                    home_score, away_score = 2 + (index % 3), 1 + (index % 2)
+                else:
+                    home, away = f"Opponent {index}", "Away"
+                    home_score, away_score = 1 + (index % 2), 2 + (index % 3)
+                rows.append({
+                    "status": "finished",
+                    "home": {"name": home},
+                    "away": {"name": away},
+                    "competition": "League",
+                    "score": {"home": home_score, "away": away_score},
+                    "start_time": (now - timedelta(days=index + 1)).isoformat(),
+                })
+            return rows
+
+    clock_values = iter([now, now + timedelta(minutes=6)])
+    runner = V8DailyRunner(
+        config=EngineConfig(monte_carlo_runs=20, stress_runs=20, bootstrap_runs=20),
+        client=GoodHistoryClient(),
+        prediction_store=PredictionStore(tmp_path / "predictions.jsonl"),
+    )
+    results, count, blocked, saved, already_recorded = runner._analyze_sport(
+        "football",
+        runner.client,
+        now,
+        fixtures=[fixture],
+        clock=lambda: next(clock_values),
+    )
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 0
+    assert results[0]["skip_reason"] == "KICKOFF_PASSED_DURING_HISTORY_FETCH"
+    assert "monte_carlo" not in results[0]
+
+
+def test_odds_expiring_during_simulation_are_not_used_for_assessment():
+    now = datetime.now(timezone.utc)
+
+    class GoodHistoryClient:
+        def get_team_matches(self, sport, slug, limit):
+            target = "Home" if slug == "home" else "Away"
+            rows = []
+            for index in range(8):
+                kickoff = now - timedelta(days=index + 1)
+                if target == "Home":
+                    home, away = "Home", f"Opponent {index}"
+                    home_score, away_score = 2 + (index % 3), 1 + (index % 2)
+                else:
+                    home, away = f"Opponent {index}", "Away"
+                    home_score, away_score = 1 + (index % 2), 2 + (index % 3)
+                rows.append({
+                    "status": "finished",
+                    "home": {"name": home},
+                    "away": {"name": away},
+                    "competition": "League",
+                    "score": {"home": home_score, "away": away_score},
+                    "start_time": kickoff.isoformat(),
+                })
+            return rows
+
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(hours=4),
+        "SportScore", "saved-provider-id",
+        {
+            "home": {"name": "Home", "slug": "home"},
+            "away": {"name": "Away", "slug": "away"},
+        },
+    )
+    snapshot = IddaaOddsSnapshot(
+        "iddaa.com", now,
+        {("football", "sportscore", "saved-provider-id"): {
+            "home_win": 1.80, "draw": 3.30, "away_win": 4.20,
+        }},
+        source="iddaa.com:sportsbookv2",
+        parity_verified=True,
+    )
+    clock_values = iter([
+        now,
+        now,
+        now + timedelta(minutes=16),
+    ])
+    runner = V8DailyRunner(
+        config=EngineConfig(
+            monte_carlo_runs=20, stress_runs=20, bootstrap_runs=20
+        ),
+        client=GoodHistoryClient(),
+        prediction_store=_ExistingPredictionStore(fixture, identity_match=True),
+    )
+    results, count, blocked, saved, already_recorded = runner._analyze_sport(
+        "football",
+        runner.client,
+        now,
+        odds_snapshot=snapshot,
+        fixtures=[fixture],
+        clock=lambda: next(clock_values),
+    )
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 1
+    assert results[0]["bet_assessment"]["status"] == "ODDS_REQUIRED"
+    assert results[0]["odds_quotes"] is None
+    assert results[0]["odds_captured_at"] is None
