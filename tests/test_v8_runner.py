@@ -732,3 +732,63 @@ def test_value_candidate_without_any_price_snapshot_is_rejected_cleanly():
     )
     assert statuses == {"STALE_ODDS": 1}
     assert candidates == []
+
+
+def test_fixture_starting_during_simulation_is_never_saved_as_pre_match(tmp_path):
+    from scripts.engine.storage.predictions import PredictionStore
+
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(minutes=5),
+        "SportScore", "kickoff-crossed-during-simulation",
+        {
+            "home": {"name": "Home", "slug": "home"},
+            "away": {"name": "Away", "slug": "away"},
+        },
+    )
+
+    class GoodHistoryClient:
+        def get_team_matches(self, sport, slug, limit):
+            target = "Home" if slug == "home" else "Away"
+            rows = []
+            for index in range(8):
+                if target == "Home":
+                    home, away = "Home", f"Opponent {index}"
+                    home_score, away_score = 2 + (index % 3), 1 + (index % 2)
+                else:
+                    home, away = f"Opponent {index}", "Away"
+                    home_score, away_score = 1 + (index % 2), 2 + (index % 3)
+                rows.append({
+                    "status": "finished",
+                    "home": {"name": home},
+                    "away": {"name": away},
+                    "competition": "League",
+                    "score": {"home": home_score, "away": away_score},
+                    "start_time": (now - timedelta(days=index + 1)).isoformat(),
+                })
+            return rows
+
+    clock_values = iter([
+        now,
+        now,
+        now + timedelta(minutes=6),
+    ])
+    store = PredictionStore(tmp_path / "predictions-kickoff-sim.jsonl")
+    runner = V8DailyRunner(
+        config=EngineConfig(monte_carlo_runs=20, stress_runs=20, bootstrap_runs=20),
+        client=GoodHistoryClient(),
+        prediction_store=store,
+    )
+    results, count, blocked, saved, already_recorded = runner._analyze_sport(
+        "football",
+        runner.client,
+        now,
+        fixtures=[fixture],
+        clock=lambda: next(clock_values),
+    )
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 0
+    assert results[0]["skip_reason"] == "KICKOFF_PASSED_DURING_SIMULATION"
+    assert store.existing_prediction_keys() == (set(), set())
