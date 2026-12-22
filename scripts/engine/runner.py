@@ -929,6 +929,10 @@ class V8DailyRunner:
                 continue
 
             candidates.append({
+                "fixture_identity": fixture.identity,
+                "model_version": item.get("model_version"),
+                "odds_parity_verified": True,
+                "selected_quote_verified": True,
                 "sport": fixture.sport,
                 "home": fixture.home_name,
                 "away": fixture.away_name,
