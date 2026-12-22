@@ -1,6 +1,10 @@
-name: QUANTITATIVE RISK ENGINE V8 manual analysis
+name: QUANTITATIVE RISK ENGINE V8 daily and manual analysis
 
 on:
+  # GitHub scheduled workflows run from the default branch; this becomes active
+  # after the V8 PR is merged into main.
+  schedule:
+    - cron: "0 6 * * *" # Every day at 09:00 Europe/Istanbul.
   workflow_dispatch:
   push:
     branches: [v8.0-architecture]
