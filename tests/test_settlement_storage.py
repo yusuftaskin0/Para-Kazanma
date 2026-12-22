@@ -12,7 +12,31 @@ from scripts.engine.models.common import ModelPrediction
 from scripts.engine.schemas import DataQuality, Fixture
 from scripts.engine.simulation.common import SimulationBundle, SimulationResult
 from scripts.engine.storage.predictions import PredictionStore
-from scripts.engine.storage.settlements import SettlementStore
+from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates
+
+
+class BoundedDetailCandidateTests(unittest.TestCase):
+    def test_detail_lookup_budget_is_bounded_and_distributed(self):
+        rows = [{"prediction_id": f"p-{index}"} for index in range(116)]
+        first = _bounded_detail_candidates(rows, 30, rotation=0)
+        second = _bounded_detail_candidates(rows, 30, rotation=1)
+        self.assertEqual(len(first), 30)
+        self.assertEqual(len({row["prediction_id"] for row in first}), 30)
+        self.assertNotEqual(
+            {row["prediction_id"] for row in first},
+            {row["prediction_id"] for row in second},
+        )
+        self.assertLessEqual(max(
+            int(row["prediction_id"].split("-")[1])
+            - int(first[index - 1]["prediction_id"].split("-")[1])
+            for index, row in enumerate(first) if index > 0
+        ), 5)
+
+    def test_detail_lookup_budget_handles_small_and_empty_inputs(self):
+        rows = [{"prediction_id": "p-1"}]
+        self.assertEqual(_bounded_detail_candidates(rows, 30), rows)
+        self.assertEqual(_bounded_detail_candidates(rows, 0), [])
+        self.assertEqual(_bounded_detail_candidates([], 30), [])
 
 
 class SettlementStoreTests(unittest.TestCase):
