@@ -19,3 +19,5 @@ Live validation on main: bounded SportScore request queue, rotated 20-detail loo
 Final main-branch verification after append-only qualified recommendation journal, strict MBS=1 checks, bounded SportScore requests, and rotated settlement reconciliation.
 
 Simulation quality and selection validation: exact Poisson bootstrap, four-corner worst-case stress tests, and all-market robust selection using conservative ensemble floor.
+
+Live validation on main after V8.1 bounded settlement-detail queue handling and V8.2 iddaa team-slug coverage probe.
