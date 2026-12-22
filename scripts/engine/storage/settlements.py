@@ -823,6 +823,7 @@ class SettlementStore:
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
             detail_rescheduled = detail_nonstarted_statuses = detail_status_conflicts = 0
+            detail_queue_exhausted = False
             detail_status_text_counts: dict[str, int] = {}
             detail_status_conflict_samples: list[dict[str, Any]] = []
             detail_lookup_samples: list[dict[str, Any]] = []
@@ -978,7 +979,9 @@ class SettlementStore:
                         sport_predictions, detail_lookup_budget, rotation
                     )
                     detail_deferred = max(0, len(sport_predictions) - len(detail_candidates))
-                    for prediction in detail_candidates:
+                    for candidate_index, prediction in enumerate(detail_candidates):
+                        if detail_queue_exhausted:
+                            break
                         if any(
                             _prediction_matches_fixture(prediction, item.fixture)
                             or (
@@ -1012,9 +1015,22 @@ class SettlementStore:
                             detail_attempted += 1
                             try:
                                 kwargs = {"sport": sport, "max_retries": 1, "timeout": 10}
+                                if getattr(client, "supports_bounded_detail_wait", False):
+                                    kwargs["max_slot_wait"] = 5.0
                                 kwargs["match_id" if mode == "id" else "slug"] = value
                                 payload = lookup_method(**kwargs)
                             except Exception as exc:
+                                if getattr(exc, "defer_remaining_detail_lookups", False):
+                                    detail_queue_exhausted = True
+                                    detail_deferred += max(0, len(detail_candidates) - candidate_index)
+                                    if len(detail_lookup_samples) < 5:
+                                        detail_lookup_samples.append({
+                                            "prediction_id": prediction.get("prediction_id"),
+                                            "lookup_mode": mode, "lookup_candidate": value,
+                                            "outcome": "deferred_request_queue",
+                                            "error": f"{type(exc).__name__}: {str(exc)[:140]}",
+                                        })
+                                    break
                                 detail_failed += 1
                                 if len(detail_lookup_samples) < 5:
                                     detail_lookup_samples.append({
@@ -1194,6 +1210,8 @@ class SettlementStore:
                                     "result_event": _fixture_sample(detail_result.fixture),
                                 })
                             break
+                        if detail_queue_exhausted:
+                            break
 
                 candidate_ids = {
                     row.get("fixture_identity") for row in sport_predictions
@@ -1331,6 +1349,7 @@ class SettlementStore:
                     "detail_lookup_attempted": detail_attempted,
                     "detail_lookup_budget": 20 if callable(lookup_method) else 0,
                     "detail_lookup_deferred_predictions": detail_deferred if callable(lookup_method) else 0,
+                    "detail_lookup_queue_exhausted": detail_queue_exhausted,
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
                     "detail_lookup_mismatch": detail_mismatch,
