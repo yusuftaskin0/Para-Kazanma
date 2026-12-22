@@ -273,12 +273,16 @@ def _raw_provider_id(raw: Any) -> str | None:
     return None
 
 
-def _prediction_event_key(row: dict[str, Any]) -> tuple[str, str, str, str, str] | None:
+def _prediction_event_key(
+    row: dict[str, Any],
+    competition_aliases: Mapping[str, str] | None = None,
+) -> tuple[str, str, str, str, str] | None:
     try:
         return _event_key(
             sport=row.get("sport", ""), home=row.get("home_name", ""),
             away=row.get("away_name", ""), competition=row.get("competition", ""),
             kickoff=datetime.fromisoformat(row["kickoff"]),
+            competition_aliases=competition_aliases,
         )
     except (KeyError, TypeError, ValueError, DataValidationError):
         return None
@@ -804,7 +808,7 @@ class SettlementStore:
             }
             pending_event_keys = {
                 key for row in sport_predictions
-                if (key := _prediction_event_key(row)) is not None
+                if (key := _prediction_event_key(row, competition_aliases)) is not None
             }
             pending_slug_keys = {
                 key for row in sport_predictions
