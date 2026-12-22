@@ -485,10 +485,12 @@ class IddaaComOddsProvider:
                     continue
                 stats["mbs_one_events"] += 1
 
+                normalized_home, _ = self._normalize_team(home, comp_name)
+                normalized_away, _ = self._normalize_team(away, comp_name)
                 already_covered = any(
                     fixture.sport == sport
-                    and self._normalize(fixture.home_name) == self._normalize(home)
-                    and self._normalize(fixture.away_name) == self._normalize(away)
+                    and self._normalize(fixture.home_name) == normalized_home
+                    and self._normalize(fixture.away_name) == normalized_away
                     and self._normalize(
                         self.league_map.get(fixture.competition, fixture.competition)
                     ) == self._normalize(comp_name)
