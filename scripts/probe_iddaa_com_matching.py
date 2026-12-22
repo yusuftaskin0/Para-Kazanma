@@ -209,7 +209,9 @@ def probe_targeted_competition_fixtures(
             candidates = matching_candidates(event, daily_rows)
             query_variants: list[str] = []
             if not candidates:
-                for variant in (event["home"], _competition_slug(event["home"])):
+                # The SportScore fixtures API documents team as a slug.
+                # Try the slug first; raw display name is only a fallback.
+                for variant in (_competition_slug(event["home"]), event["home"]):
                     if variant and variant not in query_variants:
                         query_variants.append(variant)
                 for team_query in query_variants:
