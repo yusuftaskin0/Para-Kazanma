@@ -114,37 +114,29 @@ class LearningEngineTests(unittest.TestCase):
         kickoff = "2026-01-01T18:00:00+00:00"
         captured = "2026-01-01T17:50:00+00:00"
         recorded = "2026-01-01T17:55:00+00:00"
-        def prediction(pid, identity):
+        def candidate(identity):
             return {
-                "prediction_id": pid, "fixture_identity": identity,
-                "sport": "football", "home_name": "Home", "away_name": "Away",
-                "competition": "League", "kickoff": kickoff, "recorded_at": recorded,
-                "profile": "default", "model_version": "football-v1",
-                "data_quality": {"score": 95, "eligible": True},
-                "odds": {"home_win": 2.0}, "odds_source": "iddaa.com:sportsbookv2",
-                "odds_parity_verified": True, "odds_captured_at": captured,
-                "bet_assessment": {
-                    "status": "VALUE_CANDIDATE_REVIEW", "probability_gate": "PASS",
-                    "market": "home_win", "probability": .75, "decimal_odds": 2.0,
-                    "expected_value_per_unit": .5,
-                },
-                "simulations": {
-                    "monte_carlo": {"probabilities": {"home_win": .74}},
-                    "stress_test": {"probabilities": {"home_win": .73}},
-                    "bootstrap": {"probabilities": {"home_win": .76},
-                                  "intervals_95": {"home_win": [.71, .81]}},
-                },
+                "fixture_identity": identity, "model_version": "football-v1",
+                "sport": "football", "home": "Home", "away": "Away",
+                "competition": "League", "kickoff": kickoff, "market": "home_win",
+                "mbs": 1, "probability": .75, "decimal_odds": 2.0,
+                "edge": .25, "expected_value_per_unit": .5,
+                "monte_carlo_probability": .74, "stress_test_probability": .73,
+                "bootstrap_probability": .76, "bootstrap_interval_95": [.71, .81],
+                "data_quality": 95, "odds_source": "iddaa.com:sportsbookv2",
+                "odds_captured_at": captured, "odds_valid_until": "2026-01-01T18:05:00+00:00",
+                "odds_parity_verified": True, "selected_quote_verified": True,
             }
-        rows = [prediction("p1", "sportscore:football:one"),
-                prediction("p2", "sportscore:football:two")]
-        self.engine.predictions_path.write_text(
-            "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8"
-        )
+        candidates = [candidate("sportscore:football:one"), candidate("sportscore:football:two")]
+        recorded_result = self.engine.record_recommendations(candidates, recorded_at=recorded)
+        self.assertEqual(recorded_result, {"appended": 2, "skipped": 0})
+        duplicate_result = self.engine.record_recommendations(candidates, recorded_at=recorded)
+        self.assertEqual(duplicate_result, {"appended": 0, "skipped": 2})
         settlements = [
-            {"prediction_id": "p1", "fixture_identity": "sportscore:football:one",
-             "sport": "football", "status": "SETTLED", "actual_outcomes": {"home_win": True}},
-            {"prediction_id": "p2", "fixture_identity": "sportscore:football:two",
-             "sport": "football", "status": "SETTLED", "actual_outcomes": {"home_win": False}},
+            {"fixture_identity": "sportscore:football:one", "sport": "football",
+             "status": "SETTLED", "actual_outcomes": {"home_win": True}},
+            {"fixture_identity": "sportscore:football:two", "sport": "football",
+             "status": "SETTLED", "actual_outcomes": {"home_win": False}},
         ]
         self.engine.settlements_path.write_text(
             "\n".join(json.dumps(row) for row in settlements) + "\n", encoding="utf-8"
@@ -159,11 +151,22 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(metrics["roi"], 0.0)
 
     def test_unqualified_assessments_do_not_enter_recommendation_hit_rate(self):
-        row = {
-            "prediction_id": "p1", "fixture_identity": "fixture-1",
-            "bet_assessment": {"status": "BELOW_MINIMUM_CONFIDENCE"},
+        candidate = {
+            "fixture_identity": "fixture-1", "model_version": "football-v1",
+            "sport": "football", "home": "Home", "away": "Away",
+            "competition": "League", "kickoff": "2026-01-01T18:00:00+00:00",
+            "market": "home_win", "mbs": 1, "probability": .69,
+            "decimal_odds": 2.0, "edge": .1, "expected_value_per_unit": .2,
+            "monte_carlo_probability": .72, "stress_test_probability": .73,
+            "bootstrap_probability": .74, "bootstrap_interval_95": [.71, .80],
+            "data_quality": 95, "odds_source": "iddaa.com:sportsbookv2",
+            "odds_captured_at": "2026-01-01T17:50:00+00:00",
+            "odds_parity_verified": True, "selected_quote_verified": True,
         }
-        self.engine.predictions_path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        result = self.engine.record_recommendations(
+            [candidate], recorded_at="2026-01-01T17:55:00+00:00"
+        )
+        self.assertEqual(result["appended"], 0)
         metrics = self.engine.recommendation_performance()
         self.assertEqual(metrics["qualified_recommendations"], 0)
         self.assertIsNone(metrics["hit_rate"])
