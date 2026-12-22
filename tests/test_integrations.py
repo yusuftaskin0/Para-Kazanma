@@ -263,7 +263,6 @@ class IntegrationTests(unittest.TestCase):
             telegram_token=None,
             telegram_chat_id=None,
             timeout=20,
-            telegram=type("NoopTelegram", (), {"send": lambda self, message: {"status": "SUCCEEDED"}})(),
         )
         self.assertEqual(pipeline.ai.gemini.timeout, 8)
         self.assertEqual(pipeline.ai.gemini.max_retries, 0)
