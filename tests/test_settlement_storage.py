@@ -196,7 +196,6 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.reconcile_provider(
             FakeClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
-            competition_aliases={"EuroLeague": "Euroleague"},
         )
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(row["result_source"] == "SportScore" for row in rows))
@@ -712,7 +711,7 @@ class SettlementStoreTests(unittest.TestCase):
                     "id": "sportscore-finished-123",
                     "home": fixture.home_name,
                     "away": fixture.away_name,
-                    "competition": fixture.competition,
+                    "competition": "EuroLeague",
                     "start_time": fixture.kickoff.isoformat(),
                     "status": "finished",
                     "home_score": 2,
@@ -725,6 +724,7 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.reconcile_provider(
             FeedOnlyClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
+            competition_aliases={"EuroLeague": "Euroleague"},
         )
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["status"], "SETTLED")
