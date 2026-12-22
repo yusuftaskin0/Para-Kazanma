@@ -126,19 +126,35 @@ class FootballSimulationEngine:
             ("Ev ve deplasman golleri bağımsız Poisson kabul edilir.",),
         )
 
-        # 2) Stress: each run independently perturbs both scoring rates by
-        # +/-15%; this is a sensitivity envelope, not an injury forecast.
-        home_factor = rng_stress.uniform(0.85, 1.15, stress_runs)
-        away_factor = rng_stress.uniform(0.85, 1.15, stress_runs)
-        stress_home = rng_stress.poisson(np.maximum(0.05, home_rate * home_factor))
-        stress_away = rng_stress.poisson(np.maximum(0.05, away_rate * away_factor))
-        stress_probs = _football_market_probabilities(
-            stress_home, stress_away, prediction.probabilities.keys()
-        )
+        # 2) Stress: evaluate all four adverse/favorable rate-shock corners.
+        # The reported probability is the weakest scenario, not the average
+        # of a random shock mixture that could hide an adverse sensitivity.
+        scenario_runs = [stress_runs // 4] * 4
+        for index in range(stress_runs % 4):
+            scenario_runs[index] += 1
+        scenario_probabilities = []
+        for (home_factor, away_factor), runs in zip(
+            ((0.85, 0.85), (0.85, 1.15), (1.15, 0.85), (1.15, 1.15)),
+            scenario_runs,
+        ):
+            if runs <= 0:
+                continue
+            stress_home = rng_stress.poisson(max(0.05, home_rate * home_factor), runs)
+            stress_away = rng_stress.poisson(max(0.05, away_rate * away_factor), runs)
+            scenario_probabilities.append(
+                _football_market_probabilities(
+                    stress_home, stress_away, prediction.probabilities.keys()
+                )
+            )
+        stress_probs = {
+            market: min(values[market] for values in scenario_probabilities if market in values)
+            for market in prediction.probabilities
+            if any(market in values for values in scenario_probabilities)
+        }
         stress = SimulationResult(
-            "randomized_rate_stress", stress_runs, stress_probs, {},
+            "four_corner_worst_case_rate_stress", stress_runs, stress_probs, {},
             int(streams[1].generate_state(1)[0]),
-            ("Her iki takımın gol oranı bağımsız olarak ±%15 değiştirilir; aralık varsayımsaldır.",),
+            ("Gol oranları dört ±%15 şok köşesinde ayrı hesaplanır; her pazar için en düşük senaryo olasılığı raporlanır. Bu bir sakatlık tahmini değildir.",),
         )
 
         # 3) Bootstrap: resample observed team match values with replacement,
