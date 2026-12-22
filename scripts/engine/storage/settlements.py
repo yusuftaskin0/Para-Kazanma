@@ -24,12 +24,21 @@ def _aware_utc(value: datetime, label: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def _event_key(*, sport: str, home: str, away: str, competition: str, kickoff: datetime) -> tuple[str, str, str, str, str]:
-    """Strict cross-endpoint event key; never fuzzy-matches names or kickoff."""
+def _event_key(
+    *, sport: str, home: str, away: str, competition: str, kickoff: datetime,
+    competition_aliases: Mapping[str, str] | None = None,
+) -> tuple[str, str, str, str, str]:
+    """Strict cross-endpoint key; only explicit competition aliases are normalized."""
     normalize = lambda value: " ".join(str(value).casefold().split())
+    aliases = {
+        normalize(key): normalize(value)
+        for key, value in (competition_aliases or {}).items()
+    }
+    normalized_competition = normalize(competition)
     return (
         normalize(sport), normalize(home), normalize(away),
-        normalize(competition), _aware_utc(kickoff, "kickoff").isoformat(),
+        aliases.get(normalized_competition, normalized_competition),
+        _aware_utc(kickoff, "kickoff").isoformat(),
     )
 
 
@@ -419,38 +428,27 @@ def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[st
 
 def _prediction_matches_fixture(
     prediction: dict[str, Any], fixture: Any, *,
-    allow_team_time: bool = False,
     competition_aliases: Mapping[str, str] | None = None,
 ) -> bool:
     if _provider_identity_time_compatible(prediction, fixture):
         return True
     try:
-        normalize_competition = lambda value: " ".join(str(value).casefold().split())
-        aliases = {
-            normalize_competition(key): normalize_competition(value)
-            for key, value in (competition_aliases or {}).items()
-        }
-        prediction_competition = normalize_competition(prediction.get("competition", ""))
-        result_competition = normalize_competition(fixture.competition)
         name_key = _event_key(
             sport=prediction.get("sport", ""), home=prediction.get("home_name", ""),
             away=prediction.get("away_name", ""),
-            competition=aliases.get(prediction_competition, prediction_competition),
+            competition=prediction.get("competition", ""),
             kickoff=datetime.fromisoformat(prediction["kickoff"]),
+            competition_aliases=competition_aliases,
         )
         result_name_key = _event_key(
             sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
-            competition=aliases.get(result_competition, result_competition),
-            kickoff=fixture.kickoff,
+            competition=fixture.competition, kickoff=fixture.kickoff,
+            competition_aliases=competition_aliases,
         )
         if name_key == result_name_key:
             return True
     except (KeyError, TypeError, ValueError, DataValidationError):
         pass
-    if allow_team_time:
-        prediction_team_time = _prediction_team_time_key(prediction)
-        if prediction_team_time is not None and prediction_team_time == _fixture_team_time_key(fixture):
-            return True
     return _prediction_slug_key(prediction) is not None and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
 
 
