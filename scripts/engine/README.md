@@ -1,8 +1,9 @@
 # QUANTITATIVE RISK ENGINE V8.0 — Core Architecture
 
-This package is the new, modular domain core. The V7.3 runner remains the active
-entry point during the migration; no production behavior is switched to V8.0
-until its replacement modules and integration tests are complete.
+This package is the modular V8.0 domain core and is currently exercised
+end-to-end on the `v8.0-architecture` feature branch. The repository's
+production/default branch remains unchanged until the V8 release is explicitly
+approved and merged.
 
 ## Safety invariants
 
