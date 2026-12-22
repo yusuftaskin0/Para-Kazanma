@@ -127,6 +127,8 @@ class IddaaComOddsProvider:
         "Spanish Segunda Division": "İspanya La Liga 2",
         "National Basketball Association": "ABD Amerika Basketbol Ligi",
         "Turkish First League": "Türkiye 1. Lig",
+        # Live-observed exact competition label from the iddaa.com event catalogue.
+        "Japanese Emperor's Cup": "Japonya İmparatorluk Kupası",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -152,6 +154,13 @@ class IddaaComOddsProvider:
         ("Euroleague", "Valencia Basket"): "Valencia",
         ("Türkiye 1. Lig", "Manisa FK"): "Manisa Futbol Kulübü",
         ("Türkiye 1. Lig", "Sarıyer"): "Sariyer",
+        # Exact event pairs confirmed by the 2026-12-22 live mismatch report.
+        ("Euroleague", "Beşiktaş"): "Besiktas",
+        ("Euroleague", "Fenerbahçe"): "Fenerbahçe Tarfin",
+        ("Euroleague", "Hap Tel Aviv"): "Hapoel Tel Aviv",
+        ("Euroleague", "Partizan"): "Partizan Mozzart Bet Beograd",
+        ("ABD Amerika Basketbol Ligi", "Washington"): "Washington Wizards",
+        ("ABD Amerika Basketbol Ligi", "Toronto"): "Toronto Raptors",
     }
 
     def __init__(
