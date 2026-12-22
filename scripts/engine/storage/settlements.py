@@ -212,7 +212,10 @@ def _raw_kickoff(raw: dict[str, Any]) -> datetime | None:
     return None
 
 
-def _raw_event_key(sport: str, raw: Any) -> tuple[str, str, str, str, str] | None:
+def _raw_event_key(
+    sport: str, raw: Any,
+    competition_aliases: Mapping[str, str] | None = None,
+) -> tuple[str, str, str, str, str] | None:
     if not isinstance(raw, dict):
         return None
     home = _raw_team_name(raw, "home")
@@ -227,6 +230,7 @@ def _raw_event_key(sport: str, raw: Any) -> tuple[str, str, str, str, str] | Non
         return _event_key(
             sport=sport, home=home, away=away,
             competition=competition, kickoff=kickoff,
+            competition_aliases=competition_aliases,
         )
     except DataValidationError:
         return None
@@ -286,19 +290,16 @@ def _raw_result_matches_pending(
     provider_ids: set[str],
     event_keys: set[tuple[str, str, str, str, str]],
     slug_keys: set[tuple[str, str, str, str, str]],
-    team_time_keys: set[tuple[str, str, str, str]] | None = None,
+    competition_aliases: Mapping[str, str] | None = None,
 ) -> bool:
     provider_id = _raw_provider_id(raw)
     if provider_id is not None and provider_id in provider_ids:
         return True
-    event_key = _raw_event_key(sport, raw)
+    event_key = _raw_event_key(sport, raw, competition_aliases)
     if event_key is not None and event_key in event_keys:
         return True
     slug_key = _raw_slug_event_key(sport, raw)
-    if slug_key is not None and slug_key in slug_keys:
-        return True
-    team_time_key = _raw_team_time_key(sport, raw)
-    return team_time_keys is not None and team_time_key is not None and team_time_key in team_time_keys
+    return slug_key is not None and slug_key in slug_keys
 
 
 def _fixture_sample(fixture: Any) -> dict[str, Any]:
