@@ -71,7 +71,7 @@ def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same
         sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
     )
     assert discovery["search_errors"] == [], discovery["search_errors"]
-    assert discovery["search_requests"] == 2, discovery
+    assert discovery["search_requests"] == 2, discovery["search_requests"]
     assert len(fixtures) == 1, discovery
     fixture = fixtures[0]
     assert fixture.provider == "iddaa.com"
