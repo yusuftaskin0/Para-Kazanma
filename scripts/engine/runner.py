@@ -1132,12 +1132,6 @@ class V8DailyRunner:
                 sport for sport, rows in upcoming_by_sport.items()
                 if rows is not None
             ]
-            if not available_sports:
-                raise RuntimeError(
-                    "Futbol ve basketbol fikstür kaynaklarının ikisi de başarısız: "
-                    + "; ".join(source_errors)
-                )
-
             all_fixtures = [
                 fixture
                 for rows in upcoming_by_sport.values()
@@ -1281,6 +1275,12 @@ class V8DailyRunner:
                     f"({safe_error_detail}); taze manuel iddaa.com snapshot yedek olarak deneniyor."
                 )
                 odds_snapshot = load_manual_snapshot()
+
+            if not available_sports:
+                raise RuntimeError(
+                    "SportScore fikstürleri ve iddaa.com MBS=1 ek fikstürleri alınamadı: "
+                    + "; ".join(source_errors)
+                )
 
             if odds_snapshot is None:
                 fallback_note = (
