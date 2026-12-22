@@ -307,17 +307,13 @@ def test_live_observed_japanese_cup_competition_alias_joins_exact_event():
 
 def test_live_observed_euroleague_team_aliases_join_exact_event():
     fixtures = [
-        make_fixture(
-            sport="basketball",
-            competition="EuroLeague",
-            home="Besiktas",
-            away="Fenerbahçe Tarfin",
+        Fixture(
+            "basketball", "Besiktas", "Fenerbahçe Tarfin", "EuroLeague",
+            NOW + timedelta(hours=2), "SportScore", "euroleague-event-501",
         ),
-        make_fixture(
-            sport="basketball",
-            competition="EuroLeague",
-            home="Hapoel Tel Aviv",
-            away="Partizan Mozzart Bet Beograd",
+        Fixture(
+            "basketball", "Hapoel Tel Aviv", "Partizan Mozzart Bet Beograd", "EuroLeague",
+            NOW + timedelta(hours=2), "SportScore", "euroleague-event-502",
         ),
     ]
     events = [
