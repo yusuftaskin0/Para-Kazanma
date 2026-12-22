@@ -267,6 +267,8 @@ class IntegrationTests(unittest.TestCase):
         )
         self.assertEqual(pipeline.ai.gemini.timeout, 8)
         self.assertEqual(pipeline.ai.gemini.max_retries, 0)
+        self.assertEqual(pipeline.telegram.timeout, 10)
+        self.assertEqual(pipeline.telegram.max_attempts, 2)
 
     def test_pipeline_saves_report_when_ai_provider_raises(self):
         class RaisingAI:
@@ -310,7 +312,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(result["report_path"].endswith("v8_latest.md"))
         self.assertIn("Gemini", saved_report)
         self.assertIn("REVIEW_SERVICE_ERROR", saved_report)
-        self.assertEqual(match_report, "Python deterministic facts.")
+        self.assertIn("Python deterministic facts.", match_report)
+        self.assertIn("Powered by SportScore", match_report)
+        self.assertIn("https://sportscore.com/", match_report)
         self.assertTrue(result["matches_report_path"].endswith("v8_matches_latest.md"))
 
 
@@ -353,6 +357,19 @@ def test_summary_report_discloses_probability_gate_and_odds_snapshot():
     assert "iddaa.com fiyat paritesi: DOĞRULANMADI — EV/value kapalı" in report
     assert "iddaa.com fiyat paritesi doğrulanmadıysa EV/value hesaplanmaz." in report
     assert "v8_matches_latest.md" in report
+
+def test_summary_report_limits_iddaa_parity_claim_to_exact_mbs_one_matches():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        odds_parity_verified=True,
+    )
+    assert (
+        "iddaa.com fiyat paritesi: DOĞRULANDI — yalnızca birebir eşleşen MBS=1 etkinlikler için"
+        in report
+    )
+
 
 def test_summary_report_exposes_deferred_provider_detail_queue():
     report = build_daily_report(
