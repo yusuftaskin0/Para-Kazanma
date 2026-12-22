@@ -19,6 +19,7 @@ class IddaaOddsSnapshot:
     fixtures: Mapping[tuple[str, str, str], Mapping[str, float]]
     source: str = "manual_iddaa_com"
     parity_verified: bool = True
+    mbs_one_verified: bool = False
 
     MAX_AGE = timedelta(minutes=15)
 
@@ -122,6 +123,12 @@ class IddaaOddsStore:
             key = (sport.casefold(), provider.strip().casefold(), match_id.strip())
             if key in parsed:
                 raise DataValidationError(f"iddaa.com snapshot içinde aynı sağlayıcı maç kimliği iki kez var: {match_id}.")
+
+            raw_mbs = row.get("mbs")
+            if isinstance(raw_mbs, bool) or not isinstance(raw_mbs, int) or raw_mbs != 1:
+                raise DataValidationError(
+                    f"iddaa.com fixtures[{index}].mbs tam olarak 1 olmalıdır; MBS doğrulanmadan fiyat kullanılamaz."
+                )
 
             raw_markets = row.get("markets")
             if not isinstance(raw_markets, dict) or not raw_markets:
