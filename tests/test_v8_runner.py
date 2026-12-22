@@ -423,3 +423,64 @@ def test_detailed_match_report_shows_fresh_odds_expiry():
     report = V8DailyRunner._statistical_report([item], [], now.isoformat())
     assert "Kaynak oranları: {'home_win': 1.8}" in report
     assert "Oran geçerlilik üst sınırı: 2026-12-22T17:10:00+00:00" in report
+
+
+def test_stale_prices_are_not_counted_as_current_non_candidate_assessments():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "stale-non-candidate-1", {},
+    )
+    stale_capture = (now - timedelta(minutes=16)).isoformat()
+    for status in ("NO_POSITIVE_EXPECTED_VALUE", "BELOW_MINIMUM_CONFIDENCE", "ODDS_REQUIRED"):
+        item = {
+            "fixture": fixture,
+            "quality": 90,
+            "odds_source": "iddaa.com:sportsbookv2",
+            "odds_parity_verified": True,
+            "odds_captured_at": stale_capture,
+            "odds_quotes": {"home_win": 1.80},
+            "bet_assessment": {
+                "status": status,
+                "probability_gate": "PASS",
+                "probability": 0.72,
+                "decimal_odds": 1.80,
+                "expected_value_per_unit": -0.10,
+                "edge": 0.10,
+                "market": "home_win",
+            },
+        }
+        statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+            [item], 0.70, 80, now=now
+        )
+        assert statuses == {"STALE_ODDS": 1}
+        assert candidates == []
+
+
+def test_priced_candidate_without_capture_time_is_fail_closed():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "missing-capture-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 90,
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_quotes": {"home_win": 1.80},
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.72,
+            "decimal_odds": 1.80,
+            "expected_value_per_unit": 0.10,
+            "edge": 0.10,
+            "market": "home_win",
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"STALE_ODDS": 1}
+    assert candidates == []
