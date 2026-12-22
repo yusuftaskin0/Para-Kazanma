@@ -912,13 +912,13 @@ class SettlementStore:
                                 ):
                                     continue
                                 prediction_id = str(prediction.get("prediction_id", ""))
-                                raw_id = _raw_provider_id(raw) or f"{normalize(raw_home)}|{normalize(raw_away)}|{raw_time}"
+                                raw_id = _raw_provider_id(raw) or f"{_normalize_identity_name(raw_home)}|{_normalize_identity_name(raw_away)}|{raw_time}"
                                 pair = (prediction_id, raw_id)
                                 if pair in diagnostic_pairs:
                                     continue
                                 diagnostic_pairs.add(pair)
                                 feed_identity_diagnostics["same_teams_any_competition"] += 1
-                                competition_matches = bool(raw_comp) and normalize(raw_comp) == normalize(prediction.get("competition", ""))
+                                competition_matches = bool(raw_comp) and _normalize_identity_name(raw_comp) == _normalize_identity_name(prediction.get("competition", ""))
                                 if competition_matches:
                                     feed_identity_diagnostics["same_teams_same_competition"] += 1
                                 if raw_time is None:
