@@ -430,7 +430,8 @@ class IddaaComOddsProvider:
             "search_requests": 0, "search_cache_hits": 0,
             "missing_home_slug": 0, "missing_away_slug": 0,
             "team_aliases_applied": 0,
-            "ambiguous_team_searches": 0, "search_errors": [],
+            "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
+            "search_errors": [],
             "created_samples": [], "skipped_samples": [],
         }
         search_method = getattr(sportscore_client, "search", None)
@@ -445,6 +446,7 @@ class IddaaComOddsProvider:
         }
         search_cache: dict[tuple[str, str], tuple[str | None, bool]] = {}
         supplemental: list[Fixture] = []
+        seen_event_ids: set[tuple[int, str]] = set()
 
         for sport_id, sport in ((1, "football"), (2, "basketball")):
             for event in self.client.get_events(sport_id):
@@ -485,6 +487,11 @@ class IddaaComOddsProvider:
                 ):
                     continue
                 stats["mbs_one_events"] += 1
+                event_key = (sport_id, str(event_id).strip())
+                if event_key in seen_event_ids:
+                    stats["duplicate_event_ids_skipped"] += 1
+                    continue
+                seen_event_ids.add(event_key)
 
                 normalized_home, home_aliased = self._normalize_team(home, comp_name)
                 normalized_away, away_aliased = self._normalize_team(away, comp_name)
