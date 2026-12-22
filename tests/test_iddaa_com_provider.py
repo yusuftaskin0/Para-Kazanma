@@ -363,3 +363,36 @@ def test_live_observed_nba_short_team_names_join_exact_event():
     assert snapshot.lookup(fixture) == {"home_win": 1.9, "away_win": 1.9}
     assert stats["fixtures_priced"] == 1
     assert stats["team_aliases_applied"] == 2
+
+
+def test_live_observed_japanese_cup_short_team_names_join_exact_fixtures():
+    fixture_rows = [
+        ("Shimizu S-Pulse", "Kashima Antlers", "iddaa-jp-1"),
+        ("Machida Zelvia", "Kashiwa Reysol", "iddaa-jp-2"),
+        ("Yokohama FC", "Yokohama F. Marinos", "iddaa-jp-3"),
+    ]
+    fixtures = [
+        Fixture(
+            "football", home, away, "Japanese Emperor's Cup",
+            NOW + timedelta(hours=2), "SportScore", match_id,
+        )
+        for home, away, match_id in fixture_rows
+    ]
+    events = [
+        football_event(home="Shimizu", away="Kashima", competition_id=60),
+        football_event(home="FC Machida Zelvia", away="Kashiwa", competition_id=60),
+        football_event(home="Yokohama", away="Yokohama Marinos", competition_id=60),
+    ]
+    for index, event in enumerate(events, start=601):
+        event["i"] = index
+    client = FakeIddaaClient(
+        [{"i": 60, "n": "Japonya İmparatorluk Kupası", "si": "1"}],
+        football=events,
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        fixtures, now=NOW
+    )
+    for fixture in fixtures:
+        assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 3
+    assert stats["team_aliases_applied"] == 6
