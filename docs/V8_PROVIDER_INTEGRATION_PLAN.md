@@ -4,77 +4,65 @@
 **Working branch:** `v8.0-architecture`  
 **Pull request:** #1 — draft/open, not merged.  
 **Runtime state:** `v8-runtime-state` (append-only).  
-**Production:** `main` remains unchanged.
+**Production:** `main` remains unchanged pending explicit release approval.
 
-## Implemented
+## Implemented and verified
 
-1. SportScore supplies football and basketball fixtures; fixture identities require provider-issued IDs and strict sport/provider/event checks.
-2. The SportScore request scheduler now releases its shared lock while waiting for the configured request slot. The minimum request interval is preserved and a concurrency regression test covers lock contention.
-3. Odds are fetched directly from `sportsbookv2.iddaa.com` for football (`st=1`) and basketball (`st=2`). V8 no longer uses Dino Markets in its live odds path.
-4. The live iddaa.com feed returns event IDs, kickoff timestamps, competition IDs, home/away names, event `mbc`, and market/outcome prices. The competition catalogue and market-code catalogue are checked by a read-only GitHub Actions probe.
-5. Direct price joins require exact normalized home/away names, exact competition name or explicit alias, and kickoff within 60 seconds. Multiple candidate events are quarantined. Fuzzy matching is not used.
-6. Event-level `mbc=1` is required. This is the minimum-bet-count field exposed in the event feed; market-specific MBS is not separately exposed by the feed response and is not claimed as independently verified.
-7. Mapped markets: football `1_1` result, `2_101` totals, `2_89` BTTS, `2_92` double chance; basketball `1_2` winner including overtime, `2_113` handicap including overtime, and `2_114` totals including overtime.
-8. Because the event feed does not expose a per-market `updated_at`, V8 records the fetch time and limits the snapshot's intended use to 15 minutes. This is an observation-time limit, not a claim about the provider's internal market update timestamp.
-9. Optional explicit aliases are supplied through `IDDAA_COM_LEAGUE_MAP_JSON` (SportScore competition → iddaa.com competition) and `IDDAA_COM_TEAM_MAP_JSON` (iddaa.com team → SportScore team). No generic suffix stripping or fuzzy name scoring is allowed.
-10. If the direct feed fails or produces no MBS=1 fixture price, only a fresh, validated manual `data/iddaa_odds.json` snapshot may be used as a fallback. Partial direct results are not silently merged with a differently timed manual snapshot.
-11. Past predictions are reconciled by exact provider identity. A separate workflow appends only confirmed finished scores to `v8-runtime-state`; it never changes prediction rows or forces unresolved events to settle.
+1. SportScore supplies football and basketball fixtures and team history. The models and simulation engines are sport-specific.
+2. Provider-issued fixture IDs, sport and provider identity are mandatory. Team/competition/kickoff fields are checked; ambiguous or mismatched identities fail closed.
+3. Odds are fetched directly from `sportsbookv2.iddaa.com` for football (`st=1`) and basketball (`st=2`). V8's live odds path does not substitute another bookmaker.
+4. The direct iddaa.com contract probe verifies event feeds, competition catalogue and market-code configuration. The latest CI push check succeeded; the Dino catalog probe returned 153 bookmaker records and 313 supported game leagues.
+5. Event-level `mbc=1` is mandatory. The feed does not expose a separate per-market MBS or market-level `updated_at`; the report explicitly documents this limitation.
+6. Odds joins require exact sport, competition (or a reviewed explicit alias), home/away teams (or reviewed competition-scoped aliases), and kickoff within five minutes. No fuzzy name scoring, suffix stripping or guessed crosswalks are used.
+7. Supported markets include football result, totals, BTTS and double chance; basketball winner, handicap and totals. A price is only attached to the exact model market and line.
+8. The source fetch timestamp is recorded. The 15-minute freshness limit is rechecked at final report time and before a candidate is surfaced. It is an observation-time bound, not a claim that the feed supplies per-market timestamps.
+9. Direct-feed partial matches are not silently mixed with a differently timed manual snapshot. Manual fallback requires exact provider match ID, a literal integer `mbs: 1`, valid market prices and a fresh capture timestamp.
+10. Existing prediction rows remain immutable. Re-analysis with fresh odds does not create duplicate predictions or rewrite the original record.
+11. Candidate gates require MBS=1, exact selected-market quote, data quality >=80/100, model probability >=70%, positive EV, a future pre-match kickoff, and independent Monte Carlo/stress/bootstrap evidence. The bootstrap 95% lower bound must also clear 70%.
+12. AI commentary is optional and cannot modify model calculations. Telegram delivery reports an explicit status.
+13. Verified finished results are appended separately. Exact provider identity is preferred; strict event/slug fallback is allowed only when all required identity fields match. No result is force-settled.
 
-## Live iddaa.com contract evidence
+## Latest live iddaa.com match evidence — 22 Dec 2026
 
-The read-only probe completed successfully on 21 Dec 2026:
-- Competition catalogue: 282 entries.
-- Football event feed: 137 returned; 135 upcoming events with markets.
-- Basketball event feed: 133 returned; 133 upcoming events with markets.
-- Market configuration catalogue returned known result, total, BTTS, double-chance, basketball winner, handicap and total codes.
-- This proves endpoint access and response shape, not fixture-level coverage.
+V8 live run #61 ([GitHub Actions](https://github.com/yusuftaskin0/Para-Kazanma/actions/runs/51093480115)) completed successfully on feature head `d6b29069739536543e90015b475847b383ca785e`.
 
-## Exact-match coverage after live-verified aliases
+- 305 iddaa.com events returned.
+- 265 events excluded because event-level MBS was not 1.
+- 14 exact fixture identities matched from 949 future SportScore fixtures.
+- 120 market prices mapped.
+- 21 explicit, competition-scoped team aliases applied.
+- 0 unresolved team-name mismatches, 0 kickoff mismatches and 0 ambiguous matches.
+- 9 events had no SportScore fixture at the same kickoff; 17 had no exact same-time/competition fixture.
+- Price coverage was 14/949 (1.5%). This is a real limitation of the current provider overlap, not a reason to relax identity checks.
 
-The first read-only comparison against 946 persisted upcoming SportScore fixtures returned zero price joins. Same-kickoff diagnostics exposed three competition-name differences and several exact team-name differences. Only aliases supported by a unique same-event, same-kickoff pair were added.
+The live report showed:
+- 702 football and 252 basketball fixtures ingested.
+- 14 eligible fixtures re-evaluated with current iddaa.com prices.
+- 9 quality-blocked fixtures; 0 analysis errors.
+- 7,000,000 Monte Carlo, 3,500,000 stress-test and 700,000 bootstrap iterations recorded.
+- 2 previously pending predictions settled in this run.
+- Telegram delivery succeeded.
+- No candidate passed every gate; the engine correctly recommended no bet.
 
-The next live probe returned:
-- 946 persisted upcoming SportScore fixtures considered.
-- 268 iddaa.com events (both sports).
-- 227 events excluded because event-level `mbc` was not 1.
-- 41 MBS=1 events remained.
-- 10 exact event identities matched: 9 football and 1 basketball.
-- 115 market prices mapped across those 10 fixtures.
-- 0 remaining competition mismatches; 31 MBS=1 events still had team-name mismatches or no exact SportScore fixture.
-- 11 explicit team alias applications; no fuzzy matching and no kickoff tolerance increase.
+One illustrative near-candidate, Inter Milan–Lazio BTTS Yes, had model probability 74.5%, iddaa.com price 1.35 and EV +0.0061 per unit. It was rejected because the bootstrap 95% lower bound was 65.3%, below the required 70%. This is a deliberate safety rejection, not a missed recommendation.
 
-This is a measurable improvement, but not full odds coverage. The 9 matched events are suitable for same-event/same-market iddaa.com price analysis; the remaining unmatched events stay without odds and cannot generate EV/value. The market feed still lacks per-market update timestamps.
+## Settlement reconciliation
 
-## Verified settlement progress
+The 22 Dec live report still showed 73 past-kickoff predictions without a verified result (48 football, 25 basketball). The provider detail lookups returned a mix of postponed, delayed, not-started, invalid/incomplete and request-failed responses. These remain pending; no score is inferred. The separate reconciliation workflow checks every six hours after it is active on the default branch, and V8's daily runner also performs reconciliation. Old records are not marked settled merely because kickoff passed.
 
-The append-only reconciliation workflows verified and persisted 32 new football results:
-- 32/32 used exact provider identity.
-- 0 used strict-name fallback.
-- 32 records appended to `data/settlements.jsonl`.
-- No basketball result was provider-confirmed as finished in those passes.
+## Test and workflow evidence
 
-The runtime branch now contains 466 total settlements and 53 past-kickoff predictions still awaiting verified results (29 football, 24 basketball). The latest reconciliation checked 54 candidates and appended one additional verified result; the remaining 53 stay pending. The unresolved queue is rechecked every six hours; no result is fabricated or force-settled.
+- Latest feature push full suite: **254 passed, 5 subtests passed**.
+- Latest PR full suite: **254 passed, 5 subtests passed**.
+- Python compilation succeeded.
+- Latest live V8 run #61 completed successfully, including persistence and artifact upload.
+- Runtime artifact: `v8-run-61` (uploaded by run #51093480115).
 
-## Latest full V8 live run before direct iddaa.com integration (21 Dec 2026)
+## Release gates / remaining operational constraints
 
-Action #45 completed successfully:
-- Football fixtures: 711; basketball fixtures: 209.
-- Existing predictions skipped: 916; quality-blocked fixtures: 4; analysis errors: 0.
-- New predictions: 0; Monte Carlo, stress and bootstrap simulations: 0.
-- Dino odds coverage: 1 priced fixture out of 920, with price parity unverified.
-- 18 settlements were newly written in that run; the later verified-settlement pass appended 30 more.
-- EV/value remained closed.
-
-No full manual V8 analysis has been triggered after the direct iddaa.com adapter was added. The exact-match probe currently reports zero price joins, so EV/value must remain closed until a future probe shows verified matches.
-
-## CI and release gates
-
-- Latest full test suite: **205 passed**; Python compilation succeeded.
-
-- Python compilation and the full test suite must pass on the feature branch and PR.
-- The direct iddaa.com probe must show live contract validity and a nonzero, audited exact fixture/market match count before odds coverage is called solved.
-- The SportScore probe must continue to validate current provider identity contracts.
-- Settlement workflow may append only provider-confirmed finished results; unresolved statuses stay pending.
-- Minimum data quality remains 80/100 and minimum model probability remains 70%.
-- No automatic betting, account login, coupon creation/submission or production deployment is performed.
+- PR #1 remains draft and unmerged. GitHub scheduled workflows only run from the repository default branch, so V8's 09:00 Europe/Istanbul daily schedule and six-hour settlement schedule do not become active until the PR is approved and merged into `main`.
+- The current live odds overlap is limited to 14 of 949 future SportScore fixtures. Do not relax MBS, identity, freshness or market checks to inflate coverage.
+- The 73 historical pending results require provider-confirmed completion or postponement/cancellation details; unresolved records must stay pending.
+- The core Poisson model transparently lacks xG, league-strength, lineup/injury and opponent-strength adjustments where those data are not available. Missing data are not fabricated.
+- The system reads public odds and produces reports only. It does not log into iddaa.com, create coupons or place bets.
 - Do not merge PR #1 or modify `main` without explicit user approval.
