@@ -182,6 +182,50 @@ class FixtureIdentityResolutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+    def test_caps_and_rotates_unique_fixture_detail_lookups(self):
+        rows = []
+        details = {}
+        for index in range(25):
+            slug = f"alpha-beta-event-{index:02d}"
+            home = f"Alpha Club {index}"
+            away = f"Beta Club {index}"
+            kickoff = f"2027-01-{(index % 27) + 1:02d}T17:00:00Z"
+            rows.append({
+                "home": home, "away": away,
+                "competition": "Premier Competition", "time": kickoff,
+                "url": f"https://sportscore.com/basketball/game/{slug}",
+            })
+            details[slug] = {
+                "id": f"provider-basketball-id-{index}",
+                "home": home, "away": away,
+                "competition": "Premier Competition", "time": kickoff,
+            }
+
+        def limited_details(sport, match_id=None, slug=None, max_retries=None, timeout=None):
+            self.calls.append((sport, match_id, slug))
+            return {"match": details[slug]}
+
+        self.client.get_match_details = limited_details
+        resolved = self.client.resolve_fixture_identities(
+            "basketball", rows, max_detail_lookups=5
+        )
+        self.assertEqual(len(self.calls), 5)
+        self.assertEqual(len(resolved), 5)
+        self.assertEqual(len({row["id"] for row in resolved}), 5)
+
+    def test_fixture_detail_lookup_budget_must_be_nonnegative_integer(self):
+        row = {
+            "home": "Alpha Club", "away": "Beta Club",
+            "competition": "Premier Competition", "time": "2027-01-01T17:00:00Z",
+            "url": "https://sportscore.com/basketball/game/alpha-vs-beta-2027",
+        }
+        for invalid in (-1, 1.5, True, "5"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    self.client.resolve_fixture_identities(
+                        "basketball", [row], max_detail_lookups=invalid
+                    )
+
     def test_football_service_runs_production_resolver_before_normalizing(self):
         row = {
             "home": "Alpha Club",
