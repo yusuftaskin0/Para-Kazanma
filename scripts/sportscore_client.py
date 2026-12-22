@@ -26,6 +26,7 @@ class SportScoreClient:
     BACKOFF_FACTOR = 1.5
     MAX_BACKOFF = 30
     DEFAULT_MIN_REQUEST_INTERVAL = 1.0
+    MAX_REQUEST_SLOT_WAIT = 60.0
 
     def __init__(
         self,
@@ -161,8 +162,11 @@ class SportScoreClient:
         except (TypeError, ValueError, OverflowError):
             return None
 
-    def _wait_for_request_slot(self) -> None:
-        """Reserve spaced request starts without holding the scheduler lock while waiting."""
+    def _wait_for_request_slot(self, max_wait: float = MAX_REQUEST_SLOT_WAIT) -> None:
+        """Reserve a spaced request start, but never block indefinitely behind a queue."""
+        if isinstance(max_wait, bool) or not isinstance(max_wait, (int, float)) or max_wait < 0:
+            raise ValueError("max_wait negatif olmayan sayı olmalıdır.")
+        deadline = time.monotonic() + float(max_wait)
         while True:
             with self._request_lock:
                 now = time.monotonic()
@@ -170,11 +174,14 @@ class SportScoreClient:
                 if delay <= 0:
                     self._next_request_at = now + self.min_request_interval
                     return
-
-            # Sleeping outside the lock lets other callers wait independently.
-            # Re-check after waking so delayed threads can never violate the
-            # minimum interval between actual request starts.
-            time.sleep(delay)
+                remaining = deadline - now
+                if remaining <= 0:
+                    raise SportScoreError(
+                        f"İstek kuyruğu {max_wait:.0f} saniyelik bekleme sınırını aştı; "
+                        "bu çağrı atlandı, sonuç uzlaştırma sonraki turda tekrar deneyecek."
+                    )
+            # Sleep outside the lock so other threads can reserve their slots.
+            time.sleep(min(delay, remaining))
 
     def _get(
         self,
