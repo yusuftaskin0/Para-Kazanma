@@ -646,6 +646,33 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["unmatched_finished_results"], 0)
         self.assertEqual(stats["past_predictions_without_result"], 0)
 
+    def test_reconciliation_uses_provider_declared_40_lookup_budget(self):
+        for index in range(45):
+            self.add_prediction(
+                kickoff=self.now - timedelta(hours=1),
+                provider_match_id=f"provider-{index}",
+                home=f"Home {index}",
+                away=f"Away {index}",
+            )
+
+        class BudgetClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None,
+                                  max_retries=None, timeout=None, max_slot_wait=None):
+                return {"match": {}}
+
+        self.store.reconcile_provider(
+            BudgetClient(), "2026-01-01", "2026-01-01", settled_at=self.now,
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_budget"], 40)
+        self.assertEqual(stats["detail_lookup_attempted"], 40)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
+
     def test_rate_limited_detail_queue_defers_remaining_predictions_without_failure(self):
         fixture, _ = self.add_prediction()
 
