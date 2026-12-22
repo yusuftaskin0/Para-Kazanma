@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 import re
+import time
 
 import requests
 
@@ -25,12 +26,19 @@ class GeminiClient:
         *,
         model: str = "gemini-3.5-flash-lite",
         timeout: int = 20,
+        max_retries: int = 2,
         session: Any = None,
     ):
+        if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 1:
+            raise ValueError("timeout pozitif tam sayı olmalıdır.")
+        if isinstance(max_retries, bool) or not isinstance(max_retries, int) or not 0 <= max_retries <= 3:
+            raise ValueError("max_retries 0-3 arasında olmalıdır.")
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        self.max_retries = max_retries
         self.session = session or requests.Session()
+        self.retryable_statuses = {429, 500, 502, 503, 504}
 
     def review(self, report: str, instruction: str = "") -> AIReviewResult:
         if not self.api_key:
@@ -52,55 +60,73 @@ class GeminiClient:
             + report
         )
 
-        try:
-            response = self.session.post(
-                url,
-                params={"key": self.api_key},
-                json={
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {
-                        "temperature": 0.2,
-                        "maxOutputTokens": 4000,
+        for attempt in range(self.max_retries + 1):
+            response = None
+            try:
+                response = self.session.post(
+                    url,
+                    params={"key": self.api_key},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "temperature": 0.2,
+                            "maxOutputTokens": 4000,
+                        },
                     },
-                },
-                timeout=self.timeout,
-            )
-            response.raise_for_status()
-            data = response.json()
-            if not isinstance(data, dict):
-                return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
-            candidates = data.get("candidates")
-            if not isinstance(candidates, list) or not candidates:
-                feedback = data.get("promptFeedback")
-                reason = feedback.get("blockReason") if isinstance(feedback, dict) else None
-                return AIReviewResult(
-                    "gemini",
-                    "FAILED",
-                    error_code=f"BLOCKED_{str(reason).upper()}" if reason else "EMPTY_RESPONSE",
+                    timeout=self.timeout,
                 )
-            candidate = candidates[0]
-            content = candidate.get("content") if isinstance(candidate, dict) else None
-            parts = content.get("parts", []) if isinstance(content, dict) else []
-            answer = "\n".join(
-                part.get("text", "")
-                for part in parts
-                if isinstance(part, dict) and isinstance(part.get("text"), str)
-            ).strip()
-            if not answer:
-                return AIReviewResult("gemini", "FAILED", error_code="EMPTY_RESPONSE")
-            return AIReviewResult("gemini", "SUCCEEDED", answer)
-        except requests.Timeout:
-            return AIReviewResult("gemini", "FAILED", error_code="TIMEOUT")
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else 0
-            return AIReviewResult("gemini", "FAILED", error_code=f"HTTP_{status}")
-        except requests.RequestException:
-            return AIReviewResult("gemini", "FAILED", error_code="REQUEST_ERROR")
-        except (ValueError, TypeError, KeyError, IndexError):
-            return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
-        except Exception:
-            # Keep unexpected SDK/session errors from failing the Python pipeline.
-            return AIReviewResult("gemini", "FAILED", error_code="UNEXPECTED_CLIENT_ERROR")
+                status = int(response.status_code)
+                if status in self.retryable_statuses and attempt < self.max_retries:
+                    time.sleep(min(2.0, 0.5 * (2 ** attempt)))
+                    continue
+                response.raise_for_status()
+                data = response.json()
+                if not isinstance(data, dict):
+                    return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
+                candidates = data.get("candidates")
+                if not isinstance(candidates, list) or not candidates:
+                    feedback = data.get("promptFeedback")
+                    reason = feedback.get("blockReason") if isinstance(feedback, dict) else None
+                    return AIReviewResult(
+                        "gemini",
+                        "FAILED",
+                        error_code=f"BLOCKED_{str(reason).upper()}" if reason else "EMPTY_RESPONSE",
+                    )
+                candidate = candidates[0]
+                content = candidate.get("content") if isinstance(candidate, dict) else None
+                parts = content.get("parts", []) if isinstance(content, dict) else []
+                answer = "\n".join(
+                    part.get("text", "")
+                    for part in parts
+                    if isinstance(part, dict) and isinstance(part.get("text"), str)
+                ).strip()
+                if not answer:
+                    return AIReviewResult("gemini", "FAILED", error_code="EMPTY_RESPONSE")
+                return AIReviewResult("gemini", "SUCCEEDED", answer)
+            except requests.Timeout:
+                if attempt < self.max_retries:
+                    time.sleep(min(2.0, 0.5 * (2 ** attempt)))
+                    continue
+                return AIReviewResult("gemini", "FAILED", error_code="TIMEOUT")
+            except requests.HTTPError as exc:
+                status = exc.response.status_code if exc.response is not None else 0
+                if status in self.retryable_statuses and attempt < self.max_retries:
+                    time.sleep(min(2.0, 0.5 * (2 ** attempt)))
+                    continue
+                return AIReviewResult("gemini", "FAILED", error_code=f"HTTP_{status}")
+            except requests.RequestException:
+                return AIReviewResult("gemini", "FAILED", error_code="REQUEST_ERROR")
+            except (ValueError, TypeError, KeyError, IndexError):
+                return AIReviewResult("gemini", "FAILED", error_code="INVALID_RESPONSE")
+            except Exception:
+                # Keep unexpected SDK/session errors from failing the Python pipeline.
+                return AIReviewResult("gemini", "FAILED", error_code="UNEXPECTED_CLIENT_ERROR")
+            finally:
+                if response is not None:
+                    close = getattr(response, "close", None)
+                    if callable(close):
+                        close()
+        return AIReviewResult("gemini", "FAILED", error_code="RETRIES_EXHAUSTED")
 
 
 class AIReviewService:
