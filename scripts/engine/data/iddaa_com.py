@@ -365,7 +365,10 @@ class IddaaComOddsProvider:
             "market_timestamp_available": False, "mbs_one_only": True,
         }
         if not upcoming:
-            return IddaaOddsSnapshot("iddaa.com", reference, {}, source="iddaa.com:sportsbookv2", parity_verified=True), stats
+            return IddaaOddsSnapshot(
+                "iddaa.com", reference, {}, source="iddaa.com:sportsbookv2",
+                parity_verified=True, mbs_one_verified=True,
+            ), stats
 
         competitions = self.client.list_competitions()
         comp_by_id: dict[str, dict[str, Any]] = {}
@@ -535,5 +538,6 @@ class IddaaComOddsProvider:
         snapshot = IddaaOddsSnapshot(
             bookmaker="iddaa.com", captured_at=captured_at, fixtures=mapped,
             source="iddaa.com:sportsbookv2", parity_verified=True,
+            mbs_one_verified=True,
         )
         return snapshot, stats
