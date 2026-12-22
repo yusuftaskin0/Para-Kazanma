@@ -490,6 +490,11 @@ class V8DailyRunner:
                     "odds_parity_verified": (
                         odds_snapshot.parity_verified if odds_snapshot else None
                     ),
+                    "odds_mbs_one_verified": (
+                        odds_snapshot.mbs_one_verified is True
+                        if odds_snapshot is not None and matching_odds is not None
+                        else False
+                    ),
                     "warnings": list(prediction.warnings),
                 })
             except Exception as exc:
@@ -614,8 +619,23 @@ class V8DailyRunner:
                     <= IddaaOddsSnapshot.MAX_AGE
                 )
                 has_live_price = bool(item.get("odds_quotes"))
-                if has_live_price and odds_are_fresh:
+                fixture_is_upcoming = (
+                    isinstance(fixture, Fixture)
+                    and report_reference is not None
+                    and fixture.kickoff.astimezone(timezone.utc) > report_reference
+                )
+                mbs_one_verified = item.get("odds_mbs_one_verified") is True
+                odds_block_reason = None
+                if has_live_price:
+                    if not mbs_one_verified:
+                        odds_block_reason = "MBS_NOT_VERIFIED"
+                    elif not fixture_is_upcoming:
+                        odds_block_reason = "KICKOFF_PASSED"
+                    elif not odds_are_fresh:
+                        odds_block_reason = "STALE_ODDS"
+                if has_live_price and odds_block_reason is None:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
+                    lines.append("- MBS doğrulaması: 1 (DOĞRULANDI)")
                     lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
                     lines.append(
                         f"- Oran geçerlilik üst sınırı: "
@@ -623,14 +643,14 @@ class V8DailyRunner:
                     )
                 elif has_live_price:
                     lines.append(
-                        "- Kaynak oranları: GÖSTERİLMİYOR — STALE_ODDS; "
-                        "fiyat rapor üretiminde 15 dakikadan eski veya zaman damgası geçersiz."
+                        f"- Kaynak oranları: GÖSTERİLMİYOR — {odds_block_reason}; "
+                        "fiyat, MBS veya maç zamanı güncel aday koşullarını karşılamıyor."
                     )
                 if item.get("bet_assessment"):
                     assessment = item["bet_assessment"]
-                    if has_live_price and not odds_are_fresh:
+                    if has_live_price and odds_block_reason is not None:
                         lines.append(
-                            "- Bahis filtresi: STALE_ODDS | Güncel aday değil; "
+                            f"- Bahis filtresi: {odds_block_reason} | Güncel aday değil; "
                             "oran ve EV değerlendirmesi geçersiz kabul edildi."
                         )
                     else:
@@ -743,6 +763,34 @@ class V8DailyRunner:
                 )
                 if not snapshot_fresh:
                     status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                    continue
+
+            if status == "VALUE_CANDIDATE_REVIEW":
+                if item.get("odds_mbs_one_verified") is not True:
+                    status_counts["MBS_NOT_VERIFIED"] = status_counts.get("MBS_NOT_VERIFIED", 0) + 1
+                    continue
+                selected_market = assessment.get("market")
+                quote_map = item.get("odds_quotes")
+                quote = (
+                    quote_map.get(selected_market)
+                    if isinstance(quote_map, Mapping) and isinstance(selected_market, str)
+                    else None
+                )
+                quote_is_exact = (
+                    isinstance(quote, (int, float))
+                    and not isinstance(quote, bool)
+                    and math.isfinite(float(quote))
+                    and float(quote) > 1.0
+                    and isinstance(decimal_odds, (int, float))
+                    and not isinstance(decimal_odds, bool)
+                    and math.isfinite(float(decimal_odds))
+                    and math.isclose(float(quote), float(decimal_odds), rel_tol=0.0, abs_tol=1e-9)
+                )
+                if not quote_is_exact:
+                    status_counts["ODDS_REQUIRED"] = status_counts.get("ODDS_REQUIRED", 0) + 1
+                    continue
+                if not isinstance(fixture, Fixture) or fixture.kickoff.astimezone(timezone.utc) <= reference:
+                    status_counts["KICKOFF_PASSED"] = status_counts.get("KICKOFF_PASSED", 0) + 1
                     continue
 
             status_counts[status] = status_counts.get(status, 0) + 1
