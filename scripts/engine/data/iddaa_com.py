@@ -352,7 +352,7 @@ class IddaaComOddsProvider:
         stats: dict[str, Any] = {
             "status": "SUCCEEDED", "source": "iddaa.com:sportsbookv2",
             "fixtures_considered": len(upcoming), "events_returned": 0,
-            "upcoming_events": 0, "events_mbs_not_one": 0,
+            "upcoming_events": 0, "events_mbs_not_one": 0, "events_mbs_one": 0,
             "events_identity_matched": 0, "fixtures_priced": 0,
             "prices_mapped": 0, "team_name_mismatches": 0,
             "events_without_fixture_at_kickoff": 0,
@@ -420,6 +420,7 @@ class IddaaComOddsProvider:
                 if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
                     stats["events_mbs_not_one"] += 1
                     continue
+                stats["events_mbs_one"] += 1
                 comp = comp_by_id.get(str(event.get("ci")))
                 if not isinstance(comp, Mapping) or str(comp.get("si")) != str(sport_id):
                     continue
@@ -531,6 +532,13 @@ class IddaaComOddsProvider:
             stats["prices_mapped"] += len(prices)
 
         stats["unmapped_competitions"] = sorted(set(stats["unmapped_competitions"]))
+        eligible_events = int(stats["events_mbs_one"])
+        stats["mbs_one_identity_match_rate"] = (
+            stats["events_identity_matched"] / eligible_events if eligible_events else 0.0
+        )
+        stats["mbs_one_priced_rate"] = (
+            stats["fixtures_priced"] / eligible_events if eligible_events else 0.0
+        )
         captured_at = self.clock()
         if not isinstance(captured_at, datetime) or captured_at.tzinfo is None or captured_at.utcoffset() is None:
             raise DataValidationError("iddaa.com capture time timezone-aware olmalıdır.")
