@@ -109,6 +109,64 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(report["deduplication"]["duplicate_event_groups"], 1)
         self.assertEqual(report["deduplication"]["duplicate_prediction_records"], 1)
 
+    def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
+        kickoff = "2026-01-01T18:00:00+00:00"
+        captured = "2026-01-01T17:50:00+00:00"
+        recorded = "2026-01-01T17:55:00+00:00"
+        def prediction(pid, identity):
+            return {
+                "prediction_id": pid, "fixture_identity": identity,
+                "sport": "football", "home_name": "Home", "away_name": "Away",
+                "competition": "League", "kickoff": kickoff, "recorded_at": recorded,
+                "profile": "default", "model_version": "football-v1",
+                "data_quality": {"score": 95, "eligible": True},
+                "odds": {"home_win": 2.0}, "odds_source": "iddaa.com:sportsbookv2",
+                "odds_parity_verified": True, "odds_captured_at": captured,
+                "bet_assessment": {
+                    "status": "VALUE_CANDIDATE_REVIEW", "probability_gate": "PASS",
+                    "market": "home_win", "probability": .75, "decimal_odds": 2.0,
+                    "expected_value_per_unit": .5,
+                },
+                "simulations": {
+                    "monte_carlo": {"probabilities": {"home_win": .74}},
+                    "stress_test": {"probabilities": {"home_win": .73}},
+                    "bootstrap": {"probabilities": {"home_win": .76},
+                                  "intervals_95": {"home_win": [.71, .81]}},
+                },
+            }
+        rows = [prediction("p1", "sportscore:football:one"),
+                prediction("p2", "sportscore:football:two")]
+        self.engine.predictions_path.write_text(
+            "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8"
+        )
+        settlements = [
+            {"prediction_id": "p1", "fixture_identity": "sportscore:football:one",
+             "sport": "football", "status": "SETTLED", "actual_outcomes": {"home_win": True}},
+            {"prediction_id": "p2", "fixture_identity": "sportscore:football:two",
+             "sport": "football", "status": "SETTLED", "actual_outcomes": {"home_win": False}},
+        ]
+        self.engine.settlements_path.write_text(
+            "\n".join(json.dumps(row) for row in settlements) + "\n", encoding="utf-8"
+        )
+        metrics = self.engine.recommendation_performance()
+        self.assertEqual(metrics["qualified_recommendations"], 2)
+        self.assertEqual(metrics["settled_qualified_recommendations"], 2)
+        self.assertEqual(metrics["wins"], 1)
+        self.assertEqual(metrics["losses"], 1)
+        self.assertEqual(metrics["hit_rate"], .5)
+        self.assertEqual(metrics["net_units"], 0.0)
+        self.assertEqual(metrics["roi"], 0.0)
+
+    def test_unqualified_assessments_do_not_enter_recommendation_hit_rate(self):
+        row = {
+            "prediction_id": "p1", "fixture_identity": "fixture-1",
+            "bet_assessment": {"status": "BELOW_MINIMUM_CONFIDENCE"},
+        }
+        self.engine.predictions_path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        metrics = self.engine.recommendation_performance()
+        self.assertEqual(metrics["qualified_recommendations"], 0)
+        self.assertIsNone(metrics["hit_rate"])
+
     def test_evaluation_without_records_is_empty_not_fake(self):
         report = self.engine.evaluate()
         self.assertEqual(report["settled_prediction_count"], 0)
