@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from ..config import (
     PREDICTIONS_FILE, SETTLEMENTS_FILE, PERFORMANCE_HISTORY_FILE,
@@ -62,7 +62,8 @@ class DailyIntegrationPipeline:
             odds_parity_verified: bool | None = None,
             analysis_error_details: list[dict[str, Any]] | None = None,
             bet_status_counts: dict[str, int] | None = None,
-            bet_candidates: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+            bet_candidates: list[dict[str, Any]] | None = None,
+            competition_aliases: Mapping[str, str] | None = None) -> dict[str, Any]:
         if not isinstance(statistical_report, str) or not statistical_report.strip():
             raise ValueError("Python istatistik raporu boş olamaz.")
         recommendation_errors: list[str] = []
@@ -76,7 +77,8 @@ class DailyIntegrationPipeline:
                 f"Öneri performans kaydı: {type(exc).__name__}: {str(exc)[:180]}"
             )
         settled = self.settlements.reconcile_provider(
-            sportscore_client, start_date, end_date
+            sportscore_client, start_date, end_date,
+            competition_aliases=competition_aliases,
         )
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
         settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
