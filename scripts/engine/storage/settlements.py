@@ -418,19 +418,30 @@ def _event_field_mismatches(prediction: dict[str, Any], fixture: Any) -> list[st
 
 
 def _prediction_matches_fixture(
-    prediction: dict[str, Any], fixture: Any, *, allow_team_time: bool = False
+    prediction: dict[str, Any], fixture: Any, *,
+    allow_team_time: bool = False,
+    competition_aliases: Mapping[str, str] | None = None,
 ) -> bool:
     if _provider_identity_time_compatible(prediction, fixture):
         return True
     try:
+        normalize_competition = lambda value: " ".join(str(value).casefold().split())
+        aliases = {
+            normalize_competition(key): normalize_competition(value)
+            for key, value in (competition_aliases or {}).items()
+        }
+        prediction_competition = normalize_competition(prediction.get("competition", ""))
+        result_competition = normalize_competition(fixture.competition)
         name_key = _event_key(
             sport=prediction.get("sport", ""), home=prediction.get("home_name", ""),
-            away=prediction.get("away_name", ""), competition=prediction.get("competition", ""),
+            away=prediction.get("away_name", ""),
+            competition=aliases.get(prediction_competition, prediction_competition),
             kickoff=datetime.fromisoformat(prediction["kickoff"]),
         )
         result_name_key = _event_key(
             sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
-            competition=fixture.competition, kickoff=fixture.kickoff,
+            competition=aliases.get(result_competition, result_competition),
+            kickoff=fixture.kickoff,
         )
         if name_key == result_name_key:
             return True
@@ -739,6 +750,7 @@ class SettlementStore:
     def reconcile_provider(
         self, client: Any, start_date: Any, end_date: Any, *,
         limit_per_day: int = 100, settled_at: datetime | None = None,
+        competition_aliases: Mapping[str, str] | None = None,
     ) -> list[dict[str, Any]]:
         """Reconcile result feeds, then verify unmatched past predictions by provider detail ID/slug."""
         self.last_reconciliation_errors = []
@@ -1004,10 +1016,10 @@ class SettlementStore:
                         if detail_queue_exhausted:
                             break
                         if any(
-                            _prediction_matches_fixture(prediction, item.fixture)
+                            _prediction_matches_fixture(prediction, item.fixture, competition_aliases=competition_aliases)
                             or (
                                 _prediction_team_time_key(prediction) in unique_team_time_keys
-                                and _prediction_matches_fixture(prediction, item.fixture, allow_team_time=True)
+                                and _prediction_matches_fixture(prediction, item.fixture, allow_team_time=True, competition_aliases=competition_aliases)
                             )
                             for item in results
                         ):
@@ -1102,11 +1114,12 @@ class SettlementStore:
                             if detail_result is None:
                                 detail_fixture = _detail_fixture(service_type, payload)
                                 identity_matches = detail_fixture is not None and (
-                                    _prediction_matches_fixture(prediction, detail_fixture)
+                                    _prediction_matches_fixture(prediction, detail_fixture, competition_aliases=competition_aliases)
                                     or (
                                         _prediction_team_time_key(prediction) in unique_team_time_keys
                                         and _prediction_matches_fixture(
-                                            prediction, detail_fixture, allow_team_time=True
+                                            prediction, detail_fixture, allow_team_time=True,
+                                            competition_aliases=competition_aliases,
                                         )
                                     )
                                 )
@@ -1204,9 +1217,9 @@ class SettlementStore:
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })
                                 continue
-                            if not _prediction_matches_fixture(prediction, detail_result.fixture) and not (
+                            if not _prediction_matches_fixture(prediction, detail_result.fixture, competition_aliases=competition_aliases) and not (
                                 _prediction_team_time_key(prediction) in unique_team_time_keys
-                                and _prediction_matches_fixture(prediction, detail_result.fixture, allow_team_time=True)
+                                and _prediction_matches_fixture(prediction, detail_result.fixture, allow_team_time=True, competition_aliases=competition_aliases)
                             ):
                                 detail_mismatch += 1
                                 if len(detail_lookup_samples) < 5:
