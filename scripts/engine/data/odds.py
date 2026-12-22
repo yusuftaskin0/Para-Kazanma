@@ -152,4 +152,5 @@ class IddaaOddsStore:
             bookmaker="iddaa.com",
             captured_at=captured_at,
             fixtures=parsed,
+            mbs_one_verified=True,
         )
