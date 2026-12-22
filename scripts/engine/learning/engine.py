@@ -212,7 +212,7 @@ class LearningEngine:
             and row.get("sport") in {"football", "basketball"}
             and isinstance(row.get("market"), str) and row.get("market")
             and isinstance(row.get("model_version"), str) and row.get("model_version")
-            and row.get("mbs") == 1
+            and isinstance(row.get("mbs"), int) and not isinstance(row.get("mbs"), bool) and row.get("mbs") == 1
             and row.get("odds_source") == "iddaa.com:sportsbookv2"
             and row.get("odds_parity_verified") is True
             and row.get("selected_quote_verified") is True
