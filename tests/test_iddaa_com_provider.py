@@ -76,6 +76,19 @@ def test_mbs_other_than_one_is_never_used():
     assert snapshot.lookup(fixture) is None
     assert stats["events_mbs_not_one"] == 1
 
+def test_mbs_must_be_integer_one_not_float_string_or_boolean():
+    fixture = make_fixture()
+    for value in (1.0, "1", True, None, 0, 2):
+        client = FakeIddaaClient(
+            [{"i": 10, "n": "League", "si": "1"}],
+            football=[football_event(mbs=value)],
+        )
+        snapshot, stats = IddaaComOddsProvider(
+            client, clock=lambda: NOW
+        ).fetch_for_fixtures([fixture], now=NOW)
+        assert snapshot.lookup(fixture) is None
+        assert stats["events_mbs_not_one"] == 1
+
 
 def test_team_names_are_not_fuzzy_matched():
     fixture = make_fixture()
