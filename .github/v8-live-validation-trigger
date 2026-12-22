@@ -11,3 +11,5 @@ Final MBS integrity validation: manual iddaa snapshots require per-fixture integ
 Final V8 validation: require integer MBS=1, exact selected-market price, simulation probabilities and bootstrap 95% lower bound >=70%.
 
 Controlled re-validation: current feature head after verified settlement reconciliation, CI checks, and exact iddaa.com matching probe.
+
+Current-head end-to-end validation after exact saved-ID cache fix in the iddaa matching probe.
