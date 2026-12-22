@@ -257,6 +257,17 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Gemini", report)
         self.assertNotIn("OpenRouter", report)
 
+    def test_pipeline_caps_optional_gemini_review_to_one_short_attempt(self):
+        pipeline = DailyIntegrationPipeline(
+            gemini_key="test-key",
+            telegram_token=None,
+            telegram_chat_id=None,
+            timeout=20,
+            telegram=type("NoopTelegram", (), {"send": lambda self, message: {"status": "SUCCEEDED"}})(),
+        )
+        self.assertEqual(pipeline.ai.gemini.timeout, 8)
+        self.assertEqual(pipeline.ai.gemini.max_retries, 0)
+
     def test_pipeline_saves_report_when_ai_provider_raises(self):
         class RaisingAI:
             def review(self, *args, **kwargs):
