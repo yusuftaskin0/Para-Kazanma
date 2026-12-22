@@ -343,12 +343,13 @@ class SettlementStoreTests(unittest.TestCase):
             changed_competition, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
         )
         rows = self.store.settle(
-            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1),
+            competition_aliases={"Localized League": "League"},
         )
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         self.assertFalse(rows[0]["provider_identity_verified"])
-        self.assertEqual(rows[0]["event_field_mismatches"], ["competition"])
+        self.assertEqual(rows[0]["event_field_mismatches"], [])
 
     def test_team_and_kickoff_fallback_is_rejected_when_not_unique(self):
         fixture, _ = self.add_prediction()
@@ -389,11 +390,12 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.reconcile_provider(
             FakeClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
+            competition_aliases={"Localized League": "League"},
         )
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         stats = self.store.last_reconciliation_stats
-        self.assertEqual(stats["strict_team_kickoff_fallback_fixtures"], 1)
+        self.assertEqual(stats["strict_event_fallback_fixtures"], 1)
         self.assertEqual(stats["settled_predictions"], 1)
 
     def test_provider_slug_fallback_requires_exact_slug_tuple_and_kickoff(self):
