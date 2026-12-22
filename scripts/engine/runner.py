@@ -590,6 +590,7 @@ class V8DailyRunner:
                 f"- Güncellik nedeniyle atlanan market: {stats.get('stale_markets_skipped', 0)}",
                 f"- Eşleşen etkinlikte kullanılabilir market bulunamadı: {stats.get('events_without_usable_markets', 0)}",
                 f"- Eşleşmeyen lig adları (ilk 8): {stats.get('unmapped_competitions', [])[:8]}",
+                f"- MBS=1 eşleşmeyen etkinlik örnekleri: {stats.get('unmatched_mbs_one_samples', [])[:8]}",
                 "",
             ])
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
