@@ -962,6 +962,7 @@ class SettlementStore:
                         if _raw_result_matches_pending(
                             requested_sport, row, pending_provider_ids,
                             pending_event_keys, pending_slug_keys, pending_team_time_keys,
+                            competition_aliases,
                         )
                     ]
                     relevant_count += len(candidates)
