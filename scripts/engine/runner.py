@@ -1375,6 +1375,7 @@ class V8DailyRunner:
                 odds_provider_stats=odds_provider_stats,
                 bet_status_counts=bet_status_counts,
                 bet_candidates=bet_candidates,
+                competition_aliases=league_map,
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
