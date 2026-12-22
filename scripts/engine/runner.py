@@ -540,7 +540,9 @@ class V8DailyRunner:
                         f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
                         f"{candidate['market']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
-                        f"EV/birim={candidate['expected_value_per_unit']:.4f}"
+                        f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
+                        f"oran yakalama={candidate['odds_captured_at']} | "
+                        f"son geçerlilik={candidate['odds_valid_until']}"
                     )
             else:
                 lines.append("- Bu çalıştırmada bütün güvenlik kapılarını geçen pozitif-EV adayı yok; sistem bahis önermiyor.")
@@ -551,8 +553,18 @@ class V8DailyRunner:
         results: list[dict[str, Any]],
         minimum_probability: float = 0.70,
         minimum_quality: int = 80,
+        *,
+        now: datetime | None = None,
     ) -> tuple[dict[str, int], list[dict[str, Any]]]:
-        """Expose only fresh, exact iddaa.com prices with high-confidence positive EV."""
+        """Expose only exact, positive-EV candidates whose captured odds are still fresh."""
+        reference = now or datetime.now(timezone.utc)
+        if (
+            not isinstance(reference, datetime)
+            or reference.tzinfo is None
+            or reference.utcoffset() is None
+        ):
+            raise DataValidationError("Aday değerlendirme zamanı timezone-aware olmalıdır.")
+        reference = reference.astimezone(timezone.utc)
         status_counts: dict[str, int] = {}
         candidates: list[dict[str, Any]] = []
         for item in results:
@@ -571,18 +583,49 @@ class V8DailyRunner:
                 or assessment.get("probability_gate") != "PASS"
                 or not isinstance(fixture, Fixture)
                 or not isinstance(probability, (int, float))
+                or isinstance(probability, bool)
+                or not math.isfinite(float(probability))
                 or probability < minimum_probability
                 or not isinstance(decimal_odds, (int, float))
+                or isinstance(decimal_odds, bool)
+                or not math.isfinite(float(decimal_odds))
                 or not isinstance(expected_value, (int, float))
+                or isinstance(expected_value, bool)
+                or not math.isfinite(float(expected_value))
                 or expected_value <= 0
                 or not isinstance(quality, (int, float))
+                or isinstance(quality, bool)
                 or quality < minimum_quality
                 or item.get("odds_parity_verified") is not True
                 or item.get("odds_source") not in {
                     "iddaa.com:sportsbookv2", "manual_iddaa_com"
                 }
-                or not item.get("odds_captured_at")
             ):
+                continue
+            raw_captured_at = item.get("odds_captured_at")
+            try:
+                captured_at = datetime.fromisoformat(
+                    str(raw_captured_at).replace("Z", "+00:00")
+                )
+            except (TypeError, ValueError):
+                captured_at = None
+            if (
+                not isinstance(captured_at, datetime)
+                or captured_at.tzinfo is None
+                or captured_at.utcoffset() is None
+            ):
+                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
+                continue
+            captured_at = captured_at.astimezone(timezone.utc)
+            age = reference - captured_at
+            if age < timedelta(0) or age > IddaaOddsSnapshot.MAX_AGE:
+                status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
+                status_counts[status] -= 1
+                if status_counts[status] <= 0:
+                    status_counts.pop(status, None)
                 continue
             candidates.append({
                 "sport": fixture.sport,
@@ -597,7 +640,8 @@ class V8DailyRunner:
                 "expected_value_per_unit": float(expected_value),
                 "data_quality": int(quality),
                 "odds_source": item["odds_source"],
-                "odds_captured_at": item["odds_captured_at"],
+                "odds_captured_at": captured_at.isoformat(),
+                "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
             })
         candidates.sort(
             key=lambda row: (row["expected_value_per_unit"], row["probability"]),
@@ -867,13 +911,14 @@ class V8DailyRunner:
                         f"{sport} analiz hattı: {type(exc).__name__}: {str(exc)[:300]}"
                     )
 
+            report_time = datetime.now(timezone.utc)
+            generated_at = report_time.isoformat()
             bet_status_counts, bet_candidates = self._build_bet_opportunity_summary(
                 football + basketball,
                 self.config.min_pick_probability,
                 self.config.min_data_quality,
+                now=report_time,
             )
-
-            generated_at = now.isoformat()
             statistical_report = self._statistical_report(
                 football,
                 basketball,
