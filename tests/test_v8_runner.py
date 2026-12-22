@@ -648,3 +648,53 @@ def test_positive_ev_candidate_requires_all_simulation_evidence():
     )
     assert statuses == {"SIMULATION_DATA_REQUIRED": 1}
     assert candidates == []
+
+
+def test_candidate_ranking_prioritizes_probability_before_expected_value():
+    now = datetime.now(timezone.utc)
+    high_probability_fixture = Fixture(
+        "football", "Safer Home", "Safer Away", "League",
+        now + timedelta(days=1), "SportScore", "higher-probability", {},
+    )
+    lower_probability_fixture = Fixture(
+        "football", "Value Home", "Value Away", "League",
+        now + timedelta(days=1), "SportScore", "higher-ev", {},
+    )
+    def make_item(fixture, probability, expected_value):
+        return {
+            "fixture": fixture,
+            "quality": 95,
+            "bet_assessment": {
+                "status": "VALUE_CANDIDATE_REVIEW",
+                "probability_gate": "PASS",
+                "probability": probability,
+                "decimal_odds": 1.80,
+                "expected_value_per_unit": expected_value,
+                "edge": expected_value,
+                "market": "home_win",
+            },
+            "odds_source": "iddaa.com:sportsbookv2",
+            "odds_parity_verified": True,
+            "odds_captured_at": now.isoformat(),
+            "odds_quotes": {"home_win": 1.80},
+            "monte_carlo": {"probabilities": {"home_win": probability - 0.01}},
+            "stress_test": {"probabilities": {"home_win": probability - 0.03}},
+            "bootstrap": {
+                "probabilities": {"home_win": probability - 0.01},
+                "intervals_95": {
+                    "home_win": [probability - 0.05, probability + 0.02]
+                },
+            },
+        }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [
+            make_item(lower_probability_fixture, 0.74, 0.40),
+            make_item(high_probability_fixture, 0.82, 0.10),
+        ],
+        0.70,
+        80,
+        now=now,
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 2}
+    assert candidates[0]["home"] == "Safer Home"
+    assert candidates[0]["probability"] == 0.82
