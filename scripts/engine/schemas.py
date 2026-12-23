@@ -62,8 +62,8 @@ class DataQuality:
     def __post_init__(self) -> None:
         if isinstance(self.score, bool) or not isinstance(self.score, int) or not 0 <= self.score <= 100:
             raise ValueError("DataQuality.score 0-100 arasında tam sayı olmalıdır.")
-        if self.eligible and self.score < 80:
-            raise ValueError("80 altındaki kalite puanı uygun kabul edilemez.")
+        if self.eligible and self.score < 75:
+            raise ValueError("75 altındaki kalite puanı uygun kabul edilemez.")
 
 
 @dataclass(frozen=True, slots=True)
