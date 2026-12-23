@@ -1199,7 +1199,7 @@ class V8DailyRunner:
             if bet_status_counts:
                 lines.extend(f"- {status}: {count}" for status, count in sorted(bet_status_counts.items()))
             if bet_candidates:
-                for candidate in bet_candidates[:10]:
+                for candidate in bet_candidates:
                     lines.append(
                         f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
                         f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
