@@ -238,6 +238,21 @@ class IddaaComOddsProvider:
             return ""
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
+    @staticmethod
+    def _event_kickoff(value: Any) -> datetime | None:
+        """Parse iddaa epoch seconds or milliseconds without accepting invalid values."""
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        stamp = float(value)
+        if not math.isfinite(stamp):
+            return None
+        if stamp > 10_000_000_000:
+            stamp /= 1000.0
+        try:
+            return datetime.fromtimestamp(stamp, tz=timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None
+
     def _normalize_competition(self, value: Any) -> str:
         """Normalize a league label after applying only explicit aliases."""
         normalized = self._normalize(value)
@@ -494,15 +509,8 @@ class IddaaComOddsProvider:
                 mbs = event.get("mbc")
                 if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
                     continue
-                stamp = event.get("d")
-                if isinstance(stamp, bool) or not isinstance(stamp, (int, float)):
-                    continue
-                try:
-                    seconds = float(stamp)
-                    if seconds > 10_000_000_000:
-                        seconds /= 1000.0
-                    kickoff = datetime.fromtimestamp(seconds, tz=timezone.utc)
-                except (OverflowError, OSError, ValueError):
+                kickoff = self._event_kickoff(event.get("d"))
+                if kickoff is None:
                     continue
                 if kickoff <= reference or not start_day <= kickoff.date() <= end_day:
                     continue
@@ -719,12 +727,8 @@ class IddaaComOddsProvider:
             for event in events:
                 if not isinstance(event, Mapping):
                     continue
-                raw_kickoff = event.get("d")
-                if isinstance(raw_kickoff, bool) or not isinstance(raw_kickoff, (int, float)):
-                    continue
-                try:
-                    kickoff = datetime.fromtimestamp(float(raw_kickoff), tz=timezone.utc)
-                except (OverflowError, OSError, ValueError):
+                kickoff = self._event_kickoff(event.get("d"))
+                if kickoff is None:
                     continue
                 if kickoff <= reference:
                     continue
