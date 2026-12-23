@@ -1037,7 +1037,11 @@ class IddaaComOddsProvider:
                         stats["event_details_mbs_mismatch"] += 1
                         continue
                     detail_markets = detail.get("m") if isinstance(detail, Mapping) else None
-                    if isinstance(detail_markets, list) and all(isinstance(item, Mapping) for item in detail_markets):
+                    if (
+                        isinstance(detail_markets, list)
+                        and detail_markets
+                        and all(isinstance(item, Mapping) for item in detail_markets)
+                    ):
                         event_for_prices = dict(event)
                         event_for_prices["m"] = detail_markets
                         stats["event_details_succeeded"] += 1
