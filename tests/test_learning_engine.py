@@ -239,7 +239,23 @@ class LearningEngineTests(unittest.TestCase):
             blocked_quality=0, analysis_errors=0, saved_predictions=0,
             performance={
                 "settled_prediction_count": 10, "market_observation_count": 100,
-                "overall": {"brier": .2, "log_loss": .6, "accuracy": .74},
+                "overall": {"brier": .2, "log_loss": .6, "accuracy": .74},,
+                "match_result_performance": {
+                    "by_sport": {
+                        "football": {
+                            "unique_match_count": 5, "accuracy": .8,
+                            "multiclass_brier": .3, "log_loss": .5,
+                            "at_least_70_percent": {
+                                "unique_match_count": 2, "accuracy": 1.0, "mean_top_probability": .78
+                            },
+                            "confidence_bands": []
+                        }
+                    }
+                },
+                "grouped_metric_retention": {
+                    "stored_groups": 10, "total_groups": 30,
+                    "suppressed_low_sample_groups": 20, "minimum_observations_per_group": 5
+                }
                 "early_warning": {"ready": True},
                 "qualified_recommendation_performance": {
                     "qualified_recommendations": 0, "settled_qualified_recommendations": 0,
@@ -252,6 +268,9 @@ class LearningEngineTests(unittest.TestCase):
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
         self.assertIn("Tekil maç sonucu tahmin başarısı", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
+        self.assertIn("football: maç=5", report)
+        self.assertIn("Tekil maç sonucu tahmin başarısı", report)
+        self.assertIn("10/30 grup arşivlendi", report)
         self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
 
 
