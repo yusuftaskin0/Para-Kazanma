@@ -884,8 +884,16 @@ class V8DailyRunner:
                 f"- Eşleşmeyen lig: {stats.get('unmapped_competition_count', 0)}",
                 f"- Sorgulanan lig: {stats.get('leagues_queried', 0)}",
                 f"- Dönen etkinlik: {stats.get('events_returned', 0)}",
+                f"- Dönen etkinlik (futbol/basketbol): {stats.get('events_returned_by_sport', {})}",
+                f"- MBS ham değer dağılımı (spor bazında): {stats.get('mbs_value_counts_by_sport', {})}",
                 f"- MBS=1 olmayan etkinlik: {stats.get('events_mbs_not_one', 0)}",
+                f"- MBS=1 olmayan ama tam fikstür kimliği bulunan (fiyat için yine yasak): {stats.get('events_mbs_not_one_identity_matched', 0)}",
+                f"- MBS=1 dışı kesin eşleşme örnekleri: {stats.get('events_mbs_not_one_identity_samples', [])[:8]}",
                 f"- MBS=1 uygun etkinlik: {stats.get('events_mbs_one', 0)}",
+                f"- MBS=1 etkinlik (futbol/basketbol): {stats.get('events_mbs_one_by_sport', {})}",
+                f"- MBS=1 dışı etkinlik (futbol/basketbol): {stats.get('events_mbs_not_one_by_sport', {})}",
+                f"- MBS=1 dışı tam kimlik eşleşmesi (futbol/basketbol): {stats.get('events_mbs_not_one_identity_matched_by_sport', {})}",
+                f"- Fiyatlanan fikstür (futbol/basketbol): {stats.get('fixtures_priced_by_sport', {})}",
                 f"- MBS=1 etkinliklerinde tam kimlik eşleşme oranı: {stats.get('mbs_one_identity_match_rate', 0):.1%}",
                 f"- MBS=1 etkinliklerinde fiyatlanan oranı: {stats.get('mbs_one_priced_rate', 0):.1%}",
                 f"- Takım/lig/saat ile kimliği eşleşen etkinlik: {stats.get('events_identity_matched', 0)}",
@@ -1703,6 +1711,7 @@ class V8DailyRunner:
                     events_returned=odds_provider_stats.get("events_returned", 0),
                     identity_matches=odds_provider_stats.get("events_identity_matched", 0),
                     mbs_not_one=odds_provider_stats.get("events_mbs_not_one", 0),
+                    mbs_not_one_identity_matched=odds_provider_stats.get("events_mbs_not_one_identity_matched", 0),
                     mbs_one=odds_provider_stats.get("events_mbs_one", 0),
                     mbs_one_join_rate=odds_provider_stats.get("mbs_one_identity_match_rate", 0),
                     team_name_mismatches=odds_provider_stats.get("team_name_mismatches", 0),
@@ -1720,7 +1729,8 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('fixtures_considered', 0)} fikstür fiyatlandı; "
                     f"{odds_provider_stats.get('events_returned', 0)} etkinlik döndü; "
                     f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
-                    f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için atlandı; "
+                    f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için fiyatlamadan elendi; "
+                    f"{odds_provider_stats.get('events_mbs_not_one_identity_matched', 0)} MBS=1 dışı etkinlik kesin maç kimliğiyle bulundu ama fiyatı güvenlik gereği kullanılmadı; "
                     f"{odds_provider_stats.get('events_mbs_one', 0)} MBS=1 etkinlikten "
                     f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
                     f"{len(supplemental_fixtures)} iddaa kaynaklı ek fikstür oluşturuldu; "

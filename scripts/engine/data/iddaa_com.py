@@ -848,6 +848,22 @@ class IddaaComOddsProvider:
             "event_details_attempted": 0, "event_details_succeeded": 0,
             "event_details_failed": 0, "event_details_identity_mismatch": 0,
             "event_details_mbs_mismatch": 0, "event_details_markets_used": 0,
+            # Diagnostic-only identity checks for events excluded by the strict
+            # MBS=1 rule. These events are never allowed into the price map.
+            "events_mbs_not_one_identity_matched": 0,
+            "events_mbs_not_one_identity_matched_by_sport": {
+                "football": 0, "basketball": 0,
+            },
+            "events_mbs_not_one_identity_samples": [],
+            "events_returned_by_sport": {"football": 0, "basketball": 0},
+            "events_mbs_one_by_sport": {"football": 0, "basketball": 0},
+            "events_mbs_not_one_by_sport": {"football": 0, "basketball": 0},
+            "mbs_value_counts_by_sport": {"football": {}, "basketball": {}},
+            "fixtures_considered_by_sport": {
+                sport: sum(1 for fixture in upcoming if fixture.sport == sport)
+                for sport in self.SPORT_IDS
+            },
+            "fixtures_priced_by_sport": {"football": 0, "basketball": 0},
         }
         if not upcoming:
             return IddaaOddsSnapshot(
@@ -865,7 +881,9 @@ class IddaaComOddsProvider:
         events_by_sport: dict[int, list[dict[str, Any]]] = {}
         for sport_id in sorted({self.SPORT_IDS[f.sport] for f in upcoming}):
             events_by_sport[sport_id] = self.client.get_events(sport_id)
+            sport = "football" if sport_id == 1 else "basketball"
             stats["events_returned"] += len(events_by_sport[sport_id])
+            stats["events_returned_by_sport"][sport] = len(events_by_sport[sport_id])
 
         fixture_index: dict[tuple[str, str, str], list[Fixture]] = {}
         for fixture in upcoming:
@@ -900,10 +918,31 @@ class IddaaComOddsProvider:
                     continue
                 stats["upcoming_events"] += 1
                 mbs = event.get("mbc")
-                if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
+                mbs_is_one = (
+                    not isinstance(mbs, bool)
+                    and isinstance(mbs, int)
+                    and mbs == 1
+                )
+                value_counts = stats["mbs_value_counts_by_sport"][sport]
+                if isinstance(mbs, bool):
+                    mbs_key = "boolean_true" if mbs else "boolean_false"
+                elif mbs is None:
+                    mbs_key = "missing_or_null"
+                elif isinstance(mbs, int):
+                    mbs_key = str(mbs)
+                elif isinstance(mbs, float):
+                    mbs_key = f"float:{mbs:g}"
+                elif isinstance(mbs, str):
+                    mbs_key = f"text:{mbs[:30]}"
+                else:
+                    mbs_key = f"type:{type(mbs).__name__}"
+                value_counts[mbs_key] = value_counts.get(mbs_key, 0) + 1
+                if mbs_is_one:
+                    stats["events_mbs_one"] += 1
+                    stats["events_mbs_one_by_sport"][sport] += 1
+                else:
                     stats["events_mbs_not_one"] += 1
-                    continue
-                stats["events_mbs_one"] += 1
+                    stats["events_mbs_not_one_by_sport"][sport] += 1
                 comp = comp_by_id.get(str(event.get("ci")))
                 if not isinstance(comp, Mapping) or str(comp.get("si")) != str(sport_id):
                     continue
@@ -992,6 +1031,23 @@ class IddaaComOddsProvider:
                     stats["events_missing_id"] += 1
                     continue
                 fixture = candidates[0]
+                if not mbs_is_one:
+                    # Count exact identities before applying the safety gate so
+                    # reports can distinguish "not offered" from "offered but
+                    # excluded by MBS". Never fetch detail or map these prices.
+                    stats["events_mbs_not_one_identity_matched"] += 1
+                    stats["events_mbs_not_one_identity_matched_by_sport"][sport] += 1
+                    if len(stats["events_mbs_not_one_identity_samples"]) < 20:
+                        stats["events_mbs_not_one_identity_samples"].append({
+                            "event_id": str(event_id).strip(),
+                            "sport": sport,
+                            "mbc": mbs,
+                            "home": fixture.home_name,
+                            "away": fixture.away_name,
+                            "competition": fixture.competition,
+                            "kickoff": kickoff.isoformat(),
+                        })
+                    continue
                 stats["events_identity_matched"] += 1
                 matched.setdefault(fixture.identity, []).append((event, fixture))
 
@@ -1057,6 +1113,7 @@ class IddaaComOddsProvider:
                 continue
             mapped[key] = prices
             stats["fixtures_priced"] += 1
+            stats["fixtures_priced_by_sport"][fixture.sport] += 1
             stats["prices_mapped"] += len(prices)
 
         stats["unmapped_competitions"] = sorted(set(stats["unmapped_competitions"]))
