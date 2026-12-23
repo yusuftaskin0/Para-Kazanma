@@ -180,6 +180,47 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
             "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
+        match_results = performance.get("match_result_performance", {})
+        match_results_by_sport = (
+            match_results.get("by_sport", {})
+            if isinstance(match_results, dict) else {}
+        )
+        lines.extend(["", "### Tekil maç sonucu tahmin başarısı"])
+        if match_results_by_sport:
+            for sport, stats in sorted(match_results_by_sport.items()):
+                lines.append(
+                    f"- {sport.title()}: maç={stats.get('unique_match_count', 0)} | "
+                    f"kazanan yönü doğruluğu={stats.get('accuracy')} | "
+                    f"çok sınıflı Brier={stats.get('multiclass_brier')} | "
+                    f"log-loss={stats.get('log_loss')}"
+                )
+                high = stats.get("at_least_70_percent", {})
+                lines.append(
+                    f"  - En az %70 en yüksek olasılık: maç={high.get('unique_match_count', 0)} | "
+                    f"doğruluk={high.get('accuracy')} | ortalama güven={high.get('mean_top_probability')}"
+                )
+                for band in stats.get("confidence_bands", []):
+                    if band.get("unique_match_count", 0):
+                        lines.append(
+                            f"  - Güven bandı {float(band.get('lower', 0)):.0%}–"
+                            f"{float(band.get('upper', 0)):.0%}: "
+                            f"{band.get('unique_match_count')} maç | "
+                            f"doğruluk={band.get('accuracy')} | "
+                            f"ortalama güven={band.get('mean_top_probability')}"
+                        )
+        else:
+            lines.append("- Yeterli ve eksiksiz 1X2/kazanan sonucu gözlemi henüz yok.")
+        lines.append(
+            "- Bu bölüm tekil maç sonucu tahminlerini ölçer; pazar satırları ve gerçek nitelikli bahis ROI'siyle karıştırılmamalıdır."
+        )
+        retention = performance.get("grouped_metric_retention", {})
+        if retention:
+            lines.append(
+                f"- Lig/pazar ayrıntısı: {retention.get('stored_groups', 0)}/"
+                f"{retention.get('total_groups', 0)} grup arşivlendi; "
+                f"{retention.get('suppressed_low_sample_groups', 0)} grup "
+                f"{retention.get('minimum_observations_per_group', 5)} gözlemin altında olduğu için ayrıntısız bırakıldı."
+            )
         checkpoint_status = performance.get("checkpoint_status")
         if checkpoint_status:
             lines.append(f"- Öğrenme kontrol noktası: {checkpoint_status}")
