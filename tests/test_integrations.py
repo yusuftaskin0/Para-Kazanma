@@ -87,6 +87,31 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result["gemini"].status, "SUCCEEDED")
         gemini.review.assert_called_once()
 
+    def test_ai_service_accepts_production_quality_threshold_75(self):
+        gemini = Mock()
+        gemini.review.return_value = AIReviewResult(
+            "gemini", "SUCCEEDED", "The report was reviewed."
+        )
+        result = AIReviewService(gemini).review("report", minimum_data_quality=75)
+        self.assertEqual(result["gemini"].status, "SUCCEEDED")
+        self.assertIn("75/100", gemini.review.call_args.args[1])
+
+    def test_ai_service_rejects_quality_threshold_below_production_floor(self):
+        gemini = Mock()
+        with self.assertRaises(ValueError):
+            AIReviewService(gemini).review("report", minimum_data_quality=74)
+        gemini.review.assert_not_called()
+
+    def test_ai_service_rejects_invalid_quality_threshold_values(self):
+        gemini = Mock()
+        for threshold in (True, 101, 74):
+            with self.subTest(threshold=threshold):
+                with self.assertRaises(ValueError):
+                    AIReviewService(gemini).review(
+                        "report", minimum_data_quality=threshold
+                    )
+        gemini.review.assert_not_called()
+
     def test_ai_service_keeps_gemini_failure_status(self):
         gemini = Mock()
         gemini.review.return_value = AIReviewResult(
