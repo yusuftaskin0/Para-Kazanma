@@ -257,6 +257,9 @@ def test_mbs_other_than_one_is_never_used():
     snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
     assert snapshot.lookup(fixture) is None
     assert stats["events_mbs_not_one"] == 1
+    assert stats["events_mbs_not_one_identity_matched"] == 1
+    assert stats["events_identity_matched"] == 0
+    assert stats["event_details_attempted"] == 0
 
 def test_mbs_must_be_integer_one_not_float_string_or_boolean():
     fixture = make_fixture()
@@ -270,6 +273,32 @@ def test_mbs_must_be_integer_one_not_float_string_or_boolean():
         ).fetch_for_fixtures([fixture], now=NOW)
         assert snapshot.lookup(fixture) is None
         assert stats["events_mbs_not_one"] == 1
+        assert stats["events_mbs_not_one_identity_matched"] == 1
+        assert stats["events_identity_matched"] == 0
+
+
+def test_non_mbs_one_exact_identity_is_diagnosed_but_never_priced():
+    fixture = make_fixture()
+    eligible = football_event()
+    excluded = football_event(mbs=2)
+    excluded["i"] = 124
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[eligible, excluded],
+    )
+
+    snapshot, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).fetch_for_fixtures([fixture], now=NOW)
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["events_mbs_one"] == 1
+    assert stats["events_mbs_not_one"] == 1
+    assert stats["events_identity_matched"] == 1
+    assert stats["events_mbs_not_one_identity_matched"] == 1
+    assert stats["events_mbs_not_one_identity_matched_by_sport"]["football"] == 1
+    assert stats["fixtures_priced_by_sport"]["football"] == 1
+    assert stats["events_mbs_not_one_identity_samples"][0]["mbc"] == 2
 
 
 def test_team_names_are_not_fuzzy_matched():
