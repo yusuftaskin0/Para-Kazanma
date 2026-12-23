@@ -235,3 +235,51 @@ def test_verified_iddaa_event_link_is_persisted_and_can_settle_prediction():
         assert settled[0]["result_source"] == "iddaa.com"
         assert settled[0]["identity_match_method"] == "strict_event_fallback"
         assert stats["accepted_finished_results"] == 1
+
+
+def test_result_requests_are_scoped_to_each_sports_local_fixture_dates():
+    football = _prediction(
+        "football-1", kickoff="2026-12-22T18:00:00+00:00"
+    )
+    basketball = _prediction(
+        "basket-1", sport="basketball",
+        kickoff="2026-12-23T19:00:00+00:00",
+    )
+    client = FakeResultsClient({
+        (1, "2026-12-22"): {
+            "football-1": {"s": 6, "ht": {"c": 1}, "at": {"c": 0}}
+        },
+        (2, "2026-12-23"): {
+            "basket-1": {"s": 6, "ht": {"c": 98}, "at": {"c": 95}}
+        },
+    })
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [football, basketball],
+        start_date="2026-12-22", end_date="2026-12-23", now=NOW,
+    )
+
+    assert len(results) == 2
+    assert set(client.calls) == {
+        (1, datetime(2026, 12, 22).date()),
+        (2, datetime(2026, 12, 23).date()),
+    }
+    assert stats["result_requests"] == 2
+
+
+def test_result_provider_excludes_unlinked_records_outside_requested_window():
+    in_window = _prediction("without-link")
+    in_window["provider_event"] = {}
+    old = _prediction("old-without-link", kickoff="2026-12-01T12:00:00+00:00")
+    old["provider_event"] = {}
+    client = FakeResultsClient({})
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [in_window, old],
+        start_date="2026-12-23", end_date="2026-12-23", now=NOW,
+    )
+
+    assert results == []
+    assert stats["unlinked_pending_predictions"] == 1
+    assert stats["result_requests"] == 0
+    assert client.calls == []
