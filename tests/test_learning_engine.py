@@ -110,6 +110,62 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(report["deduplication"]["duplicate_event_groups"], 1)
         self.assertEqual(report["deduplication"]["duplicate_prediction_records"], 1)
 
+
+    def test_match_result_scorecard_counts_one_canonical_outcome_per_sport(self):
+        predictions = [
+            {
+                "prediction_id": "football-match-1", "fixture_identity": "sportscore:football:1",
+                "status": "PENDING", "sport": "football", "home_name": "Home FC",
+                "away_name": "Away FC", "competition": "League A",
+                "kickoff": "2026-01-01T18:00:00+00:00",
+                "recorded_at": "2026-01-01T10:00:00+00:00", "profile": "default",
+                "model_version": "football-v1",
+                "probabilities": {"home_win": 0.70, "draw": 0.20, "away_win": 0.10},
+            },
+            {
+                "prediction_id": "basketball-match-1", "fixture_identity": "sportscore:basketball:1",
+                "status": "PENDING", "sport": "basketball", "home_name": "Home BC",
+                "away_name": "Away BC", "competition": "League B",
+                "kickoff": "2026-01-02T18:00:00+00:00",
+                "recorded_at": "2026-01-02T10:00:00+00:00", "profile": "default",
+                "model_version": "basketball-v1",
+                "probabilities": {"home_win": 0.80, "away_win": 0.20},
+            },
+        ]
+        settlements = [
+            {
+                "prediction_id": "football-match-1", "fixture_identity": "sportscore:football:1",
+                "sport": "football", "status": "SETTLED",
+                "settled_at": "2026-01-01T21:00:00+00:00",
+                "actual_outcomes": {"home_win": True, "draw": False, "away_win": False},
+            },
+            {
+                "prediction_id": "basketball-match-1", "fixture_identity": "sportscore:basketball:1",
+                "sport": "basketball", "status": "SETTLED",
+                "settled_at": "2026-01-02T21:00:00+00:00",
+                "actual_outcomes": {"home_win": False, "away_win": True},
+            },
+        ]
+        self.engine.predictions_path.write_text(
+            "\\n".join(json.dumps(row) for row in predictions) + "\\n", encoding="utf-8"
+        )
+        self.engine.settlements_path.write_text(
+            "\\n".join(json.dumps(row) for row in settlements) + "\\n", encoding="utf-8"
+        )
+
+        result = self.engine.evaluate()["match_result_performance"]["by_sport"]
+        football = result["football"]
+        basketball = result["basketball"]
+        self.assertEqual(football["unique_match_count"], 1)
+        self.assertEqual(football["accuracy"], 1.0)
+        self.assertAlmostEqual(football["multiclass_brier"], 0.14)
+        self.assertEqual(football["at_least_70_percent"]["unique_match_count"], 1)
+        self.assertEqual(football["confidence_bands"][4]["unique_match_count"], 1)
+        self.assertEqual(basketball["unique_match_count"], 1)
+        self.assertEqual(basketball["accuracy"], 0.0)
+        self.assertAlmostEqual(basketball["multiclass_brier"], 0.68)
+        self.assertAlmostEqual(basketball["log_loss"], -__import__("math").log(0.20))
+
     def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
         kickoff = "2026-01-01T18:00:00+00:00"
         captured = "2026-01-01T17:50:00+00:00"
@@ -189,6 +245,7 @@ class LearningEngineTests(unittest.TestCase):
             },
         )
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
+        self.assertIn("Tekil maç sonucu tahmin başarısı", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
         self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
 
