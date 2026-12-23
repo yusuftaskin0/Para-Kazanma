@@ -222,9 +222,21 @@ def calculate_winner_metrics(
         sport: summarize([row for row in parsed if row["sport"] == sport])
         for sport in ("football", "basketball")
     }
+    confidence_threshold_performance = {}
+    for threshold in (0.70, 0.80):
+        selected = [row for row in parsed if row["top_probability"] >= threshold]
+        confidence_threshold_performance[f"{threshold:.2f}"] = {
+            "threshold": threshold,
+            "overall": summarize(selected),
+            "by_sport": {
+                sport: summarize([row for row in selected if row["sport"] == sport])
+                for sport in ("football", "basketball")
+            },
+        }
     return {
         **summarize(parsed),
         "by_sport": by_sport,
+        "confidence_threshold_performance": confidence_threshold_performance,
         "excluded_incomplete_or_invalid_fixtures": excluded,
         "definition": (
             "Bir maç tek gözlemdir. Futbolda home/draw/away, basketbolda home/away "
