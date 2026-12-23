@@ -49,6 +49,12 @@ class LearningMetricsTests(unittest.TestCase):
         self.assertEqual(len(result["accuracy_ci_95"]), 2)
         self.assertLessEqual(result["accuracy_ci_95"][0], result["accuracy"])
         self.assertGreaterEqual(result["accuracy_ci_95"][1], result["accuracy"])
+        threshold70 = result["confidence_threshold_performance"]["0.70"]
+        self.assertEqual(threshold70["overall"]["count"], 2)
+        self.assertAlmostEqual(threshold70["overall"]["accuracy"], 0.5)
+        self.assertEqual(threshold70["by_sport"]["football"]["count"], 1)
+        self.assertEqual(threshold70["by_sport"]["basketball"]["count"], 1)
+        self.assertEqual(result["confidence_threshold_performance"]["0.80"]["overall"]["count"], 1)
 
 
 class LearningEngineTests(unittest.TestCase):
@@ -273,6 +279,22 @@ class LearningEngineTests(unittest.TestCase):
                         "football": {"count": 12, "accuracy": .75, "accuracy_ci_95": [.47, .91]},
                         "basketball": {"count": 8, "accuracy": .75, "accuracy_ci_95": [.41, .93]},
                     },
+                    "confidence_threshold_performance": {
+                        "0.70": {
+                            "overall": {"count": 10, "accuracy": .8, "accuracy_ci_95": [.49, .94]},
+                            "by_sport": {
+                                "football": {"count": 6, "accuracy": 5/6},
+                                "basketball": {"count": 4, "accuracy": .75},
+                            },
+                        },
+                        "0.80": {
+                            "overall": {"count": 3, "accuracy": 1.0, "accuracy_ci_95": [.44, 1.0]},
+                            "by_sport": {
+                                "football": {"count": 1, "accuracy": 1.0},
+                                "basketball": {"count": 2, "accuracy": 1.0},
+                            },
+                        },
+                    },
                 },
                 "early_warning": {"ready": True},
                 "qualified_recommendation_performance": {
@@ -287,6 +309,9 @@ class LearningEngineTests(unittest.TestCase):
         self.assertIn("Maç sonucu tahmini güvenilirliği", report)
         self.assertIn("Tam ve doğrulanmış kazanan dağılımı olan maç: 20", report)
         self.assertIn("Football: n=12", report)
+        self.assertIn("Model güveni >= 70%: n=10", report)
+        self.assertIn("Football >= 70%: n=6", report)
+        self.assertIn("Model güveni >= 80%: n=3", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
         self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
 
