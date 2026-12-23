@@ -327,13 +327,13 @@ class IntegrationTests(unittest.TestCase):
                 reports_dir=root / "reports",
             )
             statistical_report = (
-                "Python deterministic facts.\\n\\n"
-                "## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)\\n"
-                "- Veri kalitesi ve 1X2 tahmini bulunan maç: 12\\n"
-                "- Model olasılığı en az 70% olan sonuç: 3\\n"
-                "- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 1\\n"
-                "- BASKETBOL | Home FC - Away FC: **Home FC kazanır** | model=82.0% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI\\n"
-                "## FUTBOL\\n"
+                "Python deterministic facts.\n\n"
+                "## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)\n"
+                "- Veri kalitesi ve 1X2 tahmini bulunan maç: 12\n"
+                "- Model olasılığı en az 70% olan sonuç: 3\n"
+                "- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 1\n"
+                "- BASKETBOL | Home FC - Away FC: **Home FC kazanır** | model=82.0% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI\n"
+                "## FUTBOL\n"
             )
             result = pipeline.run(
                 statistical_report=statistical_report,
