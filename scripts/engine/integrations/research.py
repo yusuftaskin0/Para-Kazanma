@@ -701,7 +701,10 @@ class GeminiSearchResearcher:
             1 for row in records
             if row.get("status") in {"SKIPPED_REQUEST_BUDGET", "NOT_RESEARCHED"}
         )
-        if stats["fixtures_not_processed"] or stats["fixtures_without_citations"]:
+        if (
+            (stats["fixtures_not_processed"] or stats["fixtures_without_citations"])
+            and stats["status"] not in {"DISABLED", "SKIPPED_MISSING_API_KEY"}
+        ):
             stats["status"] = "PARTIAL" if stats["fixtures_with_cited_sources"] else (
                 "FAILED" if stats["provider_errors"] else "NO_VERIFIED_RESEARCH"
             )
