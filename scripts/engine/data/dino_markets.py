@@ -177,6 +177,41 @@ class DinoIddaaOddsProvider:
             "usa nba",
         ),
     }
+    # iddaa.com publishes city-only NBA participant labels while the Dino
+    # catalogue commonly uses official franchise names. These are exact,
+    # one-to-one NBA identity aliases, not token/fuzzy matching.
+    NBA_TEAM_ALIASES = {
+        "atlanta": "atlanta hawks",
+        "boston": "boston celtics",
+        "brooklyn": "brooklyn nets",
+        "charlotte": "charlotte hornets",
+        "chicago": "chicago bulls",
+        "cleveland": "cleveland cavaliers",
+        "dallas": "dallas mavericks",
+        "denver": "denver nuggets",
+        "detroit": "detroit pistons",
+        "golden state": "golden state warriors",
+        "houston": "houston rockets",
+        "indiana": "indiana pacers",
+        "la clippers": "los angeles clippers",
+        "la lakers": "los angeles lakers",
+        "memphis": "memphis grizzlies",
+        "miami": "miami heat",
+        "milwaukee": "milwaukee bucks",
+        "minnesota": "minnesota timberwolves",
+        "new orleans": "new orleans pelicans",
+        "new york": "new york knicks",
+        "oklahoma": "oklahoma city thunder",
+        "orlando": "orlando magic",
+        "philadelphia": "philadelphia 76ers",
+        "phoenix": "phoenix suns",
+        "portland": "portland trail blazers",
+        "sacramento": "sacramento kings",
+        "san antonio": "san antonio spurs",
+        "toronto": "toronto raptors",
+        "utah": "utah jazz",
+        "washington": "washington wizards",
+    }
     DEFAULT_LEAGUE_ALIASES = {
         "Süper Lig": "turkey_super_league",
         "Super Lig": "turkey_super_league",
@@ -241,8 +276,15 @@ class DinoIddaaOddsProvider:
         if not isinstance(value, str):
             return ""
         # Deliberately conservative: Unicode normalization, case and whitespace
-        # only. No accent stripping, token similarity, abbreviation or fuzzy match.
+        # only. No accent stripping, token similarity or fuzzy match.
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    @classmethod
+    def _team_identity(cls, value: Any, sport: str) -> str:
+        normalized = cls._normalize(value)
+        if sport == "basketball":
+            return cls.NBA_TEAM_ALIASES.get(normalized, normalized)
+        return normalized
 
     @staticmethod
     def _parse_time(value: Any, field: str) -> datetime:
@@ -514,6 +556,7 @@ class DinoIddaaOddsProvider:
             "event_league_mismatch_skipped": 0,
             "event_missing_participants_skipped": 0,
             "event_team_name_mismatch_skipped": 0,
+            "team_name_mismatch_samples": [],
             "event_kickoff_mismatch_skipped": 0,
             "event_invalid_kickoff_skipped": 0,
             "event_missing_id_skipped": 0,
@@ -636,18 +679,31 @@ class DinoIddaaOddsProvider:
                     if event.get("league") != league_code:
                         stats["event_league_mismatch_skipped"] += 1
                         continue
-                    home = self._normalize(self._side_name(event, "home"))
-                    away = self._normalize(self._side_name(event, "away"))
+                    provider_home = self._side_name(event, "home")
+                    provider_away = self._side_name(event, "away")
+                    home = self._team_identity(provider_home, sport)
+                    away = self._team_identity(provider_away, sport)
                     if not home or not away:
                         stats["event_missing_participants_skipped"] += 1
                         continue
                     named_candidates = [
                         fixture for fixture in group_fixtures
-                        if self._normalize(fixture.home_name) == home
-                        and self._normalize(fixture.away_name) == away
+                        if self._team_identity(fixture.home_name, fixture.sport) == home
+                        and self._team_identity(fixture.away_name, fixture.sport) == away
                     ]
                     if not named_candidates:
                         stats["event_team_name_mismatch_skipped"] += 1
+                        if len(stats["team_name_mismatch_samples"]) < 20:
+                            stats["team_name_mismatch_samples"].append({
+                                "fixture_candidates": [
+                                    {"home": fixture.home_name, "away": fixture.away_name}
+                                    for fixture in group_fixtures[:5]
+                                ],
+                                "provider_home": provider_home,
+                                "provider_away": provider_away,
+                                "sport": sport,
+                                "league": league_code,
+                            })
                         continue
                     try:
                         kickoff = self._parse_time(event.get("start_time"), "event.start_time")
