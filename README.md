@@ -6,9 +6,9 @@ V8, futbol ve basketbol fikstürlerini SportScore üzerinden alır; takım geçm
 
 ### Çalışma alanları
 
-- `v8.0-architecture`: V8 geliştirme ve test dalı.
+- `main`: V8 üretim dalı.
 - `v8-runtime-state`: Eklemeli tahmin, sonuçlandırma, performans ve rapor kayıtları.
-- `main`: üretim dalı; V8 ayrıca gözden geçirilip onaylanmadan değiştirilmez.
+- `v8.0-architecture` ve takip eden geliştirme dalları: V8 geliştirme ve test.
 
 ### Yerel doğrulama
 
@@ -22,21 +22,20 @@ python -m pytest -q
 
 ### Temel çalışma ayarları
 
-- Minimum veri kalitesi: `80/100`; yapılandırma, kalite değerlendirmesi ve kayıt katmanlarında alt sınır olarak zorlanır.
+- Minimum veri kalitesi: `75/100`.
 - Minimum model olasılığı: `70%`.
 - Maç başına varsayılan simülasyon: Monte Carlo `500000`, stres testi `250000`, bootstrap `50000`.
 - Doğrudan iddaa.com futbol (`st=1`) ve basketbol (`st=2`) etkinlik akışları kullanılır; üçüncü taraf oran toplayıcısı kullanılmaz.
 - Yalnızca etkinlik düzeyindeki `mbc=1` kayıtları fiyat eşleştirmesine alınır. Akış ayrı market güncelleme zamanı vermediği için 15 dakikalık sınır, fiyatların V8 tarafından alındığı zamana uygulanır.
-- Takım ve lig adı tam eşleşmeli; lig farklı yazılıyorsa yalnızca canlı katalog ve aynı saat/lig adaylarıyla doğrulanmış açık `IDDAA_COM_LEAGUE_MAP_JSON` ve `IDDAA_COM_TEAM_MAP_JSON` alias'ları kullanılmalıdır. Başlama zamanı toleransı en fazla 5 dakikadır; belirsiz/çakışan eşleşmeler reddedilir.
+- Takım ve lig adı tam eşleşmeli; lig farklı yazılıyorsa yalnızca canlı katalog ve aynı saat/lig adaylarıyla doğrulanmış açık alias'lar kullanılmalıdır. Başlama zamanı toleransı en fazla 5 dakikadır; belirsiz/çakışan eşleşmeler reddedilir.
 - Doğrudan akış eşleşme üretmezse yalnızca taze manuel `data/iddaa_odds.json` snapshot yedek olabilir.
 
 ### GitHub Actions
 
-- `QUANTITATIVE RISK ENGINE V8 full test suite`: V8 dalına push ve PR kontrolleri; derleme ve testler.
-- `SportScore provider contract probe`: sağlayıcı fikstür/kimlik sözleşmesini salt-okunur doğrular.
-- `iddaa.com direct sportsbook contract probe`: futbol ve basketbol akışları, lig kataloğu ve market kodlarını salt-okunur doğrular.
-- `V8 verified pending settlement reconciliation`: altı saatte bir geçmiş başlama zamanlı tahminleri kontrol eder; yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler. Tahmin kayıtlarını değiştirmez.
-- `QUANTITATIVE RISK ENGINE V8 daily and manual analysis`: her gün 09:00 Türkiye saati (06:00 UTC) ve manuel tetiklemeyle çalışır. Programlı çalışma GitHub'ın varsayılan dal kuralı nedeniyle V8 PR'ı `main` dalına alındıktan sonra etkinleşir. Yeni tahminler, simülasyonlar, rapor ve Telegram bildirimi üretir.
+- V8 tam test workflow'u derleme ve regresyon testlerini çalıştırır.
+- SportScore ve iddaa.com sözleşme kontrolleri sağlayıcı veri biçimlerini salt-okunur doğrular.
+- Doğrulanmış bekleyen sonuç uzlaştırması, yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler.
+- `QUANTITATIVE RISK ENGINE V8 daily and manual analysis`: her gün 09:00 Türkiye saati (06:00 UTC) ve manuel tetiklemeyle çalışır.
 
 ### Kritik güvenlik kuralları
 
