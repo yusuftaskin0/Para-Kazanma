@@ -373,6 +373,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                         roi_text = f"{roi_value:.1%}" if isinstance(roi_value, (int, float)) else "—"
                         lines.append(
                             f"  - {row.get('competition')} | {row.get('market')} | "
+                            f"model={row.get('model_version', 'UNKNOWN')} | "
                             f"maç n={row.get('unique_settled_fixtures', 0)} | "
                             f"Brier={brier_text} | log-loss={log_loss_text} | "
                             f"holdout={holdout_status} | "
@@ -381,8 +382,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                             f"bahis kanıtı={row.get('qualified_bet_evidence_status', 'UNKNOWN')}"
                         )
             lines.append(
-                "- 'HOLDOUT_BEATS_TRAIN_BASELINE' model tahmin kalitesi sinyalidir; gerçek bahis kârlılığı değildir. "
-                "'POSITIVE_ROI_CONFIDENCE_INTERVAL' yalnızca doğrulanmış bahis sonuçları için raporlanır."
+                "- Model sürümleri birbirinden ayrı ölçülür; 'HOLDOUT_BEATS_TRAIN_BASELINE' tahmin kalitesi sinyalidir, gerçek bahis kârlılığı değildir. "
+                "'POSITIVE_ROI_CONFIDENCE_INTERVAL' yalnızca doğrulanmış bahis sonuçları için raporlanır. ROI brüt 1 birim sabit bahis varsayımıdır; komisyon hariçtir."
             )
         recommendation = performance.get("qualified_recommendation_performance", {})
         if recommendation:
