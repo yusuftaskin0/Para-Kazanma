@@ -37,6 +37,7 @@ For normal operation, the daily schedule is set to 09:00 Europe/Istanbul (06:00 
 ## Learning and calibration
 
 - Every new block of 10 distinct, provider-verified settled predictions triggers a performance checkpoint; duplicate runs do not duplicate the checkpoint.
+- The report tracks cumulative 30/50/75/100 settled-match milestones with Brier, log-loss and accuracy. These market metrics remain separate from the hit rate of picks that passed every betting gate.
 - Probability calibration requires at least 30 training fixtures plus 30 later chronological holdout fixtures per market and a holdout log-loss improvement of at least 0.005.
 - Raw model probabilities are stored separately from calibrated probabilities. Calibration never relaxes quality, probability, MBS, odds-freshness, or simulation gates.
 
