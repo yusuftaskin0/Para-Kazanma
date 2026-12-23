@@ -69,3 +69,5 @@ Post-PR #27 live validation: run per-fixture Gemini Google Search grounding rese
 Post-PR #28 validation: verify durable round-robin Gemini research cursor and Retry-After handling under the existing Google Search grounding quota; preserve 75/100 quality, 70% probability, official iddaa.com MBS=1 parity/freshness and all simulation gates.
 
 Post-PR #30 live validation: run bounded 90-day result backfill, verify up to 14 date requests per sport with recent seven prioritized, report deferred older dates, run iddaa.com MBS=1 vs Dino iddaa_tr shadow parity, and verify Gemini queue cursor advancement after the prior HTTP 429.
+
+Post-PR #31 live validation: exact iddaa NBA label to live Dino NBA catalogue slug resolution; updated strict shadow parity probe; structured Gemini 429 quota classification and persistent provider cooldown. Re-run V8 and preserve all betting gates.
