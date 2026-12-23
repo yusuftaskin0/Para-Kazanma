@@ -402,7 +402,7 @@ def test_daily_report_exposes_match_research_coverage_and_cost_note():
 def test_explicit_no_verified_evidence_marker_never_counts_as_cited_research():
     item = fixture()
     ref = _fixture_ref(item)
-    answer = f"MATCH_REF:{ref}\\nNO_VERIFIED_WEB_EVIDENCE"
+    answer = f"MATCH_REF:{ref}\nNO_VERIFIED_WEB_EVIDENCE"
     start = answer.index("NO_VERIFIED_WEB_EVIDENCE")
     payload = {
         "candidates": [{
@@ -437,7 +437,7 @@ def test_non_ascii_fixture_citation_offsets_are_matched_to_exact_segment_text():
     item = fixture(home="Fenerbahçe SK", away="Beşiktaş JK")
     ref = _fixture_ref(item)
     claim = "Fenerbahçe won its latest match."
-    answer = f"MATCH_REF:{ref}\\n{claim}"
+    answer = f"MATCH_REF:{ref}\n{claim}"
     byte_start = len(answer[: answer.index(claim)].encode("utf-8"))
     byte_end = byte_start + len(claim.encode("utf-8"))
     payload = {
@@ -499,7 +499,7 @@ def test_cache_compaction_preserves_other_fresh_fixtures_and_removes_expired_row
     store = tmp_path / "data" / "match_research.jsonl"
     store.parent.mkdir(parents=True)
     store.write_text(
-        json.dumps(stale) + "\\n" + json.dumps(previous_cached) + "\\n",
+        json.dumps(stale) + "\n" + json.dumps(previous_cached) + "\n",
         encoding="utf-8",
     )
     researcher = GeminiSearchResearcher(
