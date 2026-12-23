@@ -187,12 +187,33 @@ Doğrudan bülten akışı kullanılamadığında manuel yedek yalnızca aynı k
 
 Doğrudan iddaa.com fiyatı aynı maç ve aynı pazarla eşleştiğinde V8 EV/edge
 değerlendirmesi yapabilir. Bu, model kalibrasyonunun kanıtı veya kâr garantisi
-değildir. Minimum veri kalitesi 80/100 ve minimum model olasılığı %70 kapıları
+değildir. Minimum veri kalitesi 75/100 ve minimum model olasılığı %70 kapıları
 değişmez. Güvenilir fiyat eşleşmesi yoksa EV/value kapalı kalır.
 
 V8 otomatik bahis yapmaz; son fiyat, MBS ve kupon koşulu kullanıcı tarafından
 iddaa.com üzerinde yeniden kontrol edilmelidir.
 
+
+## Otomatik MBS=1 fikstür tamamlama
+
+iddaa.com bülteninde MBS=1 olan ancak SportScore fikstür akışında bulunmayan
+maçlar, SportScore takım aramasıyla her iki takımın da tekil ve tam ad eşleşmeli
+slug'ı çözümlenirse iddaa.com sağlayıcı kimliğiyle eklenir. Takım arama bütçesi
+çalıştırma başına 100 benzersiz sorgudur; 38 etkinliğin tümünün farklı iki takımı
+olması hâlinde gereken 76 sorguyu kapsar. Bütçe aşımı, slug bulunamaması ve
+belirsiz sonuçlar ayrı sayaçlarla raporlanır. Arama bütçesi hiçbir zaman fuzzy
+isim eşleştirmesine veya MBS filtresini atlamaya izin vermez.
+
+Lig alias'ları kaynak etiketin harf büyüklüğü ve çevresindeki boşluklardan bağımsız
+olarak uygulanır; hedef lig adı yine katalogdaki tam normalize adla eşleşmelidir.
+Canlı teşhiste aynı takım çifti ve başlangıç zamanıyla görülen FIBA Europe Cup →
+Europe Kupası farkı açık alias olarak tanımlanmıştır. NBA kısa adları Atlanta,
+Detroit, Miami ve Chicago yalnızca ABD Amerika Basketbol Ligi kapsamında sırasıyla
+Atlanta Hawks, Detroit Pistons, Miami Heat ve Chicago Bulls olarak eşlenir.
+
+iddaa etkinlik zamanı hem Unix saniye hem milisaniye biçiminde gelebilir; her iki
+akışta aynı doğrulayıcı parser kullanılır. Geçersiz veya sonlu olmayan zaman damgaları
+reddedilir.
 
 ## Önceden kaydedilmiş tahminlerin güncel oranla değerlendirilmesi
 
