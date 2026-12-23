@@ -237,12 +237,12 @@ class GeminiSearchResearcher:
                 elif kind.endswith("RetryInfo"):
                     raw_delay = detail.get("retryDelay")
                     if isinstance(raw_delay, str):
-                        match = re.fullmatch(r"([0-9]+(?:\\.[0-9]+)?)s", raw_delay.strip())
+                        match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)s", raw_delay.strip())
                         if match:
                             retry_delay = min(86400.0, max(0.0, float(match.group(1))))
         message = _safe_text(error.get("message"), 900)
         if retry_delay is None:
-            match = re.search(r"retry in ([0-9]+(?:\\.[0-9]+)?)\\s*s", message, re.IGNORECASE)
+            match = re.search(r"retry in ([0-9]+(?:\.[0-9]+)?)\s*s", message, re.IGNORECASE)
             if match:
                 retry_delay = min(86400.0, max(0.0, float(match.group(1))))
         quota_ids = [row["quota_id"] for row in violations if row["quota_id"]]
@@ -820,7 +820,10 @@ class GeminiSearchResearcher:
                     "last_attempted_fixture_ref": last_attempted_ref,
                     "last_error_code": last_error_code,
                     "last_error_detail": stats.get("provider_error_detail"),
-                    "retry_after_utc": stats.get("provider_retry_after_utc"),
+                    "retry_after_utc": (
+                        stats.get("provider_retry_after_utc")
+                        or (queue_retry_after.isoformat() if queue_retry_after and reference < queue_retry_after else None)
+                    ),
                     "updated_at": reference.isoformat(),
                 }
                 _atomic_write(
@@ -885,7 +888,7 @@ class GeminiSearchResearcher:
         )
         if (
             (stats["fixtures_not_processed"] or stats["fixtures_without_citations"])
-            and stats["status"] not in {"DISABLED", "SKIPPED_MISSING_API_KEY"}
+            and stats["status"] not in {"DISABLED", "SKIPPED_MISSING_API_KEY", "COOLDOWN"}
         ):
             stats["status"] = "PARTIAL" if stats["fixtures_with_cited_sources"] else (
                 "FAILED" if stats["provider_errors"] else "NO_VERIFIED_RESEARCH"
