@@ -196,6 +196,11 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(winner["by_sport"]["football"]["count"], 2)
         self.assertEqual(winner["by_sport"]["basketball"]["count"], 1)
         self.assertEqual(winner["excluded_incomplete_or_invalid_fixtures"], 0)
+        retention = report["grouped_metric_retention"]
+        self.assertEqual(retention["total_groups"], 5)
+        self.assertEqual(retention["stored_groups"], 0)
+        self.assertEqual(retention["suppressed_low_sample_groups"], 5)
+        self.assertEqual(retention["minimum_observations_per_group"], 5)
 
     def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
         kickoff = "2026-01-01T18:00:00+00:00"
@@ -285,6 +290,7 @@ class LearningEngineTests(unittest.TestCase):
         )
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
         self.assertIn("Maç sonucu tahmini güvenilirliği", report)
+        self.assertIn("yeni çalıştırılan tekrar sayısı değildir", report)
         self.assertIn("Tam ve doğrulanmış kazanan dağılımı olan maç: 20", report)
         self.assertIn("Football: n=12", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
