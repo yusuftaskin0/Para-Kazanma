@@ -362,6 +362,8 @@ class IddaaComOddsProvider:
                 isinstance(url, str) and "/team/" in url.casefold()
             )
             slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
+            if not isinstance(slug, str) and isinstance(url, str) and "/team/" in url.casefold():
+                slug = url.rstrip("/").split("/")[-1].split("?", 1)[0].split("#", 1)[0]
             if (
                 is_team and isinstance(name, str) and isinstance(slug, str)
                 and slug.strip() and self._normalize(name) == self._normalize(expected_name)
