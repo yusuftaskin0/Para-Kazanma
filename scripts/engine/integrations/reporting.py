@@ -22,7 +22,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                        analysis_error_details: list[dict[str, Any]] | None = None,
                        bet_status_counts: dict[str, int] | None = None,
                        bet_candidates: list[dict[str, Any]] | None = None,
-                       include_ai_section: bool = True) -> str:
+                       include_ai_section: bool = True,
+                       match_research_summary: dict[str, Any] | None = None) -> str:
     lines = [
         f"# QUANTITATIVE RISK ENGINE V{engine_version}",
         "",
@@ -84,6 +85,29 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         "",
         "## Veri kaynağı / sonuç doğrulama uyarıları",
     ])
+    if match_research_summary is not None:
+        research = match_research_summary
+        lines.extend([
+            "",
+            "## Gemini Google Search maç araştırması",
+            f"- Araştırma durumu: {research.get('status', 'UNKNOWN')}",
+            f"- Benzersiz fikstür: {research.get('fixtures_total', 0)}",
+            f"- 6 saatlik kaynaklı önbellekten kullanılan: {research.get('fixtures_cached_fresh', 0)}",
+            f"- Gemini aramasına gönderilen: {research.get('fixtures_submitted_to_search', 0)}",
+            f"- Maç bazında kaynakla doğrulanan: {research.get('fixtures_with_cited_sources', 0)}",
+            f"- Maç bazında kaynak bulunamayan: {research.get('fixtures_without_citations', 0)}",
+            f"- İşlenmeyen (bütçe/sağlayıcı): {research.get('fixtures_not_processed', 0)}",
+            f"- Gemini isteği: {research.get('requests_attempted', 0)} / en fazla {research.get('max_requests_per_run', 0)}",
+            f"- Google Search sorgusu (Google tarafından döndürülen): {research.get('search_queries_count', 0)}",
+            f"- Sağlayıcı hatası: {research.get('provider_errors', 0)}",
+            "- Kaynaklı araştırma raporu: reports/v8_match_research_latest.html",
+            "- Araştırma JSON verisi: reports/v8_match_research_latest.json",
+            "- Araştırma içeriği bağlam amaçlıdır; Python model olasılıklarını, oranları, EV'yi, simülasyonları veya bahis kapılarını değiştirmez.",
+        ])
+        if research.get("grounding_cost_note"):
+            lines.append(f"- Maliyet notu: {research['grounding_cost_note']}")
+        for code, count in sorted((research.get("provider_error_codes") or {}).items()):
+            lines.append(f"- Gemini hata kodu {code}: {count}")
     if data_source_errors:
         lines.extend(f"- {error}" for error in data_source_errors)
     else:
