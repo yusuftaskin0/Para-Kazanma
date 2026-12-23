@@ -57,3 +57,21 @@ def test_contract_probe_records_invalid_event_type_queries_without_failing_defau
     assert result["status"] == "CONTRACT_PARTIAL"
     assert result["query_errors"] == [{"query": "1:type=4", "error": "HTTP 400"}]
     assert result["by_sport_query"]["1:type=4"]["status"] == "QUERY_FAILED"
+
+
+def test_contract_probe_fails_when_a_default_sport_feed_fails():
+    now = datetime(2026, 12, 24, 10, tzinfo=timezone.utc)
+    kickoff = now + timedelta(hours=2)
+    result = inspect_contract(
+        {
+            "1:type=0": {"data": {"events": [_event(1, 1, kickoff)]}},
+            "2:type=0": {"probe_error": "HTTP 503"},
+            "1:type=1": {"data": {"events": []}},
+        },
+        {"data": []},
+        {"data": {"m": {}}},
+        now=now,
+    )
+
+    assert result["status"] == "CONTRACT_FAILED"
+    assert result["required_query_failures"] == ["2:type=0"]
