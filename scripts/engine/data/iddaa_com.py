@@ -235,7 +235,7 @@ class IddaaComOddsProvider:
         normalized = self._normalize(value)
         scoped_key = self._normalize(competition) + "::" + normalized
         alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
-        return self._normalize(alias) if alias else normalized, bool(alias)
+        return alias.strip() if isinstance(alias, str) and alias.strip() else normalized, bool(alias)
 
     @staticmethod
     def _line_key(value: Any) -> str | None:
