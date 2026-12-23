@@ -145,9 +145,13 @@ def test_basketball_team_history_preserves_provider_error_detail():
 
 
 class _ExistingPredictionStore:
-    def __init__(self, fixture, *, identity_match=True):
+    def __init__(self, fixture, *, identity_match=True, records=None):
         self.fixture = fixture
         self.identity_match = identity_match
+        self.records = list(records or [])
+
+    def list_records(self):
+        return list(self.records)
 
     def existing_prediction_keys(self, competition_aliases=None):
         identity = (
@@ -192,6 +196,57 @@ def _run_already_saved_fixture(*, identity_match):
     return runner._analyze_sport(
         "football", client, now, fixtures=[fixture]
     )
+
+
+def test_existing_prediction_without_current_odds_surfaces_saved_match_result_forecast():
+    results, count, blocked, saved, already_recorded, fixture, client, store = _run_saved_fixture_with_forecast()
+    assert count == 1
+    assert blocked == 0
+    assert saved == 0
+    assert already_recorded == 1
+    assert results[0]["probabilities"]["away_win"] == 0.74
+    assert results[0]["forecast_source"] == "KAYITLI_DEGISMEZ_TAHMIN"
+    assert results[0]["forecast_recorded_at"] == "2026-12-20T10:00:00+00:00"
+    assert results[0]["bet_assessment"]["status"] == "ODDS_REQUIRED"
+    assert client.calls == 0
+
+
+def _run_saved_fixture_with_forecast():
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(hours=4),
+        "SportScore", "saved-provider-id", {},
+    )
+    stored = {
+        "prediction_id": "saved-forecast-1",
+        "fixture_identity": fixture.identity,
+        "profile": "default",
+        "model_version": "football-poisson-1.0",
+        "sport": "football",
+        "home_name": "Home",
+        "away_name": "Away",
+        "competition": "League",
+        "kickoff": fixture.kickoff.isoformat(),
+        "recorded_at": "2026-12-20T10:00:00+00:00",
+        "data_quality": {"score": 91},
+        "probabilities": {"home_win": 0.16, "draw": 0.10, "away_win": 0.74},
+        "simulations": {
+            "monte_carlo": {"runs": 500000, "probabilities": {"home_win": 0.17, "draw": 0.10, "away_win": 0.73}},
+            "stress_test": {"runs": 250000, "probabilities": {"home_win": 0.19, "draw": 0.12, "away_win": 0.69}},
+            "bootstrap": {
+                "runs": 50000,
+                "probabilities": {"home_win": 0.16, "draw": 0.11, "away_win": 0.73},
+                "intervals_95": {"home_win": [0.12, 0.20], "draw": [0.08, 0.14], "away_win": [0.69, 0.78]},
+            },
+        },
+    }
+    client = _FailingHistoryClient()
+    store = _ExistingPredictionStore(fixture, identity_match=True, records=[stored])
+    runner = V8DailyRunner(
+        config=EngineConfig(), client=client, prediction_store=store
+    )
+    results = runner._analyze_sport("football", client, now, fixtures=[fixture])[0]
+    return results, 1, 0, 0, 1, fixture, client, store
 
 
 def test_existing_provider_identity_skips_before_team_history_request():
@@ -427,6 +482,57 @@ def test_positive_ev_candidate_requires_exact_market_quote_match():
     )
     assert statuses == {"ODDS_REQUIRED": 1}
     assert candidates == []
+
+
+def test_statistical_report_prints_match_result_prediction_separately_from_bet_status():
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home FC", "Away FC", "League",
+        now + timedelta(days=1), "SportScore", "forecast-report-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "TAHMİN KAYDEDİLDİ",
+        "quality": 95,
+        "probabilities": {"home_win": 0.18, "draw": 0.22, "away_win": 0.60},
+        "monte_carlo": {"probabilities": {"home_win": 0.19, "draw": 0.22, "away_win": 0.59}},
+        "stress_test": {"probabilities": {"home_win": 0.21, "draw": 0.23, "away_win": 0.56}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.18, "draw": 0.22, "away_win": 0.60},
+            "intervals_95": {"home_win": [0.14, 0.22], "draw": [0.18, 0.26], "away_win": [0.55, 0.65]},
+        },
+        "bet_assessment": {"status": "ODDS_REQUIRED"},
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "MAÇ SONUCU TAHMİNLERİ (1X2" in report
+    assert "Away FC kazanır" in report
+    assert "model=60.0%" in report
+    assert "MODEL_70_ESIGI_ALTINDA" in report
+    assert "Oynanabilir bahis adayı kontrolü" in report
+    assert "bahis önermiyor" in report
+
+
+def test_statistical_report_marks_result_confidence_only_when_all_simulations_and_interval_pass():
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    fixture = Fixture(
+        "football", "Home FC", "Away FC", "League",
+        now + timedelta(days=1), "SportScore", "forecast-report-2", {},
+    )
+    item = {
+        "fixture": fixture,
+        "decision": "TAHMİN KAYDEDİLDİ",
+        "quality": 96,
+        "probabilities": {"home_win": 0.73, "draw": 0.12, "away_win": 0.15},
+        "monte_carlo": {"probabilities": {"home_win": 0.74}},
+        "stress_test": {"probabilities": {"home_win": 0.72}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.75},
+            "intervals_95": {"home_win": [0.70, 0.80]},
+        },
+    }
+    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    assert "Home FC kazanır" in report
+    assert "MODEL_VE_SIMULASYON_70_ESIGINI_GECTI" in report
 
 
 def test_statistical_report_shows_explicit_no_bet_when_no_candidate():
