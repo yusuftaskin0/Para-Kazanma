@@ -358,8 +358,8 @@ class PredictionStore:
     ) -> dict[str, Any]:
         if not isinstance(fixture, Fixture) or not fixture.provider_match_id.strip():
             raise DataValidationError("Gerçek sağlayıcı maç kimliği olan Fixture zorunludur.")
-        if not isinstance(quality, DataQuality) or not quality.eligible or quality.score < 80:
-            raise DataValidationError("Veri kalitesi 80/100 altında; tahmin kaydedilemez.")
+        if not isinstance(quality, DataQuality) or not quality.eligible or quality.score < 75:
+            raise DataValidationError("Veri kalitesi 75/100 altında; tahmin kaydedilemez.")
         if not isinstance(prediction, ModelPrediction):
             raise DataValidationError("ModelPrediction nesnesi zorunludur.")
         if prediction.sport != fixture.sport or prediction.fixture_identity != fixture.identity:
