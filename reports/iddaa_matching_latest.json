@@ -13,6 +13,16 @@
         "sport": "basketball"
       },
       {
+        "away": "hapoel jerusalem",
+        "competition": "Eurocup",
+        "event_id": "3400921",
+        "home": "rigas zelli",
+        "iddaa_away": "Hapoel Jerusalem",
+        "iddaa_home": "Rigas Zelli",
+        "kickoff": "2026-12-23T17:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -63,26 +73,6 @@
         "sport": "basketball"
       },
       {
-        "away": "turk telekom",
-        "competition": "Eurocup",
-        "event_id": "3400922",
-        "home": "siauliai",
-        "iddaa_away": "Türk Telekom",
-        "iddaa_home": "BC Siauliai",
-        "kickoff": "2026-12-23T16:30:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "hapoel jerusalem",
-        "competition": "Eurocup",
-        "event_id": "3400921",
-        "home": "rigas zelli",
-        "iddaa_away": "Hapoel Jerusalem",
-        "iddaa_home": "Rigas Zelli",
-        "kickoff": "2026-12-23T17:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "minnesota timberwolves",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402771",
@@ -101,30 +91,32 @@
         "iddaa_home": "Memphis",
         "kickoff": "2026-12-24T01:00:00+00:00",
         "sport": "basketball"
+      },
+      {
+        "away": "chicago bulls",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402775",
+        "home": "miami heat",
+        "iddaa_away": "Chicago",
+        "iddaa_home": "Miami",
+        "kickoff": "2026-12-24T00:30:00+00:00",
+        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 149,
-    "existing_fixture_matches": 9,
-    "mbs_one_events": 35,
+    "events_seen": 137,
+    "existing_fixture_matches": 6,
+    "mbs_one_events": 31,
     "missing_away_slug": 2,
-    "missing_home_slug": 1,
+    "missing_home_slug": 0,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 52,
-    "search_results_resolved": 49,
-    "search_results_unresolved": 3,
+    "search_requests": 50,
+    "search_results_resolved": 48,
+    "search_results_unresolved": 2,
     "skipped_samples": [
-      {
-        "away": "AL Nassr",
-        "away_slug_found": true,
-        "event_id": "3489566",
-        "home": "Ahli Saudi",
-        "home_slug_found": false,
-        "sport": "football"
-      },
       {
         "away": "Olimp Ljubljana",
         "away_slug_found": false,
@@ -145,25 +137,8 @@
     "sports_failed": [],
     "status": "SUCCEEDED",
     "supplemental_fixtures_created": 23,
-    "team_aliases_applied": 39,
+    "team_aliases_applied": 34,
     "unresolved_team_samples": [
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Al-Ahli Saudi FC U19",
-          "Al-Ahli Saudi FC Women",
-          "Al-Ahli Saudi FC Youth"
-        ],
-        "query": "Ahli Saudi",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
       {
         "ambiguous": false,
         "candidate_names": [],
@@ -192,30 +167,30 @@
       }
     ]
   },
-  "generated_at": "2026-12-23T15:43:01.226714+00:00",
+  "generated_at": "2026-12-23T16:35:45.046115+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "events_identity_matched": 32,
-    "events_mbs_not_one": 114,
-    "events_mbs_one": 35,
+    "events_identity_matched": 29,
+    "events_mbs_not_one": 106,
+    "events_mbs_one": 31,
     "events_missing_id": 0,
-    "events_returned": 149,
-    "events_without_competition_fixture_at_kickoff": 1,
+    "events_returned": 137,
+    "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 833,
-    "fixtures_priced": 32,
+    "fixtures_considered": 832,
+    "fixtures_priced": 29,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.9142857142857143,
+    "mbs_one_identity_match_rate": 0.9354838709677419,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.9142857142857143,
-    "prices_mapped": 148,
+    "mbs_one_priced_rate": 0.9354838709677419,
+    "prices_mapped": 131,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 39,
+    "team_aliases_applied": 34,
     "team_name_mismatch_samples": [
       {
         "event_id": "3400919",
@@ -230,7 +205,7 @@
             "home": "reyer venezia"
           }
         ],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 11,
         "same_time_fixture_candidates": [
           {
             "away": "Baskonia Vitoria",
@@ -258,6 +233,13 @@
             "away_name_exact": false,
             "competition": "BNXT",
             "home": "Eiffeltowers Den Bosch",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hapoel Holon",
+            "away_name_exact": false,
+            "competition": "Basketball Champions League",
+            "home": "Cholet",
             "home_name_exact": false
           },
           {
@@ -293,13 +275,6 @@
             "away_name_exact": false,
             "competition": "Euroleague",
             "home": "maccabi tel aviv",
-            "home_name_exact": false
-          },
-          {
-            "away": "maxima roma",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "reyer venezia",
             "home_name_exact": false
           }
         ]
@@ -362,6 +337,7 @@
       "2.Basketball Bundesliga ProA",
       "AFC Champions League Elite",
       "Adriatic Basketball D2",
+      "Adriatic Women's Basketball League",
       "Albanian Division 1",
       "Albanian Super league",
       "Algerian Ligue Professionnelle 1",
@@ -407,7 +383,6 @@
       "Ethiopia Premier League",
       "EuroCup Basketball",
       "Gambia League First Division",
-      "Gambia League Second Division",
       "Ganzhou City Football Super League",
       "Ghana Division 1",
       "Ghana Premier League",
@@ -437,7 +412,6 @@
       "Jordan Premier League",
       "Kuwaiti Emir Cup",
       "Lega Nazionale Pallacanestro Serie A2",
-      "Liberian second Division",
       "Libyan Premier League",
       "Liga Femenina de Baloncesto",
       "Liga Feminina de Basquetebol",
@@ -509,66 +483,6 @@
     ],
     "unmatched_mbs_one_samples": [
       {
-        "event_id": "3489566",
-        "iddaa_away": "AL Nassr",
-        "iddaa_competition": "Suudi Arabistan Süper Kupa",
-        "iddaa_home": "Ahli Saudi",
-        "kickoff_utc": "2026-12-23T16:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 7,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Wydad Temara",
-            "away_name_exact": false,
-            "competition": "The Botola Pro",
-            "home": "Renaissance de Berkane",
-            "home_name_exact": false
-          },
-          {
-            "away": "Shabab Al Ordon",
-            "away_name_exact": false,
-            "competition": "Jordan Premier League",
-            "home": "Al-Hussein SC (Irbid)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Hekimoglu Trabzon",
-            "away_name_exact": false,
-            "competition": "Turkish Cup",
-            "home": "Alanyaspor",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Real Bamako",
-            "away_name_exact": false,
-            "competition": "Mali Premiere Division",
-            "home": "USFAS Bamako",
-            "home_name_exact": false
-          },
-          {
-            "away": "Isa Town",
-            "away_name_exact": false,
-            "competition": "Bahrain Division 2",
-            "home": "Al-Ittihad(BHR)",
-            "home_name_exact": false
-          },
-          {
-            "away": "APR FC",
-            "away_name_exact": false,
-            "competition": "Rwandan National League",
-            "home": "AS Kigali",
-            "home_name_exact": false
-          },
-          {
-            "away": "Nimba Kwado",
-            "away_name_exact": false,
-            "competition": "Liberian second Division",
-            "home": "Kortu FA",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3400919",
         "iddaa_away": "Olimp Ljubljana",
         "iddaa_competition": "Eurocup",
@@ -581,7 +495,7 @@
             "home": "reyer venezia"
           }
         ],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 11,
         "same_time_fixture_candidates": [
           {
             "away": "Baskonia Vitoria",
@@ -609,6 +523,13 @@
             "away_name_exact": false,
             "competition": "BNXT",
             "home": "Eiffeltowers Den Bosch",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hapoel Holon",
+            "away_name_exact": false,
+            "competition": "Basketball Champions League",
+            "home": "Cholet",
             "home_name_exact": false
           },
           {
@@ -644,13 +565,6 @@
             "away_name_exact": false,
             "competition": "Euroleague",
             "home": "maccabi tel aviv",
-            "home_name_exact": false
-          },
-          {
-            "away": "maxima roma",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "reyer venezia",
             "home_name_exact": false
           }
         ]
@@ -708,7 +622,7 @@
         ]
       }
     ],
-    "upcoming_events": 149
+    "upcoming_events": 137
   },
   "source": "iddaa.com:sportsbookv2"
 }
