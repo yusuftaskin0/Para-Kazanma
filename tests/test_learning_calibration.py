@@ -139,9 +139,9 @@ def test_learning_checkpoint_is_written_once_per_new_ten_settled_fixtures(tmp_pa
             "actual_outcomes": {"home_win": int(index % 5 < 3)},
         }
         with predictions_path.open("a", encoding="utf-8") as output:
-            output.write(json.dumps(prediction) + "\\n")
+            output.write(json.dumps(prediction) + "\n")
         with settlements_path.open("a", encoding="utf-8") as output:
-            output.write(json.dumps(settlement) + "\\n")
+            output.write(json.dumps(settlement) + "\n")
 
     for index in range(10):
         append_fixture(index)
@@ -200,8 +200,8 @@ def test_checkpoint_promotes_calibrator_into_model_state_only_after_holdout_vali
                 "settled_at": (kickoff + timedelta(hours=2)).isoformat(),
                 "actual_outcomes": {"home_win": int(index % 30 < 18)},
             }
-            predictions.write(json.dumps(prediction) + "\\n")
-            settlements.write(json.dumps(settlement) + "\\n")
+            predictions.write(json.dumps(prediction) + "\n")
+            settlements.write(json.dumps(settlement) + "\n")
 
     report = engine.append_evaluation(only_new_batch=True)
     state = json.loads((tmp_path / "model_state.json").read_text(encoding="utf-8"))
