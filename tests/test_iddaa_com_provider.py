@@ -123,6 +123,42 @@ def test_discover_mbs_one_skips_fuzzy_or_ambiguous_team_search_results():
     assert stats["ambiguous_team_searches"] == 1
 
 
+def test_exact_team_search_extracts_slug_from_team_url():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    slug, ambiguous = provider._exact_team_search_slug(
+        {"results": [{"type": "team", "name": "Home", "url": "https://sportscore.io/team/home-canonical/"}]},
+        "Home",
+    )
+    assert slug == "home-canonical"
+    assert ambiguous is False
+
+
+def test_discovery_continues_when_one_sport_event_feed_fails():
+    basketball_event = {
+        "i": 456, "d": (NOW + timedelta(hours=2)).timestamp(),
+        "ci": 20, "hn": "Home", "an": "Away", "mbc": 1, "m": [],
+    }
+
+    class PartiallyUnavailableIddaaClient(FakeIddaaClient):
+        def get_events(self, sport_id):
+            if sport_id == 1:
+                raise RuntimeError("football feed temporarily unavailable")
+            return super().get_events(sport_id)
+
+    client = PartiallyUnavailableIddaaClient(
+        [{"i": 20, "n": "League", "si": "2"}], basketball=[basketball_event]
+    )
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1
+    assert fixtures[0].sport == "basketball"
+    assert stats["status"] == "PARTIAL"
+    assert stats["sports_failed"] == ["football"]
+    assert stats["event_feed_errors"][0]["sport"] == "football"
+
+
 def test_discover_mbs_one_skips_events_already_covered_by_exact_sportscore_fixture():
     fixture = make_fixture()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
