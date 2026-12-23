@@ -129,6 +129,7 @@ class IddaaComOddsProvider:
         "Turkish First League": "Türkiye 1. Lig",
         # Live-observed exact competition label from the iddaa.com event catalogue.
         "Japanese Emperor's Cup": "Japonya İmparatorluk Kupası",
+        "FIBA Europe Cup": "Europe Kupası",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -161,6 +162,10 @@ class IddaaComOddsProvider:
         ("Euroleague", "Partizan"): "Partizan Mozzart Bet Beograd",
         ("ABD Amerika Basketbol Ligi", "Washington"): "Washington Wizards",
         ("ABD Amerika Basketbol Ligi", "Toronto"): "Toronto Raptors",
+        ("ABD Amerika Basketbol Ligi", "Atlanta"): "Atlanta Hawks",
+        ("ABD Amerika Basketbol Ligi", "Detroit"): "Detroit Pistons",
+        ("ABD Amerika Basketbol Ligi", "Miami"): "Miami Heat",
+        ("ABD Amerika Basketbol Ligi", "Chicago"): "Chicago Bulls",
         # Japanese Emperor's Cup names observed together with exact kickoff/league candidates.
         ("Japonya İmparatorluk Kupası", "Shimizu"): "Shimizu S-Pulse",
         ("Japonya İmparatorluk Kupası", "Kashima"): "Kashima Antlers",
@@ -182,6 +187,10 @@ class IddaaComOddsProvider:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.league_map = dict(self.DEFAULT_LEAGUE_ALIASES)
         self.league_map.update(league_map or {})
+        self._normalized_league_map = {
+            self._normalize(source): target
+            for source, target in self.league_map.items()
+        }
         self.team_map = {
             self._normalize(comp) + "::" + self._normalize(team): target
             for (comp, team), target in self.DEFAULT_SCOPED_TEAM_ALIASES.items()
@@ -228,6 +237,12 @@ class IddaaComOddsProvider:
         if not isinstance(value, str):
             return ""
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+    def _normalize_competition(self, value: Any) -> str:
+        """Normalize a league label after applying only explicit aliases."""
+        normalized = self._normalize(value)
+        target = self._normalized_league_map.get(normalized, value)
+        return self._normalize(target)
 
     def _normalize_team(
         self, value: Any, competition: Any = None
@@ -386,8 +401,8 @@ class IddaaComOddsProvider:
         now: datetime,
         start_date: date | str,
         end_date: date | str,
-        max_searches: int = 40,
-        max_supplemental_fixtures: int = 40,
+        max_searches: int = 100,
+        max_supplemental_fixtures: int = 100,
     ) -> tuple[list[Fixture], dict[str, Any]]:
         """Build exact iddaa-sourced MBS=1 fixtures when SportScore omits the event.
 
@@ -432,6 +447,8 @@ class IddaaComOddsProvider:
             "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
             "search_requests": 0, "search_cache_hits": 0,
+            "search_budget_exhausted": 0, "search_results_resolved": 0,
+            "search_results_not_found": 0,
             "missing_home_slug": 0, "missing_away_slug": 0,
             "team_aliases_applied": 0,
             "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
@@ -521,9 +538,8 @@ class IddaaComOddsProvider:
                     fixture.sport == sport
                     and self._normalize(fixture.home_name) == normalized_home
                     and self._normalize(fixture.away_name) == normalized_away
-                    and self._normalize(
-                        self.league_map.get(fixture.competition, fixture.competition)
-                    ) == self._normalize(comp_name)
+                    and self._normalize_competition(fixture.competition)
+                    == self._normalize(comp_name)
                     and abs((
                         fixture.kickoff.astimezone(timezone.utc) - kickoff
                     ).total_seconds()) <= self.KICKOFF_TOLERANCE.total_seconds()
@@ -552,6 +568,7 @@ class IddaaComOddsProvider:
                         slug, ambiguous = search_cache[cache_key]
                     else:
                         if stats["search_requests"] >= max_searches:
+                            stats["search_budget_exhausted"] += 1
                             slug, ambiguous = None, False
                         else:
                             stats["search_requests"] += 1
@@ -569,6 +586,10 @@ class IddaaComOddsProvider:
                                         "error": f"{type(exc).__name__}: {str(exc)[:140]}",
                                     })
                             search_cache[cache_key] = (slug, ambiguous)
+                            if slug:
+                                stats["search_results_resolved"] += 1
+                            else:
+                                stats["search_results_not_found"] += 1
                     if ambiguous:
                         stats["ambiguous_team_searches"] += 1
                     resolved[side] = slug
@@ -684,7 +705,9 @@ class IddaaComOddsProvider:
             for row in competitions if isinstance(row, Mapping)
         }
         for fixture in upcoming:
-            expected = self.league_map.get(fixture.competition, fixture.competition)
+            expected = self._normalized_league_map.get(
+                self._normalize(fixture.competition), fixture.competition
+            )
             sport_id = self.SPORT_IDS[fixture.sport]
             if (str(sport_id), self._normalize(expected)) not in catalogue_names:
                 stats["unmapped_competitions"].append(fixture.competition)
@@ -729,7 +752,7 @@ class IddaaComOddsProvider:
                     ]
                     same_competition_candidates = [
                         fixture for fixture in time_candidates
-                        if self._normalize(self.league_map.get(fixture.competition, fixture.competition))
+                        if self._normalize_competition(fixture.competition)
                         == self._normalize(comp_name)
                     ]
                     if not time_candidates:
@@ -761,7 +784,7 @@ class IddaaComOddsProvider:
                     continue
                 comp_matches = [
                     fixture for fixture in named
-                    if self._normalize(self.league_map.get(fixture.competition, fixture.competition))
+                    if self._normalize_competition(fixture.competition)
                     == self._normalize(comp_name)
                 ]
                 if not comp_matches:
