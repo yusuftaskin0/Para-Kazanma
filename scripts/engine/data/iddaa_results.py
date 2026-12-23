@@ -71,7 +71,10 @@ class IddaaComResultsProvider:
             raw = metadata.get("iddaa_event_id")
             if isinstance(raw, (str, int)) and not isinstance(raw, bool):
                 value = str(raw).strip()
-                if value and len(value) <= 80:
+                if value and len(value) <= 80 and all(
+                    char.isascii() and (char.isalnum() or char in "-_")
+                    for char in value
+                ):
                     return value
         if str(prediction.get("provider") or "").strip().casefold() == "iddaa.com":
             raw = prediction.get("provider_match_id")
@@ -146,12 +149,12 @@ class IddaaComResultsProvider:
             kickoff = _aware(row.get("kickoff"))
             if kickoff is None or kickoff > reference:
                 continue
+            local_day = kickoff.astimezone(TR_TIMEZONE).date()
+            if not start_day <= local_day <= end_day:
+                continue
             event_id = self._event_id(row)
             if event_id is None:
                 stats["unlinked_pending_predictions"] += 1
-                continue
-            local_day = kickoff.astimezone(TR_TIMEZONE).date()
-            if not start_day <= local_day <= end_day:
                 continue
             sport = row.get("sport")
             if sport not in SPORT_IDS:
