@@ -1,7 +1,7 @@
 """Coordinates settlement, learning, AI review, report persistence and Telegram delivery."""
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -66,6 +66,85 @@ def _compact_match_result_preview(statistical_report: str, *, limit: int = 6) ->
     ])
 
 
+
+def _reconciliation_window(
+    predictions: list[dict[str, Any]],
+    settled_ids: set[str],
+    *,
+    now: datetime,
+    requested_start: date | str,
+    requested_end: date | str,
+    max_days: int = 90,
+) -> tuple[str, str, dict[str, Any]]:
+    """Build a bounded rolling result window that includes older unresolved predictions."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now timezone-aware olmalıdır.")
+    if isinstance(max_days, bool) or not isinstance(max_days, int) or max_days < 1:
+        raise ValueError("max_days pozitif tam sayı olmalıdır.")
+
+    def as_date(value: date | str, label: str) -> date:
+        if isinstance(value, datetime):
+            if value.tzinfo is None or value.utcoffset() is None:
+                raise ValueError(f"{label} datetime saat dilimli olmalıdır.")
+            return value.date()
+        if isinstance(value, date):
+            return value
+        if isinstance(value, str):
+            return date.fromisoformat(value)
+        raise ValueError(f"{label} geçerli bir tarih olmalıdır.")
+
+    reference = now.astimezone(timezone.utc)
+    requested_start_day = as_date(requested_start, "requested_start")
+    requested_end_original = as_date(requested_end, "requested_end")
+    requested_end_day = min(requested_end_original, reference.date())
+    if requested_end_day < requested_start_day:
+        raise ValueError("Sonuç tarih aralığı ters olamaz.")
+
+    pending_dates: list[date] = []
+    pending_past_count = 0
+    for row in predictions:
+        if not isinstance(row, dict) or row.get("prediction_id") in settled_ids:
+            continue
+        if row.get("sport") not in {"football", "basketball"}:
+            continue
+        raw_kickoff = row.get("kickoff")
+        if not isinstance(raw_kickoff, str):
+            continue
+        try:
+            kickoff = datetime.fromisoformat(raw_kickoff.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if kickoff.tzinfo is None or kickoff.utcoffset() is None:
+            continue
+        kickoff = kickoff.astimezone(timezone.utc)
+        if kickoff > reference:
+            continue
+        pending_past_count += 1
+        pending_dates.append(kickoff.date())
+
+    rolling_floor = requested_end_day - timedelta(days=max_days - 1)
+    earliest_pending = min(pending_dates) if pending_dates else None
+    desired_start = min(
+        requested_start_day,
+        earliest_pending if earliest_pending is not None else requested_start_day,
+    )
+    effective_start = max(desired_start, rolling_floor)
+    outside_window = sum(day < effective_start for day in pending_dates)
+    return effective_start.isoformat(), requested_end_day.isoformat(), {
+        "requested_start": requested_start_day.isoformat(),
+        "requested_end": requested_end_original.isoformat(),
+        "effective_start": effective_start.isoformat(),
+        "effective_end": requested_end_day.isoformat(),
+        "max_days": max_days,
+        "window_days": (requested_end_day - effective_start).days + 1,
+        "pending_past_kickoff_predictions": pending_past_count,
+        "earliest_pending_kickoff_date": earliest_pending.isoformat() if earliest_pending else None,
+        "pending_older_than_window": outside_window,
+        "date_batch_limit_per_sport": 14,
+        "date_batches_keep_latest_days": 7,
+    }
+
+
 class DailyIntegrationPipeline:
     """V8.0 post-analysis workflow; caller supplies the already-built Python report."""
 
@@ -128,36 +207,46 @@ class DailyIntegrationPipeline:
             recommendation_errors.append(
                 f"Öneri performans kaydı: {type(exc).__name__}: {str(exc)[:180]}"
             )
+        try:
+            reference_time = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+            if reference_time.tzinfo is None or reference_time.utcoffset() is None:
+                raise ValueError("generated_at must include a timezone")
+            reference_time = reference_time.astimezone(timezone.utc)
+        except (AttributeError, TypeError, ValueError):
+            reference_time = datetime.now(timezone.utc)
+        prediction_rows = self.settlements.predictions.list_records()
+        existing_settled_ids = {
+            row.get("prediction_id")
+            for row in self.settlements.list_records()
+            if isinstance(row.get("prediction_id"), str)
+        }
+        result_start, result_end, result_window_stats = _reconciliation_window(
+            prediction_rows,
+            existing_settled_ids,
+            now=reference_time,
+            requested_start=start_date,
+            requested_end=end_date,
+            max_days=90,
+        )
         settled = self.settlements.reconcile_provider(
-            sportscore_client, start_date, end_date,
+            sportscore_client, result_start, result_end,
             competition_aliases=competition_aliases,
         )
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
         settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
+        settlement_diagnostics["result_reconciliation_window"] = result_window_stats
         secondary_settlement_stats: dict[str, Any] = {}
         secondary_provider_errors: list[str] = []
         if iddaa_results_client is not None:
             try:
-                try:
-                    reference_time = datetime.fromisoformat(
-                        generated_at.replace("Z", "+00:00")
-                    )
-                    if reference_time.tzinfo is None or reference_time.utcoffset() is None:
-                        raise ValueError("generated_at must include a timezone")
-                    reference_time = reference_time.astimezone(timezone.utc)
-                except (AttributeError, TypeError, ValueError):
-                    reference_time = datetime.now(timezone.utc)
-                existing_settled_ids = {
-                    row.get("prediction_id")
-                    for row in self.settlements.list_records()
-                    if isinstance(row.get("prediction_id"), str)
-                }
                 iddaa_results, iddaa_stats = IddaaComResultsProvider(
-                    iddaa_results_client
+                    iddaa_results_client,
+                    max_dates_per_sport=14,
+                    recent_dates_per_sport=7,
                 ).fetch_for_predictions(
-                    self.settlements.predictions.list_records(),
-                    start_date=start_date,
-                    end_date=end_date,
+                    prediction_rows,
+                    start_date=result_start,
+                    end_date=result_end,
                     now=reference_time,
                     settled_prediction_ids=existing_settled_ids,
                 )
