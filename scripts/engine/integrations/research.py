@@ -313,6 +313,8 @@ class GeminiSearchResearcher:
             section_end = section_start + len(section)
             citation_segments: list[dict[str, Any]] = []
             source_indexes: set[int] = set()
+            cited_pieces: list[str] = []
+            cited_cursor = 0
             for support in supports:
                 if not isinstance(support, Mapping):
                     continue
@@ -333,18 +335,28 @@ class GeminiSearchResearcher:
                 ] if isinstance(indexes, list) else []
                 if not indexes:
                     continue
+                exact_text = text_value[seg_start:seg_end]
+                if not exact_text.strip():
+                    continue
                 source_indexes.update(indexes)
+                if cited_pieces:
+                    cited_pieces.append("\\n")
+                    cited_cursor += 1
+                compact_start = cited_cursor
+                cited_pieces.append(exact_text)
+                cited_cursor += len(exact_text)
                 citation_segments.append({
-                    "start": seg_start - section_start,
-                    "end": seg_end - section_start,
-                    "text": _safe_text(segment.get("text"), 2000),
+                    "start": compact_start,
+                    "end": cited_cursor,
+                    "text": exact_text[:2000],
                     "sources": [dict(chunks[index]) for index in indexes],
                 })
             sources_by_url: dict[str, dict[str, str]] = {}
             for index in sorted(source_indexes):
                 sources_by_url[chunks[index]["url"]] = dict(chunks[index])
             source_list = list(sources_by_url.values())
-            status = "SUCCEEDED" if section and source_list else (
+            cited_summary = "".join(cited_pieces)
+            status = "SUCCEEDED" if cited_summary.strip() and source_list else (
                 "NO_VERIFIED_WEB_SOURCE" if section else "EMPTY_FIXTURE_SECTION"
             )
             records.append({
@@ -353,7 +365,7 @@ class GeminiSearchResearcher:
                 "status": status,
                 "researched_at": researched_at.isoformat(),
                 "batch_id": batch_id,
-                "summary": section,
+                "summary": cited_summary,
                 "sources": source_list,
                 "citation_segments": citation_segments,
                 "search_queries": queries,
@@ -545,6 +557,7 @@ class GeminiSearchResearcher:
                 self.max_requests,
             )
             circuit_open = False
+            consecutive_failures = 0
             for batch_index in range(batch_count):
                 batch = pending[
                     batch_index * self.batch_size : (batch_index + 1) * self.batch_size
@@ -577,10 +590,12 @@ class GeminiSearchResearcher:
                             "search_suggestions_html": "",
                             "error_code": error or "UNKNOWN",
                         }
-                    if error in {"HTTP_429", "HTTP_403", "HTTP_401"}:
+                    consecutive_failures += 1
+                    if error in {"HTTP_429", "HTTP_403", "HTTP_401"} or consecutive_failures >= 3:
                         circuit_open = True
                         break
                     continue
+                consecutive_failures = 0
                 batch_records, batch_stats = self._parse_batch(
                     response, batch, researched_at=reference, batch_id=batch_id
                 )
@@ -630,7 +645,11 @@ class GeminiSearchResearcher:
             selected_records.get(ref) or {
                 "fixture_ref": ref,
                 **self._fixture_payload(fixture),
-                "status": "SKIPPED_OR_FAILED",
+                "status": (
+                    "SKIPPED_REQUEST_BUDGET"
+                    if enabled and self.api_key and stats["requests_attempted"] >= self.max_requests
+                    else "NOT_RESEARCHED"
+                ),
                 "researched_at": reference.isoformat(),
                 "batch_id": "",
                 "summary": "",
