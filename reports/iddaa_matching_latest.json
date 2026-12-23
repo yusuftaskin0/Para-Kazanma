@@ -63,16 +63,6 @@
         "sport": "basketball"
       },
       {
-        "away": "golden state warriors",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402779",
-        "home": "los angeles clippers",
-        "iddaa_away": "Golden State",
-        "iddaa_home": "LA Clippers",
-        "kickoff": "2026-12-24T03:30:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "toronto raptors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402783",
@@ -80,6 +70,16 @@
         "iddaa_away": "Toronto",
         "iddaa_home": "Memphis",
         "kickoff": "2026-12-24T01:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "golden state warriors",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402779",
+        "home": "los angeles clippers",
+        "iddaa_away": "Golden State",
+        "iddaa_home": "LA Clippers",
+        "kickoff": "2026-12-24T03:30:00+00:00",
         "sport": "basketball"
       },
       {
@@ -105,7 +105,7 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 63,
+    "events_seen": 62,
     "existing_fixture_matches": 3,
     "mbs_one_events": 15,
     "missing_away_slug": 0,
@@ -123,7 +123,7 @@
     "team_aliases_applied": 25,
     "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T20:23:07.778771+00:00",
+  "generated_at": "2026-12-23T20:39:22.201980+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
@@ -131,25 +131,25 @@
     "event_details_attempted": 15,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 999,
+    "event_details_markets_used": 1004,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 15,
     "events_identity_matched": 15,
-    "events_mbs_not_one": 48,
+    "events_mbs_not_one": 47,
     "events_mbs_one": 15,
     "events_missing_id": 0,
-    "events_returned": 63,
+    "events_returned": 62,
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 769,
+    "fixtures_considered": 777,
     "fixtures_priced": 15,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
     "mbs_one_identity_match_rate": 1.0,
     "mbs_one_only": true,
     "mbs_one_priced_rate": 1.0,
-    "prices_mapped": 339,
+    "prices_mapped": 341,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 25,
@@ -292,7 +292,7 @@
       "Zambia Super League"
     ],
     "unmatched_mbs_one_samples": [],
-    "upcoming_events": 63
+    "upcoming_events": 62
   },
   "source": "iddaa.com:sportsbookv2"
 }
