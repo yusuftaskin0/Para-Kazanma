@@ -2,7 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import requests
 
@@ -474,6 +474,85 @@ def test_summary_report_explains_correlated_market_observations():
         },
     )
     assert "pazar gözlemi sayısı bağımsız maç sayısı değildir" in report
+
+
+    def test_pipeline_runs_secondary_iddaa_provider_and_reports_provider_diagnostics(self):
+        class EmptySportScore:
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+        class NoopAI:
+            def review(self, *args, **kwargs):
+                return {
+                    "gemini": AIReviewResult(
+                        "gemini", "SKIPPED", error_code="MISSING_API_KEY"
+                    )
+                }
+
+        class NoopTelegram:
+            def send(self, message):
+                return {"status": "SUCCEEDED"}
+
+        provider_stats = {
+            "status": "NO_VERIFIED_FINISHED_RESULTS",
+            "eligible_linked_predictions": 2,
+            "unlinked_pending_predictions": 1,
+            "result_requests": 2,
+            "result_request_errors": [],
+            "provider_raw_records": 1,
+            "accepted_finished_results": 0,
+            "not_finished_events": 1,
+            "invalid_score_events": 0,
+            "ambiguous_event_ids": 0,
+            "settled_predictions": 0,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pipeline = DailyIntegrationPipeline(
+                gemini_key=None,
+                telegram_token=None,
+                telegram_chat_id=None,
+                ai_service=NoopAI(),
+                telegram=NoopTelegram(),
+                predictions_path=root / "predictions.jsonl",
+                settlements_path=root / "settlements.jsonl",
+                performance_path=root / "performance.jsonl",
+                state_path=root / "model-state.json",
+                reports_dir=root / "reports",
+            )
+            with patch(
+                "scripts.engine.integrations.pipeline.IddaaComResultsProvider"
+            ) as provider_class:
+                provider_class.return_value.fetch_for_predictions.return_value = (
+                    [], provider_stats
+                )
+                result = pipeline.run(
+                    statistical_report="Deterministic report.",
+                    sportscore_client=EmptySportScore(),
+                    iddaa_results_client=object(),
+                    start_date="2026-12-22",
+                    end_date="2026-12-23",
+                    generated_at="2026-12-23T20:00:00+00:00",
+                    football_fixtures=0,
+                    basketball_fixtures=0,
+                    eligible=0,
+                    blocked_quality=0,
+                    analysis_errors=0,
+                    saved_predictions=0,
+                )
+            report = (root / "reports" / "v8_latest.md").read_text(
+                encoding="utf-8"
+            )
+
+        provider_class.assert_called_once()
+        provider_class.return_value.fetch_for_predictions.assert_called_once()
+        self.assertEqual(
+            result["secondary_settlement_stats"]["iddaa.com"]["result_requests"],
+            2,
+        )
+        self.assertIn("İkincil sonuç kaynağı: iddaa.com", report)
+        self.assertIn("Bağlantılı bekleyen tahmin: 2", report)
+        self.assertIn("Tamamlanmamış olay: 1", report)
 
 
 if __name__ == "__main__":
