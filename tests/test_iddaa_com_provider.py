@@ -826,3 +826,104 @@ def test_remaining_observed_league_aliases_are_normalized():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
     assert provider._normalize_competition("Turkish Cup") == provider._normalize("Türkiye Kupası")
     assert provider._normalize_competition("Basketball Champions League") == provider._normalize("Şampiyonlar Ligi")
+
+
+def test_exact_iddaa_event_detail_markets_override_list_markets_and_persist_event_link():
+    event = football_event()
+
+    class DetailedFakeIddaaClient(FakeIddaaClient):
+        def get_event_details(self, event_id):
+            assert str(event_id) == "123"
+            return {
+                "i": 123,
+                "mbc": 1,
+                "m": [{
+                    "t": 1, "st": 1,
+                    "o": [
+                        {"n": "1", "odd": 2.05},
+                        {"n": "0", "odd": 3.25},
+                        {"n": "2", "odd": 3.75},
+                    ],
+                }],
+            }
+
+    client = DetailedFakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+    fixture = make_fixture()
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 2.05
+    assert stats["event_details_attempted"] == 1
+    assert stats["event_details_succeeded"] == 1
+    assert stats["event_details_markets_used"] == 1
+    assert fixture.source_payload["iddaa_com"] == {
+        "event_id": "123",
+        "mbs": 1,
+        "competition": "League",
+        "home": "Home",
+        "away": "Away",
+        "kickoff": (NOW + timedelta(hours=2)).isoformat(),
+    }
+
+
+def test_iddaa_event_detail_mbs_conflict_blocks_prices():
+    event = football_event()
+
+    class ConflictingDetailClient(FakeIddaaClient):
+        def get_event_details(self, event_id):
+            return {"i": event_id, "mbc": 2, "m": event["m"]}
+
+    client = ConflictingDetailClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+    fixture = make_fixture()
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) is None
+    assert stats["event_details_mbs_mismatch"] == 1
+
+
+def test_iddaa_event_detail_failure_falls_back_only_to_same_exact_event_list_markets():
+    event = football_event()
+
+    class UnavailableDetailClient(FakeIddaaClient):
+        def get_event_details(self, event_id):
+            raise RuntimeError("detail endpoint unavailable")
+
+    client = UnavailableDetailClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+    fixture = make_fixture()
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["event_details_attempted"] == 1
+    assert stats["event_details_failed"] == 1
+    assert stats["event_details_succeeded"] == 0
+
+
+def test_empty_iddaa_event_detail_markets_fall_back_to_matched_list_markets():
+    event = football_event()
+
+    class EmptyDetailClient(FakeIddaaClient):
+        def get_event_details(self, event_id):
+            return {"i": event_id, "mbc": 1, "m": []}
+
+    client = EmptyDetailClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+    fixture = make_fixture()
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["event_details_succeeded"] == 0
+    assert stats["event_details_failed"] == 0
