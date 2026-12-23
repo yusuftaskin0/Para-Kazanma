@@ -1,0 +1,237 @@
+"""Contract and settlement tests for iddaa.com detail and result feeds."""
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import tempfile
+from unittest.mock import Mock
+
+import pytest
+
+from scripts.engine.data.iddaa_com import IddaaComClient
+from scripts.engine.data.iddaa_results import IddaaComResultsProvider
+from scripts.engine.errors import DataSourceError, DataValidationError
+from scripts.engine.models.common import ModelPrediction
+from scripts.engine.schemas import DataQuality, Fixture
+from scripts.engine.simulation.common import SimulationBundle, SimulationResult
+from scripts.engine.storage.predictions import PredictionStore
+from scripts.engine.storage.settlements import SettlementStore
+
+
+NOW = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)
+
+
+def _session(payload):
+    session = Mock()
+    response = Mock()
+    response.status_code = 200
+    response.json.return_value = payload
+    session.get.return_value = response
+    return session
+
+
+def _prediction(event_id="9001", *, sport="football", home="Home FC", away="Away FC",
+                competition="Test League", kickoff="2026-12-23T17:00:00+00:00"):
+    return {
+        "prediction_id": f"prediction-{event_id}-{home}",
+        "provider": "SportScore",
+        "provider_match_id": "sportscore-55",
+        "provider_event": {"iddaa_event_id": event_id},
+        "sport": sport,
+        "home_name": home,
+        "away_name": away,
+        "competition": competition,
+        "kickoff": kickoff,
+    }
+
+
+class FakeResultsClient:
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+
+    def get_live_results(self, sport_id, day):
+        self.calls.append((sport_id, day))
+        return self.responses.get((sport_id, day.isoformat()), {})
+
+
+def test_iddaa_event_details_use_exact_id_and_validate_contract():
+    session = _session({
+        "isSuccess": True,
+        "data": {"i": 9001, "mbc": 1, "m": [{"t": 1, "st": 1, "o": []}]},
+    })
+    client = IddaaComClient(session=session, max_retries=0)
+
+    detail = client.get_event_details("9001")
+
+    assert detail["i"] == 9001
+    session.get.assert_called_once_with(
+        "https://sportsbookv2.iddaa.com/sportsbook/event/9001",
+        params={},
+        timeout=15,
+    )
+
+
+def test_iddaa_event_details_reject_mismatched_id_and_unsafe_path():
+    client = IddaaComClient(
+        session=_session({"isSuccess": True, "data": {"i": 9002, "m": []}}),
+        max_retries=0,
+    )
+    with pytest.raises(DataSourceError):
+        client.get_event_details("9001")
+
+    other = IddaaComClient(session=_session({}), max_retries=0)
+    with pytest.raises(DataValidationError):
+        other.get_event_details("../9001")
+
+
+def test_iddaa_live_results_uses_statistics_endpoint_and_checks_shape():
+    session = _session({
+        "isSuccess": True,
+        "data": {"sc": {"9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}}},
+    })
+    client = IddaaComClient(session=session, max_retries=0)
+
+    records = client.get_live_results(1, "2026-12-23")
+
+    assert records["9001"]["s"] == 6
+    session.get.assert_called_once_with(
+        "https://statisticsv2.iddaa.com/live-results",
+        params={"sportId": 1, "date": "2026-12-23"},
+        timeout=15,
+    )
+
+
+def test_iddaa_live_results_reject_invalid_sport_and_missing_score_map():
+    client = IddaaComClient(session=_session({
+        "isSuccess": True, "data": {"unexpected": {}}
+    }), max_retries=0)
+    with pytest.raises(DataValidationError):
+        client.get_live_results(True, "2026-12-23")
+    with pytest.raises(DataSourceError):
+        client.get_live_results(1, "2026-12-23")
+
+
+def test_result_provider_accepts_only_exact_linked_terminal_results():
+    event = _prediction()
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 6, "ht": {"c": 2, "ht": 1}, "at": {"c": 1, "ht": 0}},
+            "not-linked": {"s": 6, "ht": {"c": 9}, "at": {"c": 0}},
+        }
+    })
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event], start_date="2026-12-23", end_date="2026-12-23", now=NOW
+    )
+
+    assert len(results) == 1
+    assert results[0].fixture.provider == "iddaa.com"
+    assert results[0].fixture.provider_match_id == "9001"
+    assert (results[0].home_score, results[0].away_score) == (2, 1)
+    assert stats["accepted_finished_results"] == 1
+    assert stats["unmatched_finished_results"] == 0
+    assert client.calls == [(1, datetime(2026, 12, 23).date())]
+
+
+def test_result_provider_rejects_nonterminal_and_incomplete_scores():
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 5, "ht": {"c": 2}, "at": {"c": 1}},
+            "9002": {"s": 6, "ht": {"c": None}, "at": {"c": 1}},
+            "9003": {"s": "6", "ht": {"c": 1}, "at": {"c": 0}},
+        }
+    })
+    rows = [_prediction("9001"), _prediction("9002"), _prediction("9003")]
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        rows, start_date="2026-12-23", end_date="2026-12-23", now=NOW
+    )
+
+    assert results == []
+    assert stats["not_finished_events"] == 2
+    assert stats["invalid_score_events"] == 1
+
+
+def test_result_provider_quarantines_conflicting_prediction_identity_for_same_event():
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}
+        }
+    })
+    rows = [
+        _prediction("9001"),
+        _prediction("9001", home="Different Home FC"),
+    ]
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        rows, start_date="2026-12-23", end_date="2026-12-23", now=NOW
+    )
+
+    assert results == []
+    assert stats["ambiguous_event_ids"] == 1
+
+
+def test_result_provider_does_not_infer_missing_cross_provider_identity():
+    event = _prediction()
+    event["provider_event"] = {}
+    client = FakeResultsClient({})
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event], start_date="2026-12-23", end_date="2026-12-23", now=NOW
+    )
+
+    assert results == []
+    assert stats["unlinked_pending_predictions"] == 1
+    assert client.calls == []
+
+
+def test_verified_iddaa_event_link_is_persisted_and_can_settle_prediction():
+    kickoff = NOW - timedelta(hours=2)
+    recorded_at = kickoff - timedelta(hours=1)
+    fixture = Fixture(
+        "football", "Home FC", "Away FC", "Test League", kickoff,
+        "SportScore", "sportscore-55",
+        {"iddaa_com": {"event_id": "9001", "mbs": 1}},
+    )
+    probabilities = {
+        "home_win": 0.55, "draw": 0.25, "away_win": 0.20,
+        "btts_yes": 0.60, "btts_no": 0.40,
+    }
+    prediction = ModelPrediction(
+        "football", fixture.identity, "model-v1", 90, 1.5, 1.0, probabilities
+    )
+    mc = SimulationResult("mc", 10, {"home_win": 0.55}, {}, 1)
+    stress = SimulationResult("stress", 10, {"home_win": 0.52}, {}, 2)
+    bootstrap = SimulationResult("bootstrap", 10, {"home_win": 0.54}, {}, 3)
+    bundle = SimulationBundle("football", fixture.identity, mc, stress, bootstrap, 4)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        prediction_store = PredictionStore(root / "predictions.jsonl")
+        settlement_store = SettlementStore(
+            root / "predictions.jsonl", root / "settlements.jsonl"
+        )
+        saved = prediction_store.save(
+            fixture, DataQuality(90, True), prediction, bundle,
+            recorded_at=recorded_at,
+        )
+        assert saved["provider_event"]["iddaa_event_id"] == "9001"
+
+        client = FakeResultsClient({
+            (1, (kickoff.astimezone(timezone(timedelta(hours=3))).date()).isoformat()): {
+                "9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}
+            }
+        })
+        results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+            prediction_store.list_records(),
+            start_date=(kickoff - timedelta(days=1)).date().isoformat(),
+            end_date=(kickoff + timedelta(days=1)).date().isoformat(),
+            now=NOW,
+        )
+        settled = settlement_store.reconcile(results, settled_at=NOW)
+
+        assert len(results) == 1
+        assert len(settled) == 1
+        assert settled[0]["status"] == "SETTLED"
+        assert settled[0]["result_source"] == "iddaa.com"
+        assert settled[0]["identity_match_method"] == "strict_event_fallback"
+        assert stats["accepted_finished_results"] == 1
