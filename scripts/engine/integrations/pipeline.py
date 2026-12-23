@@ -101,6 +101,7 @@ class DailyIntegrationPipeline:
     def run(self, *, statistical_report: str, sportscore_client: Any,
             start_date: date | str, end_date: date | str,
             iddaa_results_client: Any | None = None,
+            match_research_summary: dict[str, Any] | None = None,
             generated_at: str, football_fixtures: int, basketball_fixtures: int,
             eligible: int, blocked_quality: int, analysis_errors: int,
             saved_predictions: int, already_recorded_predictions: int = 0,
@@ -205,6 +206,7 @@ class DailyIntegrationPipeline:
             bet_status_counts=bet_status_counts,
             bet_candidates=bet_candidates,
             include_ai_section=False,
+            match_research_summary=match_research_summary,
         )
         try:
             reviews = self.ai.review(
@@ -239,6 +241,7 @@ class DailyIntegrationPipeline:
             analysis_error_details=analysis_error_details,
             bet_status_counts=bet_status_counts,
             bet_candidates=bet_candidates,
+            match_research_summary=match_research_summary,
         )
         forecast_preview = _compact_match_result_preview(statistical_report)
         if forecast_preview:
