@@ -66,32 +66,7 @@ class BoundedResultDateTests(unittest.TestCase):
         self.assertEqual(first_offset, 0)
         self.assertEqual(second_offset, 7)
 
-    def test_reconciliation_feed_calls_are_bounded_to_fourteen_dates_per_sport(self):
-        class EmptyResultsClient:
-            def __init__(self):
-                self.calls = []
 
-            def get_fixtures_range(self, **kwargs):
-                self.calls.append(kwargs["start_date"])
-                return []
-
-        client = EmptyResultsClient()
-        for index in range(20):
-            self.add_prediction(
-                kickoff=self.now - timedelta(days=index + 1),
-                provider_match_id=f"old-{index}",
-            )
-        self.store.reconcile_provider(
-            client,
-            (self.now - timedelta(days=30)).date().isoformat(),
-            self.now.date().isoformat(),
-            settled_at=self.now,
-        )
-        football_stats = self.store.last_reconciliation_stats["by_sport"]["football"]
-        self.assertEqual(len(client.calls), 14)
-        self.assertEqual(football_stats["feed_date_candidates"], 20)
-        self.assertEqual(football_stats["feed_date_queries"], 14)
-        self.assertEqual(football_stats["feed_date_deferred"], 6)
 
 class SettlementStoreTests(unittest.TestCase):
     def setUp(self):
@@ -126,6 +101,33 @@ class SettlementStoreTests(unittest.TestCase):
         bundle = SimulationBundle(sport, fixture.identity, mc, stress, boot, 4)
         row = self.pred_store.save(fixture, DataQuality(95, True), prediction, bundle, recorded_at=self.now)
         return fixture, row
+
+    def test_reconciliation_feed_calls_are_bounded_to_fourteen_dates_per_sport(self):
+        class EmptyResultsClient:
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                self.calls.append(kwargs["start_date"])
+                return []
+
+        client = EmptyResultsClient()
+        for index in range(20):
+            self.add_prediction(
+                kickoff=self.now - timedelta(days=index + 1),
+                provider_match_id=f"old-{index}",
+            )
+        self.store.reconcile_provider(
+            client,
+            (self.now - timedelta(days=30)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+        football_stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(len(client.calls), 14)
+        self.assertEqual(football_stats["feed_date_candidates"], 20)
+        self.assertEqual(football_stats["feed_date_queries"], 14)
+        self.assertEqual(football_stats["feed_date_deferred"], 6)
 
     def test_football_finished_result_settles_markets(self):
         fixture, _ = self.add_prediction()
