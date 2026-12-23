@@ -19,7 +19,7 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
                 "probability": probability,
                 "outcome": outcome,
             })
-        report = evaluate_league_market_evidence([], [], []) if False else evaluate_league_market_evidence(
+        report = evaluate_league_market_evidence(
             observations, [], [], bootstrap_runs=200
         )
         self.assertEqual(report["segment_count"], 1)
