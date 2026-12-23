@@ -522,3 +522,84 @@ def test_cache_compaction_preserves_other_fresh_fixtures_and_removes_expired_row
 
     assert refs == {current_ref, previous_ref}
     assert "expired-fixture" not in refs
+
+
+def test_retry_after_header_is_respected_with_a_bounded_delay(tmp_path):
+    item = fixture()
+    ref = _fixture_ref(item)
+    payload, _, _ = grounded_response(ref)
+    limited = FakeResponse({"error": "rate limited"}, status=429)
+    limited.headers["Retry-After"] = "30"
+    waits = []
+    session = FakeSession([limited, FakeResponse(payload)])
+    researcher = GeminiSearchResearcher(
+        "test-secret",
+        session=session,
+        batch_size=1,
+        max_requests=1,
+        pause_seconds=0,
+        max_retries=1,
+        sleep=waits.append,
+    )
+
+    stats = researcher.research_fixtures(
+        [item],
+        now=NOW,
+        store_path=tmp_path / "data" / "research.jsonl",
+        reports_dir=tmp_path / "reports",
+    )
+
+    assert waits == [30.0]
+    assert stats["requests_attempted"] == 1
+    assert stats["requests_succeeded"] == 1
+    assert stats["fixtures_with_cited_sources"] == 1
+
+
+def test_429_rotates_the_resumable_queue_on_the_next_run(tmp_path):
+    first = fixture(home="First FC", provider_id="first")
+    second = fixture(home="Second FC", provider_id="second")
+    store = tmp_path / "data" / "research.jsonl"
+    reports = tmp_path / "reports"
+
+    first_researcher = GeminiSearchResearcher(
+        "test-secret",
+        session=FakeSession([FakeResponse({"error": "quota exhausted"}, status=429)]),
+        batch_size=1,
+        max_requests=1,
+        pause_seconds=0,
+        max_retries=0,
+    )
+    first_stats = first_researcher.research_fixtures(
+        [first, second],
+        now=NOW,
+        store_path=store,
+        reports_dir=reports,
+    )
+
+    queue_state = json.loads((tmp_path / "data" / "research_queue_state.json").read_text())
+    assert first_stats["provider_circuit_open"] is True
+    assert queue_state["last_attempted_fixture_ref"] == _fixture_ref(first)
+
+    second_payload, _, _ = grounded_response(_fixture_ref(second))
+    second_session = FakeSession([FakeResponse(second_payload)])
+    second_researcher = GeminiSearchResearcher(
+        "test-secret",
+        session=second_session,
+        batch_size=1,
+        max_requests=1,
+        pause_seconds=0,
+        max_retries=0,
+    )
+    second_stats = second_researcher.research_fixtures(
+        [first, second],
+        now=NOW + timedelta(minutes=1),
+        store_path=store,
+        reports_dir=reports,
+    )
+
+    assert second_stats["queue_rotation_applied"] is True
+    assert second_stats["queue_previous_cursor"] == _fixture_ref(first)
+    assert second_stats["queue_first_pending_fixture_ref"] == _fixture_ref(second)
+    assert second_stats["fixtures_submitted_to_search"] == 1
+    assert second_stats["fixtures_with_cited_sources"] == 1
+    assert len(second_session.calls) == 1
