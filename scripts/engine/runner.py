@@ -1536,6 +1536,7 @@ class V8DailyRunner:
         odds_warning: str | None = None
         odds_snapshot: IddaaOddsSnapshot | None = None
         odds_provider_stats: dict[str, Any] | None = None
+        iddaa_results_client: IddaaComClient | None = None
 
         try:
             # Keep saved forecasts immutable, but review their current market odds.
@@ -1872,9 +1873,14 @@ class V8DailyRunner:
                 )
             _progress("integration_pipeline_started")
             integration_started = time.monotonic()
+            iddaa_results_client = IddaaComClient(
+                timeout=min(self.config.api_timeout_seconds, 10),
+                max_retries=0,
+            )
             integration = self.pipeline.run(
                 statistical_report=statistical_report,
                 sportscore_client=client,
+                iddaa_results_client=iddaa_results_client,
                 start_date=(now.date() - timedelta(days=7)).isoformat(),
                 end_date=now.date().isoformat(),
                 generated_at=generated_at,
@@ -1975,6 +1981,9 @@ class V8DailyRunner:
             )
             raise
         finally:
+            if iddaa_results_client is not None:
+                _progress("iddaa_results_client_closing")
+                iddaa_results_client.close()
             if own_client:
                 _progress("sportscore_client_closing")
                 client.close()
