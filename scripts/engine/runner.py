@@ -756,7 +756,7 @@ class V8DailyRunner:
     def _build_bet_opportunity_summary(
         results: list[dict[str, Any]],
         minimum_probability: float = 0.70,
-        minimum_quality: int = 80,
+        minimum_quality: int = 75,
         *,
         now: datetime | None = None,
     ) -> tuple[dict[str, int], list[dict[str, Any]]]:
