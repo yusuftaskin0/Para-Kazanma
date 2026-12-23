@@ -166,6 +166,10 @@ class IddaaComOddsProvider:
         ("ABD Amerika Basketbol Ligi", "Detroit"): "Detroit Pistons",
         ("ABD Amerika Basketbol Ligi", "Miami"): "Miami Heat",
         ("ABD Amerika Basketbol Ligi", "Chicago"): "Chicago Bulls",
+        # Exact NBA short names observed in the 2026-12-23 live iddaa feed.
+        ("ABD Amerika Basketbol Ligi", "Milwaukee"): "Milwaukee Bucks",
+        ("ABD Amerika Basketbol Ligi", "Minnesota"): "Minnesota Timberwolves",
+        ("ABD Amerika Basketbol Ligi", "Memphis"): "Memphis Grizzlies",
         # Japanese Emperor's Cup names observed together with exact kickoff/league candidates.
         ("Japonya İmparatorluk Kupası", "Shimizu"): "Shimizu S-Pulse",
         ("Japonya İmparatorluk Kupası", "Kashima"): "Kashima Antlers",
@@ -266,6 +270,41 @@ class IddaaComOddsProvider:
         scoped_key = self._normalize(competition) + "::" + normalized
         alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
         return self._normalize(alias) if alias else normalized, bool(alias)
+
+    @staticmethod
+    def _team_search_candidate_names(payload: Mapping[str, Any]) -> list[str]:
+        """Return bounded team-result display names for diagnostics only."""
+        names: list[str] = []
+        seen: set[str] = set()
+
+        def visit(node: Any, in_team_group: bool = False) -> None:
+            if isinstance(node, list):
+                for item in node:
+                    visit(item, in_team_group)
+                return
+            if not isinstance(node, Mapping):
+                return
+            name = node.get("name") or node.get("title") or node.get("display_name")
+            kind = str(
+                node.get("type") or node.get("entity_type") or node.get("category") or ""
+            ).casefold()
+            url = node.get("url") or node.get("site_url") or node.get("path") or ""
+            url_path = str(url).split("?", 1)[0].split("#", 1)[0].casefold()
+            url_team = any(
+                part in {"team", "teams"}
+                for part in url_path.split("/")
+            )
+            is_team = in_team_group or "team" in kind or url_team
+            if isinstance(name, str) and name.strip() and is_team:
+                normalized = IddaaComOddsProvider._normalize(name)
+                if normalized and normalized not in seen:
+                    seen.add(normalized)
+                    names.append(name.strip()[:100])
+            for key, value in node.items():
+                visit(value, in_team_group or str(key).casefold() in {"team", "teams"})
+
+        visit(payload)
+        return names[:8]
 
     @staticmethod
     def _line_key(value: Any) -> str | None:
@@ -392,8 +431,23 @@ class IddaaComOddsProvider:
                 isinstance(url, str) and "/team/" in url.casefold()
             )
             slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
-            if not isinstance(slug, str) and isinstance(url, str) and "/team/" in url.casefold():
-                slug = url.rstrip("/").split("/")[-1].split("?", 1)[0].split("#", 1)[0]
+            if not isinstance(slug, str) and isinstance(url, str):
+                # Search responses may expose the canonical team URL instead
+                # of a dedicated slug field. Accept both /team/<slug> and
+                # /teams/<slug>, but only after the result is identified as a
+                # team and its display name passes the exact-name check below.
+                path = url.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+                segments = [part for part in path.split("/") if part]
+                for index, segment in enumerate(segments[:-1]):
+                    if segment.casefold() in {"team", "teams"}:
+                        candidate = segments[index + 1].strip()
+                        if candidate and candidate.casefold() not in {"team", "teams"}:
+                            slug = candidate
+                            break
+                if not isinstance(slug, str) and is_team and segments:
+                    candidate = segments[-1].strip()
+                    if candidate.casefold() not in {"team", "teams", "search"}:
+                        slug = candidate
             if (
                 is_team and isinstance(name, str) and isinstance(slug, str)
                 and slug.strip() and self._normalize(name) == self._normalize(expected_name)
@@ -464,6 +518,7 @@ class IddaaComOddsProvider:
             "search_requests": 0, "search_cache_hits": 0,
             "search_budget_exhausted": 0, "search_results_resolved": 0,
             "search_results_unresolved": 0,
+            "unresolved_team_samples": [],
             "missing_home_slug": 0, "missing_away_slug": 0,
             "team_aliases_applied": 0,
             "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
@@ -582,10 +637,18 @@ class IddaaComOddsProvider:
                             stats["search_requests"] += 1
                             try:
                                 payload = search_method(
-                                    team_name, sport=sport, limit=10,
+                                    team_name, sport=sport, limit=30,
                                     max_retries=0, timeout=8, max_slot_wait=5.0,
                                 )
                                 slug, ambiguous = self._exact_team_search_slug(payload, team_name)
+                                if not slug and len(stats["unresolved_team_samples"]) < 40:
+                                    stats["unresolved_team_samples"].append({
+                                        "sport": sport,
+                                        "query": team_name,
+                                        "ambiguous": bool(ambiguous),
+                                        "response_keys": sorted(str(key) for key in payload)[:12],
+                                        "candidate_names": self._team_search_candidate_names(payload)[:8],
+                                    })
                             except Exception as exc:
                                 slug, ambiguous = None, False
                                 if len(stats["search_errors"]) < 10:
@@ -607,7 +670,7 @@ class IddaaComOddsProvider:
                 if not resolved["away"]:
                     stats["missing_away_slug"] += 1
                 if not resolved["home"] or not resolved["away"]:
-                    if len(stats["skipped_samples"]) < 10:
+                    if len(stats["skipped_samples"]) < 40:
                         stats["skipped_samples"].append({
                             "event_id": str(event_id), "sport": sport,
                             "home": home, "away": away,
