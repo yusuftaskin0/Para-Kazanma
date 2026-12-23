@@ -15,6 +15,129 @@ from .calibration import fit_market_calibrators
 from .metrics import calculate_metrics, grouped_metrics
 
 
+def _match_result_scorecards(observations: list[dict[str, Any]]) -> dict[str, Any]:
+    """Score one canonical match outcome per settled prediction, separate from market rows."""
+    required_markets = {
+        "football": ("home_win", "draw", "away_win"),
+        "basketball": ("home_win", "away_win"),
+    }
+    by_prediction: dict[str, dict[str, Any]] = {}
+    for row in observations:
+        if not isinstance(row, Mapping):
+            continue
+        sport = row.get("sport")
+        markets = required_markets.get(sport)
+        prediction_id = row.get("prediction_id")
+        market = row.get("market")
+        if not markets or not isinstance(prediction_id, str) or market not in markets:
+            continue
+        bucket = by_prediction.setdefault(prediction_id, {"sport": sport, "markets": {}})
+        if bucket["sport"] != sport:
+            bucket["invalid"] = True
+            continue
+        if market in bucket["markets"]:
+            bucket["invalid"] = True
+            continue
+        bucket["markets"][market] = row
+
+    scored: dict[str, list[dict[str, float | bool]]] = {
+        sport: [] for sport in required_markets
+    }
+    for bucket in by_prediction.values():
+        if bucket.get("invalid"):
+            continue
+        sport = bucket["sport"]
+        market_names = required_markets[sport]
+        rows = bucket["markets"]
+        if any(market not in rows for market in market_names):
+            continue
+        probabilities: dict[str, float] = {}
+        actual: dict[str, bool] = {}
+        valid = True
+        for market in market_names:
+            row = rows[market]
+            raw_probability = row.get("probability")
+            raw_outcome = row.get("outcome")
+            if (
+                isinstance(raw_probability, bool)
+                or not isinstance(raw_probability, (int, float))
+                or not math.isfinite(float(raw_probability))
+                or not 0.0 <= float(raw_probability) <= 1.0
+                or raw_outcome not in (True, False, 0, 1)
+            ):
+                valid = False
+                break
+            probabilities[market] = float(raw_probability)
+            actual[market] = bool(raw_outcome)
+        if not valid or sum(actual.values()) != 1:
+            continue
+        probability_total = sum(probabilities.values())
+        if not math.isclose(probability_total, 1.0, rel_tol=0.0, abs_tol=0.02):
+            continue
+        predicted_market = max(market_names, key=lambda market: probabilities[market])
+        actual_market = next(market for market in market_names if actual[market])
+        top_probability = probabilities[predicted_market]
+        scored[sport].append({
+            "confidence": top_probability,
+            "correct": predicted_market == actual_market,
+            "brier": sum(
+                (probabilities[market] - (1.0 if actual[market] else 0.0)) ** 2
+                for market in market_names
+            ),
+            "log_loss": -math.log(max(1e-15, probabilities[actual_market])),
+        })
+
+    def summarize(rows: list[dict[str, float | bool]]) -> dict[str, Any]:
+        count = len(rows)
+        if not count:
+            return {
+                "unique_match_count": 0,
+                "accuracy": None,
+                "mean_top_probability": None,
+                "multiclass_brier": None,
+                "log_loss": None,
+            }
+        return {
+            "unique_match_count": count,
+            "accuracy": sum(bool(row["correct"]) for row in rows) / count,
+            "mean_top_probability": sum(float(row["confidence"]) for row in rows) / count,
+            "multiclass_brier": sum(float(row["brier"]) for row in rows) / count,
+            "log_loss": sum(float(row["log_loss"]) for row in rows) / count,
+        }
+
+    by_sport: dict[str, Any] = {}
+    edges = (0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
+    for sport, rows in scored.items():
+        if not rows:
+            continue
+        summary = summarize(rows)
+        summary["at_least_70_percent"] = summarize(
+            [row for row in rows if float(row["confidence"]) >= 0.70]
+        )
+        bands = []
+        for index, (lower, upper) in enumerate(zip(edges, edges[1:])):
+            members = [
+                row for row in rows
+                if lower <= float(row["confidence"]) < upper
+                or (index == len(edges) - 2 and float(row["confidence"]) == 1.0)
+            ]
+            item = summarize(members)
+            item.update({"lower": lower, "upper": upper})
+            bands.append(item)
+        summary["confidence_bands"] = bands
+        by_sport[sport] = summary
+
+    return {
+        "by_sport": by_sport,
+        "definition": (
+            "Tek bir kanonik sonuçlandırılmış fikstür için yalnızca maç sonucu pazarları "
+            "kullanılır. Doğruluk argmax kazanan yönünü, Brier çok sınıflı kare hatayı, "
+            "log-loss gerçekleşen sonucun negatif log olasılığını ölçer. Farklı sporlar "
+            "ayrı raporlanır; bu ölçüm bahis ROI'si değildir."
+        ),
+    }
+
+
 class LearningEngine:
     """Measures settled predictions and deploys only externally validated params.
 
@@ -398,7 +521,24 @@ class LearningEngine:
             "market_observation_count": len(observations),
             "deduplication": dict(self.last_deduplication_stats),
             "overall": calculate_metrics(observations),
-            "by_sport_league_market": grouped_metrics(observations),
+            "match_result_performance": _match_result_scorecards(observations),
+            "by_sport_league_market": {
+                key: metrics for key, metrics in grouped_metrics(observations).items()
+                if int(metrics.get("count", 0) or 0) >= 5
+            },
+            "grouped_metric_retention": {
+                "minimum_observations_per_group": 5,
+                "total_groups": len(grouped_metrics(observations)),
+                "stored_groups": sum(
+                    int(metrics.get("count", 0) or 0) >= 5
+                    for metrics in grouped_metrics(observations).values()
+                ),
+                "suppressed_low_sample_groups": sum(
+                    int(metrics.get("count", 0) or 0) < 5
+                    for metrics in grouped_metrics(observations).values()
+                ),
+                "note": "Beşten az pazar gözlemi bulunan lig/pazar grupları arşivde ayrıntılı kalibrasyon dilimleri olarak saklanmaz; toplam sayıları ayrıca raporlanır.",
+            },
             "qualified_recommendation_performance": self.recommendation_performance(),
             "early_warning": {
                 "batch_size": self.batch_size,
