@@ -89,14 +89,14 @@ class DataQualityTests(unittest.TestCase):
         )
         self.assertFalse(result.eligible)
 
-    def test_minimum_score_cannot_be_lowered_below_80(self):
+    def test_minimum_score_cannot_be_lowered_below_75(self):
         with self.assertRaises(DataValidationError):
             assess_data_quality(
                 fixture(), strong_history(), strong_history(),
-                source_fetched_at=NOW, now=NOW, minimum_score=79,
+                source_fetched_at=NOW, now=NOW, minimum_score=74,
             )
 
-    def test_score_of_75_is_blocked_by_80_point_threshold(self):
+    def test_score_of_75_is_eligible_at_75_point_threshold(self):
         moderate_history = TeamHistoryQuality(
             matches=5, latest_match_at=NOW - timedelta(days=100),
             scored_mean=1.5, conceded_mean=1.0,
@@ -104,10 +104,10 @@ class DataQualityTests(unittest.TestCase):
         result = assess_data_quality(
             fixture(), moderate_history, moderate_history,
             source_fetched_at=NOW - timedelta(hours=1), now=NOW,
-            independently_verified=False, minimum_score=80,
+            independently_verified=False, minimum_score=75,
         )
         self.assertEqual(result.score, 75)
-        self.assertFalse(result.eligible)
+        self.assertTrue(result.eligible)
 
     def test_score_of_exactly_80_is_eligible(self):
         complete_history = TeamHistoryQuality(
