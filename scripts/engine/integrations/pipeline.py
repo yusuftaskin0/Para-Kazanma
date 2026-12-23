@@ -16,6 +16,55 @@ from .reporting import build_daily_report
 from .telegram import TelegramClient
 
 
+
+def _compact_match_result_preview(statistical_report: str, *, limit: int = 6) -> str:
+    """Copy a small, deterministic 1X2 forecast preview into the daily/Telegram report."""
+    if not isinstance(statistical_report, str) or limit < 1:
+        return ""
+    lines = statistical_report.splitlines()
+    start = next(
+        (index for index, line in enumerate(lines)
+         if line.strip() == "## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)"),
+        None,
+    )
+    if start is None:
+        return ""
+    section: list[str] = []
+    for line in lines[start:]:
+        if section and line.startswith("## "):
+            break
+        section.append(line)
+    if len(section) <= 1:
+        return ""
+
+    header = section[:4]
+    forecast_lines = [
+        line for line in section[4:]
+        if line.startswith("- FUTBOL | ") or line.startswith("- BASKETBOL | ")
+    ]
+    high_confidence = [
+        line for line in forecast_lines
+        if "güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI" in line
+    ]
+    selected = high_confidence[:limit] if high_confidence else forecast_lines[:limit]
+    if high_confidence:
+        selection_note = (
+            f"- Önizleme: %70 model ve tüm simülasyon kapılarını geçen "
+            f"{len(high_confidence)} sonuçtan ilk {len(selected)} tanesi gösteriliyor."
+        )
+    else:
+        selection_note = (
+            "- Bu çalıştırmada tüm %70 model/simülasyon kapılarını geçen sonuç yok. "
+            "Aşağıdakiler yalnızca en olası yön tahminleridir; bahis önerisi değildir."
+        )
+    return "\n".join([
+        *header,
+        selection_note,
+        *selected,
+        "- Tam maç listesi ve ayrıntılı olasılıklar: reports/v8_matches_latest.md",
+    ])
+
+
 class DailyIntegrationPipeline:
     """V8.0 post-analysis workflow; caller supplies the already-built Python report."""
 
@@ -138,6 +187,9 @@ class DailyIntegrationPipeline:
             bet_status_counts=bet_status_counts,
             bet_candidates=bet_candidates,
         )
+        forecast_preview = _compact_match_result_preview(statistical_report)
+        if forecast_preview:
+            final_report = final_report.rstrip() + "\n\n" + forecast_preview + "\n"
         self.reports_dir.mkdir(parents=True, exist_ok=True)
         matches_latest = self.reports_dir / "v8_matches_latest.md"
         matches_temporary = matches_latest.with_suffix(".md.tmp")
