@@ -390,6 +390,7 @@ class V8DailyRunner:
                                     "quality": quality.score, "quality_notes": list(quality.notes)})
                     continue
                 prediction = model.predict(fixture, home_history, away_history, quality)
+                calibration_source_probabilities = dict(prediction.probabilities)
                 if self.active_calibrators:
                     try:
                         calibrated_probabilities, applied_markets = calibrate_market_probabilities(
@@ -489,7 +490,8 @@ class V8DailyRunner:
                                 if odds_snapshot is not None else False
                             ),
                             minimum_pick_probability=self.config.min_pick_probability,
-                            profile=prediction_profile, recorded_at=assessment_now
+                            profile=prediction_profile, recorded_at=assessment_now,
+                            calibration_source_probabilities=calibration_source_probabilities,
                         )
                         saved += 1
                         decision = "TAHMİN KAYDEDİLDİ"
