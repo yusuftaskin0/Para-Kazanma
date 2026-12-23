@@ -304,25 +304,39 @@ class IntegrationTests(unittest.TestCase):
                 return []
 
         class NoopTelegram:
+            def __init__(self):
+                self.message = None
+
             def send(self, message):
+                self.message = message
                 return {"status": "SUCCEEDED"}
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            telegram = NoopTelegram()
             pipeline = DailyIntegrationPipeline(
                 gemini_key=None,
                 telegram_token=None,
                 telegram_chat_id=None,
                 ai_service=RaisingAI(),
-                telegram=NoopTelegram(),
+                telegram=telegram,
                 predictions_path=root / "predictions.jsonl",
                 settlements_path=root / "settlements.jsonl",
                 performance_path=root / "performance.jsonl",
                 state_path=root / "model-state.json",
                 reports_dir=root / "reports",
             )
+            statistical_report = (
+                "Python deterministic facts.\\n\\n"
+                "## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)\\n"
+                "- Veri kalitesi ve 1X2 tahmini bulunan maç: 12\\n"
+                "- Model olasılığı en az 70% olan sonuç: 3\\n"
+                "- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 1\\n"
+                "- BASKETBOL | Home FC - Away FC: **Home FC kazanır** | model=82.0% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI\\n"
+                "## FUTBOL\\n"
+            )
             result = pipeline.run(
-                statistical_report="Python deterministic facts.",
+                statistical_report=statistical_report,
                 sportscore_client=EmptySportScore(),
                 start_date="2026-01-01", end_date="2026-01-01",
                 generated_at="now", football_fixtures=0, basketball_fixtures=0,
@@ -336,6 +350,10 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(result["report_path"].endswith("v8_latest.md"))
         self.assertIn("Gemini", saved_report)
         self.assertIn("REVIEW_SERVICE_ERROR", saved_report)
+        self.assertIn("MAÇ SONUCU TAHMİNLERİ", saved_report)
+        self.assertIn("Home FC kazanır", saved_report)
+        self.assertIn("Home FC kazanır", telegram.message)
+        self.assertIn("Tam maç listesi", saved_report)
         self.assertIn("Python deterministic facts.", match_report)
         self.assertIn("Powered by SportScore", match_report)
         self.assertIn("https://sportscore.com/", match_report)
