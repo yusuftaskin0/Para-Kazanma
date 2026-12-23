@@ -16,21 +16,27 @@ from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_
 
 
 class BoundedDetailCandidateTests(unittest.TestCase):
-    def test_detail_lookup_budget_is_bounded_and_distributed(self):
-        rows = [{"prediction_id": f"p-{index}"} for index in range(116)]
-        first = _bounded_detail_candidates(rows, 30, rotation=0)
-        second = _bounded_detail_candidates(rows, 30, rotation=1)
-        self.assertEqual(len(first), 30)
-        self.assertEqual(len({row["prediction_id"] for row in first}), 30)
-        self.assertNotEqual(
-            {row["prediction_id"] for row in first},
-            {row["prediction_id"] for row in second},
+    def test_rotating_detail_windows_do_not_repeat_or_starve_backlog(self):
+        rows = [{"prediction_id": f"p-{index}"} for index in range(101)]
+        first = _bounded_detail_candidates(rows, 20, rotation=0)
+        second = _bounded_detail_candidates(rows, 20, rotation=20)
+        third = _bounded_detail_candidates(rows, 20, rotation=40)
+        fourth = _bounded_detail_candidates(rows, 20, rotation=60)
+        ids = lambda batch: [row["prediction_id"] for row in batch]
+        self.assertEqual(ids(first), [f"p-{index}" for index in range(20)])
+        self.assertEqual(ids(second), [f"p-{index}" for index in range(20, 40)])
+        self.assertEqual(ids(third), [f"p-{index}" for index in range(40, 60)])
+        self.assertEqual(ids(fourth), [f"p-{index}" for index in range(60, 80)])
+        self.assertFalse(set(ids(first)) & set(ids(second)))
+        self.assertEqual(len(set(ids(first + second + third + fourth))), 80)
+
+    def test_rotating_detail_window_wraps_without_duplicates(self):
+        rows = [{"prediction_id": f"p-{index}"} for index in range(7)]
+        selected = _bounded_detail_candidates(rows, 5, rotation=5)
+        self.assertEqual(
+            [row["prediction_id"] for row in selected],
+            ["p-5", "p-6", "p-0", "p-1", "p-2"],
         )
-        self.assertLessEqual(max(
-            int(row["prediction_id"].split("-")[1])
-            - int(first[index - 1]["prediction_id"].split("-")[1])
-            for index, row in enumerate(first) if index > 0
-        ), 5)
 
     def test_detail_lookup_budget_handles_small_and_empty_inputs(self):
         rows = [{"prediction_id": "p-1"}]
@@ -615,6 +621,40 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_not_finished"], 0)
         self.assertEqual(stats["detail_lookup_rescheduled"], 0)
 
+    def test_finished_feed_match_is_removed_before_detail_batch_selection(self):
+        fixture, _ = self.add_prediction()
+
+        class FeedMatchClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport != "football":
+                    return []
+                return [{
+                    "id": "finished-feed-id",
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": 1,
+                    "away_score": 0,
+                }]
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("A feed-matched prediction must not spend detail budget")
+
+        rows = self.store.reconcile_provider(
+            FeedMatchClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_candidate_count"], 0)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 0)
+
     def test_provider_detail_lookup_settles_when_range_feed_omits_prediction(self):
         fixture, _ = self.add_prediction()
 
@@ -674,8 +714,10 @@ class SettlementStoreTests(unittest.TestCase):
         )
         stats = self.store.last_reconciliation_stats["by_sport"]["football"]
         self.assertEqual(stats["detail_lookup_budget"], 40)
-        self.assertEqual(stats["detail_lookup_attempted"], 40)
-        self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
+        self.assertEqual(stats["detail_lookup_candidate_count"], 20)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 20)
+        self.assertEqual(stats["detail_lookup_attempted"], 20)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 25)
 
     def test_iddaa_sourced_predictions_are_not_sent_to_sportscore_detail_endpoint(self):
         fixture, _ = self.add_prediction(provider="iddaa.com", provider_match_id="iddaa-event-123")

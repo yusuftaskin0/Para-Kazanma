@@ -181,14 +181,14 @@ class AIReviewService:
         self,
         statistical_report: str,
         instruction: str = "",
-        minimum_data_quality: int = 80,
+        minimum_data_quality: int = 75,
     ) -> dict[str, AIReviewResult]:
         if (
             isinstance(minimum_data_quality, bool)
             or not isinstance(minimum_data_quality, int)
-            or not 80 <= minimum_data_quality <= 100
+            or not 75 <= minimum_data_quality <= 100
         ):
-            raise ValueError("minimum_data_quality 80-100 arasında tam sayı olmalıdır.")
+            raise ValueError("minimum_data_quality 75-100 arasında tam sayı olmalıdır.")
 
         authoritative_instruction = (
             f"Authoritative minimum data-quality threshold: {minimum_data_quality}/100. "

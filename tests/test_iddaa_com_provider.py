@@ -760,6 +760,8 @@ def test_remaining_live_team_aliases_are_exact_and_competition_scoped():
         ("ABD Amerika Basketbol Ligi", "Brooklyn", "Brooklyn Nets"),
         ("ABD Amerika Basketbol Ligi", "San Antonio", "San Antonio Spurs"),
         ("ABD Amerika Basketbol Ligi", "Phoenix", "Phoenix Suns"),
+        ("Türkiye Kupası", "1461 Trabzon FK", "Hekimoglu Trabzon"),
+        ("Türkiye Kupası", "Muş Spor Kulübü", "Musspor"),
         ("Türkiye Kupası", "Fatih Karagümrük", "Karagumruk"),
         ("Türkiye Kupası", "Rizespor", "Caykur Rizespor"),
         ("Euroleague", "BC Dubai", "Dubai"),
@@ -782,6 +784,16 @@ def test_remaining_live_team_aliases_are_exact_and_competition_scoped():
     unchanged, applied = provider._normalize_team("Boston", "Another League")
     assert unchanged == "boston"
     assert applied is False
+    unrelated_1461, applied_1461 = provider._normalize_team(
+        "1461 Trabzon FK", "International Club Friendly"
+    )
+    assert unrelated_1461 == "1461 trabzon fk"
+    assert applied_1461 is False
+    unrelated_mus, applied_mus = provider._normalize_team(
+        "Muş Spor Kulübü", "Another League"
+    )
+    assert unrelated_mus == "muş spor kulübü"
+    assert applied_mus is False
 
 
 def test_live_observed_turkish_cup_aliases_join_exact_iddaa_price():

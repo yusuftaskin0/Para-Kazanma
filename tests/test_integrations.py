@@ -87,6 +87,31 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result["gemini"].status, "SUCCEEDED")
         gemini.review.assert_called_once()
 
+    def test_ai_service_accepts_production_quality_threshold_75(self):
+        gemini = Mock()
+        gemini.review.return_value = AIReviewResult(
+            "gemini", "SUCCEEDED", "The report was reviewed."
+        )
+        result = AIReviewService(gemini).review("report", minimum_data_quality=75)
+        self.assertEqual(result["gemini"].status, "SUCCEEDED")
+        self.assertIn("75/100", gemini.review.call_args.args[1])
+
+    def test_ai_service_rejects_quality_threshold_below_production_floor(self):
+        gemini = Mock()
+        with self.assertRaises(ValueError):
+            AIReviewService(gemini).review("report", minimum_data_quality=74)
+        gemini.review.assert_not_called()
+
+    def test_ai_service_rejects_invalid_quality_threshold_values(self):
+        gemini = Mock()
+        for threshold in (True, 101, 74):
+            with self.subTest(threshold=threshold):
+                with self.assertRaises(ValueError):
+                    AIReviewService(gemini).review(
+                        "report", minimum_data_quality=threshold
+                    )
+        gemini.review.assert_not_called()
+
     def test_ai_service_keeps_gemini_failure_status(self):
         gemini = Mock()
         gemini.review.return_value = AIReviewResult(
@@ -316,6 +341,26 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("https://sportscore.com/", match_report)
         self.assertTrue(result["matches_report_path"].endswith("v8_matches_latest.md"))
 
+
+
+def test_report_exposes_actual_settlement_lookup_batch_progress():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        settlement_diagnostics={
+            "by_sport": {"football": {
+                "detail_lookup_budget": 40,
+                "detail_lookup_candidate_count": 20,
+                "detail_lookup_rows_attempted": 18,
+                "detail_lookup_deferred_predictions": 50,
+            }}
+        },
+    )
+    assert "Çalıştırma başına ayrıntı API sorgu bütçesi: 40" in report
+    assert "Bu tur için seçilen ayrıntı sorgu adayı: 20" in report
+    assert "Ayrıntı sorgusu denenen farklı maç: 18" in report
+    assert "Sonraki uzlaştırma turuna bırakılan tahmin: 50" in report
 
 
 def test_report_exposes_matched_but_unsettled_predictions():
