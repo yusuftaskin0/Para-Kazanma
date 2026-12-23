@@ -62,3 +62,6 @@ Fresh 2026-12-23 evening validation: refresh iddaa.com sportsbook snapshot and S
 
 
 Post-PR #26 live verification: test-passed main 362d3a44f60f543441f3219c88da9c70b904a6e4; verify iddaa event-detail market contract, persisted MBS=1 event links, and statisticsv2 live-results secondary settlement; preserve all gates and report provider-level request errors.
+
+
+Post-PR #27 live validation: run per-fixture Gemini Google Search grounding research with the configured 8-fixture batches, 100-request cap, six-hour cited cache and citation-verified JSON/HTML reports; verify submitted/cited/unprocessed counts, generated Google queries, source URLs, request errors, cost notes, and confirm Python probabilities, iddaa.com MBS=1 odds and bet gates are unchanged.
