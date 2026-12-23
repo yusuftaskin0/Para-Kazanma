@@ -448,7 +448,7 @@ class IddaaComOddsProvider:
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
             "search_requests": 0, "search_cache_hits": 0,
             "search_budget_exhausted": 0, "search_results_resolved": 0,
-            "search_results_not_found": 0,
+            "search_results_unresolved": 0,
             "missing_home_slug": 0, "missing_away_slug": 0,
             "team_aliases_applied": 0,
             "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
@@ -589,7 +589,7 @@ class IddaaComOddsProvider:
                             if slug:
                                 stats["search_results_resolved"] += 1
                             else:
-                                stats["search_results_not_found"] += 1
+                                stats["search_results_unresolved"] += 1
                     if ambiguous:
                         stats["ambiguous_team_searches"] += 1
                     resolved[side] = slug
