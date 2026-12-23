@@ -116,11 +116,23 @@ def _provider_event_metadata(fixture: Fixture) -> dict[str, str | None]:
                 lookup_slug = candidate.casefold()
         except ValueError:
             lookup_slug = None
+    iddaa_metadata = source.get("iddaa_com")
+    iddaa_event_id = None
+    if isinstance(iddaa_metadata, Mapping):
+        raw_iddaa_id = iddaa_metadata.get("event_id")
+        if isinstance(raw_iddaa_id, (str, int)) and not isinstance(raw_iddaa_id, bool):
+            candidate = str(raw_iddaa_id).strip()
+            if candidate and len(candidate) <= 80:
+                iddaa_event_id = candidate
+    if iddaa_event_id is None and fixture.provider.strip().casefold() == "iddaa.com":
+        iddaa_event_id = fixture.provider_match_id.strip()
+
     return {
         "home_slug": slug_value("home"),
         "away_slug": slug_value("away"),
         "competition_slug": competition_slug.casefold() if competition_slug else None,
         "lookup_slug": lookup_slug,
+        "iddaa_event_id": iddaa_event_id,
     }
 
 
