@@ -3,13 +3,13 @@
     "ambiguous_team_searches": 0,
     "created_samples": [
       {
-        "away": "anadolu efes",
-        "competition": "Euroleague",
-        "event_id": "3400938",
-        "home": "maccabi tel aviv",
-        "iddaa_away": "Anadolu Efes",
-        "iddaa_home": "Maccabi Tel Aviv",
-        "kickoff": "2026-12-23T19:05:00+00:00",
+        "away": "minnesota timberwolves",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402771",
+        "home": "milwaukee bucks",
+        "iddaa_away": "Minnesota",
+        "iddaa_home": "Milwaukee",
+        "kickoff": "2026-12-24T01:00:00+00:00",
         "sport": "basketball"
       },
       {
@@ -23,16 +23,6 @@
         "sport": "basketball"
       },
       {
-        "away": "maxima roma",
-        "competition": "Eurocup",
-        "event_id": "3400925",
-        "home": "reyer venezia",
-        "iddaa_away": "Maxima Roma",
-        "iddaa_home": "Reyer Venezia",
-        "kickoff": "2026-12-23T19:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "detroit pistons",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402776",
@@ -43,16 +33,6 @@
         "sport": "basketball"
       },
       {
-        "away": "golden state warriors",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402779",
-        "home": "los angeles clippers",
-        "iddaa_away": "Golden State",
-        "iddaa_home": "LA Clippers",
-        "kickoff": "2026-12-24T03:30:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "denver nuggets",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402770",
@@ -60,26 +40,6 @@
         "iddaa_away": "Denver",
         "iddaa_home": "LA Lakers",
         "kickoff": "2026-12-24T03:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "minnesota timberwolves",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402771",
-        "home": "milwaukee bucks",
-        "iddaa_away": "Minnesota",
-        "iddaa_home": "Milwaukee",
-        "kickoff": "2026-12-24T01:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "toronto raptors",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402783",
-        "home": "memphis grizzlies",
-        "iddaa_away": "Toronto",
-        "iddaa_home": "Memphis",
-        "kickoff": "2026-12-24T01:00:00+00:00",
         "sport": "basketball"
       },
       {
@@ -101,169 +61,97 @@
         "iddaa_home": "Sacramento",
         "kickoff": "2026-12-24T03:00:00+00:00",
         "sport": "basketball"
+      },
+      {
+        "away": "charlotte hornets",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402778",
+        "home": "orlando magic",
+        "iddaa_away": "Charlotte",
+        "iddaa_home": "Orlando",
+        "kickoff": "2026-12-24T00:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "golden state warriors",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402779",
+        "home": "los angeles clippers",
+        "iddaa_away": "Golden State",
+        "iddaa_home": "LA Clippers",
+        "kickoff": "2026-12-24T03:30:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "toronto raptors",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402783",
+        "home": "memphis grizzlies",
+        "iddaa_away": "Toronto",
+        "iddaa_home": "Memphis",
+        "kickoff": "2026-12-24T01:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "houston",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402774",
+        "home": "philadelphia 76ers",
+        "iddaa_away": "Houston",
+        "iddaa_home": "Philadelphia",
+        "kickoff": "2026-12-24T00:30:00+00:00",
+        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 104,
-    "existing_fixture_matches": 3,
-    "mbs_one_events": 23,
-    "missing_away_slug": 1,
+    "events_seen": 77,
+    "existing_fixture_matches": 2,
+    "mbs_one_events": 16,
+    "missing_away_slug": 0,
     "missing_home_slug": 0,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 40,
-    "search_results_resolved": 39,
-    "search_results_unresolved": 1,
-    "skipped_samples": [
-      {
-        "away": "Olimp Ljubljana",
-        "away_slug_found": false,
-        "event_id": "3400919",
-        "home": "Le Mans",
-        "home_slug_found": true,
-        "sport": "basketball"
-      }
-    ],
+    "search_requests": 28,
+    "search_results_resolved": 28,
+    "search_results_unresolved": 0,
+    "skipped_samples": [],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 19,
-    "team_aliases_applied": 30,
-    "unresolved_team_samples": [
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Olimp Ljubljana",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
-      }
-    ]
+    "supplemental_fixtures_created": 14,
+    "team_aliases_applied": 27,
+    "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T18:48:31.524991+00:00",
+  "generated_at": "2026-12-23T19:45:11.242041+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "events_identity_matched": 22,
-    "events_mbs_not_one": 81,
-    "events_mbs_one": 23,
+    "events_identity_matched": 16,
+    "events_mbs_not_one": 54,
+    "events_mbs_one": 16,
     "events_missing_id": 0,
-    "events_returned": 104,
+    "events_returned": 70,
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 818,
-    "fixtures_priced": 22,
+    "fixtures_considered": 770,
+    "fixtures_priced": 16,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.9565217391304348,
+    "mbs_one_identity_match_rate": 1.0,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.9565217391304348,
-    "prices_mapped": 104,
+    "mbs_one_priced_rate": 1.0,
+    "prices_mapped": 74,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 30,
-    "team_name_mismatch_samples": [
-      {
-        "event_id": "3400919",
-        "iddaa_away": "Olimp Ljubljana",
-        "iddaa_competition": "Eurocup",
-        "iddaa_home": "Le Mans",
-        "kickoff_utc": "2026-12-23T19:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "maxima roma",
-            "competition": "Eurocup",
-            "home": "reyer venezia"
-          }
-        ],
-        "same_time_fixture_candidate_count": 12,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Baskonia Vitoria",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Crvena Zvezda Belgrade",
-            "home_name_exact": false
-          },
-          {
-            "away": "KK Cedevita Junior",
-            "away_name_exact": false,
-            "competition": "Adriatic Basketball D2",
-            "home": "Zlatibor",
-            "home_name_exact": false
-          },
-          {
-            "away": "Artego Bydgoszcz",
-            "away_name_exact": false,
-            "competition": "Polska Liga Koszykowk",
-            "home": "Asseco Arka Gdynia",
-            "home_name_exact": false
-          },
-          {
-            "away": "Leiden",
-            "away_name_exact": false,
-            "competition": "BNXT",
-            "home": "Eiffeltowers Den Bosch",
-            "home_name_exact": false
-          },
-          {
-            "away": "Hapoel Holon",
-            "away_name_exact": false,
-            "competition": "Basketball Champions League",
-            "home": "Cholet",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ohio Bobcats",
-            "away_name_exact": false,
-            "competition": "NCAA Division I Men's Basketball",
-            "home": "Robert Morris Colonials",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gravelines-Dunkerque",
-            "away_name_exact": false,
-            "competition": "Ligue Nationale de Basket Pro A",
-            "home": "Limoges",
-            "home_name_exact": false
-          },
-          {
-            "away": "Valmiera",
-            "away_name_exact": false,
-            "competition": "FIBA Europe Cup",
-            "home": "Manchester Basketball",
-            "home_name_exact": false
-          },
-          {
-            "away": "Subotica Spartak",
-            "away_name_exact": false,
-            "competition": "Basketball Champions League",
-            "home": "RASTA Vechta",
-            "home_name_exact": false
-          },
-          {
-            "away": "Anadolu Efes Istanbul",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Maccabi Tel Aviv",
-            "home_name_exact": false
-          }
-        ]
-      }
-    ],
-    "team_name_mismatches": 1,
+    "team_aliases_applied": 27,
+    "team_name_mismatch_samples": [],
+    "team_name_mismatches": 0,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "AFC Champions League Elite",
-      "Adriatic Basketball D2",
       "Albanian Division 1",
       "Albanian Super league",
       "Algerian Ligue Professionnelle 1",
@@ -321,6 +209,7 @@
       "Indian Women's League",
       "Indonesian Super League",
       "International Club Friendly",
+      "Iran Azadegan League",
       "Iran Pro League",
       "Iraq Stars League",
       "Israel B League",
@@ -344,7 +233,6 @@
       "Ligue Nationale de Basket Pro B",
       "Malaysia A1 Semi-Pro League",
       "Malaysian Super League",
-      "Mali Premiere Division",
       "Mauritania Ligue 1",
       "Myanmar Cup",
       "Myanmar Professional League",
@@ -363,15 +251,11 @@
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
       "Saudi Arabia Youth League",
-      "Scottish Championship",
       "Scottish Highland Football League",
-      "Scottish League One",
-      "Scottish League Two",
       "Scottish Lowland Football League",
       "Scottish Premiership",
       "Serbia Basketball League",
       "Sichuan City Football League",
-      "Sierra Leone Premier League",
       "Spain Primera FEB",
       "Spanish Futsal Division De Honor",
       "Spanish Regional League",
@@ -392,6 +276,7 @@
       "Uganda Premier League",
       "United Arab Emirates Adnoc Pro-League",
       "United Arab Emirates Division 1 Group A",
+      "United Arab Emirates U19",
       "Vietnam National Champion League",
       "Welsh Cymru Championship",
       "Welsh Premier League",
@@ -399,96 +284,8 @@
       "Zam WL",
       "Zambia Super League"
     ],
-    "unmatched_mbs_one_samples": [
-      {
-        "event_id": "3400919",
-        "iddaa_away": "Olimp Ljubljana",
-        "iddaa_competition": "Eurocup",
-        "iddaa_home": "Le Mans",
-        "kickoff_utc": "2026-12-23T19:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "maxima roma",
-            "competition": "Eurocup",
-            "home": "reyer venezia"
-          }
-        ],
-        "same_time_fixture_candidate_count": 12,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Baskonia Vitoria",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Crvena Zvezda Belgrade",
-            "home_name_exact": false
-          },
-          {
-            "away": "KK Cedevita Junior",
-            "away_name_exact": false,
-            "competition": "Adriatic Basketball D2",
-            "home": "Zlatibor",
-            "home_name_exact": false
-          },
-          {
-            "away": "Artego Bydgoszcz",
-            "away_name_exact": false,
-            "competition": "Polska Liga Koszykowk",
-            "home": "Asseco Arka Gdynia",
-            "home_name_exact": false
-          },
-          {
-            "away": "Leiden",
-            "away_name_exact": false,
-            "competition": "BNXT",
-            "home": "Eiffeltowers Den Bosch",
-            "home_name_exact": false
-          },
-          {
-            "away": "Hapoel Holon",
-            "away_name_exact": false,
-            "competition": "Basketball Champions League",
-            "home": "Cholet",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ohio Bobcats",
-            "away_name_exact": false,
-            "competition": "NCAA Division I Men's Basketball",
-            "home": "Robert Morris Colonials",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gravelines-Dunkerque",
-            "away_name_exact": false,
-            "competition": "Ligue Nationale de Basket Pro A",
-            "home": "Limoges",
-            "home_name_exact": false
-          },
-          {
-            "away": "Valmiera",
-            "away_name_exact": false,
-            "competition": "FIBA Europe Cup",
-            "home": "Manchester Basketball",
-            "home_name_exact": false
-          },
-          {
-            "away": "Subotica Spartak",
-            "away_name_exact": false,
-            "competition": "Basketball Champions League",
-            "home": "RASTA Vechta",
-            "home_name_exact": false
-          },
-          {
-            "away": "Anadolu Efes Istanbul",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Maccabi Tel Aviv",
-            "home_name_exact": false
-          }
-        ]
-      }
-    ],
-    "upcoming_events": 104
+    "unmatched_mbs_one_samples": [],
+    "upcoming_events": 70
   },
   "source": "iddaa.com:sportsbookv2"
 }
