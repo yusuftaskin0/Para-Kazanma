@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from dataclasses import replace
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -37,6 +38,18 @@ def _progress(stage: str, **fields: Any) -> None:
     )
     suffix = f" {details}" if details else ""
     print(f"[V8_PROGRESS] {timestamp} {stage}{suffix}", flush=True)
+
+
+def fixture_simulation_seed(base_seed: int, fixture_identity: str, model_version: str) -> int:
+    """Return a stable, fixture-specific seed so separate events use independent streams."""
+    if isinstance(base_seed, bool) or not isinstance(base_seed, int) or base_seed < 0:
+        raise DataValidationError("base_seed negatif olmayan tam sayı olmalıdır.")
+    if not isinstance(fixture_identity, str) or not fixture_identity.strip():
+        raise DataValidationError("fixture_identity boş olmayan metin olmalıdır.")
+    if not isinstance(model_version, str) or not model_version.strip():
+        raise DataValidationError("model_version boş olmayan metin olmalıdır.")
+    payload = f"{base_seed}|{fixture_identity.strip()}|{model_version.strip()}".encode("utf-8")
+    return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
 
 
 def _first(mapping: Mapping[str, Any], keys: tuple[str, ...]) -> Any:
@@ -637,7 +650,9 @@ class V8DailyRunner:
                 simulation = simulator.run(
                     prediction, home_scored=hs, home_conceded=hc,
                     away_scored=aws, away_conceded=awc,
-                    seed=self.config.random_seed,
+                    seed=fixture_simulation_seed(
+                        self.config.random_seed, fixture.identity, prediction.model_version
+                    ),
                     monte_carlo_runs=self.config.monte_carlo_runs,
                     stress_runs=self.config.stress_runs,
                     bootstrap_runs=self.config.bootstrap_runs,
