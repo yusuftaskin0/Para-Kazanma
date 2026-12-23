@@ -88,6 +88,17 @@ jobs:
             echo "V8 reached its 45-minute runtime budget; preserving partial state and diagnostics." >&2
           fi
           exit "$run_exit_code"
+      - name: Shadow-audit direct iddaa.com vs iddaa_tr market parity
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          DINO_API_KEY: ${{ secrets.DINO_API_KEY }}
+          DINO_LEAGUE_MAP_JSON: ${{ vars.DINO_LEAGUE_MAP_JSON }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python scripts/probe_dino_iddaa_parity.py
       - name: Save V8 runtime state on dedicated branch
         if: always()
         run: |
