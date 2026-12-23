@@ -10,6 +10,7 @@ from scripts.engine.integrations.research import (
     _fixture_ref,
 )
 from scripts.engine.schemas import Fixture
+from scripts.engine.integrations.reporting import build_daily_report
 
 
 NOW = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)
@@ -357,3 +358,39 @@ def test_constructor_rejects_unbounded_limits():
         GeminiSearchResearcher("key", max_requests=201)
     with pytest.raises(ValueError):
         GeminiSearchResearcher("key", batch_size=0)
+
+
+def test_daily_report_exposes_match_research_coverage_and_cost_note():
+    report = build_daily_report(
+        engine_version="8.0",
+        generated_at="2026-12-23T20:00:00+00:00",
+        football_fixtures=10,
+        basketball_fixtures=5,
+        eligible=12,
+        blocked_quality=3,
+        analysis_errors=0,
+        saved_predictions=4,
+        match_research_summary={
+            "status": "PARTIAL",
+            "fixtures_total": 15,
+            "fixtures_cached_fresh": 2,
+            "fixtures_submitted_to_search": 8,
+            "fixtures_with_cited_sources": 6,
+            "fixtures_without_citations": 9,
+            "fixtures_not_processed": 7,
+            "requests_attempted": 1,
+            "max_requests_per_run": 100,
+            "search_queries_count": 12,
+            "provider_errors": 1,
+            "provider_error_codes": {"HTTP_429": 1},
+            "grounding_cost_note": "Billed by generated search query.",
+        },
+    )
+
+    assert "Gemini Google Search maç araştırması" in report
+    assert "Maç bazında kaynakla doğrulanan: 6" in report
+    assert "Gemini isteği: 1 / en fazla 100" in report
+    assert "Google Search sorgusu (Google tarafından döndürülen): 12" in report
+    assert "Gemini hata kodu HTTP_429: 1" in report
+    assert "Billed by generated search query." in report
+    assert "reports/v8_match_research_latest.html" in report
