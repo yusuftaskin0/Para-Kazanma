@@ -257,8 +257,7 @@ class GeminiSearchResearcher:
         candidate = candidates[0] if isinstance(candidates, list) and candidates else None
         content = candidate.get("content") if isinstance(candidate, Mapping) else None
         parts = content.get("parts", []) if isinstance(content, Mapping) else []
-        text_value = "
-".join(
+        text_value = "\n".join(
             part.get("text", "")
             for part in parts
             if isinstance(part, Mapping) and isinstance(part.get("text"), str)
