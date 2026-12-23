@@ -11,7 +11,7 @@ from statistics import mean, stdev
 import time
 from typing import Any, Callable, Mapping
 
-from .config import EngineConfig, IDDAA_ODDS_FILE, MODEL_STATE_FILE, PREDICTIONS_FILE, ensure_runtime_directories
+from .config import DATA_DIR, REPORTS_DIR, EngineConfig, IDDAA_ODDS_FILE, MODEL_STATE_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
@@ -19,6 +19,7 @@ from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
 from .data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
+from .integrations.research import GeminiSearchResearcher
 from .learning.calibration import calibrate_market_probabilities
 from .models.basketball import BasketballPredictionModel
 from .models.football import FootballPredictionModel
@@ -1788,6 +1789,81 @@ class V8DailyRunner:
                     f"{odds_warning} {fallback_note}" if odds_warning else fallback_note
                 )
 
+            research_summary: dict[str, Any] = {
+                "status": "SKIPPED",
+                "fixtures_total": len({fixture.identity for fixture in all_fixtures}),
+                "fixtures_cached_fresh": 0,
+                "fixtures_submitted_to_search": 0,
+                "fixtures_with_cited_sources": 0,
+                "fixtures_without_citations": len({fixture.identity for fixture in all_fixtures}),
+                "fixtures_not_processed": len({fixture.identity for fixture in all_fixtures}),
+                "requests_attempted": 0,
+                "requests_succeeded": 0,
+                "search_queries_count": 0,
+                "source_count": 0,
+                "provider_errors": 0,
+                "provider_error_codes": {},
+                "max_requests_per_run": self.config.gemini_research_max_requests,
+                "grounding_cost_note": (
+                    "Google Gemini 3 Search grounding her üretilen Search sorgusu başına ücretlendirme yapabilir; "
+                    "istek sınırı faturalandırılabilir sorgu sayısını sabitlemez."
+                ),
+            }
+            _progress(
+                "match_research_started",
+                fixtures=len(all_fixtures),
+                batch_size=self.config.gemini_research_batch_size,
+                max_requests=self.config.gemini_research_max_requests,
+                enabled=self.config.gemini_research_enabled,
+            )
+            research_started = time.monotonic()
+            researcher = GeminiSearchResearcher(
+                self.config.gemini_api_key,
+                model=self.config.gemini_model,
+                timeout=self.config.gemini_research_timeout_seconds,
+                batch_size=self.config.gemini_research_batch_size,
+                max_requests=self.config.gemini_research_max_requests,
+                cache_hours=self.config.gemini_research_cache_hours,
+                max_retries=1,
+            )
+            try:
+                research_summary = researcher.research_fixtures(
+                    all_fixtures,
+                    now=now,
+                    store_path=DATA_DIR / "match_research.jsonl",
+                    reports_dir=REPORTS_DIR,
+                    enabled=self.config.gemini_research_enabled,
+                )
+                _progress(
+                    "match_research_completed",
+                    status=research_summary.get("status"),
+                    fixtures=research_summary.get("fixtures_total"),
+                    cached=research_summary.get("fixtures_cached_fresh"),
+                    submitted=research_summary.get("fixtures_submitted_to_search"),
+                    cited=research_summary.get("fixtures_with_cited_sources"),
+                    no_citations=research_summary.get("fixtures_without_citations"),
+                    requests=research_summary.get("requests_attempted"),
+                    queries=research_summary.get("search_queries_count"),
+                    provider_errors=research_summary.get("provider_errors"),
+                    duration_seconds=round(time.monotonic() - research_started, 2),
+                )
+            except Exception as research_error:
+                research_summary["status"] = "FAILED"
+                research_summary["provider_errors"] = int(research_summary.get("provider_errors", 0)) + 1
+                research_summary["provider_error_codes"] = {
+                    "RESEARCH_STAGE_ERROR": 1,
+                }
+                research_summary["error"] = (
+                    f"{type(research_error).__name__}: {str(research_error)[:180]}"
+                )
+                _progress(
+                    "match_research_failed",
+                    error=research_summary["error"],
+                    duration_seconds=round(time.monotonic() - research_started, 2),
+                )
+            finally:
+                researcher.close()
+
             odds_snapshot_used_any = False
             for sport in ("football", "basketball"):
                 fixtures_for_sport = upcoming_by_sport[sport]
@@ -1881,6 +1957,7 @@ class V8DailyRunner:
                 statistical_report=statistical_report,
                 sportscore_client=client,
                 iddaa_results_client=iddaa_results_client,
+                match_research_summary=research_summary,
                 start_date=(now.date() - timedelta(days=7)).isoformat(),
                 end_date=now.date().isoformat(),
                 generated_at=generated_at,
@@ -1968,6 +2045,7 @@ class V8DailyRunner:
                     odds_snapshot.parity_verified if odds_snapshot_used_any and odds_snapshot else None
                 ),
                 "odds_provider_stats": odds_provider_stats,
+                "match_research_summary": research_summary,
                 "bet_status_counts": bet_status_counts,
                 "bet_candidates": bet_candidates,
                 "analysis_error_details": list(self.analysis_error_details),
