@@ -1,17 +1,17 @@
 {
   "active_calibrators": {
     "basketball-normal-1.0|home_margin_over_10_5": {
-      "baseline_holdout_log_loss": 0.5109319122387362,
-      "calibrated_holdout_log_loss": 0.47246590929983445,
-      "holdout_end": "2026-12-23T12:32:48.369644+00:00",
+      "baseline_holdout_log_loss": 0.475485029212143,
+      "calibrated_holdout_log_loss": 0.41796905749080265,
+      "holdout_end": "2026-12-23T17:08:46.344124+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.03846600293890179,
-      "holdout_start": "2026-12-22T11:32:41.725900+00:00",
+      "holdout_improvement": 0.05751597172134032,
+      "holdout_start": "2026-12-22T18:11:11.339666+00:00",
       "market": "home_margin_over_10_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T19:48:33.753386+00:00",
+      "promoted_at": "2026-12-23T20:53:29.995117+00:00",
       "temperature": 0.65,
-      "train_events": 399
+      "train_events": 414
     },
     "basketball-normal-1.0|home_margin_over_3_5": {
       "baseline_holdout_log_loss": 0.587216074693066,
@@ -40,43 +40,43 @@
       "train_events": 399
     },
     "basketball-normal-1.0|home_margin_over_minus_10_5": {
-      "baseline_holdout_log_loss": 0.36901121599550446,
-      "calibrated_holdout_log_loss": 0.3437159899439445,
-      "holdout_end": "2026-12-22T18:11:23.371023+00:00",
+      "baseline_holdout_log_loss": 0.33135417784217885,
+      "calibrated_holdout_log_loss": 0.29254601201176483,
+      "holdout_end": "2026-12-23T17:08:46.344124+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.025295226051559982,
-      "holdout_start": "2026-12-22T10:05:51.616679+00:00",
+      "holdout_improvement": 0.03880816583041402,
+      "holdout_start": "2026-12-22T18:11:11.339666+00:00",
       "market": "home_margin_over_minus_10_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T15:15:54.266239+00:00",
+      "promoted_at": "2026-12-23T20:53:29.995117+00:00",
       "temperature": 0.75,
-      "train_events": 366
+      "train_events": 414
     },
     "basketball-normal-1.0|home_margin_over_minus_3_5": {
-      "baseline_holdout_log_loss": 0.4184594858656634,
-      "calibrated_holdout_log_loss": 0.3650177461623288,
-      "holdout_end": "2026-12-23T12:32:48.369644+00:00",
+      "baseline_holdout_log_loss": 0.4612987543343831,
+      "calibrated_holdout_log_loss": 0.4031835905484655,
+      "holdout_end": "2026-12-23T17:08:46.344124+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.0534417397033346,
-      "holdout_start": "2026-12-22T11:32:41.725900+00:00",
+      "holdout_improvement": 0.058115163785917634,
+      "holdout_start": "2026-12-22T18:11:11.339666+00:00",
       "market": "home_margin_over_minus_3_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T19:48:33.753386+00:00",
+      "promoted_at": "2026-12-23T20:53:29.995117+00:00",
       "temperature": 0.65,
-      "train_events": 399
+      "train_events": 414
     },
     "basketball-normal-1.0|home_margin_over_minus_5_5": {
-      "baseline_holdout_log_loss": 0.4243555275246675,
-      "calibrated_holdout_log_loss": 0.3715918911435081,
-      "holdout_end": "2026-12-23T10:33:21.138964+00:00",
+      "baseline_holdout_log_loss": 0.4240592321256797,
+      "calibrated_holdout_log_loss": 0.3645769686328107,
+      "holdout_end": "2026-12-23T17:08:46.344124+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.052763636381159384,
-      "holdout_start": "2026-12-22T11:32:41.725900+00:00",
+      "holdout_improvement": 0.059482263492869,
+      "holdout_start": "2026-12-22T18:11:11.339666+00:00",
       "market": "home_margin_over_minus_5_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T17:15:55.521232+00:00",
+      "promoted_at": "2026-12-23T20:53:29.995117+00:00",
       "temperature": 0.65,
-      "train_events": 381
+      "train_events": 414
     },
     "basketball-normal-1.0|home_win": {
       "baseline_holdout_log_loss": 0.49188041225148604,
@@ -185,7 +185,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-23T20:26:53.853786+00:00",
+  "last_calibration_evaluation_at": "2026-12-23T20:53:29.995117+00:00",
   "schema_version": 1,
   "versions": []
 }

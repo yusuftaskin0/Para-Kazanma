@@ -23,6 +23,16 @@
         "sport": "basketball"
       },
       {
+        "away": "chicago bulls",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402775",
+        "home": "miami heat",
+        "iddaa_away": "Chicago",
+        "iddaa_home": "Miami",
+        "kickoff": "2026-12-24T00:30:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "detroit pistons",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402776",
@@ -40,16 +50,6 @@
         "iddaa_away": "Denver",
         "iddaa_home": "LA Lakers",
         "kickoff": "2026-12-24T03:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "chicago bulls",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402775",
-        "home": "miami heat",
-        "iddaa_away": "Chicago",
-        "iddaa_home": "Miami",
-        "kickoff": "2026-12-24T00:30:00+00:00",
         "sport": "basketball"
       },
       {
@@ -73,6 +73,16 @@
         "sport": "basketball"
       },
       {
+        "away": "charlotte hornets",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402778",
+        "home": "orlando magic",
+        "iddaa_away": "Charlotte",
+        "iddaa_home": "Orlando",
+        "kickoff": "2026-12-24T00:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -91,39 +101,29 @@
         "iddaa_home": "Philadelphia",
         "kickoff": "2026-12-24T00:30:00+00:00",
         "sport": "basketball"
-      },
-      {
-        "away": "utah",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402782",
-        "home": "new york knicks",
-        "iddaa_away": "Utah",
-        "iddaa_home": "New York",
-        "kickoff": "2026-12-24T00:30:00+00:00",
-        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
     "events_seen": 62,
-    "existing_fixture_matches": 3,
+    "existing_fixture_matches": 2,
     "mbs_one_events": 15,
     "missing_away_slug": 0,
     "missing_home_slug": 0,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 24,
-    "search_results_resolved": 24,
+    "search_requests": 26,
+    "search_results_resolved": 26,
     "search_results_unresolved": 0,
     "skipped_samples": [],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 12,
+    "supplemental_fixtures_created": 13,
     "team_aliases_applied": 25,
     "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T20:39:22.201980+00:00",
+  "generated_at": "2026-12-23T20:49:57.384059+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
@@ -131,7 +131,7 @@
     "event_details_attempted": 15,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 1004,
+    "event_details_markets_used": 992,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 15,
     "events_identity_matched": 15,
@@ -142,14 +142,14 @@
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 777,
+    "fixtures_considered": 781,
     "fixtures_priced": 15,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
     "mbs_one_identity_match_rate": 1.0,
     "mbs_one_only": true,
     "mbs_one_priced_rate": 1.0,
-    "prices_mapped": 341,
+    "prices_mapped": 338,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 25,
