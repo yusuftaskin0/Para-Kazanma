@@ -1,12 +1,12 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-23T23:23:14.172139+00:00
+- Oluşturulma zamanı: 2026-12-23T23:43:59.971465+00:00
 - Futbol fikstürü: 627
 - Basketbol fikstürü: 146
 - Analize uygun maç: 767
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
-- Oran snapshot zamanı: 2026-12-23T23:22:36.679820+00:00
+- Oran snapshot zamanı: 2026-12-23T23:43:22.530185+00:00
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - Spor fikstür/sonuç sağlayıcısı: Powered by SportScore — https://sportscore.com/
 - iddaa.com fiyat paritesi: DOĞRULANDI — yalnızca birebir eşleşen MBS=1 etkinlikler için
@@ -17,7 +17,7 @@
 - Zaten kayıtlı olduğu için atlanan: 767
 - Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.
 - Rapora dahil simülasyon kanıtı toplamı (önceden kayıtlı ve güncel kanıt; yeni çalıştırılan tekrar sayısı değildir): Monte Carlo=383500000, Stres testi=191750000, Bootstrap=38350000
-- Bu çalıştırmada yeni sonuçlandırılan tahmin: 6
+- Bu çalıştırmada yeni sonuçlandırılan tahmin: 9
 
 ## Oynanabilir bahis adayı kontrolü
 - Güncel oranla değerlendirilen yeni/mevcut kayıt: 767
@@ -47,20 +47,20 @@
 
 ## Sonuçlandırma kapsamı
 - Sonuç penceresi: 2026-12-16 → 2026-12-23
-- Sonuç akışından kabul edilen tamamlanmış kayıt: 3
-- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 3
-- Toplam kabul edilen tamamlanmış kayıt: 6
+- Sonuç akışından kabul edilen tamamlanmış kayıt: 4
+- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 1
+- Toplam kabul edilen tamamlanmış kayıt: 5
 - Yinelenen aynı-olay sonuç kayıtları: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Bu çalıştırmada sonuçlandırılan tahmin: 6
-- Başlama zamanı geçmiş bekleyen tahmin: 154
+- Bu çalıştırmada sonuçlandırılan tahmin: 9
+- Başlama zamanı geçmiş bekleyen tahmin: 148
 - Sağlayıcıdan alınan ham kayıt: 1035
-- Tamamlanmış sonuç olarak kabul edilen: 6
-- Tahminle eşleşen maç: 6
+- Tamamlanmış sonuç olarak kabul edilen: 5
+- Tahminle eşleşen maç: 5
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonuç akışında bulunmayan geçmiş tahmin: 134
+- Sonuç akışında bulunmayan geçmiş tahmin: 129
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 148
+- Henüz sonuçlandırılmamış geçmiş tahmin: 139
 
 ### Geriye dönük sonuç tarama penceresi
 - İstek penceresi: 2026-12-16 → 2026-12-23
@@ -83,110 +83,110 @@
 - Belirsiz olay kimliği: 0
 
 ### Football
-- Başlamış bekleyen tahmin: 89
+- Başlamış bekleyen tahmin: 86
 - Sonuç akışının bu turdaki tarih sorgusu: 5
 - Sonuç akışındaki bekleyen tarih adayı: 5
 - Sonraki turda taranacak eski tarih: 0
 - Spor başına tarih sorgu bütçesi: 14
-- Ham sonuç kaydı: 518
-- Bekleyen tahminlerle kesin eşleşen ham aday: 6
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 512
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 3
+- Ham sonuç kaydı: 512
+- Bekleyen tahminlerle kesin eşleşen ham aday: 2
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 510
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 1
 - Detay sorgusuyla eklenen tamamlanmış sonuç: 0
-- Toplam kabul edilen tamamlanmış sonuç: 3
+- Toplam kabul edilen tamamlanmış sonuç: 1
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 3
+- Sağlayıcı kimliğiyle eşleşen: 1
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 3
+- Toplam eşleşen tahmin fikstürü: 1
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 86
+- Sonucu bulunmayan geçmiş tahmin: 85
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 86
-- Bu sporda yeni sonuçlandırılan tahmin: 3
-- Detay araması denemesi: 34
+- Henüz sonuçlandırılmamış geçmiş tahmin: 85
+- Bu sporda yeni sonuçlandırılan tahmin: 1
+- Detay araması denemesi: 30
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
 - Ayrıntı sorgusu denenen farklı maç: 20
-- Sonraki uzlaştırma turuna bırakılan tahmin: 66
+- Sonraki uzlaştırma turuna bırakılan tahmin: 65
 - Detay aramasıyla doğrulanan: 0
-- Tamamlanmamış/geçersiz detay yanıtı: 12
-- Maç kimliği uyuşmazlığı: 8
-- Detay isteği hatası: 14
+- Tamamlanmamış/geçersiz detay yanıtı: 18
+- Maç kimliği uyuşmazlığı: 2
+- Detay isteği hatası: 10
 - İstek kuyruğu dolduğu için detay araması durduruldu: False
 - SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 0
-- Detay araması örneği: {"lookup_candidate": "23xmvkhyol27qg8", "lookup_mode": "id", "outcome": "event_identity_mismatch", "prediction_id": "6305d25f835da6c25b5ebe10db95a3de8cc21c6f4ad1c81039c7aaca52f789b0", "result_event": {"away": "Um Alhassam", "away_slug": "um-alhassam", "competition": "Bahrain Division 2", "competition_slug": "bahrain-division-2", "home": "Busaiteen", "home_slug": "busaiteen", "kickoff": "2026-12-23T16:30:00+00:00", "provider_match_id": "23xmvkhyol27qg8"}}
-- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "zp5rzgh37ddyq82", "lookup_mode": "id", "outcome": "rescheduled_nonfinished_event", "prediction_id": "84b3628a58fb6b53f71ec198b8ee396bc65239952e8ea1626e08e7546207538a", "provider_away": "Al-Hala", "provider_competition": "Bahrain Division 2", "provider_home": "Etehad Alreef", "provider_id": "zp5rzgh37ddyq82", "provider_time": "2026-12-23T16:00:00+00:00", "status": "upcoming", "status_text": "Postponed"}
-- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "1l4rjnhn1dd6m7v", "lookup_mode": "id", "outcome": "rescheduled_nonfinished_event", "prediction_id": "a127ae1d95d3cbcea141948ce3a403657b67d9e6fb37167c999c508ab23d40ea", "provider_away": "Al-Shabbab", "provider_competition": "Bahrain Division 2", "provider_home": "Al-Tadhmon", "provider_id": "1l4rjnhn1dd6m7v", "provider_time": "2026-12-23T16:00:00+00:00", "status": "upcoming", "status_text": "Postponed"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "y0or5jh8pogeqwz", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "1780f74f48af13beb6f1fa661068d8e7f372598ad40e10403f20e81a66e43d27", "provider_away": "Chippa United", "provider_competition": "South Africa Premier Soccer League", "provider_home": "Durban City FC", "provider_id": "y0or5jh8pogeqwz", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-23T17:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
-- Detay araması örneği: {"lookup_candidate": "l7oqdehgwkoyr51", "lookup_mode": "id", "outcome": "event_identity_mismatch", "prediction_id": "6b65df38bea2a505321792b09db78bfcb641f7dc35e722f81a61fde62f69cf4e", "result_event": {"away": "KS Elbasani", "away_slug": "ks-elbasani", "competition": "Albanian Super league", "competition_slug": "albanian-super-league", "home": "Partizani Tirana", "home_slug": "partizani-tirana", "kickoff": "2026-12-23T12:30:00+00:00", "provider_match_id": "l7oqdehgwkoyr51"}}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "pxwrxlhl1o8zryk", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "b02c0252ebf05af7073ae323186e0978d6f1b5ac32cb4a6b90a4634eb5883955", "provider_away": "Rumphi Sisters (W)", "provider_competition": "MPRE LW", "provider_home": "Mighty Wanderers (W)", "provider_id": "pxwrxlhl1o8zryk", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-23T12:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
+- Detay araması örneği: {"error": "SportScoreError: HTTP hatası 404: https://sportscore.com/api/widget/match/", "lookup_candidate": "pxwrxlhl1o8zryk", "lookup_mode": "slug", "outcome": "request_failed", "prediction_id": "b02c0252ebf05af7073ae323186e0978d6f1b5ac32cb4a6b90a4634eb5883955"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "k82rekh29pyorep", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "cf0abd21b1e70fa0603c1dc832e2b3da3ddd26c1a39ebd85919344486a6957b9", "provider_away": "Hashtag United", "provider_competition": "English Isthmian League One", "provider_home": "Wroxham F.C.", "provider_id": "k82rekh29pyorep", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:45:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
+- Detay araması örneği: {"error": "SportScoreError: HTTP hatası 404: https://sportscore.com/api/widget/match/", "lookup_candidate": "k82rekh29pyorep", "lookup_mode": "slug", "outcome": "request_failed", "prediction_id": "cf0abd21b1e70fa0603c1dc832e2b3da3ddd26c1a39ebd85919344486a6957b9"}
+- Detay araması örneği: {"lookup_candidate": "ednm9wh59yzkryo", "lookup_mode": "id", "outcome": "event_identity_mismatch", "prediction_id": "c855c976b5523d2cfb6e4b7985b136deaf37f43fd39327d81393f49410dfbb21", "result_event": {"away": "Guzide Gebzespor U19", "away_slug": "guzide-gebzespor-u19", "competition": "Turkish U19 A2 League", "competition_slug": "turkish-u19-a2-league", "home": "Inkilap U19", "home_slug": "inkilap-u19", "kickoff": "2026-12-23T10:20:00+00:00", "provider_match_id": "ednm9wh59yzkryo"}}
 - Bekleyen tahmin örneği: {"away": "America MG", "competition": "International Club Friendly", "home": "Democrata SL/MG", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "k82rekh29jj1rep"}
 - Bekleyen tahmin örneği: {"away": "URT MG", "competition": "International Club Friendly", "home": "Gama", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "4wyrn4hye552q86"}
 - Bekleyen tahmin örneği: {"away": "Atletico PE", "competition": "International Club Friendly", "home": "Botafogo PB", "kickoff": "2026-12-19T18:30:00+00:00", "provider_event": null, "provider_match_id": "jw2r09h5ngg6rz8"}
 
 ### Basketball
-- Başlamış bekleyen tahmin: 65
+- Başlamış bekleyen tahmin: 62
 - Sonuç akışının bu turdaki tarih sorgusu: 5
 - Sonuç akışındaki bekleyen tarih adayı: 5
 - Sonraki turda taranacak eski tarih: 0
 - Spor başına tarih sorgu bütçesi: 14
-- Ham sonuç kaydı: 517
-- Bekleyen tahminlerle kesin eşleşen ham aday: 0
+- Ham sonuç kaydı: 523
+- Bekleyen tahminlerle kesin eşleşen ham aday: 6
 - Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 517
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 0
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 3
-- Toplam kabul edilen tamamlanmış sonuç: 3
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 3
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 1
+- Toplam kabul edilen tamamlanmış sonuç: 4
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 3
+- Sağlayıcı kimliğiyle eşleşen: 4
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 3
+- Toplam eşleşen tahmin fikstürü: 4
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 48
+- Sonucu bulunmayan geçmiş tahmin: 44
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 62
-- Bu sporda yeni sonuçlandırılan tahmin: 3
-- Detay araması denemesi: 29
+- Henüz sonuçlandırılmamış geçmiş tahmin: 54
+- Bu sporda yeni sonuçlandırılan tahmin: 8
+- Detay araması denemesi: 39
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
 - Ayrıntı sorgusu denenen farklı maç: 20
-- Sonraki uzlaştırma turuna bırakılan tahmin: 45
-- Detay aramasıyla doğrulanan: 3
-- Tamamlanmamış/geçersiz detay yanıtı: 26
-- Maç kimliği uyuşmazlığı: 0
+- Sonraki uzlaştırma turuna bırakılan tahmin: 36
+- Detay aramasıyla doğrulanan: 1
+- Tamamlanmamış/geçersiz detay yanıtı: 32
+- Maç kimliği uyuşmazlığı: 6
 - Detay isteği hatası: 0
 - İstek kuyruğu dolduğu için detay araması durduruldu: False
 - SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 0
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "corinthians-vs-pitagoras-minas", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "aa6a8562dce2a7aba6604ad88c2caa8e4d089c4ad53ff55e33dedbcf420bb10a", "provider_away": "Pitagoras Minas", "provider_competition": "Novo Basquete Brasil", "provider_home": "Corinthians", "provider_id": "3glrwyt38d83qdy", "provider_scores": {"away": "24", "home": "27"}, "provider_time": "2026-12-23T23:00:00+00:00", "score_keys": [], "status": "live", "status_text": "End of 1st quarter"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "3glrwyt38d83qdy", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "aa6a8562dce2a7aba6604ad88c2caa8e4d089c4ad53ff55e33dedbcf420bb10a", "provider_away": "Pitagoras Minas", "provider_competition": "Novo Basquete Brasil", "provider_home": "Corinthians", "provider_id": "3glrwyt38d83qdy", "provider_scores": {"away": "31", "home": "27"}, "provider_time": "2026-12-23T23:00:00+00:00", "score_keys": [], "status": "live", "status_text": "2nd quarter"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "osasco-basket-vs-botafogo", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "e85c5e66b0ab7a3392308a15e230fa2b0cc4fe1e13bcd1ea889531a539aa77e8", "provider_away": "Osasco Basket", "provider_competition": "Novo Basquete Brasil", "provider_home": "Botafogo", "provider_id": "318q6nt6el5zmo9", "provider_scores": {"away": "27", "home": "32"}, "provider_time": "2026-12-23T23:00:00+00:00", "score_keys": [], "status": "live", "status_text": "2nd quarter"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "318q6nt6el5zmo9", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "e85c5e66b0ab7a3392308a15e230fa2b0cc4fe1e13bcd1ea889531a539aa77e8", "provider_away": "Osasco Basket", "provider_competition": "Novo Basquete Brasil", "provider_home": "Botafogo", "provider_id": "318q6nt6el5zmo9", "provider_scores": {"away": "28", "home": "32"}, "provider_time": "2026-12-23T23:00:00+00:00", "score_keys": [], "status": "live", "status_text": "2nd quarter"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "flamengo-vs-ec-pinheiros-sao-paolo", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "522d835fe24a3f1d77dc5b3cda84e35f9880b0550220e75036caa23392404ee2", "provider_away": "E.c. Pinheiros Sao Paolo", "provider_competition": "Novo Basquete Brasil", "provider_home": "Flamengo", "provider_id": "l5ergytl1gzvr8k", "provider_scores": {"away": "23", "home": "28"}, "provider_time": "2026-12-23T23:00:00+00:00", "score_keys": [], "status": "live", "status_text": "2nd quarter"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "virtus-bologna-vs-pallacanestro-reggiana", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "28bdd21d409f487d298b7a4fb5ab57359e17b5f170d358c173496f4cada64691", "provider_away": "Virtus Bologna", "provider_competition": "Lega Basket Serie A", "provider_home": "Pallacanestro Reggiana", "provider_id": "4jwq25tz2ykxq0v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "4jwq25tz2ykxq0v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "28bdd21d409f487d298b7a4fb5ab57359e17b5f170d358c173496f4cada64691", "provider_away": "Virtus Bologna", "provider_competition": "Lega Basket Serie A", "provider_home": "Pallacanestro Reggiana", "provider_id": "4jwq25tz2ykxq0v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "pallacanestro-trieste-vs-maxima-roma", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "5e9ff3f02cde6138c22a9d0280643b4c8fd74546ef799e9840e2874243efa2a0", "provider_away": "Pallacanestro Trieste", "provider_competition": "Lega Basket Serie A", "provider_home": "Maxima Roma", "provider_id": "8yomovtgpl2jq0j", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "8yomovtgpl2jq0j", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "5e9ff3f02cde6138c22a9d0280643b4c8fd74546ef799e9840e2874243efa2a0", "provider_away": "Pallacanestro Trieste", "provider_competition": "Lega Basket Serie A", "provider_home": "Maxima Roma", "provider_id": "8yomovtgpl2jq0j", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "bk-olomoucko-vs-slavia-prague-era-nbk", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "59da6b026bb6ca07038aeccb413408944737330d1fb887c581d1590f46483c40", "provider_away": "Slavia Prague ERA NBK", "provider_competition": "Narodni Basketbalova Liga", "provider_home": "BK Olomoucko", "provider_id": "1l4rjztjo86zm7v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-21T16:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
 - Bekleyen tahmin örneği: {"away": "Zwolle", "competition": "BNXT", "home": "Feyenoord Basketbal Rotterdam", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "4jwq25tz24jnq0v"}
 - Bekleyen tahmin örneği: {"away": "Costa Masnaga Women", "competition": "Italian Lega Basket Serie A Women", "home": "Famila Wuber Schio Women", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "23xmv1tp5opxmg8"}
 - Bekleyen tahmin örneği: {"away": "Killester Dublin", "competition": "Basketball Ireland", "home": "Eanna", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "pxwrx5tx4z19qyk"}
 
 ## Performans değerlendirmesi
-- Toplam sonuçlandırılmış tahmin: 1045
-- Pazar gözlemi: 15600
-- Brier: 0.17233764772908053
-- Log-loss: 0.5024092958040443
-- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7347435897435898
+- Toplam sonuçlandırılmış tahmin: 1054
+- Pazar gözlemi: 15742
+- Brier: 0.17277027669486852
+- Log-loss: 0.5036184685140911
+- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.734341252699784
 - Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.
-- Ayrıntılı lig/pazar arşivi: 836/4028 grup saklandı; 3192 grup 5 gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. Genel performans puanları tüm gözlemleri içerir.
+- Ayrıntılı lig/pazar arşivi: 840/4048 grup saklandı; 3208 grup 5 gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. Genel performans puanları tüm gözlemleri içerir.
 
 ### Maç sonucu tahmini güvenilirliği (maç başına tek kayıt)
-- Tam ve doğrulanmış kazanan dağılımı olan maç: 1045
-- Kazanan yönü doğruluğu: 60.1%
-- Kazanan yönü doğruluğu %95 Wilson aralığı: 57.1%–63.0%
+- Tam ve doğrulanmış kazanan dağılımı olan maç: 1054
+- Kazanan yönü doğruluğu: 60.2%
+- Kazanan yönü doğruluğu %95 Wilson aralığı: 57.2%–63.1%
 - Ortalama en yüksek model olasılığı: 55.8%
-- Çok sınıflı Brier (sınıf başına ortalama): 0.19525596908073092
-- Kazanan sonucu log-loss: 0.7949268793993353
+- Çok sınıflı Brier (sınıf başına ortalama): 0.19566525255123776
+- Kazanan sonucu log-loss: 0.7948442531553503
 - Not: Bu ölçüm maç başına tek sonuç yönünü sayar; pazar doğruluğu veya bahis getirisi değildir.
-- Football: n=560 | doğruluk=51.8% | %95 aralık=47.6%–55.9%
-- Basketball: n=485 | doğruluk=69.7% | %95 aralık=65.5%–73.6%
+- Football: n=561 | doğruluk=51.7% | %95 aralık=47.6%–55.8%
+- Basketball: n=493 | doğruluk=69.8% | %95 aralık=65.6%–73.7%
 - Model güveni >= 70%: n=146 | isabet=89.0% | %95 Wilson=82.9%–93.1%
   - Football >= 70%: n=27 | isabet=81.5%
   - Basketball >= 70%: n=119 | isabet=90.8%
@@ -196,7 +196,8 @@
 - Öğrenme kontrol noktası: RECORDED
 - 10 tahminlik erken uyarı penceresi hazır: True
 - Aktif doğrulanmış pazar kalibratörü: 14
-- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 0
+- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 1
+- Kalibre edilen pazarlar: basketball-normal-1.0|home_margin_over_10_5
 - Kalibrasyon şartı: en az 30 eğitim + 30 kronolojik holdout maçı ve holdout log-loss iyileşmesi en az 0.005.
 
 ### 30/50/75/100 sonuçlandırılmış maç kontrol noktaları
@@ -206,7 +207,7 @@
 - 100 maç: Brier=0.21880214074977455 | log-loss=0.6296663757804348 | doğruluk=0.6509971509971509 | pazar gözlemi=1404
 
 ### Lig ve bahis pazarı kanıtı (gerçekleşmiş sonuçlar)
-- Ölçülen lig/pazar grubu: 4212
+- Ölçülen lig/pazar grubu: 4244
 - Kronolojik holdout'ta temel oranı geçen grup: 6
 - Pozitif ROI için %95 bootstrap alt sınırı sıfırın üzerinde olan grup: 0
 - Tahmin holdout şartı: 30 eğitim + 30 sonraki maç.

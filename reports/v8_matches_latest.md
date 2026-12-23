@@ -1,6 +1,6 @@
 # QUANTITATIVE RISK ENGINE V8.0
 
-- Zaman: 2026-12-23T23:23:14.172139+00:00
+- Zaman: 2026-12-23T23:43:59.971465+00:00
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
 - Oran durumu: Doğrudan iddaa.com akışı: 15/15 MBS=1 etkinliğin fiyatı kesin fikstürle eşleşti (100.0%); SportScore kapsamındaki 773 gelecek fikstürün 1.9%'i fiyatlandı.
@@ -27,7 +27,7 @@
 - MBS=1 etkinliklerinde fiyatlanan oranı: 100.0%
 - Takım/lig/saat ile kimliği eşleşen etkinlik: 15
 - Kullanılabilir fiyatı eşleşen fikstür: 15
-- Kullanılabilir pazar fiyatı: 337
+- Kullanılabilir pazar fiyatı: 338
 - Takım adı uyuşmazlığı: 0
 - Başlama zamanı uyuşmazlığı: 0
 - Güncellik nedeniyle atlanan market: 0
@@ -1557,6 +1557,8 @@
   - Aynı sonuç için MC=58.0%, stres=9.2%, bootstrap=58.2%, %95 alt sınır=44.0%
 - BASKETBOL | phoenix suns - indiana: **indiana kazanır** | model=60.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=60.9%, stres=8.8%, bootstrap=60.8%, %95 alt sınır=47.3%
+- BASKETBOL | new orleans - oklahoma: **new orleans kazanır** | model=51.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=51.6%, stres=21.2%, bootstrap=51.9%, %95 alt sınır=37.1%
 - BASKETBOL | los angeles clippers - golden state warriors: **golden state warriors kazanır** | model=52.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=52.4%, stres=10.1%, bootstrap=52.3%, %95 alt sınır=37.7%
 - BASKETBOL | miami heat - chicago bulls: **miami heat kazanır** | model=67.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
@@ -1571,8 +1573,6 @@
   - Aynı sonuç için MC=58.5%, stres=11.7%, bootstrap=58.5%, %95 alt sınır=44.5%
 - BASKETBOL | orlando magic - charlotte hornets: **orlando magic kazanır** | model=63.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=63.6%, stres=13.8%, bootstrap=63.8%, %95 alt sınır=49.9%
-- BASKETBOL | new orleans - oklahoma: **new orleans kazanır** | model=51.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
-  - Aynı sonuç için MC=51.6%, stres=21.2%, bootstrap=51.9%, %95 alt sınır=37.1%
 - Sonuç yönü, en yüksek model 1X2 olasılığıdır; gerçekleşmiş skor veya kazanç garantisi değildir.
 - %70 model ve simülasyon kapıları geçmeyen sonuçlar bilgi amaçlı tahmindir; oynanabilir seçim sayılmaz.
 
@@ -17226,10 +17226,10 @@
 - MAÇ SONUCU TAHMİNİ: Washington Wizards kazanır (model 60.0%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=60.1% | stres=10.5% | bootstrap=60.2% | %95 alt sınır=46.2%
-- Kaynak oranları: {'over_228_5': 1.81, 'under_228_5': 1.48, 'home_margin_over_minus_10_5': 1.62, 'over_227_5': 1.73, 'under_227_5': 1.54, 'home_win': 3.46, 'away_win': 1.07, 'home_margin_over_minus_8_5': 1.84, 'over_229_5': 1.9, 'under_229_5': 1.43, 'over_225_5': 1.59, 'under_225_5': 1.69, 'over_226_5': 1.65, 'under_226_5': 1.61, 'home_margin_over_minus_7_5': 1.97, 'home_margin_over_minus_9_5': 1.72, 'over_224_5': 1.52, 'under_224_5': 1.77, 'home_margin_over_minus_11_5': 1.53, 'over_223_5': 1.46, 'under_223_5': 1.85}
+- Kaynak oranları: {'over_228_5': 1.81, 'under_228_5': 1.48, 'home_margin_over_minus_10_5': 1.62, 'over_227_5': 1.73, 'under_227_5': 1.54, 'home_win': 3.46, 'away_win': 1.07, 'home_margin_over_minus_8_5': 1.84, 'over_229_5': 1.9, 'under_229_5': 1.43, 'over_225_5': 1.59, 'under_225_5': 1.69, 'over_226_5': 1.65, 'under_226_5': 1.61, 'home_margin_over_minus_7_5': 1.97, 'home_margin_over_minus_9_5': 1.72, 'over_224_5': 1.52, 'under_224_5': 1.77, 'home_margin_over_minus_11_5': 1.53, 'over_223_5': 1.46, 'under_223_5': 1.85, 'home_margin_over_minus_13_5': 1.38, 'home_margin_over_minus_12_5': 1.45}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=83.2% | stres=29.5% | bootstrap=83.5% | bootstrap %95 aralığı=72.8%–92.7%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -17321,11 +17321,11 @@
 - MAÇ SONUCU TAHMİNİ: Boston Celtics kazanır (model 65.8%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=65.7% | stres=22.0% | bootstrap=66.2% | %95 alt sınır=52.4%
-- Kaynak oranları: {'home_margin_over_7_5': 1.36, 'home_margin_over_9_5': 1.53, 'home_margin_over_11_5': 1.73, 'over_217_5': 1.72, 'under_217_5': 1.56, 'over_219_5': 1.89, 'under_219_5': 1.44, 'home_margin_over_8_5': 1.44, 'home_margin_over_10_5': 1.63, 'over_215_5': 1.57, 'under_215_5': 1.7, 'home_margin_over_12_5': 1.86, 'over_218_5': 1.8, 'under_218_5': 1.5, 'over_216_5': 1.64, 'under_216_5': 1.63, 'over_214_5': 1.51, 'under_214_5': 1.78, 'over_213_5': 1.45, 'under_213_5': 1.87, 'home_margin_over_13_5': 2.0}
+- Kaynak oranları: {'home_margin_over_7_5': 1.38, 'home_margin_over_9_5': 1.54, 'home_margin_over_11_5': 1.76, 'over_217_5': 1.69, 'under_217_5': 1.58, 'over_219_5': 1.86, 'under_219_5': 1.46, 'home_margin_over_8_5': 1.46, 'home_margin_over_10_5': 1.65, 'over_215_5': 1.55, 'under_215_5': 1.72, 'home_margin_over_12_5': 1.89, 'over_218_5': 1.78, 'under_218_5': 1.52, 'over_216_5': 1.62, 'under_216_5': 1.65, 'over_214_5': 1.49, 'under_214_5': 1.81, 'over_213_5': 1.43, 'under_213_5': 1.9, 'home_margin_over_13_5': 2.03}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_214_5 | Olasılık=0.6589311292618192 | Oran=1.51 | EV=-0.005013994814653033
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_214_5 | Olasılık=0.6589311292618192 | Oran=1.49 | EV=-0.01819261739988942
 - Simülasyon kontrolü (over_214_5): MC=65.9% | stres=22.0% | bootstrap=66.3% | bootstrap %95 aralığı=52.6%–79.2%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -17356,10 +17356,10 @@
 - MAÇ SONUCU TAHMİNİ: San Antonio Spurs kazanır (model 52.6%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=52.6% | stres=9.4% | bootstrap=52.7% | %95 alt sınır=38.4%
-- Kaynak oranları: {'over_214_5': 1.53, 'under_214_5': 1.76, 'home_margin_over_minus_13_5': 1.43, 'home_margin_over_minus_10_5': 1.72, 'home_margin_over_minus_11_5': 1.61, 'home_margin_over_minus_12_5': 1.52, 'over_219_5': 1.91, 'under_219_5': 1.42, 'home_margin_over_minus_8_5': 1.98, 'over_217_5': 1.74, 'under_217_5': 1.53, 'over_215_5': 1.59, 'under_215_5': 1.68, 'over_216_5': 1.66, 'under_216_5': 1.6, 'over_218_5': 1.83, 'under_218_5': 1.47, 'home_margin_over_minus_14_5': 1.36, 'home_margin_over_minus_9_5': 1.84, 'over_213_5': 1.47, 'under_213_5': 1.84}
+- Kaynak oranları: {'over_214_5': 1.5, 'under_214_5': 1.78, 'home_margin_over_minus_13_5': 1.41, 'home_margin_over_minus_10_5': 1.7, 'home_margin_over_minus_11_5': 1.59, 'home_margin_over_minus_12_5': 1.49, 'over_219_5': 1.88, 'under_219_5': 1.44, 'home_margin_over_minus_8_5': 1.96, 'over_217_5': 1.72, 'under_217_5': 1.56, 'over_215_5': 1.57, 'under_215_5': 1.71, 'over_216_5': 1.64, 'under_216_5': 1.63, 'over_218_5': 1.79, 'under_218_5': 1.5, 'home_margin_over_minus_14_5': 1.35, 'home_margin_over_minus_9_5': 1.82, 'over_213_5': 1.45, 'under_213_5': 1.88}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=72.5% | stres=21.2% | bootstrap=73.0% | bootstrap %95 aralığı=60.2%–84.4%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21263,8 +21263,8 @@
 - Sonuç simülasyon kontrolü: MC=58.0% | stres=9.2% | bootstrap=58.2% | %95 alt sınır=44.0%
 - Kaynak oranları: {'home_margin_over_minus_13_5': 1.43, 'home_margin_over_minus_10_5': 1.72, 'home_margin_over_minus_11_5': 1.6, 'home_margin_over_minus_12_5': 1.51, 'home_margin_over_minus_8_5': 1.98, 'home_margin_over_minus_9_5': 1.84, 'over_228_5': 1.7, 'under_228_5': 1.57, 'over_227_5': 1.63, 'under_227_5': 1.64, 'over_230_5': 1.87, 'under_230_5': 1.45, 'over_226_5': 1.56, 'under_226_5': 1.72, 'over_229_5': 1.78, 'under_229_5': 1.51, 'over_225_5': 1.49, 'under_225_5': 1.8, 'home_margin_over_minus_14_5': 1.35, 'over_224_5': 1.44, 'under_224_5': 1.89}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_10_5 | Olasılık=0.6918887736682361 | Oran=1.72 | EV=0.19004869070936614
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=69.1% | stres=14.7% | bootstrap=69.6% | bootstrap %95 aralığı=56.1%–82.1%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21296,12 +21296,47 @@
 - MAÇ SONUCU TAHMİNİ: indiana kazanır (model 60.9%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=60.9% | stres=8.8% | bootstrap=60.8% | %95 alt sınır=47.3%
-- Kaynak oranları: {'home_margin_over_3_5': 1.76, 'home_margin_over_6_5': 2.14, 'home_margin_over_5_5': 1.98, 'home_win': 1.48, 'away_win': 1.81, 'home_margin_over_1_5': 1.56, 'over_223_5': 1.64, 'under_223_5': 1.63, 'home_margin_over_minus_1_5': 1.42, 'over_225_5': 1.79, 'under_225_5': 1.5, 'over_226_5': 1.88, 'under_226_5': 1.45, 'home_margin_over_2_5': 1.65, 'home_margin_over_4_5': 1.87, 'over_221_5': 1.5, 'under_221_5': 1.78, 'over_222_5': 1.57, 'under_222_5': 1.71, 'over_224_5': 1.71, 'under_224_5': 1.56, 'over_220_5': 1.45, 'under_220_5': 1.88}
+- Kaynak oranları: {'home_margin_over_3_5': 1.85, 'home_margin_over_5_5': 2.11, 'home_win': 1.55, 'away_win': 1.72, 'home_margin_over_1_5': 1.63, 'over_223_5': 1.62, 'under_223_5': 1.65, 'home_margin_over_minus_1_5': 1.47, 'over_225_5': 1.77, 'under_225_5': 1.52, 'over_226_5': 1.85, 'under_226_5': 1.46, 'home_margin_over_2_5': 1.73, 'home_margin_over_4_5': 1.98, 'over_221_5': 1.49, 'under_221_5': 1.81, 'over_222_5': 1.55, 'under_222_5': 1.72, 'over_224_5': 1.69, 'under_224_5': 1.58, 'over_220_5': 1.43, 'under_220_5': 1.9}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6093326817628275 | Oran=1.81 | EV=0.10289215399071772
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6093326817628275 | Oran=1.72 | EV=0.048052212632063274
 - Simülasyon kontrolü (away_win): MC=60.9% | stres=8.8% | bootstrap=60.8% | bootstrap %95 aralığı=47.3%–73.6%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+
+### new orleans - oklahoma
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5173
+- away_win: 0.4827
+- home_margin_over_minus_10_5: 0.7342
+- home_margin_over_minus_5_5: 0.6362
+- home_margin_over_minus_3_5: 0.5938
+- home_margin_over_3_5: 0.4401
+- home_margin_over_5_5: 0.3968
+- home_margin_over_10_5: 0.2950
+- under_139_5: 0.2398
+- over_139_5: 0.7602
+- under_144_5: 0.3337
+- over_144_5: 0.6663
+- under_155_5: 0.5715
+- over_155_5: 0.4285
+- under_160_5: 0.6763
+- over_160_5: 0.3237
+- MAÇ SONUCU TAHMİNİ: new orleans kazanır (model 51.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=51.6% | stres=21.2% | bootstrap=51.9% | %95 alt sınır=37.1%
+- Kaynak oranları: {'over_228_5': 1.75, 'under_228_5': 1.53, 'home_margin_over_minus_2_5': 1.59, 'home_win': 1.79, 'away_win': 1.5, 'over_227_5': 1.67, 'under_227_5': 1.59, 'home_margin_over_1_5': 1.9, 'home_margin_over_minus_1_5': 1.69, 'over_223_5': 1.42, 'under_223_5': 1.92, 'over_226_5': 1.6, 'under_226_5': 1.66, 'over_225_5': 1.53, 'under_225_5': 1.74, 'over_224_5': 1.47, 'under_224_5': 1.83, 'over_229_5': 1.84, 'under_229_5': 1.47, 'home_margin_over_minus_3_5': 1.49, 'home_margin_over_minus_4_5': 1.42, 'home_margin_over_minus_5_5': 1.35, 'home_margin_over_minus_6_5': 1.29}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.6361735458900377 | Oran=1.35 | EV=-0.14116571304844905
+- Simülasyon kontrolü (home_margin_over_minus_5_5): MC=63.6% | stres=30.9% | bootstrap=64.1% | bootstrap %95 aralığı=49.7%–78.1%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
 - Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
@@ -21333,8 +21368,8 @@
 - Sonuç simülasyon kontrolü: MC=52.4% | stres=10.1% | bootstrap=52.3% | %95 alt sınır=37.7%
 - Kaynak oranları: {'over_228_5': 1.57, 'under_228_5': 1.7, 'home_margin_over_minus_5_5': 1.53, 'home_margin_over_minus_2_5': 1.82, 'over_227_5': 1.51, 'under_227_5': 1.78, 'home_win': 2.08, 'away_win': 1.35, 'home_margin_over_minus_1_5': 1.96, 'home_margin_over_minus_4_5': 1.62, 'over_226_5': 1.45, 'under_226_5': 1.87, 'home_margin_over_minus_3_5': 1.71, 'home_margin_over_minus_7_5': 1.38, 'home_margin_over_minus_6_5': 1.45, 'over_229_5': 1.64, 'under_229_5': 1.63, 'over_230_5': 1.72, 'under_230_5': 1.56, 'over_231_5': 1.79, 'under_231_5': 1.5, 'over_232_5': 1.89, 'under_232_5': 1.44}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.6030878053384132 | Oran=1.53 | EV=-0.07727565783222778
 - Simülasyon kontrolü (home_margin_over_minus_5_5): MC=60.2% | stres=14.4% | bootstrap=60.7% | bootstrap %95 aralığı=46.5%–74.8%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21368,8 +21403,8 @@
 - Sonuç simülasyon kontrolü: MC=67.0% | stres=21.5% | bootstrap=67.4% | %95 alt sınır=54.2%
 - Kaynak oranları: {'over_239_5': 1.9, 'under_239_5': 1.43, 'home_margin_over_7_5': 1.5, 'home_margin_over_6_5': 1.41, 'home_margin_over_5_5': 1.34, 'home_margin_over_11_5': 1.96, 'over_238_5': 1.81, 'under_238_5': 1.49, 'home_margin_over_9_5': 1.71, 'over_234_5': 1.52, 'under_234_5': 1.78, 'home_win': 1.1, 'away_win': 3.17, 'home_margin_over_10_5': 1.83, 'home_margin_over_8_5': 1.59, 'over_235_5': 1.58, 'under_235_5': 1.69, 'over_233_5': 1.46, 'under_233_5': 1.86, 'over_236_5': 1.65, 'under_236_5': 1.62, 'over_237_5': 1.72, 'under_237_5': 1.55}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.669843920902247 | Oran=1.1 | EV=-0.26317168700752824
 - Simülasyon kontrolü (home_win): MC=67.0% | stres=21.5% | bootstrap=67.4% | bootstrap %95 aralığı=54.2%–79.7%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21403,8 +21438,8 @@
 - Sonuç simülasyon kontrolü: MC=53.3% | stres=9.0% | bootstrap=53.4% | %95 alt sınır=39.2%
 - Kaynak oranları: {'home_margin_over_3_5': 1.74, 'over_220_5': 1.77, 'under_220_5': 1.52, 'home_margin_over_5_5': 1.97, 'home_win': 1.47, 'away_win': 1.84, 'home_margin_over_1_5': 1.54, 'over_219_5': 1.68, 'under_219_5': 1.59, 'over_217_5': 1.54, 'under_217_5': 1.73, 'home_margin_over_minus_1_5': 1.41, 'home_margin_over_2_5': 1.64, 'over_215_5': 1.43, 'under_215_5': 1.9, 'home_margin_over_4_5': 1.85, 'over_216_5': 1.48, 'under_216_5': 1.82, 'over_218_5': 1.61, 'under_218_5': 1.65, 'over_221_5': 1.85, 'under_221_5': 1.47, 'home_margin_over_6_5': 2.14}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5327906877451474 | Oran=1.47 | EV=-0.21679768901463337
 - Simülasyon kontrolü (home_win): MC=53.3% | stres=9.0% | bootstrap=53.4% | bootstrap %95 aralığı=39.2%–67.7%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21438,8 +21473,8 @@
 - Sonuç simülasyon kontrolü: MC=54.4% | stres=11.3% | bootstrap=54.6% | %95 alt sınır=40.3%
 - Kaynak oranları: {'home_margin_over_3_5': 1.65, 'over_232_5': 1.53, 'under_232_5': 1.75, 'home_margin_over_7_5': 2.15, 'home_margin_over_5_5': 1.85, 'home_margin_over_6_5': 2.01, 'home_win': 1.39, 'away_win': 1.98, 'over_234_5': 1.66, 'under_234_5': 1.6, 'home_margin_over_1_5': 1.46, 'over_235_5': 1.74, 'under_235_5': 1.53, 'over_233_5': 1.59, 'under_233_5': 1.67, 'over_236_5': 1.83, 'under_236_5': 1.47, 'home_margin_over_2_5': 1.54, 'home_margin_over_4_5': 1.74, 'over_237_5': 1.91, 'under_237_5': 1.42, 'over_231_5': 1.47, 'under_231_5': 1.84}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_235_5 | Olasılık=0.6198805536424175 | Oran=1.53 | EV=-0.05158275292710124
 - Simülasyon kontrolü (under_235_5): MC=62.1% | stres=16.1% | bootstrap=62.5% | bootstrap %95 aralığı=48.2%–77.0%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21473,8 +21508,8 @@
 - Sonuç simülasyon kontrolü: MC=63.7% | stres=10.9% | bootstrap=64.2% | %95 alt sınır=50.1%
 - Kaynak oranları: {'home_margin_over_minus_5_5': 1.9, 'home_win': 2.8, 'away_win': 1.15, 'over_227_5': 1.65, 'under_227_5': 1.61, 'home_margin_over_minus_8_5': 1.54, 'over_226_5': 1.59, 'under_226_5': 1.68, 'over_225_5': 1.52, 'under_225_5': 1.77, 'home_margin_over_minus_4_5': 2.06, 'home_margin_over_minus_7_5': 1.65, 'home_margin_over_minus_6_5': 1.76, 'over_224_5': 1.46, 'under_224_5': 1.85, 'over_228_5': 1.73, 'under_228_5': 1.54, 'over_229_5': 1.82, 'under_229_5': 1.48, 'home_margin_over_minus_9_5': 1.46, 'home_margin_over_minus_10_5': 1.38, 'over_230_5': 1.9, 'under_230_5': 1.43}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_10_5 | Olasılık=0.6500060402282888 | Oran=1.38 | EV=-0.10299166448496155
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=65.0% | stres=11.4% | bootstrap=65.2% | bootstrap %95 aralığı=52.0%–77.2%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21512,8 +21547,8 @@
 - Sonuç simülasyon kontrolü: MC=58.5% | stres=11.7% | bootstrap=58.5% | %95 alt sınır=44.5%
 - Kaynak oranları: {'home_margin_over_3_5': 1.35, 'home_margin_over_7_5': 1.69, 'home_margin_over_5_5': 1.49, 'home_margin_over_6_5': 1.59, 'over_220_5': 1.81, 'under_220_5': 1.49, 'home_margin_over_9_5': 1.95, 'home_win': 1.19, 'away_win': 2.62, 'over_217_5': 1.58, 'under_217_5': 1.69, 'over_219_5': 1.72, 'under_219_5': 1.55, 'over_215_5': 1.46, 'under_215_5': 1.86, 'home_margin_over_8_5': 1.81, 'home_margin_over_4_5': 1.41, 'over_218_5': 1.65, 'under_218_5': 1.62, 'over_216_5': 1.52, 'under_216_5': 1.78, 'over_221_5': 1.9, 'under_221_5': 1.43}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5836132717535354 | Oran=1.19 | EV=-0.3055002066132929
 - Simülasyon kontrolü (home_win): MC=58.5% | stres=11.7% | bootstrap=58.5% | bootstrap %95 aralığı=44.5%–72.0%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21547,8 +21582,8 @@
 - Sonuç simülasyon kontrolü: MC=63.6% | stres=13.8% | bootstrap=63.8% | %95 alt sınır=49.9%
 - Kaynak oranları: {'home_margin_over_3_5': 1.61, 'home_margin_over_5_5': 1.8, 'over_204_5': 1.41, 'under_204_5': 1.93, 'home_margin_over_6_5': 1.95, 'over_205_5': 1.47, 'under_205_5': 1.83, 'home_win': 1.37, 'away_win': 2.02, 'home_margin_over_1_5': 1.43, 'over_207_5': 1.6, 'under_207_5': 1.66, 'home_margin_over_2_5': 1.52, 'over_206_5': 1.53, 'under_206_5': 1.74, 'home_margin_over_4_5': 1.7, 'over_208_5': 1.68, 'under_208_5': 1.59, 'home_margin_over_7_5': 2.08, 'over_209_5': 1.76, 'under_209_5': 1.53, 'over_210_5': 1.84, 'under_210_5': 1.47}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
+- Oran yakalama zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T23:58:22.530185+00:00
 - Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
 - Simülasyon kontrolü (over_209_5): MC=73.4% | stres=21.1% | bootstrap=73.7% | bootstrap %95 aralığı=61.3%–84.9%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -21561,41 +21596,6 @@
 ### new york knicks - utah
 - Karar: VERİ KALİTESİ YETERSİZ
 - Veri kalitesi: 65/100
-
-### new orleans - oklahoma
-- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.5173
-- away_win: 0.4827
-- home_margin_over_minus_10_5: 0.7342
-- home_margin_over_minus_5_5: 0.6362
-- home_margin_over_minus_3_5: 0.5938
-- home_margin_over_3_5: 0.4401
-- home_margin_over_5_5: 0.3968
-- home_margin_over_10_5: 0.2950
-- under_139_5: 0.2398
-- over_139_5: 0.7602
-- under_144_5: 0.3337
-- over_144_5: 0.6663
-- under_155_5: 0.5715
-- over_155_5: 0.4285
-- under_160_5: 0.6763
-- over_160_5: 0.3237
-- MAÇ SONUCU TAHMİNİ: new orleans kazanır (model 51.7%)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=51.6% | stres=21.2% | bootstrap=51.9% | %95 alt sınır=37.1%
-- Kaynak oranları: {'over_228_5': 1.75, 'under_228_5': 1.53, 'home_margin_over_minus_2_5': 1.59, 'home_win': 1.79, 'away_win': 1.5, 'over_227_5': 1.67, 'under_227_5': 1.59, 'home_margin_over_1_5': 1.9, 'home_margin_over_minus_1_5': 1.69, 'over_223_5': 1.42, 'under_223_5': 1.92, 'over_226_5': 1.6, 'under_226_5': 1.66, 'over_225_5': 1.53, 'under_225_5': 1.74, 'over_224_5': 1.47, 'under_224_5': 1.83, 'over_229_5': 1.84, 'under_229_5': 1.47, 'home_margin_over_minus_3_5': 1.49, 'home_margin_over_minus_4_5': 1.42, 'home_margin_over_minus_5_5': 1.35, 'home_margin_over_minus_6_5': 1.29}
-- MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T23:22:36.679820+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T23:37:36.679820+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.6361735458900377 | Oran=1.35 | EV=-0.14116571304844905
-- Simülasyon kontrolü (home_margin_over_minus_5_5): MC=63.6% | stres=30.9% | bootstrap=64.1% | bootstrap %95 aralığı=49.7%–78.1%
-- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
-- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
-- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
-- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
-- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
-- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 > AI yorumları istatistiksel doğrulama değildir; kazanç garantisi verilmez.
 

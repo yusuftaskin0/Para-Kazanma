@@ -23,6 +23,16 @@
         "sport": "basketball"
       },
       {
+        "away": "oklahoma",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402781",
+        "home": "new orleans",
+        "iddaa_away": "Oklahoma",
+        "iddaa_home": "New Orleans",
+        "kickoff": "2026-12-24T01:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -91,16 +101,6 @@
         "iddaa_home": "Memphis",
         "kickoff": "2026-12-24T01:00:00+00:00",
         "sport": "basketball"
-      },
-      {
-        "away": "charlotte hornets",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402778",
-        "home": "orlando magic",
-        "iddaa_away": "Charlotte",
-        "iddaa_home": "Orlando",
-        "kickoff": "2026-12-24T00:00:00+00:00",
-        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
@@ -123,7 +123,7 @@
     "team_aliases_applied": 25,
     "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T23:22:36.680777+00:00",
+  "generated_at": "2026-12-23T23:43:22.531119+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -210,7 +210,7 @@
     "event_details_attempted": 15,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 991,
+    "event_details_markets_used": 995,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 15,
     "events_identity_matched": 15,
@@ -265,7 +265,7 @@
         "3": 30
       }
     },
-    "prices_mapped": 337,
+    "prices_mapped": 338,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 25,
