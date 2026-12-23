@@ -28,3 +28,6 @@ Live validation after bounded Telegram, accurate parity wording, and watchdog in
 
 
 V8.5 post-merge live validation: strict settlement identity, iddaa.com MBS=1 supplemental fixtures, exact URL slug extraction, built-in league aliases, per-sport feed isolation; data-quality gate 75.
+
+
+Post-merge V8 validation rerun: unified 75/100 quality gate is now enforced in config, quality scoring, schema, prediction persistence, and regression tests.
