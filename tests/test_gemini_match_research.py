@@ -397,3 +397,128 @@ def test_daily_report_exposes_match_research_coverage_and_cost_note():
     assert "Gemini hata kodu HTTP_429: 1" in report
     assert "Billed by generated search query." in report
     assert "reports/v8_match_research_latest.html" in report
+
+
+def test_explicit_no_verified_evidence_marker_never_counts_as_cited_research():
+    item = fixture()
+    ref = _fixture_ref(item)
+    answer = f"MATCH_REF:{ref}\\nNO_VERIFIED_WEB_EVIDENCE"
+    start = answer.index("NO_VERIFIED_WEB_EVIDENCE")
+    payload = {
+        "candidates": [{
+            "content": {"parts": [{"text": answer}]},
+            "groundingMetadata": {
+                "groundingChunks": [{
+                    "web": {"uri": "https://sports.example", "title": "Source"}
+                }],
+                "groundingSupports": [{
+                    "segment": {
+                        "startIndex": start,
+                        "endIndex": len(answer),
+                        "text": "NO_VERIFIED_WEB_EVIDENCE",
+                    },
+                    "groundingChunkIndices": [0],
+                }],
+            },
+        }]
+    }
+
+    records, stats = GeminiSearchResearcher._parse_batch(
+        payload, [(ref, item)], researched_at=NOW, batch_id="no-evidence"
+    )
+
+    assert records[0]["status"] == "NO_VERIFIED_WEB_SOURCE"
+    assert records[0]["summary"] == ""
+    assert records[0]["sources"] == []
+    assert stats["fixtures_with_citations"] == 0
+
+
+def test_non_ascii_fixture_citation_offsets_are_matched_to_exact_segment_text():
+    item = fixture(home="Fenerbahçe SK", away="Beşiktaş JK")
+    ref = _fixture_ref(item)
+    claim = "Fenerbahçe won its latest match."
+    answer = f"MATCH_REF:{ref}\\n{claim}"
+    byte_start = len(answer[: answer.index(claim)].encode("utf-8"))
+    byte_end = byte_start + len(claim.encode("utf-8"))
+    payload = {
+        "candidates": [{
+            "content": {"parts": [{"text": answer}]},
+            "groundingMetadata": {
+                "groundingChunks": [{
+                    "web": {"uri": "https://sports.example/turkiye", "title": "Match report"}
+                }],
+                "groundingSupports": [{
+                    "segment": {
+                        "startIndex": byte_start,
+                        "endIndex": byte_end,
+                        "text": claim,
+                    },
+                    "groundingChunkIndices": [0],
+                }],
+            },
+        }]
+    }
+
+    records, _ = GeminiSearchResearcher._parse_batch(
+        payload, [(ref, item)], researched_at=NOW, batch_id="unicode"
+    )
+
+    assert records[0]["status"] == "SUCCEEDED"
+    assert records[0]["summary"] == claim
+    assert records[0]["citation_segments"][0]["start"] == 0
+
+
+def test_cache_compaction_preserves_other_fresh_fixtures_and_removes_expired_rows(tmp_path):
+    current = fixture()
+    current_ref = _fixture_ref(current)
+    previous = fixture("Other Home FC", "Other Away FC", provider_id="previous")
+    previous_ref = _fixture_ref(previous)
+    payload, _, _ = grounded_response(current_ref)
+    stale = {
+        "fixture_ref": "expired-fixture",
+        "status": "SUCCEEDED",
+        "researched_at": (NOW - timedelta(days=1)).isoformat(),
+        "sources": [{"url": "https://sports.example/old", "title": "Expired"}],
+        "summary": "Expired cache row.",
+    }
+    previous_cached = {
+        "fixture_ref": previous_ref,
+        **GeminiSearchResearcher._fixture_payload(previous),
+        "status": "SUCCEEDED",
+        "researched_at": NOW.isoformat(),
+        "batch_id": "previous",
+        "summary": "Another fresh cited fixture.",
+        "sources": [{"url": "https://sports.example/previous", "title": "Fresh"}],
+        "citation_segments": [{
+            "start": 0, "end": 29, "text": "Another fresh cited fixture.",
+            "sources": [{"url": "https://sports.example/previous", "title": "Fresh"}],
+        }],
+        "search_queries": ["Other Home FC recent results"],
+        "search_suggestions_html": "",
+    }
+    store = tmp_path / "data" / "match_research.jsonl"
+    store.parent.mkdir(parents=True)
+    store.write_text(
+        json.dumps(stale) + "\\n" + json.dumps(previous_cached) + "\\n",
+        encoding="utf-8",
+    )
+    researcher = GeminiSearchResearcher(
+        "test-secret",
+        session=FakeSession([FakeResponse(payload)]),
+        batch_size=1,
+        max_requests=1,
+        pause_seconds=0,
+    )
+
+    researcher.research_fixtures(
+        [current],
+        now=NOW,
+        store_path=store,
+        reports_dir=tmp_path / "reports",
+    )
+
+    cache_rows = [json.loads(line) for line in store.read_text("utf-8").splitlines()]
+    refs = {row["fixture_ref"] for row in cache_rows}
+
+    assert refs == {current_ref, previous_ref}
+    assert "expired-fixture" not in refs
