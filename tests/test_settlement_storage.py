@@ -292,7 +292,7 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.settle(
             result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
         )
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 1, self.store.last_reconciliation_stats)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         self.assertEqual(rows[0]["fixture_identity"], fixture.identity)
         self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
