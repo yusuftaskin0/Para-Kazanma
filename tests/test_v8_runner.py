@@ -104,6 +104,31 @@ def test_team_history_excludes_future_finished_rows_as_of_run_time():
     assert summary.latest_match_at == datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
 
 
+def test_nba_team_history_slugs_expand_only_exact_city_only_slugs():
+    def fixture(sport, competition, home_slug, away_slug):
+        return Fixture(
+            sport, "Home", "Away", competition,
+            datetime(2026, 12, 20, tzinfo=timezone.utc),
+            "SportScore", "123",
+            {
+                "home": {"name": "Home", "slug": home_slug},
+                "away": {"name": "Away", "slug": away_slug},
+            },
+        )
+
+    nba_houston = fixture("basketball", "NBA", "houston", "utah")
+    assert extract_team_slug(nba_houston, "home") == "houston-rockets"
+    assert extract_team_slug(nba_houston, "away") == "utah-jazz"
+
+    non_nba = fixture("basketball", "EuroLeague", "houston", "utah")
+    assert extract_team_slug(non_nba, "home") == "houston"
+    assert extract_team_slug(non_nba, "away") == "utah"
+
+    football = fixture("football", "Premier League", "houston", "utah")
+    assert extract_team_slug(football, "home") == "houston"
+    assert extract_team_slug(football, "away") == "utah"
+
+
 def test_team_slug_requires_explicit_provider_slug():
     fixture = Fixture(
         "football", "Home", "Away", "League",

@@ -83,14 +83,33 @@ def extract_team_slug(fixture: Fixture, side: str) -> str | None:
         raise ValueError("side home veya away olmalıdır.")
     raw = fixture.source_payload
     value = _team_object(raw, side)
+    slug = None
     if isinstance(value, Mapping):
-        slug = _first(value, ("slug", "team_slug", "teamSlug", "url_slug"))
-        if isinstance(slug, str) and slug.strip():
-            return slug.strip()
-    slug = _first(raw, (f"{side}_slug", f"{side}Slug", f"{side}_team_slug"))
-    return slug.strip() if isinstance(slug, str) and slug.strip() else None
+        candidate = _first(value, ("slug", "team_slug", "teamSlug", "url_slug"))
+        if isinstance(candidate, str) and candidate.strip():
+            slug = candidate.strip()
+    if slug is None:
+        candidate = _first(raw, (f"{side}_slug", f"{side}Slug", f"{side}_team_slug"))
+        if isinstance(candidate, str) and candidate.strip():
+            slug = candidate.strip()
+    if slug is None:
+        return None
 
-
+    normalized_slug = slug.casefold()
+    if fixture.sport == "basketball":
+        competition = " ".join(fixture.competition.casefold().split())
+        is_nba = competition in {
+            "nba", "national basketball association", "abd amerika basketbol ligi"
+        }
+        if is_nba:
+            # SportScore's live NBA fixture summaries expose city-only slugs
+            # for these two franchises; the team-history endpoint requires
+            # their canonical franchise slugs. This is NBA-only and exact.
+            normalized_slug = {
+                "houston": "houston-rockets",
+                "utah": "utah-jazz",
+            }.get(normalized_slug, normalized_slug)
+    return normalized_slug
 def _aware_time(raw: Mapping[str, Any]) -> datetime | None:
     value = _first(raw, ("kickoff", "start_time", "startTime", "date", "datetime", "timestamp", "time"))
     if isinstance(value, (int, float)) and not isinstance(value, bool):
