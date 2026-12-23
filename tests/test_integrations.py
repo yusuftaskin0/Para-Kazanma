@@ -357,7 +357,7 @@ def test_report_exposes_actual_settlement_lookup_batch_progress():
             }}
         },
     )
-    assert "Ayrıntı API sorgu bütçesi: 40" in report
+    assert "Çalıştırma başına ayrıntı API sorgu bütçesi: 40" in report
     assert "Bu tur için seçilen ayrıntı sorgu adayı: 20" in report
     assert "Ayrıntı sorgusu denenen farklı maç: 18" in report
     assert "Sonraki uzlaştırma turuna bırakılan tahmin: 50" in report
