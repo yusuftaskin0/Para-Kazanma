@@ -44,7 +44,7 @@ class IddaaComClient:
             self.session.close()
         self.closed = True
 
-    def _get(self, path: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    def _get_url(self, url: str, params: Mapping[str, Any] | None = None, *, endpoint: str) -> dict[str, Any]:
         if self.closed:
             raise DataSourceError("iddaa.com istemcisi kapatılmış.")
         last_error = "unknown"
@@ -52,7 +52,7 @@ class IddaaComClient:
             response = None
             try:
                 response = self.session.get(
-                    f"{self.BASE_URL}/{path.lstrip('/')}",
+                    url,
                     params=dict(params or {}),
                     timeout=self.timeout,
                 )
@@ -63,30 +63,37 @@ class IddaaComClient:
                     time.sleep(min(2.0, 0.5 * (2 ** attempt)))
                     continue
                 if status != 200:
-                    raise DataSourceError(f"iddaa.com HTTP {status} ({path}).")
+                    raise DataSourceError(f"{endpoint} HTTP {status}.")
                 try:
                     payload = response.json()
                 except (ValueError, TypeError) as exc:
-                    raise DataSourceError(f"iddaa.com {path} geçerli JSON döndürmedi.") from exc
+                    raise DataSourceError(f"{endpoint} geçerli JSON döndürmedi.") from exc
                 if not isinstance(payload, dict) or payload.get("isSuccess") is not True:
-                    raise DataSourceError(f"iddaa.com {path} yanıt sözleşmesi/isSuccess doğrulaması başarısız.")
+                    raise DataSourceError(f"{endpoint} yanıt sözleşmesi/isSuccess doğrulaması başarısız.")
                 return payload
             except DataSourceError:
                 raise
             except requests.Timeout as exc:
                 last_error = "TIMEOUT"
                 if attempt >= self.max_retries:
-                    raise DataSourceError("iddaa.com isteği zaman aşımına uğradı.") from exc
+                    raise DataSourceError(f"{endpoint} isteği zaman aşımına uğradı.") from exc
             except requests.RequestException as exc:
                 last_error = type(exc).__name__
                 if attempt >= self.max_retries:
-                    raise DataSourceError(f"iddaa.com bağlantı hatası: {last_error}.") from exc
+                    raise DataSourceError(f"{endpoint} bağlantı hatası: {last_error}.") from exc
             finally:
                 if response is not None:
                     response.close()
             if attempt < self.max_retries:
                 time.sleep(min(2.0, 0.5 * (2 ** attempt)))
-        raise DataSourceError(f"iddaa.com isteği başarısız: {last_error}.")
+        raise DataSourceError(f"{endpoint} isteği başarısız: {last_error}.")
+
+    def _get(self, path: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        return self._get_url(
+            f"{self.BASE_URL}/{path.lstrip('/')}",
+            params,
+            endpoint=f"iddaa.com {path}",
+        )
 
     def get_events(self, sport_id: int) -> list[dict[str, Any]]:
         if sport_id not in {1, 2}:
@@ -97,6 +104,60 @@ class IddaaComClient:
         if not isinstance(events, list) or any(not isinstance(row, dict) for row in events):
             raise DataSourceError(f"iddaa.com sport_id={sport_id} events listesi geçersiz.")
         return events
+
+    def get_event_details(self, event_id: str | int) -> dict[str, Any]:
+        """Fetch one exact iddaa event detail record; IDs stay in the iddaa namespace."""
+        if isinstance(event_id, bool) or not isinstance(event_id, (str, int)):
+            raise DataValidationError("iddaa event_id metin veya tam sayı olmalıdır.")
+        identifier = str(event_id).strip()
+        if not identifier or len(identifier) > 80 or not all(ch.isalnum() or ch in "-_" for ch in identifier):
+            raise DataValidationError("iddaa event_id biçimi geçersiz.")
+        payload = self._get(f"event/{identifier}")
+        data = payload.get("data")
+        if not isinstance(data, Mapping):
+            raise DataSourceError("iddaa.com event detail data nesnesi geçersiz.")
+        returned_id = data.get("i", data.get("id"))
+        if returned_id is not None and str(returned_id).strip() != identifier:
+            raise DataSourceError("iddaa.com event detail kimliği istenen event_id ile eşleşmiyor.")
+        markets = data.get("m")
+        if not isinstance(markets, list) or any(not isinstance(row, Mapping) for row in markets):
+            raise DataSourceError("iddaa.com event detail market listesi geçersiz.")
+        return dict(data)
+
+    def get_live_results(self, sport_id: int, day: date | str) -> dict[str, dict[str, Any]]:
+        """Read iddaa's score feed; caller must still verify event ID and final status."""
+        if isinstance(sport_id, bool) or sport_id not in {1, 2}:
+            raise DataValidationError("iddaa.com sport_id yalnızca 1 (futbol) veya 2 (basketbol) olabilir.")
+        if isinstance(day, datetime):
+            if day.tzinfo is None or day.utcoffset() is None:
+                raise DataValidationError("iddaa sonuç günü için datetime saat dilimli olmalıdır.")
+            day_value = day.astimezone(timezone.utc).date().isoformat()
+        elif isinstance(day, date):
+            day_value = day.isoformat()
+        elif isinstance(day, str):
+            try:
+                day_value = date.fromisoformat(day).isoformat()
+            except ValueError as exc:
+                raise DataValidationError("iddaa sonuç günü YYYY-MM-DD olmalıdır.") from exc
+        else:
+            raise DataValidationError("iddaa sonuç günü date veya ISO metin olmalıdır.")
+        payload = self._get_url(
+            "https://statisticsv2.iddaa.com/live-results",
+            {"sportId": sport_id, "date": day_value},
+            endpoint=f"iddaa.com live-results sport_id={sport_id} date={day_value}",
+        )
+        data = payload.get("data")
+        results = data.get("sc") if isinstance(data, Mapping) else None
+        if not isinstance(results, Mapping):
+            raise DataSourceError("iddaa.com live-results data.sc nesnesi geçersiz.")
+        clean: dict[str, dict[str, Any]] = {}
+        for event_id, row in results.items():
+            if not isinstance(event_id, (str, int)) or isinstance(event_id, bool):
+                continue
+            if not isinstance(row, Mapping):
+                continue
+            clean[str(event_id)] = dict(row)
+        return clean
 
     def list_competitions(self) -> list[dict[str, Any]]:
         payload = self._get("competitions")
@@ -784,6 +845,9 @@ class IddaaComOddsProvider:
             "unmapped_competitions": [], "team_name_mismatch_samples": [],
             "competition_mismatch_samples": [], "unmatched_mbs_one_samples": [],
             "market_timestamp_available": False, "mbs_one_only": True,
+            "event_details_attempted": 0, "event_details_succeeded": 0,
+            "event_details_failed": 0, "event_details_identity_mismatch": 0,
+            "event_details_mbs_mismatch": 0, "event_details_markets_used": 0,
         }
         if not upcoming:
             return IddaaOddsSnapshot(
@@ -937,7 +1001,48 @@ class IddaaComOddsProvider:
                 stats["ambiguous_events_skipped"] += 1
                 continue
             event, fixture = rows[0]
-            prices = self._market_prices(fixture, event)
+            event_for_prices: Mapping[str, Any] = event
+            event_id = event.get("i")
+            # Persist the cross-provider event ID only after the exact team,
+            # competition and kickoff join above has succeeded for an MBS=1 event.
+            if isinstance(event_id, (str, int)) and not isinstance(event_id, bool):
+                if isinstance(fixture.source_payload, dict):
+                    fixture.source_payload["iddaa_com"] = {
+                        "event_id": str(event_id).strip(),
+                        "mbs": 1,
+                        "competition": str(comp_by_id.get(str(event.get("ci")), {}).get("n", "")),
+                        "home": str(event.get("hn", "")),
+                        "away": str(event.get("an", "")),
+                        "kickoff": self._event_kickoff(event.get("d")).isoformat(),
+                    }
+            detail_method = getattr(self.client, "get_event_details", None)
+            if callable(detail_method):
+                stats["event_details_attempted"] += 1
+                try:
+                    detail = detail_method(event_id)
+                except Exception:
+                    # The list event was already identity-checked and MBS=1.
+                    # Detail failure is observable and falls back to that same
+                    # event's embedded markets; it never changes its identity.
+                    stats["event_details_failed"] += 1
+                else:
+                    detail_id = detail.get("i", detail.get("id")) if isinstance(detail, Mapping) else None
+                    if detail_id is not None and str(detail_id).strip() != str(event_id).strip():
+                        stats["event_details_identity_mismatch"] += 1
+                        continue
+                    detail_mbs = detail.get("mbc") if isinstance(detail, Mapping) else None
+                    if detail_mbs is not None and (
+                        isinstance(detail_mbs, bool) or not isinstance(detail_mbs, int) or detail_mbs != 1
+                    ):
+                        stats["event_details_mbs_mismatch"] += 1
+                        continue
+                    detail_markets = detail.get("m") if isinstance(detail, Mapping) else None
+                    if isinstance(detail_markets, list) and all(isinstance(item, Mapping) for item in detail_markets):
+                        event_for_prices = dict(event)
+                        event_for_prices["m"] = detail_markets
+                        stats["event_details_succeeded"] += 1
+                        stats["event_details_markets_used"] += len(detail_markets)
+            prices = self._market_prices(fixture, event_for_prices)
             if not prices:
                 stats["events_without_usable_markets"] += 1
                 continue
