@@ -68,6 +68,12 @@ class EngineConfig:
     dino_iddaa_parity_verified: bool = False
     iddaa_com_league_map_json: str | None = None
     iddaa_com_team_map_json: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_research_enabled: bool = True
+    gemini_research_batch_size: int = 8
+    gemini_research_max_requests: int = 100
+    gemini_research_cache_hours: int = 6
+    gemini_research_timeout_seconds: int = 12
 
     @classmethod
     def from_env(cls) -> "EngineConfig":
@@ -96,6 +102,14 @@ class EngineConfig:
             )
         dino_parity_verified = raw_dino_parity in {"true", "1", "yes"}
 
+        raw_research_enabled = os.getenv("GEMINI_RESEARCH_ENABLED", "true").strip().casefold()
+        if raw_research_enabled not in {"true", "false", "1", "0", "yes", "no"}:
+            raise ConfigurationError("GEMINI_RESEARCH_ENABLED true/false biçiminde olmalıdır.")
+        research_enabled = raw_research_enabled in {"true", "1", "yes"}
+        gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+        if not gemini_model or len(gemini_model) > 100 or "/" in gemini_model:
+            raise ConfigurationError("GEMINI_MODEL güvenli model adı biçiminde olmalıdır.")
+
         return cls(
             min_data_quality=quality,
             monte_carlo_runs=_positive_int("ENGINE_MONTE_CARLO_RUNS", DEFAULT_MONTE_CARLO_RUNS),
@@ -121,6 +135,20 @@ class EngineConfig:
             dino_iddaa_parity_verified=dino_parity_verified,
             iddaa_com_league_map_json=os.getenv("IDDAA_COM_LEAGUE_MAP_JSON") or None,
             iddaa_com_team_map_json=os.getenv("IDDAA_COM_TEAM_MAP_JSON") or None,
+            gemini_model=gemini_model,
+            gemini_research_enabled=research_enabled,
+            gemini_research_batch_size=_bounded_int(
+                "GEMINI_RESEARCH_BATCH_SIZE", 8, minimum=1, maximum=20
+            ),
+            gemini_research_max_requests=_bounded_int(
+                "GEMINI_RESEARCH_MAX_REQUESTS", 100, minimum=1, maximum=200
+            ),
+            gemini_research_cache_hours=_bounded_int(
+                "GEMINI_RESEARCH_CACHE_HOURS", 6, minimum=1, maximum=72
+            ),
+            gemini_research_timeout_seconds=_bounded_int(
+                "GEMINI_RESEARCH_TIMEOUT_SECONDS", 12, minimum=1, maximum=60
+            ),
         )
 
 
