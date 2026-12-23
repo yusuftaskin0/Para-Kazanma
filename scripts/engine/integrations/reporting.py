@@ -367,15 +367,17 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                         )
                         brier = row.get("brier")
                         log_loss = row.get("log_loss")
+                        roi_value = row.get("qualified_bet_roi")
+                        brier_text = f"{brier:.4f}" if isinstance(brier, (int, float)) else "—"
+                        log_loss_text = f"{log_loss:.4f}" if isinstance(log_loss, (int, float)) else "—"
+                        roi_text = f"{roi_value:.1%}" if isinstance(roi_value, (int, float)) else "—"
                         lines.append(
                             f"  - {row.get('competition')} | {row.get('market')} | "
                             f"maç n={row.get('unique_settled_fixtures', 0)} | "
-                            f"Brier={f'{brier:.4f}' if isinstance(brier, (int, float)) else '—'} | "
-                            f"log-loss={f'{log_loss:.4f}' if isinstance(log_loss, (int, float)) else '—'} | "
+                            f"Brier={brier_text} | log-loss={log_loss_text} | "
                             f"holdout={holdout_status} | "
                             f"sonuçlanmış nitelikli bahis={row.get('qualified_bets_settled', 0)} | "
-                            f"ROI={f'{row.get('qualified_bet_roi'):.1%}' if isinstance(row.get('qualified_bet_roi'), (int, float)) else '—'} | "
-                            f"ROI %95 aralığı={roi_ci_text} | "
+                            f"ROI={roi_text} | ROI %95 aralığı={roi_ci_text} | "
                             f"bahis kanıtı={row.get('qualified_bet_evidence_status', 'UNKNOWN')}"
                         )
             lines.append(
