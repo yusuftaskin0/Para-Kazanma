@@ -127,13 +127,15 @@ def _provider_event_metadata(fixture: Fixture) -> dict[str, str | None]:
     if iddaa_event_id is None and fixture.provider.strip().casefold() == "iddaa.com":
         iddaa_event_id = fixture.provider_match_id.strip()
 
-    return {
+    metadata = {
         "home_slug": slug_value("home"),
         "away_slug": slug_value("away"),
         "competition_slug": competition_slug.casefold() if competition_slug else None,
         "lookup_slug": lookup_slug,
-        "iddaa_event_id": iddaa_event_id,
     }
+    if iddaa_event_id is not None:
+        metadata["iddaa_event_id"] = iddaa_event_id
+    return metadata
 
 
 def _safe_odds(odds: Mapping[str, float] | None) -> dict[str, float] | None:
