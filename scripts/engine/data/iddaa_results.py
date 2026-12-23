@@ -177,9 +177,9 @@ class IddaaComResultsProvider:
             if not relevant_ids:
                 continue
             for day in sorted(query_days_by_sport[sport]):
+                stats["result_requests"] += 1
                 try:
                     raw_events = self.client.get_live_results(SPORT_IDS[sport], day)
-                    stats["result_requests"] += 1
                 except Exception as exc:
                     stats["result_request_errors"].append(
                         f"{sport} {day.isoformat()}: {type(exc).__name__}: {str(exc)[:160]}"
