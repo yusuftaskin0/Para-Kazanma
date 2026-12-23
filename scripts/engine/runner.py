@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -9,7 +10,7 @@ from statistics import mean, stdev
 import time
 from typing import Any, Callable, Mapping
 
-from .config import EngineConfig, IDDAA_ODDS_FILE, PREDICTIONS_FILE, ensure_runtime_directories
+from .config import EngineConfig, IDDAA_ODDS_FILE, MODEL_STATE_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
@@ -17,6 +18,7 @@ from .data.odds import IddaaOddsSnapshot, IddaaOddsStore
 from .data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from .errors import DataValidationError, PersistenceError
 from .integrations.pipeline import DailyIntegrationPipeline
+from .learning.calibration import calibrate_market_probabilities
 from .models.basketball import BasketballPredictionModel
 from .models.football import FootballPredictionModel
 from .schemas import Fixture
@@ -209,6 +211,23 @@ class V8DailyRunner:
         self.predictions = prediction_store or PredictionStore(PREDICTIONS_FILE)
         self.pipeline = integration_pipeline
         self.analysis_error_details: list[dict[str, str]] = []
+        self.active_calibrators: dict[str, dict[str, Any]] = {}
+        self.calibration_state_warning: str | None = None
+        try:
+            if MODEL_STATE_FILE.exists():
+                state = json.loads(MODEL_STATE_FILE.read_text(encoding="utf-8"))
+                calibrators = state.get("active_calibrators", {}) if isinstance(state, dict) else {}
+                if isinstance(calibrators, dict):
+                    self.active_calibrators = {
+                        key: value for key, value in calibrators.items()
+                        if isinstance(key, str) and isinstance(value, dict)
+                    }
+                else:
+                    self.calibration_state_warning = "Kalibrasyon durumu şeması geçersiz; ham model olasılıkları kullanılıyor."
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            self.calibration_state_warning = (
+                f"Kalibrasyon durumu okunamadı ({type(exc).__name__}); ham model olasılıkları kullanılıyor."
+            )
 
     def _analyze_sport(
         self, sport: str, client: Any, now: datetime,
@@ -371,6 +390,29 @@ class V8DailyRunner:
                                     "quality": quality.score, "quality_notes": list(quality.notes)})
                     continue
                 prediction = model.predict(fixture, home_history, away_history, quality)
+                if self.active_calibrators:
+                    try:
+                        calibrated_probabilities, applied_markets = calibrate_market_probabilities(
+                            prediction.probabilities,
+                            model_version=prediction.model_version,
+                            active_calibrators=self.active_calibrators,
+                        )
+                        if applied_markets:
+                            prediction = replace(
+                                prediction,
+                                probabilities=calibrated_probabilities,
+                                warnings=prediction.warnings + (
+                                    "Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: "
+                                    + ", ".join(applied_markets) + ".",
+                                ),
+                            )
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        prediction = replace(
+                            prediction,
+                            warnings=prediction.warnings + (
+                                f"Kalibrasyon uygulanamadı ({type(exc).__name__}); ham model olasılıkları korundu.",
+                            ),
+                        )
 
                 # A price-matched existing fixture is freshly modelled and simulated;
                 # only its immutable stored record is left untouched.
@@ -1142,6 +1184,7 @@ class V8DailyRunner:
             monte_carlo=self.config.monte_carlo_runs,
             stress=self.config.stress_runs,
             bootstrap=self.config.bootstrap_runs,
+            active_calibrators=len(self.active_calibrators),
         )
         own_client = self.client is None
         if own_client:
@@ -1160,6 +1203,8 @@ class V8DailyRunner:
         fixture_counts = {"football": 0, "basketball": 0}
         blocked = errors = saved = already_recorded = 0
         source_errors: list[str] = []
+        if self.calibration_state_warning:
+            source_errors.append(self.calibration_state_warning)
         odds_warning: str | None = None
         odds_snapshot: IddaaOddsSnapshot | None = None
         odds_provider_stats: dict[str, Any] | None = None
