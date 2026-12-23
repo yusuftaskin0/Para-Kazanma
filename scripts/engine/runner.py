@@ -679,6 +679,10 @@ class V8DailyRunner:
                     assessment_block_reason is None
                     and isinstance(assessment, Mapping)
                     and assessment.get("status") == "VALUE_CANDIDATE_REVIEW"
+                    and (
+                        not needs_selected_quote
+                        or (has_live_price and selected_quote_matches)
+                    )
                 ):
                     selected_market_for_gate = assessment.get("market")
                     mc_values = (
