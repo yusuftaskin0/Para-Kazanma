@@ -745,3 +745,72 @@ def test_unresolved_search_diagnostics_are_bounded_and_do_not_create_fixture():
     assert stats["unresolved_team_samples"][0]["candidate_names"] == ["Home FC"]
     assert stats["skipped_samples"][0]["home_slug_found"] is False
     assert stats["skipped_samples"][0]["away_slug_found"] is False
+
+
+def test_remaining_live_team_aliases_are_exact_and_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    cases = [
+        ("ABD Amerika Basketbol Ligi", "LA Clippers", "Los Angeles Clippers"),
+        ("ABD Amerika Basketbol Ligi", "Golden State", "Golden State Warriors"),
+        ("ABD Amerika Basketbol Ligi", "LA Lakers", "Los Angeles Lakers"),
+        ("ABD Amerika Basketbol Ligi", "Denver", "Denver Nuggets"),
+        ("ABD Amerika Basketbol Ligi", "Dallas", "Dallas Mavericks"),
+        ("ABD Amerika Basketbol Ligi", "Boston", "Boston Celtics"),
+        ("ABD Amerika Basketbol Ligi", "Portland", "Portland Trail Blazers"),
+        ("ABD Amerika Basketbol Ligi", "Brooklyn", "Brooklyn Nets"),
+        ("ABD Amerika Basketbol Ligi", "San Antonio", "San Antonio Spurs"),
+        ("ABD Amerika Basketbol Ligi", "Phoenix", "Phoenix Suns"),
+        ("Türkiye Kupası", "Fatih Karagümrük", "Karagumruk"),
+        ("Türkiye Kupası", "Rizespor", "Caykur Rizespor"),
+        ("Euroleague", "BC Dubai", "Dubai"),
+        ("Euroleague", "Panathinaikos", "Panathinaikos AKTOR B.C."),
+        ("Euroleague", "Kızıl Yıldız", "Crvena Zvezda Belgrade"),
+        ("Euroleague", "Baskonia", "Baskonia Vitoria"),
+        ("Eurocup", "BC Siauliai", "Siauliai"),
+        ("Eurocup", "Türk Telekom", "Turk Telekom"),
+        ("Eurocup", "Tofaş", "Tofas Spor Kulübü"),
+        ("Eurocup", "Tenerife", "Isla De Tenerife Canarias"),
+        ("Eurocup", "Frankfurt", "Skyliners Frankfurt"),
+        ("Eurocup", "U-BT Cluj-Napoca", "U-Mobitelco BT Cluj Napoca"),
+        ("Şampiyonlar Ligi", "Galatasaray", "Galatasaray MCT Technic"),
+    ]
+    for competition, incoming, expected in cases:
+        normalized, applied = provider._normalize_team(incoming, competition)
+        assert normalized == provider._normalize(expected), (competition, incoming, normalized)
+        assert applied is True, (competition, incoming)
+
+    unchanged, applied = provider._normalize_team("Boston", "Another League")
+    assert unchanged == "boston"
+    assert applied is False
+
+
+def test_live_observed_turkish_cup_aliases_join_exact_iddaa_price():
+    event = football_event(
+        home="Fatih Karagümrük", away="Rizespor", competition_id=30
+    )
+    client = FakeIddaaClient(
+        [{"i": 30, "n": "Türkiye Kupası", "si": "1"}],
+        football=[event],
+    )
+    sportscore = FakeSportScoreSearch({
+        "Karagumruk": "karagumruk",
+        "Caykur Rizespor": "caykur-rizespor",
+    })
+    provider = IddaaComOddsProvider(client, clock=lambda: NOW)
+    fixtures, discovery = provider.discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1, discovery
+    fixture = fixtures[0]
+    assert fixture.home_name == "karagumruk"
+    assert fixture.away_name == "caykur rizespor"
+    snapshot, matching = provider.fetch_for_fixtures(fixtures, now=NOW)
+    assert matching["events_identity_matched"] == 1
+    assert matching["fixtures_priced"] == 1
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+
+
+def test_remaining_observed_league_aliases_are_normalized():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    assert provider._normalize_competition("Turkish Cup") == provider._normalize("Türkiye Kupası")
+    assert provider._normalize_competition("Basketball Champions League") == provider._normalize("Şampiyonlar Ligi")
