@@ -1,6 +1,7 @@
 """V8 integration tests: Gemini-only commentary, deterministic reporting and Telegram."""
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -558,8 +559,6 @@ def test_summary_report_explains_correlated_market_observations():
         self.assertIn("Tamamlanmamış olay: 1", report)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class ReconciliationWindowTests(unittest.TestCase):
     def test_backfill_window_reaches_old_pending_predictions_but_caps_at_90_days(self):
@@ -600,3 +599,6 @@ class ReconciliationWindowTests(unittest.TestCase):
         self.assertEqual(start, "2026-12-20")
         self.assertEqual(end, "2026-12-23")
         self.assertEqual(stats["pending_past_kickoff_predictions"], 0)
+
+if __name__ == "__main__":
+    unittest.main()
