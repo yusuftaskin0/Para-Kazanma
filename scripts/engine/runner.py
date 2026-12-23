@@ -1209,7 +1209,7 @@ class V8DailyRunner:
                                 ensure_ascii=False,
                                 indent=2,
                                 sort_keys=True,
-                            ) + "\\n",
+                            ) + "\n",
                             encoding="utf-8",
                         )
                     except (OSError, TypeError, ValueError) as diagnostics_error:
