@@ -1,1 +1,2 @@
 Controlled one-off V8 provider and settlement validation trigger. No runtime data or secrets.
+Post-merge settlement recheck: rotating lookup batches, strict result identity, and settlement diagnostic counters.
