@@ -39,3 +39,6 @@ Live iddaa matching validation after PR #8: 100-search budget, explicit observed
 Live V8 validation after PR #9: NBA city-name exact aliases, plural /teams/ slug extraction, search candidate diagnostics and persisted iddaa matching JSON.
 
 Live V8 validation after PR #11: remaining observed NBA, Turkish Cup, EuroLeague, EuroCup and Basketball Champions League scoped team aliases; valid JSON diagnostics terminator.
+
+
+Live V8 validation initiated after PR #11 merge and documentation threshold/status corrections; verify exact current-head matching, test suite, simulation gates, and persisted report.
