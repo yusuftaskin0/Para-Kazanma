@@ -180,6 +180,16 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
             "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
+        retention = performance.get("grouped_metric_retention", {})
+        if isinstance(retention, dict) and retention.get("total_groups") is not None:
+            minimum = retention.get("minimum_observations_per_group", 5)
+            lines.append(
+                f"- Ayrıntılı lig/pazar arşivi: {retention.get('stored_groups', 0)}/"
+                f"{retention.get('total_groups', 0)} grup saklandı; "
+                f"{retention.get('suppressed_low_sample_groups', 0)} grup "
+                f"{minimum} gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. "
+                "Genel performans puanları tüm gözlemleri içerir."
+            )
         winner_raw = performance.get("winner_performance", {})
         winner = winner_raw if isinstance(winner_raw, dict) else {}
         winner_count = int(winner.get("count", 0) or 0)
