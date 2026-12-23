@@ -147,24 +147,28 @@ class LearningEngineTests(unittest.TestCase):
             },
         ]
         self.engine.predictions_path.write_text(
-            "\\n".join(json.dumps(row) for row in predictions) + "\\n", encoding="utf-8"
+            "\n".join(json.dumps(row) for row in predictions) + "\n", encoding="utf-8"
         )
         self.engine.settlements_path.write_text(
-            "\\n".join(json.dumps(row) for row in settlements) + "\\n", encoding="utf-8"
+            "\n".join(json.dumps(row) for row in settlements) + "\n", encoding="utf-8"
         )
 
-        result = self.engine.evaluate()["match_result_performance"]["by_sport"]
+        evaluation = self.engine.evaluate()
+        result = evaluation["match_result_performance"]["by_sport"]
         football = result["football"]
         basketball = result["basketball"]
         self.assertEqual(football["unique_match_count"], 1)
         self.assertEqual(football["accuracy"], 1.0)
         self.assertAlmostEqual(football["multiclass_brier"], 0.14)
         self.assertEqual(football["at_least_70_percent"]["unique_match_count"], 1)
-        self.assertEqual(football["confidence_bands"][4]["unique_match_count"], 1)
+        self.assertEqual(football["confidence_bands"][3]["unique_match_count"], 1)
         self.assertEqual(basketball["unique_match_count"], 1)
         self.assertEqual(basketball["accuracy"], 0.0)
         self.assertAlmostEqual(basketball["multiclass_brier"], 0.68)
         self.assertAlmostEqual(basketball["log_loss"], -__import__("math").log(0.20))
+        self.assertEqual(evaluation["grouped_metric_retention"]["total_groups"], 5)
+        self.assertEqual(evaluation["grouped_metric_retention"]["stored_groups"], 0)
+        self.assertEqual(evaluation["grouped_metric_retention"]["suppressed_low_sample_groups"], 5)
 
     def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
         kickoff = "2026-01-01T18:00:00+00:00"
