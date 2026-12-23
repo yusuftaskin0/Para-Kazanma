@@ -282,7 +282,10 @@ def test_missing_api_key_skips_external_requests_but_still_writes_diagnostics(tm
 
 
 def test_request_budget_is_enforced_and_unprocessed_fixtures_are_reported(tmp_path):
-    fixtures = [fixture(provider_id=f"m-{index}") for index in range(3)]
+    fixtures = [
+        fixture(home=f"Home FC {index}", provider_id=f"m-{index}")
+        for index in range(3)
+    ]
     ref = _fixture_ref(fixtures[0])
     payload, _, _ = grounded_response(ref)
     session = FakeSession([FakeResponse(payload)])
