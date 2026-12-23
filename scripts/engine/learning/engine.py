@@ -515,6 +515,12 @@ class LearningEngine:
                 "market_observations": len(selected_observations),
                 "metrics": calculate_metrics(selected_observations) if ready else None,
             })
+        grouped = grouped_metrics(observations)
+        minimum_group_observations = 5
+        retained_groups = {
+            key: metrics for key, metrics in grouped.items()
+            if int(metrics.get("count", 0) or 0) >= minimum_group_observations
+        }
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "settled_prediction_count": len(prediction_order),
@@ -522,21 +528,12 @@ class LearningEngine:
             "deduplication": dict(self.last_deduplication_stats),
             "overall": calculate_metrics(observations),
             "match_result_performance": _match_result_scorecards(observations),
-            "by_sport_league_market": {
-                key: metrics for key, metrics in grouped_metrics(observations).items()
-                if int(metrics.get("count", 0) or 0) >= 5
-            },
+            "by_sport_league_market": retained_groups,
             "grouped_metric_retention": {
-                "minimum_observations_per_group": 5,
-                "total_groups": len(grouped_metrics(observations)),
-                "stored_groups": sum(
-                    int(metrics.get("count", 0) or 0) >= 5
-                    for metrics in grouped_metrics(observations).values()
-                ),
-                "suppressed_low_sample_groups": sum(
-                    int(metrics.get("count", 0) or 0) < 5
-                    for metrics in grouped_metrics(observations).values()
-                ),
+                "minimum_observations_per_group": minimum_group_observations,
+                "total_groups": len(grouped),
+                "stored_groups": len(retained_groups),
+                "suppressed_low_sample_groups": len(grouped) - len(retained_groups),
                 "note": "Beşten az pazar gözlemi bulunan lig/pazar grupları arşivde ayrıntılı kalibrasyon dilimleri olarak saklanmaz; toplam sayıları ayrıca raporlanır.",
             },
             "qualified_recommendation_performance": self.recommendation_performance(),
