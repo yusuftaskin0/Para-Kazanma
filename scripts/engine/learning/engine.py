@@ -378,6 +378,20 @@ class LearningEngine:
         prediction_order = list(dict.fromkeys(row["prediction_id"] for row in observations))
         recent_ids = set(prediction_order[-self.batch_size:])
         recent_observations = [row for row in observations if row["prediction_id"] in recent_ids]
+        milestones = []
+        for target in (30, 50, 75, 100):
+            ready = len(prediction_order) >= target
+            selected_ids = set(prediction_order[:target]) if ready else set()
+            selected_observations = [
+                row for row in observations if row["prediction_id"] in selected_ids
+            ]
+            milestones.append({
+                "target_predictions": target,
+                "ready": ready,
+                "settled_predictions": target if ready else len(prediction_order),
+                "market_observations": len(selected_observations),
+                "metrics": calculate_metrics(selected_observations) if ready else None,
+            })
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "settled_prediction_count": len(prediction_order),
@@ -393,6 +407,8 @@ class LearningEngine:
                 "metrics": calculate_metrics(recent_observations),
                 "note": "Son 10 sonuçlandırılmış tahmin erken uyarı penceresidir; tek başına model terfisi için yeterli değildir."
             },
+            "settled_prediction_milestones": milestones,
+            "milestone_note": "30/50/75/100 kontrol noktaları pazar satırlarını değil, benzersiz sonuçlandırılmış maç tahminlerini sayar.",
         }
 
     def append_evaluation(self, *, only_new_batch: bool = False) -> dict[str, Any]:

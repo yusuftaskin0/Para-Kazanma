@@ -222,3 +222,37 @@ def test_checkpoint_promotes_calibrator_into_model_state_only_after_holdout_vali
     assert report["checkpoint_status"] == "RECORDED"
     assert key in state["active_calibrators"]
     assert state["active_calibrators"][key]["holdout_improvement"] >= 0.005
+
+
+
+def test_evaluation_exposes_30_50_75_100_unique_settled_prediction_milestones(tmp_path):
+    engine = LearningEngine(
+        tmp_path / "predictions.jsonl",
+        tmp_path / "settlements.jsonl",
+        tmp_path / "history.jsonl",
+        tmp_path / "model_state.json",
+    )
+    observations = [
+        {
+            "prediction_id": f"prediction-{index}",
+            "fixture_identity": f"sportscore:football:fixture-{index}",
+            "sport": "football",
+            "competition": "Test League",
+            "market": "home_win",
+            "model_version": "football-poisson-1.0",
+            "probability": 0.7,
+            "outcome": index % 2,
+        }
+        for index in range(60)
+    ]
+    engine.observations = lambda: observations
+    report = engine.evaluate()
+
+    milestones = {row["target_predictions"]: row for row in report["settled_prediction_milestones"]}
+    assert report["settled_prediction_count"] == 60
+    assert milestones[30]["ready"] is True
+    assert milestones[50]["ready"] is True
+    assert milestones[75]["ready"] is False
+    assert milestones[100]["ready"] is False
+    assert milestones[30]["metrics"]["brier"] is not None
+    assert "benzersiz sonuçlandırılmış maç" in report["milestone_note"]
