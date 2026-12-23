@@ -427,9 +427,11 @@ class IddaaComOddsProvider:
                 node.get("type") or node.get("entity_type") or node.get("category") or ""
             ).casefold()
             url = node.get("url") or node.get("site_url") or node.get("path") or ""
-            is_team = in_team_group or "team" in kind or (
-                isinstance(url, str) and "/team/" in url.casefold()
+            url_path = str(url).split("?", 1)[0].split("#", 1)[0].casefold()
+            url_team = any(
+                part in {"team", "teams"} for part in url_path.split("/")
             )
+            is_team = in_team_group or "team" in kind or url_team
             slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
             if not isinstance(slug, str) and isinstance(url, str):
                 # Search responses may expose the canonical team URL instead
