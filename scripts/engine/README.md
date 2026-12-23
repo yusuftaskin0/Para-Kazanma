@@ -26,7 +26,8 @@ This package contains the modular production V8 engine on the `main` branch. The
 - `learning/`: Brier score, log-loss, calibration, chronological holdout and evidence gates.
 - `runner.py` and `scripts/run_v8.py`: daily orchestration and reporting.
 - `.github/workflows/v8-full-tests.yml`: compile and complete test suite.
-- `.github/workflows/v8-manual-analysis.yml`: scheduled and manual read-only analysis, reporting and runtime-state persistence.
+- `.github/workflows/v8-manual-analysis.yml`: scheduled and manual read-only analysis, reporting and runtime-state persistence; includes a read-only direct-iddaa.com versus Dino iddaa_tr shadow price-parity audit.
+- `scripts/probe_dino_iddaa_parity.py`: compares third-party mirror prices only against direct official MBS=1 event-detail prices; its output is diagnostic and explicitly keeps parity/EV authorization false.
 
 ## Research and odds coverage reporting
 
