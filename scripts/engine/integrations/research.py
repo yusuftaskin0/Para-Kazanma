@@ -156,6 +156,8 @@ class GeminiSearchResearcher:
         self.session = session or requests.Session()
         self._sleep = sleep
         self.retryable_statuses = {429, 500, 502, 503, 504}
+        self.last_error_detail: dict[str, Any] | None = None
+        self.last_retry_after_seconds: float | None = None
 
     def close(self) -> None:
         close = getattr(self.session, "close", None)
@@ -201,8 +203,65 @@ class GeminiSearchResearcher:
         )
 
     @staticmethod
+    def _error_detail(response: Any) -> dict[str, Any]:
+        """Extract actionable Google quota diagnostics without storing secrets."""
+        try:
+            payload = response.json()
+        except (ValueError, TypeError, AttributeError):
+            payload = {}
+        error = payload.get("error", {}) if isinstance(payload, Mapping) else {}
+        if not isinstance(error, Mapping):
+            error = {}
+        details = error.get("details", [])
+        violations: list[dict[str, str]] = []
+        retry_delay: float | None = None
+        if isinstance(details, list):
+            for detail in details:
+                if not isinstance(detail, Mapping):
+                    continue
+                kind = str(detail.get("@type", ""))
+                if kind.endswith("QuotaFailure"):
+                    rows = detail.get("violations", [])
+                    if isinstance(rows, list):
+                        for row in rows:
+                            if isinstance(row, Mapping):
+                                violations.append({
+                                    "quota_metric": _safe_text(row.get("quotaMetric"), 180),
+                                    "quota_id": _safe_text(row.get("quotaId"), 180),
+                                    "model": _safe_text(
+                                        (row.get("quotaDimensions") or {}).get("model")
+                                        if isinstance(row.get("quotaDimensions"), Mapping) else "",
+                                        100,
+                                    ),
+                                })
+                elif kind.endswith("RetryInfo"):
+                    raw_delay = detail.get("retryDelay")
+                    if isinstance(raw_delay, str):
+                        match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)s", raw_delay.strip())
+                        if match:
+                            retry_delay = min(86400.0, max(0.0, float(match.group(1))))
+        message = _safe_text(error.get("message"), 900)
+        if retry_delay is None:
+            match = re.search(r"retry in ([0-9]+(?:\.[0-9]+)?)\s*s", message, re.IGNORECASE)
+            if match:
+                retry_delay = min(86400.0, max(0.0, float(match.group(1))))
+        quota_ids = [row["quota_id"] for row in violations if row["quota_id"]]
+        quota_class = (
+            "DAILY_QUOTA" if any("PerDay" in value for value in quota_ids)
+            else "RATE_LIMIT" if violations or retry_delay is not None
+            else "UNKNOWN"
+        )
+        return {
+            "status": _safe_text(error.get("status"), 80),
+            "message": message,
+            "quota_class": quota_class,
+            "quota_violations": violations[:8],
+            "retry_after_seconds": retry_delay,
+        }
+
+    @staticmethod
     def _retry_delay(response: Any, attempt: int) -> float:
-        """Respect Retry-After (seconds or HTTP date), with a bounded fallback."""
+        """Respect HTTP Retry-After, Google RetryInfo, then bounded backoff."""
         headers = getattr(response, "headers", {}) or {}
         raw = headers.get("Retry-After") if hasattr(headers, "get") else None
         if raw:
@@ -216,7 +275,10 @@ class GeminiSearchResearcher:
                     delay = (retry_at.astimezone(timezone.utc) - datetime.now(timezone.utc)).total_seconds()
                 except (TypeError, ValueError, OverflowError):
                     delay = min(2.0, 0.5 * (2 ** attempt))
-            return min(120.0, max(0.0, delay))
+            return min(86400.0, max(0.0, delay))
+        detail = GeminiSearchResearcher._error_detail(response)
+        if detail.get("retry_after_seconds") is not None:
+            return float(detail["retry_after_seconds"])
         return min(2.0, 0.5 * (2 ** attempt))
 
     def _request(self, prompt: str) -> tuple[dict[str, Any] | None, str | None]:
@@ -241,13 +303,19 @@ class GeminiSearchResearcher:
                     timeout=self.timeout,
                 )
                 status = int(response.status_code)
-                if status in self.retryable_statuses and attempt < self.max_retries:
-                    delay = self._retry_delay(response, attempt)
-                    if delay:
-                        self._sleep(delay)
-                    continue
                 if status != 200:
+                    self.last_error_detail = self._error_detail(response)
+                    self.last_retry_after_seconds = self.last_error_detail.get("retry_after_seconds")
+                    # Daily quota exhaustion cannot be fixed by an immediate retry.
+                    daily_quota = self.last_error_detail.get("quota_class") == "DAILY_QUOTA"
+                    if status in self.retryable_statuses and attempt < self.max_retries and not daily_quota:
+                        delay = self._retry_delay(response, attempt)
+                        if delay:
+                            self._sleep(delay)
+                        continue
                     return None, f"HTTP_{status}"
+                self.last_error_detail = None
+                self.last_retry_after_seconds = None
                 try:
                     data = response.json()
                 except (ValueError, TypeError):
@@ -591,6 +659,7 @@ class GeminiSearchResearcher:
         # runs. Keep a compact cursor outside the success-only research cache.
         queue_state_path = store.with_name(f"{store.stem}_queue_state.json")
         queue_cursor: str | None = None
+        queue_retry_after: datetime | None = None
         queue_state_malformed = False
         if queue_state_path.exists():
             try:
@@ -611,6 +680,10 @@ class GeminiSearchResearcher:
                 ):
                     raise ValueError("invalid queue state")
                 queue_cursor = candidate_cursor
+                raw_retry_after = queue_state.get("retry_after_utc")
+                if raw_retry_after:
+                    parsed_retry_after = datetime.fromisoformat(str(raw_retry_after).replace("Z", "+00:00"))
+                    queue_retry_after = _utc(parsed_retry_after)
             except (OSError, ValueError, TypeError, json.JSONDecodeError):
                 queue_state_malformed = True
 
@@ -640,6 +713,8 @@ class GeminiSearchResearcher:
             "source_count": 0,
             "provider_errors": 0,
             "provider_error_codes": {},
+            "provider_error_detail": None,
+            "provider_retry_after_utc": None,
             "malformed_cache_rows": malformed,
             "max_requests_per_run": self.max_requests,
             "batch_size": self.batch_size,
@@ -649,6 +724,8 @@ class GeminiSearchResearcher:
             "queue_state_malformed": queue_state_malformed,
             "queue_previous_cursor": queue_cursor,
             "queue_first_pending_fixture_ref": pending[0][0] if pending else None,
+            "provider_cooldown_active": bool(queue_retry_after and reference < queue_retry_after),
+            "provider_cooldown_until_utc": queue_retry_after.isoformat() if queue_retry_after else None,
             "grounding_cost_note": "Google Gemini 3 search grounding may bill each Search query generated by a prompt; request count is not a billing-query cap.",
         }
         if not enabled:
@@ -656,6 +733,9 @@ class GeminiSearchResearcher:
             stats["fixtures_not_processed"] = len(pending)
         elif not self.api_key:
             stats["status"] = "SKIPPED_MISSING_API_KEY"
+            stats["fixtures_not_processed"] = len(pending)
+        elif queue_retry_after and reference < queue_retry_after:
+            stats["status"] = "COOLDOWN"
             stats["fixtures_not_processed"] = len(pending)
         else:
             store.parent.mkdir(parents=True, exist_ok=True)
@@ -688,6 +768,16 @@ class GeminiSearchResearcher:
                     last_error_code = error
                 if response is None:
                     stats["provider_errors"] += 1
+                    if self.last_error_detail:
+                        stats["provider_error_detail"] = self.last_error_detail
+                        retry_seconds = self.last_retry_after_seconds
+                        if self.last_error_detail.get("quota_class") == "DAILY_QUOTA":
+                            retry_seconds = max(retry_seconds or 0.0, 86400.0)
+                        elif error == "HTTP_429" and retry_seconds is None and self.last_error_detail.get("message"):
+                            retry_seconds = 60.0
+                        if retry_seconds is not None:
+                            retry_until = reference + timedelta(seconds=retry_seconds)
+                            stats["provider_retry_after_utc"] = retry_until.isoformat()
                     codes = stats["provider_error_codes"]
                     codes[error or "UNKNOWN"] = codes.get(error or "UNKNOWN", 0) + 1
                     for ref, fixture in batch:
@@ -729,6 +819,11 @@ class GeminiSearchResearcher:
                     "schema_version": 1,
                     "last_attempted_fixture_ref": last_attempted_ref,
                     "last_error_code": last_error_code,
+                    "last_error_detail": stats.get("provider_error_detail"),
+                    "retry_after_utc": (
+                        stats.get("provider_retry_after_utc")
+                        or (queue_retry_after.isoformat() if queue_retry_after and reference < queue_retry_after else None)
+                    ),
                     "updated_at": reference.isoformat(),
                 }
                 _atomic_write(
@@ -793,7 +888,7 @@ class GeminiSearchResearcher:
         )
         if (
             (stats["fixtures_not_processed"] or stats["fixtures_without_citations"])
-            and stats["status"] not in {"DISABLED", "SKIPPED_MISSING_API_KEY"}
+            and stats["status"] not in {"DISABLED", "SKIPPED_MISSING_API_KEY", "COOLDOWN"}
         ):
             stats["status"] = "PARTIAL" if stats["fixtures_with_cited_sources"] else (
                 "FAILED" if stats["provider_errors"] else "NO_VERIFIED_RESEARCH"

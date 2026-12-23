@@ -555,6 +555,109 @@ def test_retry_after_header_is_respected_with_a_bounded_delay(tmp_path):
     assert stats["fixtures_with_cited_sources"] == 1
 
 
+def test_quota_error_detail_extracts_daily_metric_and_retry_info():
+    response = FakeResponse({
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Daily quota exhausted. Please retry in 3600s.",
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                    "violations": [{
+                        "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+                        "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                        "quotaDimensions": {"model": "gemini-test"},
+                    }],
+                },
+                {
+                    "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                    "retryDelay": "3600s",
+                },
+            ],
+        }
+    }, status=429)
+
+    detail = GeminiSearchResearcher._error_detail(response)
+
+    assert detail["status"] == "RESOURCE_EXHAUSTED"
+    assert detail["quota_class"] == "DAILY_QUOTA"
+    assert detail["quota_violations"][0]["quota_id"] == "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+    assert detail["retry_after_seconds"] == 3600.0
+
+
+def test_daily_quota_429_is_not_retried_immediately():
+    limited = FakeResponse({
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Daily quota exhausted.",
+            "details": [{
+                "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                "violations": [{
+                    "quotaMetric": "daily_requests",
+                    "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                    "quotaDimensions": {"model": "gemini-test"},
+                }],
+            }],
+        }
+    }, status=429)
+    session = FakeSession([limited])
+    researcher = GeminiSearchResearcher(
+        "test-secret", session=session, max_retries=2, pause_seconds=0
+    )
+
+    response, error = researcher._request("research")
+
+    assert response is None
+    assert error == "HTTP_429"
+    assert len(session.calls) == 1
+    assert researcher.last_error_detail["quota_class"] == "DAILY_QUOTA"
+
+
+def test_quota_429_persists_cooldown_and_skips_next_run(tmp_path):
+    item = fixture()
+    ref = _fixture_ref(item)
+    limited = FakeResponse({
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Daily quota exhausted.",
+            "details": [{
+                "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                "violations": [{
+                    "quotaMetric": "daily_requests",
+                    "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                    "quotaDimensions": {"model": "gemini-test"},
+                }],
+            }],
+        }
+    }, status=429)
+    first = GeminiSearchResearcher(
+        "test-secret", session=FakeSession([limited]), batch_size=1,
+        max_requests=1, pause_seconds=0, max_retries=0,
+    )
+    first_stats = first.research_fixtures(
+        [item], now=NOW, store_path=tmp_path / "data" / "research.jsonl",
+        reports_dir=tmp_path / "reports",
+    )
+    assert first_stats["provider_retry_after_utc"] == (NOW + timedelta(days=1)).isoformat()
+
+    second_session = FakeSession([])
+    second = GeminiSearchResearcher(
+        "test-secret", session=second_session, batch_size=1, max_requests=1,
+        pause_seconds=0, max_retries=0,
+    )
+    second_stats = second.research_fixtures(
+        [item], now=NOW + timedelta(hours=1),
+        store_path=tmp_path / "data" / "research.jsonl",
+        reports_dir=tmp_path / "reports",
+    )
+    assert second_stats["status"] == "COOLDOWN"
+    assert second_stats["provider_cooldown_active"] is True
+    assert second_session.calls == []
+
+
 def test_429_rotates_the_resumable_queue_on_the_next_run(tmp_path):
     first = fixture(home="First FC", provider_id="first")
     second = fixture(home="Second FC", provider_id="second")

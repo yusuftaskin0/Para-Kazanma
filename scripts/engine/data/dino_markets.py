@@ -167,6 +167,16 @@ class DinoIddaaOddsProvider:
     BOOK_KEY = "iddaa_tr"
     KICKOFF_TOLERANCE = timedelta(seconds=60)
     DEFAULT_MAX_MARKET_AGE = timedelta(minutes=15)
+    # iddaa.com labels the NBA as "ABD Amerika Basketbol Ligi". Resolve this
+    # only against exact, known NBA catalogue names; the provider slug itself
+    # is always taken from the live Dino catalogue, never guessed.
+    DEFAULT_LEAGUE_NAME_ALIASES = {
+        "ABD Amerika Basketbol Ligi": (
+            "nba",
+            "national basketball association",
+            "usa nba",
+        ),
+    }
     DEFAULT_LEAGUE_ALIASES = {
         "Süper Lig": "turkey_super_league",
         "Super Lig": "turkey_super_league",
@@ -271,6 +281,14 @@ class DinoIddaaOddsProvider:
             return sport in {"football", "soccer"}
         return fixture_sport == "basketball" and sport == "basketball"
 
+    @classmethod
+    def _league_name_candidates(cls, fixture: Fixture) -> set[str]:
+        names = {cls._normalize(fixture.competition)}
+        for source_name, aliases in cls.DEFAULT_LEAGUE_NAME_ALIASES.items():
+            if cls._normalize(fixture.competition) == cls._normalize(source_name):
+                names.update(cls._normalize(alias) for alias in aliases)
+        return names
+
     def _resolve_league(self, fixture: Fixture, leagues: list[dict[str, Any]]) -> str | None:
         keys = (
             f"{fixture.sport}:{fixture.competition}",
@@ -288,10 +306,10 @@ class DinoIddaaOddsProvider:
                 and row.get("kind", "game") == "game"
             ]
         else:
-            target = self._normalize(fixture.competition)
+            accepted_names = self._league_name_candidates(fixture)
             matches = [
                 row for row in leagues
-                if self._normalize(row.get("name")) == target
+                if self._normalize(row.get("name")) in accepted_names
                 and self._sport_matches(fixture.sport, row.get("sport"))
                 and row.get("kind", "game") == "game"
             ]
