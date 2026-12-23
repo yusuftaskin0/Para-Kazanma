@@ -436,6 +436,7 @@ class IddaaComOddsProvider:
             "team_aliases_applied": 0,
             "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
             "search_errors": [],
+            "event_feed_errors": [], "sports_failed": [],
             "created_samples": [], "skipped_samples": [],
         }
         search_method = getattr(sportscore_client, "search", None)
@@ -453,7 +454,21 @@ class IddaaComOddsProvider:
         seen_event_ids: set[tuple[int, str]] = set()
 
         for sport_id, sport in ((1, "football"), (2, "basketball")):
-            for event in self.client.get_events(sport_id):
+            try:
+                sport_events = self.client.get_events(sport_id)
+                if not isinstance(sport_events, list):
+                    raise DataValidationError(
+                        f"iddaa.com {sport} event feed list biçiminde olmalıdır."
+                    )
+            except Exception as exc:
+                stats["sports_failed"].append(sport)
+                if len(stats["event_feed_errors"]) < 4:
+                    stats["event_feed_errors"].append({
+                        "sport": sport,
+                        "error": f"{type(exc).__name__}: {str(exc)[:180]}",
+                    })
+                continue
+            for event in sport_events:
                 if len(supplemental) >= max_supplemental_fixtures:
                     break
                 if not isinstance(event, Mapping):
@@ -606,6 +621,12 @@ class IddaaComOddsProvider:
                     })
 
         stats["supplemental_fixtures_created"] = len(supplemental)
+        if stats["sports_failed"]:
+            stats["status"] = (
+                "FAILED_NO_SPORT_FEEDS"
+                if len(stats["sports_failed"]) == len(self.SPORT_IDS)
+                else "PARTIAL"
+            )
         return supplemental, stats
 
     def fetch_for_fixtures(
