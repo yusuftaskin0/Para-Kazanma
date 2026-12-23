@@ -771,7 +771,8 @@ class SettlementStore:
             "unmatched_finished_results": 0, "past_predictions_without_result": 0,
             "matched_but_not_settled": 0, "unsettled_past_predictions": 0,
             "strict_provider_slug_fallback_fixtures": 0,
-            "detail_lookup_attempted": 0, "detail_lookup_matched": 0,
+            "detail_lookup_attempted": 0, "detail_lookup_candidate_count": 0,
+            "detail_lookup_rows_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_deferred_predictions": 0,
             "detail_lookup_not_finished": 0, "detail_lookup_mismatch": 0,
             "detail_lookup_rescheduled": 0, "detail_nonstarted_statuses": 0,
@@ -1448,6 +1449,8 @@ class SettlementStore:
                 }
                 for key, value in (
                     ("detail_lookup_attempted", detail_attempted),
+                    ("detail_lookup_candidate_count", len(detail_candidates) if callable(lookup_method) else 0),
+                    ("detail_lookup_rows_attempted", detail_rows_attempted if callable(lookup_method) else 0),
                     ("detail_lookup_matched", detail_matched),
                     ("detail_lookup_not_finished", detail_not_finished),
                     ("detail_lookup_mismatch", detail_mismatch),
