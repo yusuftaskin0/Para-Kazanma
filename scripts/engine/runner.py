@@ -205,6 +205,21 @@ def summarize_team_history(
                 for is_home, home_score, away_score, _ in selected]
     dates = [kickoff for _, _, _, kickoff in selected]
     latest = max(dates) if dates else None
+
+    def weighted_recent(values: list[float], half_life: float = 5.0) -> float | None:
+        if not values:
+            return None
+        # Rows are chronological; newer games receive exponentially more weight.
+        weights = [0.5 ** ((len(values) - 1 - index) / half_life)
+                   for index in range(len(values))]
+        return sum(value * weight for value, weight in zip(values, weights)) / sum(weights)
+
+    home_events = [event for event in selected if event[0]]
+    away_events = [event for event in selected if not event[0]]
+    home_scored = [float(home_score) for _, home_score, _, _ in home_events]
+    home_conceded = [float(away_score) for _, home_score, away_score, _ in home_events]
+    away_scored = [float(away_score) for _, _, away_score, _ in away_events]
+    away_conceded = [float(home_score) for _, home_score, _, _ in away_events]
     summary = TeamHistoryQuality(
         matches=len(scored),
         latest_match_at=latest,
@@ -212,6 +227,22 @@ def summarize_team_history(
         conceded_mean=mean(conceded) if conceded else None,
         scored_std=stdev(scored) if len(scored) >= 2 else None,
         conceded_std=stdev(conceded) if len(conceded) >= 2 else None,
+        weighted_scored_mean=weighted_recent(scored),
+        weighted_conceded_mean=weighted_recent(conceded),
+        home_scored_mean=mean(home_scored) if home_scored else None,
+        home_conceded_mean=mean(home_conceded) if home_conceded else None,
+        home_matches=len(home_events),
+        away_scored_mean=mean(away_scored) if away_scored else None,
+        away_conceded_mean=mean(away_conceded) if away_conceded else None,
+        away_matches=len(away_events),
+        home_win_rate=(
+            sum(1 for _, home_score, away_score, _ in home_events if home_score > away_score)
+            / len(home_events) if home_events else None
+        ),
+        away_win_rate=(
+            sum(1 for _, home_score, away_score, _ in away_events if away_score > home_score)
+            / len(away_events) if away_events else None
+        ),
     )
     return summary, scored, conceded
 
