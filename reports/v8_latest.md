@@ -1,158 +1,170 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-23T19:46:04.769936+00:00
-- Futbol fikstürü: 629
-- Basketbol fikstürü: 160
-- Analize uygun maç: 765
+- Oluşturulma zamanı: 2026-12-23T20:24:05.296876+00:00
+- Futbol fikstürü: 634
+- Basketbol fikstürü: 153
+- Analize uygun maç: 761
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
-- Oran snapshot zamanı: 2026-12-23T19:45:11.241427+00:00
+- Oran snapshot zamanı: 2026-12-23T20:23:07.778049+00:00
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - Spor fikstür/sonuç sağlayıcısı: Powered by SportScore — https://sportscore.com/
 - iddaa.com fiyat paritesi: DOĞRULANDI — yalnızca birebir eşleşen MBS=1 etkinlikler için
 - Maç bazlı ayrıntılı Python çıktısı: reports/v8_matches_latest.md
-- Kalite nedeniyle engellenen: 5
+- Kalite nedeniyle engellenen: 8
 - Analiz hatası: 0
 - Yeni kaydedilen pre-match tahmin: 8
-- Zaten kayıtlı olduğu için atlanan: 757
+- Zaten kayıtlı olduğu için atlanan: 753
 - Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.
-- Rapora dahil simülasyon kanıtı toplamı (önceden kayıtlı ve güncel kanıt; yeni çalıştırılan tekrar sayısı değildir): Monte Carlo=382500000, Stres testi=191250000, Bootstrap=38250000
-- Bu çalıştırmada yeni sonuçlandırılan tahmin: 19
+- Rapora dahil simülasyon kanıtı toplamı (önceden kayıtlı ve güncel kanıt; yeni çalıştırılan tekrar sayısı değildir): Monte Carlo=380500000, Stres testi=190250000, Bootstrap=38050000
+- Bu çalıştırmada yeni sonuçlandırılan tahmin: 15
 
 ## Oynanabilir bahis adayı kontrolü
-- Güncel oranla değerlendirilen yeni/mevcut kayıt: 765
-- BELOW_MINIMUM_CONFIDENCE: 11
-- ODDS_REQUIRED: 754
+- Güncel oranla değerlendirilen yeni/mevcut kayıt: 761
+- BELOW_MINIMUM_CONFIDENCE: 10
+- ODDS_REQUIRED: 748
+- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 3
 - Bu çalıştırmada bütün kapıları geçen pozitif-EV bahis adayı yok; bahis önerilmiyor.
 
 ## Veri kaynağı / sonuç doğrulama uyarıları
-- Doğrudan iddaa.com fiyat eşleştirme özeti: 16/770 fikstür fiyatlandı; 70 etkinlik döndü; 16 tam kimlik eşleşmesi; 54 MBS=1 olmadığı için atlandı; 16 MBS=1 etkinlikten 16 tam kimlik eşleşmesi; 14 iddaa kaynaklı ek fikstür oluşturuldu; 28 SportScore takım araması; 0 arama bütçesi nedeniyle atlanan takım sorgusu; 28 takım slug eşleşmesi bulundu; 0 takım araması slug bulamadı; 0 ev sahibi ve 0 deplasman slug'ı bulunamadı; slug bulunamayan takım örnekleri: []; slug araması başarısız etkinlik örnekleri: []; arama hataları: []; 0 gerçek takım adı uyuşmazlığı; 0 etkinlikte aynı saatte SportScore fikstürü yok; 0 etkinlikte aynı saat/lig fikstürü yok; 0 lig ve 0 başlama zamanı uyuşmazlığı; 0 belirsiz eşleşme atlandı; 27 açık takım alias'ı kullanıldı. Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. Örnek lig uyuşmazlıkları: []; örnek takım uyuşmazlıkları: []; Ayrıntılı, yapılandırılmış eşleşme teşhisi: reports/iddaa_matching_latest.json. eşlenmeyen ligler: ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Australia A-League', 'Australia W-League'].
+- Doğrudan iddaa.com fiyat eşleştirme özeti: 15/769 fikstür fiyatlandı; 63 etkinlik döndü; 15 tam kimlik eşleşmesi; 48 MBS=1 olmadığı için atlandı; 15 MBS=1 etkinlikten 15 tam kimlik eşleşmesi; 12 iddaa kaynaklı ek fikstür oluşturuldu; 24 SportScore takım araması; 0 arama bütçesi nedeniyle atlanan takım sorgusu; 24 takım slug eşleşmesi bulundu; 0 takım araması slug bulamadı; 0 ev sahibi ve 0 deplasman slug'ı bulunamadı; slug bulunamayan takım örnekleri: []; slug araması başarısız etkinlik örnekleri: []; arama hataları: []; 0 gerçek takım adı uyuşmazlığı; 0 etkinlikte aynı saatte SportScore fikstürü yok; 0 etkinlikte aynı saat/lig fikstürü yok; 0 lig ve 0 başlama zamanı uyuşmazlığı; 0 belirsiz eşleşme atlandı; 25 açık takım alias'ı kullanıldı. Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. Örnek lig uyuşmazlıkları: []; örnek takım uyuşmazlıkları: []; Ayrıntılı, yapılandırılmış eşleşme teşhisi: reports/iddaa_matching_latest.json. eşlenmeyen ligler: ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Australia A-League', 'Australia W-League'].
 
 ## Sonuçlandırma kapsamı
 - Sonuç penceresi: 2026-12-16 → 2026-12-23
-- Sonuç akışından kabul edilen tamamlanmış kayıt: 13
-- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 6
-- Toplam kabul edilen tamamlanmış kayıt: 19
+- Sonuç akışından kabul edilen tamamlanmış kayıt: 7
+- Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 2
+- Toplam kabul edilen tamamlanmış kayıt: 9
 - Yinelenen aynı-olay sonuç kayıtları: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Bu çalıştırmada sonuçlandırılan tahmin: 19
-- Başlama zamanı geçmiş bekleyen tahmin: 218
-- Sağlayıcıdan alınan ham kayıt: 1031
-- Tamamlanmış sonuç olarak kabul edilen: 19
-- Tahminle eşleşen maç: 19
+- Bu çalıştırmada sonuçlandırılan tahmin: 9
+- Başlama zamanı geçmiş bekleyen tahmin: 211
+- Sağlayıcıdan alınan ham kayıt: 1022
+- Tamamlanmış sonuç olarak kabul edilen: 9
+- Tahminle eşleşen maç: 9
 - Eşleşmeyen tamamlanmış sonuç: 0
 - Sonuç akışında bulunmayan geçmiş tahmin: 176
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 199
+- Henüz sonuçlandırılmamış geçmiş tahmin: 202
+
+### İkincil sonuç kaynağı: iddaa.com
+- Kaynak durumu: SUCCEEDED
+- Bağlantılı bekleyen tahmin: 16
+- Sonuç API isteği: 2
+- Ham sonuç kaydı: 11
+- Kesin olay kimliğiyle eşleşen tamamlanmış sonuç: 6
+- Sonuçlandırılan tahmin: 6
+- Tamamlanmamış olay: 5
+- Geçersiz skor: 0
+- Belirsiz olay kimliği: 0
 
 ### Football
-- Başlamış bekleyen tahmin: 103
-- Ham sonuç kaydı: 500
-- Bekleyen tahminlerle kesin eşleşen ham aday: 1
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 499
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 1
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 0
-- Toplam kabul edilen tamamlanmış sonuç: 1
+- Başlamış bekleyen tahmin: 108
+- Ham sonuç kaydı: 512
+- Bekleyen tahminlerle kesin eşleşen ham aday: 8
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 504
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 4
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 1
+- Toplam kabul edilen tamamlanmış sonuç: 5
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 1
+- Sağlayıcı kimliğiyle eşleşen: 5
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 1
+- Toplam eşleşen tahmin fikstürü: 5
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 102
+- Sonucu bulunmayan geçmiş tahmin: 103
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 102
-- Bu sporda yeni sonuçlandırılan tahmin: 1
-- Detay araması denemesi: 20
+- Henüz sonuçlandırılmamış geçmiş tahmin: 103
+- Bu sporda yeni sonuçlandırılan tahmin: 5
+- Detay araması denemesi: 33
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
 - Ayrıntı sorgusu denenen farklı maç: 20
-- Sonraki uzlaştırma turuna bırakılan tahmin: 80
-- Detay aramasıyla doğrulanan: 0
-- Tamamlanmamış/geçersiz detay yanıtı: 14
-- Maç kimliği uyuşmazlığı: 6
-- Detay isteği hatası: 0
+- Sonraki uzlaştırma turuna bırakılan tahmin: 82
+- Detay aramasıyla doğrulanan: 1
+- Tamamlanmamış/geçersiz detay yanıtı: 12
+- Maç kimliği uyuşmazlığı: 7
+- Detay isteği hatası: 13
 - İstek kuyruğu dolduğu için detay araması durduruldu: False
 - SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 2
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "k82rekh29jj1rep", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8a15c6fa01fb85fed5b161004e886277f2b62db326dfbfc59463c521fbffe928", "provider_away": "America MG", "provider_competition": "International Club Friendly", "provider_home": "Democrata SL/MG", "provider_id": "k82rekh29jj1rep", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Postponed"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "4wyrn4hye552q86", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e4406a16e7918b56c8daa86ce0813bef6fc883ac3881a37999284bcd10756ac", "provider_away": "URT MG", "provider_competition": "International Club Friendly", "provider_home": "Gama", "provider_id": "4wyrn4hye552q86", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "jw2r09h5ngg6rz8", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "8e26ed57a49b19bece61e5c3acfc0a36a0e45798ab1c4fe4d093d42a86c0a953", "provider_away": "Atletico PE", "provider_competition": "International Club Friendly", "provider_home": "Botafogo PB", "provider_id": "jw2r09h5ngg6rz8", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T18:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "l5ergph4jkg9r8k", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "90472c709b9e270cc9f233baa506a2576dd3c8bd830bf213bf9a8f518f47871e", "provider_away": "FC Zurich", "provider_competition": "Switzerland Super League", "provider_home": "FC Basel 1893", "provider_id": "l5ergph4jkg9r8k", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T19:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Cut off"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "8yomo4hykg4xq0j", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "e999bc66d097a629d49368173480918e98e78bf92668d62024b7aad70d82c4eb", "provider_away": "Vitoria SC (W)", "provider_competition": "Portugal Campeonato Nacional Feminino", "provider_home": "Braga Women", "provider_id": "8yomo4hykg4xq0j", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-19T20:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"lookup_candidate": "6ypq3nhk5gz7md7", "lookup_mode": "id", "outcome": "verified_match", "prediction_id": "8dbea04a912cda5749b5a695bc4397bc36657eae0b2339c23e999041c6799f92", "result_event": {"away": "AEL Larisa", "away_slug": "ael-larisa", "competition": "Greek Cup", "competition_slug": "greek-cup", "home": "PAOK Saloniki", "home_slug": "paok-saloniki", "kickoff": "2026-12-23T17:00:00+00:00", "provider_match_id": "6ypq3nhk5gz7md7"}}
+- Detay araması örneği: {"lookup_candidate": "23xmvkhyol27qg8", "lookup_mode": "id", "outcome": "event_identity_mismatch", "prediction_id": "6305d25f835da6c25b5ebe10db95a3de8cc21c6f4ad1c81039c7aaca52f789b0", "result_event": {"away": "Um Alhassam", "away_slug": "um-alhassam", "competition": "Bahrain Division 2", "competition_slug": "bahrain-division-2", "home": "Busaiteen", "home_slug": "busaiteen", "kickoff": "2026-12-23T16:30:00+00:00", "provider_match_id": "23xmvkhyol27qg8"}}
+- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "zp5rzgh37ddyq82", "lookup_mode": "id", "outcome": "rescheduled_nonfinished_event", "prediction_id": "84b3628a58fb6b53f71ec198b8ee396bc65239952e8ea1626e08e7546207538a", "provider_away": "Al-Hala", "provider_competition": "Bahrain Division 2", "provider_home": "Etehad Alreef", "provider_id": "zp5rzgh37ddyq82", "provider_time": "2026-12-23T16:00:00+00:00", "status": "upcoming", "status_text": "Postponed"}
+- Detay araması örneği: {"event_field_mismatches": ["kickoff"], "lookup_candidate": "1l4rjnhn1dd6m7v", "lookup_mode": "id", "outcome": "rescheduled_nonfinished_event", "prediction_id": "a127ae1d95d3cbcea141948ce3a403657b67d9e6fb37167c999c508ab23d40ea", "provider_away": "Al-Shabbab", "provider_competition": "Bahrain Division 2", "provider_home": "Al-Tadhmon", "provider_id": "1l4rjnhn1dd6m7v", "provider_time": "2026-12-23T16:00:00+00:00", "status": "upcoming", "status_text": "Postponed"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "y0or5jh8pogeqwz", "lookup_mode": "id", "match_keys": ["away", "away_ht_score", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_ht_score", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "round", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "1780f74f48af13beb6f1fa661068d8e7f372598ad40e10403f20e81a66e43d27", "provider_away": "Chippa United", "provider_competition": "South Africa Premier Soccer League", "provider_home": "Durban City FC", "provider_id": "y0or5jh8pogeqwz", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-23T17:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Delayed"}
 - Bekleyen tahmin örneği: {"away": "America MG", "competition": "International Club Friendly", "home": "Democrata SL/MG", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "k82rekh29jj1rep"}
 - Bekleyen tahmin örneği: {"away": "URT MG", "competition": "International Club Friendly", "home": "Gama", "kickoff": "2026-12-19T18:00:00+00:00", "provider_event": null, "provider_match_id": "4wyrn4hye552q86"}
 - Bekleyen tahmin örneği: {"away": "Atletico PE", "competition": "International Club Friendly", "home": "Botafogo PB", "kickoff": "2026-12-19T18:30:00+00:00", "provider_event": null, "provider_match_id": "jw2r09h5ngg6rz8"}
 
 ### Basketball
-- Başlamış bekleyen tahmin: 115
-- Ham sonuç kaydı: 531
-- Bekleyen tahminlerle kesin eşleşen ham aday: 24
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 507
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 12
-- Detay sorgusuyla eklenen tamamlanmış sonuç: 6
-- Toplam kabul edilen tamamlanmış sonuç: 18
+- Başlamış bekleyen tahmin: 103
+- Ham sonuç kaydı: 510
+- Bekleyen tahminlerle kesin eşleşen ham aday: 6
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 504
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 3
+- Detay sorgusuyla eklenen tamamlanmış sonuç: 1
+- Toplam kabul edilen tamamlanmış sonuç: 4
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 18
+- Sağlayıcı kimliğiyle eşleşen: 4
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 18
+- Toplam eşleşen tahmin fikstürü: 4
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 74
+- Sonucu bulunmayan geçmiş tahmin: 73
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 97
-- Bu sporda yeni sonuçlandırılan tahmin: 18
-- Detay araması denemesi: 34
+- Henüz sonuçlandırılmamış geçmiş tahmin: 99
+- Bu sporda yeni sonuçlandırılan tahmin: 4
+- Detay araması denemesi: 39
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
 - Ayrıntı sorgusu denenen farklı maç: 20
-- Sonraki uzlaştırma turuna bırakılan tahmin: 71
-- Detay aramasıyla doğrulanan: 6
-- Tamamlanmamış/geçersiz detay yanıtı: 24
-- Maç kimliği uyuşmazlığı: 4
+- Sonraki uzlaştırma turuna bırakılan tahmin: 66
+- Detay aramasıyla doğrulanan: 1
+- Tamamlanmamış/geçersiz detay yanıtı: 38
+- Maç kimliği uyuşmazlığı: 0
 - Detay isteği hatası: 0
 - İstek kuyruğu dolduğu için detay araması durduruldu: False
-- SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 12
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "srsni-pisek-vs-bk-opava", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "333731d4ed17d3cd3eebccfab055480e1ad2201cc10234ce49a80730ffa29380", "provider_away": "BK Opava", "provider_competition": "Narodni Basketbalova Liga", "provider_home": "Srsni Pisek", "provider_id": "6ypq3kt7yj8zmd7", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T17:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "6ypq3kt7yj8zmd7", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "333731d4ed17d3cd3eebccfab055480e1ad2201cc10234ce49a80730ffa29380", "provider_away": "BK Opava", "provider_competition": "Narodni Basketbalova Liga", "provider_home": "Srsni Pisek", "provider_id": "6ypq3kt7yj8zmd7", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T17:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "ja-vichyclermont-vs-saint-quentin", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "671f7b55811d570aad86212598adbdcda07bded92d013b825a92f05a29616a1a", "provider_away": "Saint Quentin", "provider_competition": "Ligue Nationale de Basket Pro B", "provider_home": "J.A. Vichy‑Clermont", "provider_id": "318q6nt6eypjmo9", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Cancelled"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "318q6nt6eypjmo9", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "671f7b55811d570aad86212598adbdcda07bded92d013b825a92f05a29616a1a", "provider_away": "Saint Quentin", "provider_competition": "Ligue Nationale de Basket Pro B", "provider_home": "J.A. Vichy‑Clermont", "provider_id": "318q6nt6eypjmo9", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Cancelled"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "texas-legends-vs-iowa-wolves", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "ec0802b15bd3f778e384b377f47b4015554a075286668333840982588494bb21", "provider_away": "Iowa Wolves", "provider_competition": "National Basketball Association G League", "provider_home": "Texas Legends", "provider_id": "n54ql7tplg47rvy", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:30:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "To be determined"}
+- SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 14
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "cholet-vs-hapoel-holon", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "box_score", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url", "venue"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "012617e7c77198bbdaa93489987ad4ea3e307e19330a2911dfca0543c9270205", "provider_away": "Hapoel Holon", "provider_competition": "Basketball Champions League", "provider_home": "Cholet", "provider_id": "965mk8t26l3gm1g", "provider_scores": {"away": "54", "home": "45"}, "provider_time": "2026-12-23T19:00:00+00:00", "score_keys": [], "status": "live", "status_text": "3rd quarter"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "965mk8t26l3gm1g", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "box_score", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url", "venue"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "012617e7c77198bbdaa93489987ad4ea3e307e19330a2911dfca0543c9270205", "provider_away": "Hapoel Holon", "provider_competition": "Basketball Champions League", "provider_home": "Cholet", "provider_id": "965mk8t26l3gm1g", "provider_scores": {"away": "57", "home": "45"}, "provider_time": "2026-12-23T19:00:00+00:00", "score_keys": [], "status": "live", "status_text": "4th quarter"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "dijon-vs-chorale-roanne", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "36f7518c9b8260d17babbd1390cb7f60078445eefde1981cf8017c9aaecfc3cc", "provider_away": "Chorale Roanne", "provider_competition": "Ligue Nationale de Basket Pro A", "provider_home": "Dijon", "provider_id": "1l4rjztjwzxpm7v", "provider_scores": {"away": "28", "home": "54"}, "provider_time": "2026-12-23T19:30:00+00:00", "score_keys": [], "status": "live", "status_text": "Half time"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "1l4rjztjwzxpm7v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "odds", "periods", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "36f7518c9b8260d17babbd1390cb7f60078445eefde1981cf8017c9aaecfc3cc", "provider_away": "Chorale Roanne", "provider_competition": "Ligue Nationale de Basket Pro A", "provider_home": "Dijon", "provider_id": "1l4rjztjwzxpm7v", "provider_scores": {"away": "28", "home": "54"}, "provider_time": "2026-12-23T19:30:00+00:00", "score_keys": [], "status": "live", "status_text": "Half time"}
+- Detay araması örneği: {"lookup_candidate": "aek-larnaca-vs-iraklis-bc", "lookup_mode": "slug", "outcome": "verified_match", "prediction_id": "91d956e03097a56f705f834324ca5b247bc618c9d20f534e092edaef8aa20185", "result_event": {"away": "Iraklis B.C.", "away_slug": "iraklis-bc", "competition": "FIBA Europe Cup", "competition_slug": "fiba-europe-cup", "home": "AEK Larnaca", "home_slug": "aek-larnaca", "kickoff": "2026-12-23T17:00:00+00:00", "provider_match_id": "l5ergytl929gr8k"}}
 - Bekleyen tahmin örneği: {"away": "Zwolle", "competition": "BNXT", "home": "Feyenoord Basketbal Rotterdam", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "4jwq25tz24jnq0v"}
 - Bekleyen tahmin örneği: {"away": "Costa Masnaga Women", "competition": "Italian Lega Basket Serie A Women", "home": "Famila Wuber Schio Women", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "23xmv1tp5opxmg8"}
 - Bekleyen tahmin örneği: {"away": "Killester Dublin", "competition": "Basketball Ireland", "home": "Eanna", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "pxwrx5tx4z19qyk"}
 
 ## Performans değerlendirmesi
-- Toplam sonuçlandırılmış tahmin: 960
-- Pazar gözlemi: 14298
-- Brier: 0.16972136907799942
-- Log-loss: 0.49526947218716094
-- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7385648342425514
+- Toplam sonuçlandırılmış tahmin: 975
+- Pazar gözlemi: 14524
+- Brier: 0.17023397085127748
+- Log-loss: 0.4967541032792173
+- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.738019829248141
 - Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.
-- Ayrıntılı lig/pazar arşivi: 764/3778 grup saklandı; 3014 grup 5 gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. Genel performans puanları tüm gözlemleri içerir.
+- Ayrıntılı lig/pazar arşivi: 764/3850 grup saklandı; 3086 grup 5 gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. Genel performans puanları tüm gözlemleri içerir.
 
 ### Maç sonucu tahmini güvenilirliği (maç başına tek kayıt)
-- Tam ve doğrulanmış kazanan dağılımı olan maç: 960
-- Kazanan yönü doğruluğu: 59.7%
-- Kazanan yönü doğruluğu %95 Wilson aralığı: 56.6%–62.7%
-- Ortalama en yüksek model olasılığı: 55.7%
-- Çok sınıflı Brier (sınıf başına ortalama): 0.19493669802581087
-- Kazanan sonucu log-loss: 0.7999168355097034
+- Tam ve doğrulanmış kazanan dağılımı olan maç: 975
+- Kazanan yönü doğruluğu: 59.8%
+- Kazanan yönü doğruluğu %95 Wilson aralığı: 56.7%–62.8%
+- Ortalama en yüksek model olasılığı: 55.6%
+- Çok sınıflı Brier (sınıf başına ortalama): 0.1951061668182838
+- Kazanan sonucu log-loss: 0.7998830009791541
 - Not: Bu ölçüm maç başına tek sonuç yönünü sayar; pazar doğruluğu veya bahis getirisi değildir.
-- Football: n=531 | doğruluk=52.4% | %95 aralık=48.1%–56.6%
-- Basketball: n=429 | doğruluk=68.8% | %95 aralık=64.2%–73.0%
-- Model güveni >= 70%: n=136 | isabet=89.0% | %95 Wilson=82.6%–93.2%
+- Football: n=538 | doğruluk=52.2% | %95 aralık=48.0%–56.4%
+- Basketball: n=437 | doğruluk=69.1% | %95 aralık=64.6%–73.3%
+- Model güveni >= 70%: n=137 | isabet=89.1% | %95 Wilson=82.7%–93.3%
   - Football >= 70%: n=26 | isabet=84.6%
-  - Basketball >= 70%: n=110 | isabet=90.0%
-- Model güveni >= 80%: n=53 | isabet=100.0% | %95 Wilson=93.2%–100.0%
+  - Basketball >= 70%: n=111 | isabet=90.1%
+- Model güveni >= 80%: n=54 | isabet=100.0% | %95 Wilson=93.4%–100.0%
   - Football >= 80%: n=8 | isabet=100.0%
-  - Basketball >= 80%: n=45 | isabet=100.0%
+  - Basketball >= 80%: n=46 | isabet=100.0%
 - Öğrenme kontrol noktası: RECORDED
 - 10 tahminlik erken uyarı penceresi hazır: True
-- Aktif doğrulanmış pazar kalibratörü: 13
-- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 4
-- Kalibre edilen pazarlar: basketball-normal-1.0|home_margin_over_10_5, basketball-normal-1.0|home_margin_over_5_5, basketball-normal-1.0|home_margin_over_minus_3_5, basketball-normal-1.0|home_win
+- Aktif doğrulanmış pazar kalibratörü: 14
+- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 2
+- Kalibre edilen pazarlar: football-poisson-1.0|btts_yes, football-poisson-1.0|over_2_5
 - Kalibrasyon şartı: en az 30 eğitim + 30 kronolojik holdout maçı ve holdout log-loss iyileşmesi en az 0.005.
 
 ### 30/50/75/100 sonuçlandırılmış maç kontrol noktaları
@@ -162,7 +174,7 @@
 - 100 maç: Brier=0.21880214074977455 | log-loss=0.6296663757804348 | doğruluk=0.6509971509971509 | pazar gözlemi=1404
 
 ### Lig ve bahis pazarı kanıtı (gerçekleşmiş sonuçlar)
-- Ölçülen lig/pazar grubu: 3778
+- Ölçülen lig/pazar grubu: 3850
 - Kronolojik holdout'ta temel oranı geçen grup: 6
 - Pozitif ROI için %95 bootstrap alt sınırı sıfırın üzerinde olan grup: 0
 - Tahmin holdout şartı: 30 eğitim + 30 sonraki maç.
@@ -212,8 +224,8 @@
 > Tahmin olasılığı kazanç garantisi değildir.
 
 ## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)
-- Veri kalitesi ve 1X2 tahmini bulunan maç: 765
-- Model olasılığı en az 70% olan sonuç: 68
+- Veri kalitesi ve 1X2 tahmini bulunan maç: 761
+- Model olasılığı en az 70% olan sonuç: 71
 - Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 6
 - Önizleme: %70 model ve tüm simülasyon kapılarını geçen 6 sonuçtan ilk 6 tanesi gösteriliyor.
 - FUTBOL | Waterhouse FC - Humble Lions: **Waterhouse FC kazanır** | model=86.0% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T16:42:44.708747+00:00
