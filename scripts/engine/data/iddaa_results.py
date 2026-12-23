@@ -122,7 +122,7 @@ class IddaaComResultsProvider:
 
         settled_ids = settled_prediction_ids or set()
         pending: dict[tuple[str, str], list[dict[str, Any]]] = {}
-        query_days: set[date] = set()
+        query_days_by_sport: dict[str, set[date]] = {"football": set(), "basketball": set()}
         stats: dict[str, Any] = {
             "status": "SUCCEEDED",
             "eligible_linked_predictions": 0,
@@ -160,7 +160,7 @@ class IddaaComResultsProvider:
             if identity is None:
                 continue
             pending.setdefault((sport, event_id), []).append(row)
-            query_days.add(local_day)
+            query_days_by_sport[sport].add(local_day)
             stats["eligible_linked_predictions"] += 1
 
         if not pending:
@@ -176,7 +176,7 @@ class IddaaComResultsProvider:
             }
             if not relevant_ids:
                 continue
-            for day in sorted(query_days):
+            for day in sorted(query_days_by_sport[sport]):
                 try:
                     raw_events = self.client.get_live_results(SPORT_IDS[sport], day)
                     stats["result_requests"] += 1
