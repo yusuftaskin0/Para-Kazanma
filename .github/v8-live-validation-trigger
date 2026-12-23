@@ -67,3 +67,5 @@ Post-PR #26 live verification: test-passed main 362d3a44f60f543441f3219c88da9c70
 Post-PR #27 live validation: run per-fixture Gemini Google Search grounding research with the configured 8-fixture batches, 100-request cap, six-hour cited cache and citation-verified JSON/HTML reports; verify submitted/cited/unprocessed counts, generated Google queries, source URLs, request errors, cost notes, and confirm Python probabilities, iddaa.com MBS=1 odds and bet gates are unchanged.
 
 Post-PR #28 validation: verify durable round-robin Gemini research cursor and Retry-After handling under the existing Google Search grounding quota; preserve 75/100 quality, 70% probability, official iddaa.com MBS=1 parity/freshness and all simulation gates.
+
+Post-PR #30 live validation: run bounded 90-day result backfill, verify up to 14 date requests per sport with recent seven prioritized, report deferred older dates, run iddaa.com MBS=1 vs Dino iddaa_tr shadow parity, and verify Gemini queue cursor advancement after the prior HTTP 429.
