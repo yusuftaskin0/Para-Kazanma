@@ -200,10 +200,11 @@ def run_probe(
 
     league_map = DinoIddaaOddsProvider.parse_league_map(dino_league_map_raw)
     for fixture in fixtures:
+        accepted_names = DinoIddaaOddsProvider._league_name_candidates(fixture)
         candidates = [
             row for row in dino_leagues
             if isinstance(row, Mapping)
-            and _normalize(row.get("name")) == _normalize(fixture.competition)
+            and _normalize(row.get("name")) in accepted_names
             and (
                 (fixture.sport == "football" and str(row.get("sport") or "").casefold() in {"football", "soccer"})
                 or (fixture.sport == "basketball" and str(row.get("sport") or "").casefold() == "basketball")
