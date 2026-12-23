@@ -12,7 +12,7 @@ from typing import Any, Mapping
 
 from ..errors import DataValidationError, PersistenceError
 from .calibration import fit_market_calibrators
-from .metrics import calculate_metrics, grouped_metrics
+from .metrics import calculate_metrics, calculate_winner_metrics, grouped_metrics
 
 
 class LearningEngine:
@@ -398,6 +398,7 @@ class LearningEngine:
             "market_observation_count": len(observations),
             "deduplication": dict(self.last_deduplication_stats),
             "overall": calculate_metrics(observations),
+            "winner_performance": calculate_winner_metrics(observations),
             "by_sport_league_market": grouped_metrics(observations),
             "qualified_recommendation_performance": self.recommendation_performance(),
             "early_warning": {

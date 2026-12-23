@@ -180,6 +180,55 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
             "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
+        winner_raw = performance.get("winner_performance", {})
+        winner = winner_raw if isinstance(winner_raw, dict) else {}
+        winner_count = int(winner.get("count", 0) or 0)
+        winner_accuracy = winner.get("accuracy")
+        winner_accuracy_text = (
+            f"{winner_accuracy:.1%}"
+            if isinstance(winner_accuracy, (int, float))
+            else "HESAPLANAMADI"
+        )
+        mean_top_probability = winner.get("mean_top_probability")
+        mean_top_probability_text = (
+            f"{mean_top_probability:.1%}"
+            if isinstance(mean_top_probability, (int, float))
+            else "HESAPLANAMADI"
+        )
+        lines.extend([
+            "",
+            "### Maç sonucu tahmini güvenilirliği (maç başına tek kayıt)",
+            f"- Tam ve doğrulanmış kazanan dağılımı olan maç: {winner_count}",
+            f"- Kazanan yönü doğruluğu: {winner_accuracy_text}",
+        ])
+        interval = winner.get("accuracy_ci_95")
+        if isinstance(interval, (list, tuple)) and len(interval) == 2:
+            lines.append(
+                f"- Kazanan yönü doğruluğu %95 Wilson aralığı: {float(interval[0]):.1%}–{float(interval[1]):.1%}"
+            )
+        lines.extend([
+            f"- Ortalama en yüksek model olasılığı: {mean_top_probability_text}",
+            f"- Çok sınıflı Brier (sınıf başına ortalama): {winner.get('brier')}",
+            f"- Kazanan sonucu log-loss: {winner.get('log_loss')}",
+            "- Not: Bu ölçüm maç başına tek sonuç yönünü sayar; pazar doğruluğu veya bahis getirisi değildir.",
+        ])
+        by_sport = winner.get("by_sport", {})
+        if isinstance(by_sport, dict):
+            for sport, values in by_sport.items():
+                if not isinstance(values, dict):
+                    continue
+                accuracy = values.get("accuracy")
+                accuracy_text = f"{accuracy:.1%}" if isinstance(accuracy, (int, float)) else "HESAPLANAMADI"
+                interval = values.get("accuracy_ci_95")
+                interval_text = (
+                    f"{float(interval[0]):.1%}–{float(interval[1]):.1%}"
+                    if isinstance(interval, (list, tuple)) and len(interval) == 2
+                    else "HESAPLANAMADI"
+                )
+                lines.append(
+                    f"- {sport.title()}: n={values.get('count', 0)} | "
+                    f"doğruluk={accuracy_text} | %95 aralık={interval_text}"
+                )
         checkpoint_status = performance.get("checkpoint_status")
         if checkpoint_status:
             lines.append(f"- Öğrenme kontrol noktası: {checkpoint_status}")

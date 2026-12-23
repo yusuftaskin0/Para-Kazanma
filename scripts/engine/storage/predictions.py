@@ -52,26 +52,52 @@ def _probabilities(value: Mapping[str, float]) -> dict[str, float]:
 
 
 def _provider_event_metadata(fixture: Fixture) -> dict[str, str | None]:
-    """Persist provider-issued event slugs needed for strict cross-feed matching."""
+    """Persist the same provider-issued slug variants accepted by fixture analysis."""
     source = fixture.source_payload if isinstance(fixture.source_payload, Mapping) else {}
 
-    def slug_value(side: str) -> str | None:
-        direct = source.get(f"{side}_slug")
-        if isinstance(direct, str) and direct.strip():
-            return direct.strip().casefold()
-        nested = source.get(side) or source.get(f"{side}_team")
-        if isinstance(nested, Mapping):
-            value = nested.get("slug") or nested.get("team_slug") or nested.get("teamSlug")
+    def _first_string(mapping: Mapping[str, Any], keys: tuple[str, ...]) -> str | None:
+        for key in keys:
+            value = mapping.get(key)
             if isinstance(value, str) and value.strip():
-                return value.strip().casefold()
+                return value.strip()
         return None
 
-    competition_slug = source.get("competition_slug") or source.get("league_slug")
-    if not isinstance(competition_slug, str) or not competition_slug.strip():
-        competition = source.get("competition") or source.get("league")
-        competition_slug = competition.get("slug") if isinstance(competition, Mapping) else None
-    if not isinstance(competition_slug, str) or not competition_slug.strip():
-        competition_slug = None
+    def slug_value(side: str) -> str | None:
+        direct = _first_string(
+            source,
+            (f"{side}_slug", f"{side}Slug", f"{side}_team_slug"),
+        )
+        if direct:
+            return direct.casefold()
+        team = None
+        for key in (side, f"{side}_team", f"{side}Team"):
+            candidate = source.get(key)
+            if isinstance(candidate, Mapping):
+                team = candidate
+                break
+        if team is None and isinstance(source.get("teams"), Mapping):
+            candidate = source["teams"].get(side)
+            if isinstance(candidate, Mapping):
+                team = candidate
+        if team is None:
+            return None
+        nested = _first_string(
+            team, ("slug", "team_slug", "teamSlug", "url_slug")
+        )
+        return nested.casefold() if nested else None
+
+    competition_slug = _first_string(
+        source, ("competition_slug", "league_slug", "competitionSlug", "leagueSlug")
+    )
+    if competition_slug is None:
+        for key in ("competition", "league", "tournament"):
+            competition = source.get(key)
+            if isinstance(competition, Mapping):
+                competition_slug = _first_string(
+                    competition, ("slug", "competition_slug", "league_slug")
+                )
+                if competition_slug:
+                    break
     lookup_slug = None
     raw_url = source.get("url")
     if isinstance(raw_url, str) and raw_url.strip():

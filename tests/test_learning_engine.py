@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from scripts.engine.errors import DataValidationError
-from scripts.engine.learning.metrics import calculate_metrics, grouped_metrics
+from scripts.engine.learning.metrics import calculate_metrics, calculate_winner_metrics, grouped_metrics
 from scripts.engine.learning.engine import LearningEngine
 from scripts.engine.integrations.reporting import build_daily_report
 
@@ -27,6 +27,28 @@ class LearningMetricsTests(unittest.TestCase):
     def test_grouped_by_sport_league_and_market(self):
         rows = [{"sport": "football", "competition": "League A", "market": "home_win", "probability": .7, "outcome": 1}]
         self.assertIn("football|League A|home_win", grouped_metrics(rows))
+
+    def test_winner_metrics_count_one_complete_distribution_per_fixture(self):
+        rows = [
+            {"prediction_id": "f1", "sport": "football", "market": "home_win", "probability": .60, "outcome": True},
+            {"prediction_id": "f1", "sport": "football", "market": "draw", "probability": .25, "outcome": False},
+            {"prediction_id": "f1", "sport": "football", "market": "away_win", "probability": .15, "outcome": False},
+            {"prediction_id": "f2", "sport": "football", "market": "home_win", "probability": .10, "outcome": False},
+            {"prediction_id": "f2", "sport": "football", "market": "draw", "probability": .20, "outcome": True},
+            {"prediction_id": "f2", "sport": "football", "market": "away_win", "probability": .70, "outcome": False},
+            {"prediction_id": "b1", "sport": "basketball", "market": "home_win", "probability": .80, "outcome": True},
+            {"prediction_id": "b1", "sport": "basketball", "market": "away_win", "probability": .20, "outcome": False},
+            {"prediction_id": "incomplete", "sport": "football", "market": "home_win", "probability": .90, "outcome": True},
+        ]
+        result = calculate_winner_metrics(rows)
+        self.assertEqual(result["count"], 3)
+        self.assertAlmostEqual(result["accuracy"], 2 / 3)
+        self.assertEqual(result["by_sport"]["football"]["count"], 2)
+        self.assertEqual(result["by_sport"]["basketball"]["count"], 1)
+        self.assertEqual(result["excluded_incomplete_or_invalid_fixtures"], 1)
+        self.assertEqual(len(result["accuracy_ci_95"]), 2)
+        self.assertLessEqual(result["accuracy_ci_95"][0], result["accuracy"])
+        self.assertGreaterEqual(result["accuracy_ci_95"][1], result["accuracy"])
 
 
 class LearningEngineTests(unittest.TestCase):
@@ -109,6 +131,71 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(observations[0]["probability"], 0.65)
         self.assertEqual(report["deduplication"]["duplicate_event_groups"], 1)
         self.assertEqual(report["deduplication"]["duplicate_prediction_records"], 1)
+        self.assertEqual(report["winner_performance"]["count"], 0)
+
+    def test_evaluation_reports_fixture_level_winner_accuracy_by_sport(self):
+        predictions = [
+            {
+                "prediction_id": "football-one", "fixture_identity": "fixture-football-one",
+                "status": "PENDING", "sport": "football", "home_name": "Home A",
+                "away_name": "Away A", "competition": "League A",
+                "kickoff": "2026-01-01T18:00:00+00:00",
+                "recorded_at": "2026-01-01T10:00:00+00:00",
+                "profile": "default", "model_version": "football-v1",
+                "probabilities": {"home_win": .60, "draw": .25, "away_win": .15},
+            },
+            {
+                "prediction_id": "football-two", "fixture_identity": "fixture-football-two",
+                "status": "PENDING", "sport": "football", "home_name": "Home B",
+                "away_name": "Away B", "competition": "League A",
+                "kickoff": "2026-01-02T18:00:00+00:00",
+                "recorded_at": "2026-01-02T10:00:00+00:00",
+                "profile": "default", "model_version": "football-v1",
+                "probabilities": {"home_win": .10, "draw": .20, "away_win": .70},
+            },
+            {
+                "prediction_id": "basketball-one", "fixture_identity": "fixture-basketball-one",
+                "status": "PENDING", "sport": "basketball", "home_name": "Home C",
+                "away_name": "Away C", "competition": "League B",
+                "kickoff": "2026-01-03T18:00:00+00:00",
+                "recorded_at": "2026-01-03T10:00:00+00:00",
+                "profile": "default", "model_version": "basketball-v1",
+                "probabilities": {"home_win": .80, "away_win": .20},
+            },
+        ]
+        settlements = [
+            {
+                "prediction_id": "football-one", "fixture_identity": "fixture-football-one",
+                "sport": "football", "status": "SETTLED",
+                "settled_at": "2026-01-01T21:00:00+00:00",
+                "actual_outcomes": {"home_win": True, "draw": False, "away_win": False},
+            },
+            {
+                "prediction_id": "football-two", "fixture_identity": "fixture-football-two",
+                "sport": "football", "status": "SETTLED",
+                "settled_at": "2026-01-02T21:00:00+00:00",
+                "actual_outcomes": {"home_win": False, "draw": True, "away_win": False},
+            },
+            {
+                "prediction_id": "basketball-one", "fixture_identity": "fixture-basketball-one",
+                "sport": "basketball", "status": "SETTLED",
+                "settled_at": "2026-01-03T21:00:00+00:00",
+                "actual_outcomes": {"home_win": True, "away_win": False},
+            },
+        ]
+        self.engine.predictions_path.write_text(
+            "\n".join(json.dumps(row) for row in predictions) + "\n", encoding="utf-8"
+        )
+        self.engine.settlements_path.write_text(
+            "\n".join(json.dumps(row) for row in settlements) + "\n", encoding="utf-8"
+        )
+        report = self.engine.evaluate()
+        winner = report["winner_performance"]
+        self.assertEqual(winner["count"], 3)
+        self.assertAlmostEqual(winner["accuracy"], 2 / 3)
+        self.assertEqual(winner["by_sport"]["football"]["count"], 2)
+        self.assertEqual(winner["by_sport"]["basketball"]["count"], 1)
+        self.assertEqual(winner["excluded_incomplete_or_invalid_fixtures"], 0)
 
     def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
         kickoff = "2026-01-01T18:00:00+00:00"
@@ -179,6 +266,14 @@ class LearningEngineTests(unittest.TestCase):
             performance={
                 "settled_prediction_count": 10, "market_observation_count": 100,
                 "overall": {"brier": .2, "log_loss": .6, "accuracy": .74},
+                "winner_performance": {
+                    "count": 20, "accuracy": .75, "accuracy_ci_95": [.53, .89],
+                    "mean_top_probability": .72, "brier": .19, "log_loss": .51,
+                    "by_sport": {
+                        "football": {"count": 12, "accuracy": .75, "accuracy_ci_95": [.47, .91]},
+                        "basketball": {"count": 8, "accuracy": .75, "accuracy_ci_95": [.41, .93]},
+                    },
+                },
                 "early_warning": {"ready": True},
                 "qualified_recommendation_performance": {
                     "qualified_recommendations": 0, "settled_qualified_recommendations": 0,
@@ -189,6 +284,9 @@ class LearningEngineTests(unittest.TestCase):
             },
         )
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
+        self.assertIn("Maç sonucu tahmini güvenilirliği", report)
+        self.assertIn("Tam ve doğrulanmış kazanan dağılımı olan maç: 20", report)
+        self.assertIn("Football: n=12", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
         self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
 
