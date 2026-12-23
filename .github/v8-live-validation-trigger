@@ -25,3 +25,6 @@ Live validation on main after V8.1 bounded settlement-detail queue handling and 
 Live V8 validation after provider search, ID diagnostics, and SportScore attribution updates.
 
 Live validation after bounded Telegram, accurate parity wording, and watchdog interval updates.
+
+
+V8.5 post-merge live validation: strict settlement identity, iddaa.com MBS=1 supplemental fixtures, exact URL slug extraction, built-in league aliases, per-sport feed isolation; data-quality gate 75.
