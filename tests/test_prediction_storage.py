@@ -77,6 +77,9 @@ class PredictionStoreTests(unittest.TestCase):
         )
         for index, payload in enumerate(payloads):
             with self.subTest(payload=payload):
+                isolated_store = PredictionStore(
+                    self.path.parent / f"predictions-{index}.jsonl"
+                )
                 fixture = Fixture(
                     "football", "Home", "Away", "League",
                     self.now + timedelta(days=1), "SportScore",
@@ -91,7 +94,7 @@ class PredictionStoreTests(unittest.TestCase):
                     self.simulation.monte_carlo, self.simulation.stress_test,
                     self.simulation.bootstrap, 7,
                 )
-                row = self.store.save(
+                row = isolated_store.save(
                     fixture, self.quality, prediction, simulation,
                     recorded_at=self.now,
                 )
