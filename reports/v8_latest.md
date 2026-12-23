@@ -1,12 +1,12 @@
 # QUANTITATIVE RISK ENGINE V8.0.0
 
-- Oluşturulma zamanı: 2026-12-23T23:43:59.971465+00:00
+- Oluşturulma zamanı: 2026-12-23T23:53:26.902578+00:00
 - Futbol fikstürü: 627
 - Basketbol fikstürü: 146
 - Analize uygun maç: 767
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
-- Oran snapshot zamanı: 2026-12-23T23:43:22.530185+00:00
+- Oran snapshot zamanı: 2026-12-23T23:52:49.495991+00:00
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - Spor fikstür/sonuç sağlayıcısı: Powered by SportScore — https://sportscore.com/
 - iddaa.com fiyat paritesi: DOĞRULANDI — yalnızca birebir eşleşen MBS=1 etkinlikler için
@@ -17,7 +17,7 @@
 - Zaten kayıtlı olduğu için atlanan: 767
 - Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.
 - Rapora dahil simülasyon kanıtı toplamı (önceden kayıtlı ve güncel kanıt; yeni çalıştırılan tekrar sayısı değildir): Monte Carlo=383500000, Stres testi=191750000, Bootstrap=38350000
-- Bu çalıştırmada yeni sonuçlandırılan tahmin: 9
+- Bu çalıştırmada yeni sonuçlandırılan tahmin: 2
 
 ## Oynanabilir bahis adayı kontrolü
 - Güncel oranla değerlendirilen yeni/mevcut kayıt: 767
@@ -47,20 +47,20 @@
 
 ## Sonuçlandırma kapsamı
 - Sonuç penceresi: 2026-12-16 → 2026-12-23
-- Sonuç akışından kabul edilen tamamlanmış kayıt: 4
+- Sonuç akışından kabul edilen tamamlanmış kayıt: 0
 - Doğrudan detay sorgularından eklenen tamamlanmış kayıt: 1
-- Toplam kabul edilen tamamlanmış kayıt: 5
+- Toplam kabul edilen tamamlanmış kayıt: 1
 - Yinelenen aynı-olay sonuç kayıtları: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Bu çalıştırmada sonuçlandırılan tahmin: 9
-- Başlama zamanı geçmiş bekleyen tahmin: 148
-- Sağlayıcıdan alınan ham kayıt: 1035
-- Tamamlanmış sonuç olarak kabul edilen: 5
-- Tahminle eşleşen maç: 5
+- Bu çalıştırmada sonuçlandırılan tahmin: 2
+- Başlama zamanı geçmiş bekleyen tahmin: 139
+- Sağlayıcıdan alınan ham kayıt: 1029
+- Tamamlanmış sonuç olarak kabul edilen: 1
+- Tahminle eşleşen maç: 1
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonuç akışında bulunmayan geçmiş tahmin: 129
+- Sonuç akışında bulunmayan geçmiş tahmin: 128
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 139
+- Henüz sonuçlandırılmamış geçmiş tahmin: 137
 
 ### Geriye dönük sonuç tarama penceresi
 - İstek penceresi: 2026-12-16 → 2026-12-23
@@ -83,28 +83,28 @@
 - Belirsiz olay kimliği: 0
 
 ### Football
-- Başlamış bekleyen tahmin: 86
+- Başlamış bekleyen tahmin: 85
 - Sonuç akışının bu turdaki tarih sorgusu: 5
 - Sonuç akışındaki bekleyen tarih adayı: 5
 - Sonraki turda taranacak eski tarih: 0
 - Spor başına tarih sorgu bütçesi: 14
 - Ham sonuç kaydı: 512
-- Bekleyen tahminlerle kesin eşleşen ham aday: 2
-- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 510
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 1
+- Bekleyen tahminlerle kesin eşleşen ham aday: 0
+- Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 512
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 0
 - Detay sorgusuyla eklenen tamamlanmış sonuç: 0
-- Toplam kabul edilen tamamlanmış sonuç: 1
+- Toplam kabul edilen tamamlanmış sonuç: 0
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 1
+- Sağlayıcı kimliğiyle eşleşen: 0
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 1
+- Toplam eşleşen tahmin fikstürü: 0
 - Eşleşmeyen tamamlanmış sonuç: 0
 - Sonucu bulunmayan geçmiş tahmin: 85
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
 - Henüz sonuçlandırılmamış geçmiş tahmin: 85
-- Bu sporda yeni sonuçlandırılan tahmin: 1
+- Bu sporda yeni sonuçlandırılan tahmin: 0
 - Detay araması denemesi: 30
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
@@ -126,78 +126,77 @@
 - Bekleyen tahmin örneği: {"away": "Atletico PE", "competition": "International Club Friendly", "home": "Botafogo PB", "kickoff": "2026-12-19T18:30:00+00:00", "provider_event": null, "provider_match_id": "jw2r09h5ngg6rz8"}
 
 ### Basketball
-- Başlamış bekleyen tahmin: 62
+- Başlamış bekleyen tahmin: 54
 - Sonuç akışının bu turdaki tarih sorgusu: 5
 - Sonuç akışındaki bekleyen tarih adayı: 5
 - Sonraki turda taranacak eski tarih: 0
 - Spor başına tarih sorgu bütçesi: 14
-- Ham sonuç kaydı: 523
-- Bekleyen tahminlerle kesin eşleşen ham aday: 6
+- Ham sonuç kaydı: 517
+- Bekleyen tahminlerle kesin eşleşen ham aday: 0
 - Kimlik sorgusundan önce atlanan eşleşmeyen kayıt: 517
-- Sonuç akışında kabul edilen tamamlanmış sonuç: 3
+- Sonuç akışında kabul edilen tamamlanmış sonuç: 0
 - Detay sorgusuyla eklenen tamamlanmış sonuç: 1
-- Toplam kabul edilen tamamlanmış sonuç: 4
+- Toplam kabul edilen tamamlanmış sonuç: 1
 - Aynı olaya ait yinelenen sonuç kaydı: 0
 - Sonuçlandırma doğrulama hatası: 0
-- Sağlayıcı kimliğiyle eşleşen: 4
+- Sağlayıcı kimliğiyle eşleşen: 1
 - Kesin maç alanlarıyla eşleşen: 0
 - Sağlayıcı slug alanlarıyla eşleşen: 0
-- Toplam eşleşen tahmin fikstürü: 4
+- Toplam eşleşen tahmin fikstürü: 1
 - Eşleşmeyen tamamlanmış sonuç: 0
-- Sonucu bulunmayan geçmiş tahmin: 44
+- Sonucu bulunmayan geçmiş tahmin: 43
 - Eşleştiği hâlde sonuçlandırılamayan tahmin: 0
-- Henüz sonuçlandırılmamış geçmiş tahmin: 54
-- Bu sporda yeni sonuçlandırılan tahmin: 8
+- Henüz sonuçlandırılmamış geçmiş tahmin: 52
+- Bu sporda yeni sonuçlandırılan tahmin: 2
 - Detay araması denemesi: 39
 - Çalıştırma başına ayrıntı API sorgu bütçesi: 40
 - Bu tur için seçilen ayrıntı sorgu adayı: 20
 - Ayrıntı sorgusu denenen farklı maç: 20
-- Sonraki uzlaştırma turuna bırakılan tahmin: 36
+- Sonraki uzlaştırma turuna bırakılan tahmin: 34
 - Detay aramasıyla doğrulanan: 1
 - Tamamlanmamış/geçersiz detay yanıtı: 32
 - Maç kimliği uyuşmazlığı: 6
 - Detay isteği hatası: 0
 - İstek kuyruğu dolduğu için detay araması durduruldu: False
 - SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 0
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "virtus-bologna-vs-pallacanestro-reggiana", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "28bdd21d409f487d298b7a4fb5ab57359e17b5f170d358c173496f4cada64691", "provider_away": "Virtus Bologna", "provider_competition": "Lega Basket Serie A", "provider_home": "Pallacanestro Reggiana", "provider_id": "4jwq25tz2ykxq0v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "4jwq25tz2ykxq0v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "28bdd21d409f487d298b7a4fb5ab57359e17b5f170d358c173496f4cada64691", "provider_away": "Virtus Bologna", "provider_competition": "Lega Basket Serie A", "provider_home": "Pallacanestro Reggiana", "provider_id": "4jwq25tz2ykxq0v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "pallacanestro-trieste-vs-maxima-roma", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "5e9ff3f02cde6138c22a9d0280643b4c8fd74546ef799e9840e2874243efa2a0", "provider_away": "Pallacanestro Trieste", "provider_competition": "Lega Basket Serie A", "provider_home": "Maxima Roma", "provider_id": "8yomovtgpl2jq0j", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
-- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "8yomovtgpl2jq0j", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "5e9ff3f02cde6138c22a9d0280643b4c8fd74546ef799e9840e2874243efa2a0", "provider_away": "Pallacanestro Trieste", "provider_competition": "Lega Basket Serie A", "provider_home": "Maxima Roma", "provider_id": "8yomovtgpl2jq0j", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-20T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
 - Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "bk-olomoucko-vs-slavia-prague-era-nbk", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "59da6b026bb6ca07038aeccb413408944737330d1fb887c581d1590f46483c40", "provider_away": "Slavia Prague ERA NBK", "provider_competition": "Narodni Basketbalova Liga", "provider_home": "BK Olomoucko", "provider_id": "1l4rjztjo86zm7v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-21T16:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "1l4rjztjo86zm7v", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "59da6b026bb6ca07038aeccb413408944737330d1fb887c581d1590f46483c40", "provider_away": "Slavia Prague ERA NBK", "provider_competition": "Narodni Basketbalova Liga", "provider_home": "BK Olomoucko", "provider_id": "1l4rjztjo86zm7v", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-21T16:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "saint-chamond-vs-loyola-new-orleans", "lookup_mode": "slug", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "1608ce9774e30bd289c435ae4bf1814af5b672671f8acea0ac21ca7d7842de7c", "provider_away": "Loyola-New Orleans", "provider_competition": "Ligue Nationale de Basket Pro B", "provider_home": "Saint-Chamond", "provider_id": "l7oqd4t8pw7xq51", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"event_field_mismatches": [], "lookup_candidate": "l7oqd4t8pw7xq51", "lookup_mode": "id", "match_keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "id", "incidents", "lineups", "live_minute", "stats", "status", "status_text", "time", "tracker", "url"], "outcome": "not_finished_or_invalid_detail", "prediction_id": "1608ce9774e30bd289c435ae4bf1814af5b672671f8acea0ac21ca7d7842de7c", "provider_away": "Loyola-New Orleans", "provider_competition": "Ligue Nationale de Basket Pro B", "provider_home": "Saint-Chamond", "provider_id": "l7oqd4t8pw7xq51", "provider_scores": {"away": null, "home": null}, "provider_time": "2026-12-22T19:00:00+00:00", "score_keys": [], "status": "upcoming", "status_text": "Not started"}
+- Detay araması örneği: {"lookup_candidate": "kent-state-vs-utep", "lookup_mode": "slug", "outcome": "event_identity_mismatch", "prediction_id": "8813f64ca804e542ed01d69e977cab1116b7c759975c28dac5d4233dbf7316d3", "result_event": {"away": "Kent State Golden Flashes", "away_slug": "kent-state-golden-flashes", "competition": "NCAA Division I Men's Basketball", "competition_slug": "ncaa-division-i-mens-basketball", "home": "UTEP Miners", "home_slug": "utep-miners", "kickoff": "2026-12-22T02:30:00+00:00", "provider_match_id": "cbbd_378749"}}
 - Bekleyen tahmin örneği: {"away": "Zwolle", "competition": "BNXT", "home": "Feyenoord Basketbal Rotterdam", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "4jwq25tz24jnq0v"}
 - Bekleyen tahmin örneği: {"away": "Costa Masnaga Women", "competition": "Italian Lega Basket Serie A Women", "home": "Famila Wuber Schio Women", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "23xmv1tp5opxmg8"}
 - Bekleyen tahmin örneği: {"away": "Killester Dublin", "competition": "Basketball Ireland", "home": "Eanna", "kickoff": "2026-12-19T19:00:00+00:00", "provider_event": null, "provider_match_id": "pxwrx5tx4z19qyk"}
 
 ## Performans değerlendirmesi
-- Toplam sonuçlandırılmış tahmin: 1054
-- Pazar gözlemi: 15742
-- Brier: 0.17277027669486852
-- Log-loss: 0.5036184685140911
-- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.734341252699784
+- Toplam sonuçlandırılmış tahmin: 1056
+- Pazar gözlemi: 15774
+- Brier: 0.17268592410949812
+- Log-loss: 0.5034903163314842
+- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.7346899961962724
 - Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.
 - Ayrıntılı lig/pazar arşivi: 840/4048 grup saklandı; 3208 grup 5 gözlem eşiğinin altında olduğu için ayrıntıdan çıkarıldı. Genel performans puanları tüm gözlemleri içerir.
 
 ### Maç sonucu tahmini güvenilirliği (maç başına tek kayıt)
-- Tam ve doğrulanmış kazanan dağılımı olan maç: 1054
+- Tam ve doğrulanmış kazanan dağılımı olan maç: 1056
 - Kazanan yönü doğruluğu: 60.2%
 - Kazanan yönü doğruluğu %95 Wilson aralığı: 57.2%–63.1%
 - Ortalama en yüksek model olasılığı: 55.8%
-- Çok sınıflı Brier (sınıf başına ortalama): 0.19566525255123776
-- Kazanan sonucu log-loss: 0.7948442531553503
+- Çok sınıflı Brier (sınıf başına ortalama): 0.1955045847481557
+- Kazanan sonucu log-loss: 0.7941054665984969
 - Not: Bu ölçüm maç başına tek sonuç yönünü sayar; pazar doğruluğu veya bahis getirisi değildir.
 - Football: n=561 | doğruluk=51.7% | %95 aralık=47.6%–55.8%
-- Basketball: n=493 | doğruluk=69.8% | %95 aralık=65.6%–73.7%
+- Basketball: n=495 | doğruluk=69.9% | %95 aralık=65.7%–73.8%
 - Model güveni >= 70%: n=146 | isabet=89.0% | %95 Wilson=82.9%–93.1%
   - Football >= 70%: n=27 | isabet=81.5%
   - Basketball >= 70%: n=119 | isabet=90.8%
 - Model güveni >= 80%: n=56 | isabet=100.0% | %95 Wilson=93.6%–100.0%
   - Football >= 80%: n=8 | isabet=100.0%
   - Basketball >= 80%: n=48 | isabet=100.0%
-- Öğrenme kontrol noktası: RECORDED
+- Öğrenme kontrol noktası: NO_NEW_SETTLED_BATCH
 - 10 tahminlik erken uyarı penceresi hazır: True
 - Aktif doğrulanmış pazar kalibratörü: 14
-- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 1
-- Kalibre edilen pazarlar: basketball-normal-1.0|home_margin_over_10_5
+- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: 0
 - Kalibrasyon şartı: en az 30 eğitim + 30 kronolojik holdout maçı ve holdout log-loss iyileşmesi en az 0.005.
 
 ### 30/50/75/100 sonuçlandırılmış maç kontrol noktaları
@@ -207,20 +206,20 @@
 - 100 maç: Brier=0.21880214074977455 | log-loss=0.6296663757804348 | doğruluk=0.6509971509971509 | pazar gözlemi=1404
 
 ### Lig ve bahis pazarı kanıtı (gerçekleşmiş sonuçlar)
-- Ölçülen lig/pazar grubu: 4244
+- Ölçülen lig/pazar grubu: 4260
 - Kronolojik holdout'ta temel oranı geçen grup: 6
 - Pozitif ROI için %95 bootstrap alt sınırı sıfırın üzerinde olan grup: 0
 - Tahmin holdout şartı: 30 eğitim + 30 sonraki maç.
 - Gerçek bahis ROI şartı: en az 30 sonuçlanmış, tüm kapılardan geçmiş bahis.
 - Basketball lig/pazar ayrıntısı:
-  - NCAA Division I Men's Basketball | away_win | model=basketball-normal-1.0 | maç n=218 | Brier=0.1716 | log-loss=0.5187 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_10_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1758 | log-loss=0.5321 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_3_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1880 | log-loss=0.5591 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_5_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1936 | log-loss=0.5720 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_minus_10_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1011 | log-loss=0.3395 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_minus_3_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1538 | log-loss=0.4735 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_margin_over_minus_5_5 | model=basketball-normal-1.0 | maç n=218 | Brier=0.1331 | log-loss=0.4223 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
-  - NCAA Division I Men's Basketball | home_win | model=basketball-normal-1.0 | maç n=218 | Brier=0.1716 | log-loss=0.5187 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | away_win | model=basketball-normal-1.0 | maç n=219 | Brier=0.1713 | log-loss=0.5182 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_10_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1771 | log-loss=0.5349 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_3_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1881 | log-loss=0.5593 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_5_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1940 | log-loss=0.5728 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_minus_10_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1008 | log-loss=0.3387 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_minus_3_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1534 | log-loss=0.4728 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_margin_over_minus_5_5 | model=basketball-normal-1.0 | maç n=219 | Brier=0.1328 | log-loss=0.4215 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
+  - NCAA Division I Men's Basketball | home_win | model=basketball-normal-1.0 | maç n=219 | Brier=0.1713 | log-loss=0.5182 | holdout=HOLDOUT_BEATS_TRAIN_BASELINE | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
   - NCAA Division I Men's Basketball | over_210_5 | model=basketball-normal-1.0 | maç n=188 | Brier=0.0000 | log-loss=0.0016 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
   - NCAA Division I Men's Basketball | over_220_5 | model=basketball-normal-1.0 | maç n=188 | Brier=0.0000 | log-loss=0.0004 | holdout=NO_VALIDATED_IMPROVEMENT | sonuçlanmış nitelikli bahis=0 | ROI=— | ROI %95 aralığı=HESAPLANAMADI | bahis kanıtı=INSUFFICIENT_QUALIFIED_BETS
 - Football lig/pazar ayrıntısı:
