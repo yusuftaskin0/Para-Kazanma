@@ -886,3 +886,24 @@ def test_iddaa_event_detail_mbs_conflict_blocks_prices():
 
     assert snapshot.lookup(fixture) is None
     assert stats["event_details_mbs_mismatch"] == 1
+
+
+def test_iddaa_event_detail_failure_falls_back_only_to_same_exact_event_list_markets():
+    event = football_event()
+
+    class UnavailableDetailClient(FakeIddaaClient):
+        def get_event_details(self, event_id):
+            raise RuntimeError("detail endpoint unavailable")
+
+    client = UnavailableDetailClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+    fixture = make_fixture()
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["event_details_attempted"] == 1
+    assert stats["event_details_failed"] == 1
+    assert stats["event_details_succeeded"] == 0
