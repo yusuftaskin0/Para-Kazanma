@@ -343,6 +343,26 @@ class IntegrationTests(unittest.TestCase):
 
 
 
+def test_report_exposes_actual_settlement_lookup_batch_progress():
+    report = build_daily_report(
+        engine_version="8.0", generated_at="now",
+        football_fixtures=0, basketball_fixtures=0, eligible=0,
+        blocked_quality=0, analysis_errors=0, saved_predictions=0,
+        settlement_diagnostics={
+            "by_sport": {"football": {
+                "detail_lookup_budget": 40,
+                "detail_lookup_candidate_count": 20,
+                "detail_lookup_rows_attempted": 18,
+                "detail_lookup_deferred_predictions": 50,
+            }}
+        },
+    )
+    assert "Ayrıntı API sorgu bütçesi: 40" in report
+    assert "Bu tur için seçilen ayrıntı sorgu adayı: 20" in report
+    assert "Ayrıntı sorgusu denenen farklı maç: 18" in report
+    assert "Sonraki uzlaştırma turuna bırakılan tahmin: 50" in report
+
+
 def test_report_exposes_matched_but_unsettled_predictions():
     report = build_daily_report(
         engine_version="8.0", generated_at="now",
