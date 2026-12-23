@@ -1,45 +1,33 @@
 # QUANTITATIVE RISK ENGINE V8.0
 
-- Zaman: 2026-12-23T12:33:32.326108+00:00
+- Zaman: 2026-12-23T12:48:41.825667+00:00
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
-- Oran durumu: Doğrudan iddaa.com akışı: 18/37 MBS=1 etkinliğin fiyatı kesin fikstürle eşleşti (48.6%); SportScore kapsamındaki 815 gelecek fikstürün 2.2%'i fiyatlandı.
+- Oran durumu: Doğrudan iddaa.com akışı: 32/37 MBS=1 etkinliğin fiyatı kesin fikstürle eşleşti (86.5%); SportScore kapsamındaki 829 gelecek fikstürün 3.9%'i fiyatlandı.
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - iddaa.com fiyat paritesi: DOĞRULANDI
 
 ## iddaa.com doğrudan market eşleştirme teşhisi
-- Değerlendirilen gelecek fikstür: 815
+- Değerlendirilen gelecek fikstür: 829
 - Eşlenen lig grubu: 0
 - Eşleşmeyen lig: 0
 - Sorgulanan lig: 0
 - Dönen etkinlik: 170
 - MBS=1 olmayan etkinlik: 133
 - MBS=1 uygun etkinlik: 37
-- MBS=1 etkinliklerinde tam kimlik eşleşme oranı: 48.6%
-- MBS=1 etkinliklerinde fiyatlanan oranı: 48.6%
-- Takım/lig/saat ile kimliği eşleşen etkinlik: 18
-- Kullanılabilir fiyatı eşleşen fikstür: 18
-- Kullanılabilir pazar fiyatı: 84
-- Takım adı uyuşmazlığı: 7
+- MBS=1 etkinliklerinde tam kimlik eşleşme oranı: 86.5%
+- MBS=1 etkinliklerinde fiyatlanan oranı: 86.5%
+- Takım/lig/saat ile kimliği eşleşen etkinlik: 32
+- Kullanılabilir fiyatı eşleşen fikstür: 32
+- Kullanılabilir pazar fiyatı: 153
+- Takım adı uyuşmazlığı: 3
 - Başlama zamanı uyuşmazlığı: 0
 - Güncellik nedeniyle atlanan market: 0
 - Eşleşen etkinlikte kullanılabilir market bulunamadı: 0
 - Eşleşmeyen lig adları (ilk 8): ['2.Basketball Bundesliga ProA', 'AFC Champions League Elite', 'Adriatic Basketball D2', 'Albanian Division 1', 'Albanian Super league', 'Algerian Ligue Professionnelle 1', 'Algerian Ligue Professionnelle 2', 'Angolan Girabola League']
-- MBS=1 eşleşmeyen etkinlik örnekleri: [{'event_id': '3452275', 'iddaa_home': 'Alanyaspor', 'iddaa_away': '1461 Trabzon FK', 'iddaa_competition': 'Türkiye Kupası', 'kickoff_utc': '2026-12-23T16:00:00+00:00', 'same_time_fixture_candidate_count': 5, 'same_time_fixture_candidates': [{'home': 'Renaissance de Berkane', 'away': 'Wydad Temara', 'competition': 'The Botola Pro', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Hussein SC (Irbid)', 'away': 'Shabab Al Ordon', 'competition': 'Jordan Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Alanyaspor', 'away': 'Hekimoglu Trabzon', 'competition': 'Turkish Cup', 'home_name_exact': True, 'away_name_exact': False}, {'home': 'USFAS Bamako', 'away': 'AS Real Bamako', 'competition': 'Mali Premiere Division', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Tadhmon', 'away': 'Al-Shabbab', 'competition': 'Bahrain Division 2', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3452277', 'iddaa_home': 'Fatih Karagümrük', 'iddaa_away': 'Rizespor', 'iddaa_competition': 'Türkiye Kupası', 'kickoff_utc': '2026-12-23T14:00:00+00:00', 'same_time_fixture_candidate_count': 1, 'same_time_fixture_candidates': [{'home': 'Karagumruk', 'away': 'Caykur Rizespor', 'competition': 'Turkish Cup', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3452266', 'iddaa_home': 'Galatasaray', 'iddaa_away': 'Muş Spor Kulübü', 'iddaa_competition': 'Türkiye Kupası', 'kickoff_utc': '2026-12-23T17:30:00+00:00', 'same_time_fixture_candidate_count': 2, 'same_time_fixture_candidates': [{'home': 'Durban City FC', 'away': 'Chippa United', 'competition': 'South Africa Premier Soccer League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Vllaznia Shkoder', 'away': 'FK Vora', 'competition': 'Albanian Super league', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3489566', 'iddaa_home': 'Ahli Saudi', 'iddaa_away': 'AL Nassr', 'iddaa_competition': 'Suudi Arabistan Süper Kupa', 'kickoff_utc': '2026-12-23T16:00:00+00:00', 'same_time_fixture_candidate_count': 5, 'same_time_fixture_candidates': [{'home': 'Renaissance de Berkane', 'away': 'Wydad Temara', 'competition': 'The Botola Pro', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Hussein SC (Irbid)', 'away': 'Shabab Al Ordon', 'competition': 'Jordan Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Alanyaspor', 'away': 'Hekimoglu Trabzon', 'competition': 'Turkish Cup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'USFAS Bamako', 'away': 'AS Real Bamako', 'competition': 'Mali Premiere Division', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Tadhmon', 'away': 'Al-Shabbab', 'competition': 'Bahrain Division 2', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3402779', 'iddaa_home': 'LA Clippers', 'iddaa_away': 'Golden State', 'iddaa_competition': 'ABD Amerika Basketbol Ligi', 'kickoff_utc': '2026-12-24T03:30:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3402770', 'iddaa_home': 'LA Lakers', 'iddaa_away': 'Denver', 'iddaa_competition': 'ABD Amerika Basketbol Ligi', 'kickoff_utc': '2026-12-24T03:00:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3400947', 'iddaa_home': 'Galatasaray', 'iddaa_away': 'Cibona Zagreb', 'iddaa_competition': 'Şampiyonlar Ligi', 'kickoff_utc': '2026-12-23T17:00:00+00:00', 'same_time_fixture_candidate_count': 5, 'same_time_fixture_candidates': [{'home': 'Stal Ostrow Wielkopolski', 'away': 'Siden Torun', 'competition': 'Polska Liga Koszykowk', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Kormend', 'away': 'Albacomp Fehervar', 'competition': 'Nemzeti Bajnokság I/A', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Issa Town', 'away': 'Al Manama', 'competition': 'Bahrain Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'VEF Riga Juniors', 'away': 'Benetton Fribourg Olympic', 'competition': 'FIBA Europe Cup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'rigas zelli', 'away': 'hapoel jerusalem', 'competition': 'Eurocup', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3400922', 'iddaa_home': 'BC Siauliai', 'iddaa_away': 'Türk Telekom', 'iddaa_competition': 'Eurocup', 'kickoff_utc': '2026-12-23T16:30:00+00:00', 'same_time_fixture_candidate_count': 1, 'same_time_fixture_candidates': [{'home': 'Energa Czarni Slupsk', 'away': 'Wikana Start SA Lublin', 'competition': 'Polska Liga Koszykowk', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}]
+- MBS=1 eşleşmeyen etkinlik örnekleri: [{'event_id': '3452275', 'iddaa_home': 'Alanyaspor', 'iddaa_away': '1461 Trabzon FK', 'iddaa_competition': 'Türkiye Kupası', 'kickoff_utc': '2026-12-23T16:00:00+00:00', 'same_time_fixture_candidate_count': 5, 'same_time_fixture_candidates': [{'home': 'Renaissance de Berkane', 'away': 'Wydad Temara', 'competition': 'The Botola Pro', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Hussein SC (Irbid)', 'away': 'Shabab Al Ordon', 'competition': 'Jordan Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Alanyaspor', 'away': 'Hekimoglu Trabzon', 'competition': 'Turkish Cup', 'home_name_exact': True, 'away_name_exact': False}, {'home': 'USFAS Bamako', 'away': 'AS Real Bamako', 'competition': 'Mali Premiere Division', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al Ahli SC', 'away': 'Al Nassr', 'competition': 'Saudi Arabia Super Cup', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': [{'home': 'Alanyaspor', 'away': 'Hekimoglu Trabzon', 'competition': 'Turkish Cup'}]}, {'event_id': '3452266', 'iddaa_home': 'Galatasaray', 'iddaa_away': 'Muş Spor Kulübü', 'iddaa_competition': 'Türkiye Kupası', 'kickoff_utc': '2026-12-23T17:30:00+00:00', 'same_time_fixture_candidate_count': 2, 'same_time_fixture_candidates': [{'home': 'Durban City FC', 'away': 'Chippa United', 'competition': 'South Africa Premier Soccer League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Vllaznia Shkoder', 'away': 'FK Vora', 'competition': 'Albanian Super league', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3489566', 'iddaa_home': 'Ahli Saudi', 'iddaa_away': 'AL Nassr', 'iddaa_competition': 'Suudi Arabistan Süper Kupa', 'kickoff_utc': '2026-12-23T16:00:00+00:00', 'same_time_fixture_candidate_count': 5, 'same_time_fixture_candidates': [{'home': 'Renaissance de Berkane', 'away': 'Wydad Temara', 'competition': 'The Botola Pro', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Hussein SC (Irbid)', 'away': 'Shabab Al Ordon', 'competition': 'Jordan Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Alanyaspor', 'away': 'Hekimoglu Trabzon', 'competition': 'Turkish Cup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'USFAS Bamako', 'away': 'AS Real Bamako', 'competition': 'Mali Premiere Division', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al Ahli SC', 'away': 'Al Nassr', 'competition': 'Saudi Arabia Super Cup', 'home_name_exact': False, 'away_name_exact': True}], 'same_competition_candidates': []}, {'event_id': '3400919', 'iddaa_home': 'Le Mans', 'iddaa_away': 'Olimp Ljubljana', 'iddaa_competition': 'Eurocup', 'kickoff_utc': '2026-12-23T19:00:00+00:00', 'same_time_fixture_candidate_count': 9, 'same_time_fixture_candidates': [{'home': 'Crvena Zvezda Belgrade', 'away': 'Baskonia Vitoria', 'competition': 'EuroLeague', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Zlatibor', 'away': 'KK Cedevita Junior', 'competition': 'Adriatic Basketball D2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Asseco Arka Gdynia', 'away': 'Artego Bydgoszcz', 'competition': 'Polska Liga Koszykowk', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Eiffeltowers Den Bosch', 'away': 'Leiden', 'competition': 'BNXT', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Robert Morris Colonials', 'away': 'Ohio Bobcats', 'competition': "NCAA Division I Men's Basketball", 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Limoges', 'away': 'Gravelines-Dunkerque', 'competition': 'Ligue Nationale de Basket Pro A', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'RASTA Vechta', 'away': 'Subotica Spartak', 'competition': 'Basketball Champions League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'reyer venezia', 'away': 'maxima roma', 'competition': 'Eurocup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'maccabi tel aviv', 'away': 'anadolu efes', 'competition': 'Euroleague', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': [{'home': 'reyer venezia', 'away': 'maxima roma', 'competition': 'Eurocup'}]}, {'event_id': '3400903', 'iddaa_home': 'KB Bashkimi', 'iddaa_away': 'Körfez Basket', 'iddaa_competition': 'Europe Kupası', 'kickoff_utc': '2026-12-23T18:00:00+00:00', 'same_time_fixture_candidate_count': 4, 'same_time_fixture_candidates': [{'home': 'Zalgiris Kaunas', 'away': 'Valencia', 'competition': 'EuroLeague', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Wagner Seahawks', 'away': 'NJIT Highlanders', 'competition': "NCAA Division I Men's Basketball", 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Wilki Morskie Szczecin', 'away': 'KK Parnu', 'competition': 'FIBA Europe Cup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'ratiopharm ulm', 'away': 'paok', 'competition': 'Eurocup', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': [{'home': 'Wilki Morskie Szczecin', 'away': 'KK Parnu', 'competition': 'FIBA Europe Cup'}]}]
 
 ## FUTBOL
-
-### Johor Darul Ta'zim FC - Selangor FC
-- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
-
-### Al-Abbassieh FC - Al Ansar SC
-- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
-
-### Al Najma(KSA) - Al-Saqer
-- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
-
-### Al-Jabalain - Al-Adalah
-- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### KF Laci - Skenderbeu Korca
 - Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
@@ -87,8 +75,7 @@
 - Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### Kitchee U22 - Kowloon City U22
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MAÇ BAŞLADI — PRE-MATCH ANALİZİ ATLANDI
 
 ### Hatta - Dubai United
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -122,10 +109,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Green Eagles - Nkwazi
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Defence Force ETH - Sheger Ketema
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -142,6 +125,10 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Halaba Ketema - Gamo Chencha
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 71/100
+
 ### Colombe du Dja et Lobo - Canon Yaounde
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -150,13 +137,32 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Al Merrikh Kh. El Girba - Al Gash SC Kassala
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Erzurumspor FK - Antalyaspor
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3189
+- draw: 0.2528
+- away_win: 0.4282
+- double_chance_1x: 0.5718
+- double_chance_x2: 0.6811
+- double_chance_12: 0.7472
+- btts_yes: 0.5565
+- btts_no: 0.4435
+- under_1_5: 0.2380
+- over_1_5: 0.7620
+- under_2_5: 0.4790
+- over_2_5: 0.5210
+- under_3_5: 0.7008
+- over_3_5: 0.2992
+- Kaynak oranları: {'over_3_5': 1.3, 'under_3_5': 2.24, 'btts_yes': 1.7, 'btts_no': 1.6, 'double_chance_x2': 4.66}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=under_3_5 | Olasılık=0.700823174878446 | Oran=2.24 | EV=0.5698439117277192
+- Simülasyon kontrolü (under_3_5): MC=70.2% | stres=60.7% | bootstrap=70.0% | bootstrap %95 aralığı=56.9%–81.8%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Aris Thessaloniki - Niki Volou
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -166,29 +172,33 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Kafue Celtic FC - Chipata City Council FC
+### Al-Hilal Omdurman - Gicumbi FC
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3291
-- draw: 0.2710
-- away_win: 0.3999
-- double_chance_1x: 0.6001
-- double_chance_x2: 0.6709
-- double_chance_12: 0.7290
-- btts_yes: 0.5015
-- btts_no: 0.4985
-- under_1_5: 0.2933
-- over_1_5: 0.7067
-- under_2_5: 0.5513
-- over_2_5: 0.4487
-- under_3_5: 0.7638
-- over_3_5: 0.2362
+- home_win: 0.4047
+- draw: 0.2913
+- away_win: 0.3040
+- double_chance_1x: 0.6960
+- double_chance_x2: 0.5953
+- double_chance_12: 0.7087
+- btts_yes: 0.4365
+- btts_no: 0.5635
+- under_1_5: 0.3603
+- over_1_5: 0.6397
+- under_2_5: 0.6290
+- over_2_5: 0.3710
+- under_3_5: 0.8240
+- over_3_5: 0.1760
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Red Arrows - Roan United
+### Kafue Celtic FC - Chipata City Council FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Green Eagles - Nkwazi
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -216,17 +226,58 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### SSD Ferentino Calcio - ASD Polisportiva Gaeta 1931
-- Karar: VERİ KALİTESİ YETERSİZ
-- Veri kalitesi: 83/100
-
 ### ASD Salaria FC - Roma City
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Karagumruk - Caykur Rizespor
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+### ASD Astrea - W3 Maccarese
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 85/100
+- home_win: 0.6422
+- draw: 0.1955
+- away_win: 0.1623
+- double_chance_1x: 0.8377
+- double_chance_x2: 0.3578
+- double_chance_12: 0.8045
+- btts_yes: 0.5606
+- btts_no: 0.4394
+- under_1_5: 0.1739
+- over_1_5: 0.8261
+- under_2_5: 0.3842
+- over_2_5: 0.6158
+- under_3_5: 0.6071
+- over_3_5: 0.3929
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Karagumruk - Caykur Rizespor
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4752
+- draw: 0.2358
+- away_win: 0.2890
+- double_chance_1x: 0.7110
+- double_chance_x2: 0.5248
+- double_chance_12: 0.7642
+- btts_yes: 0.5982
+- btts_no: 0.4018
+- under_1_5: 0.1950
+- over_1_5: 0.8050
+- under_2_5: 0.4169
+- over_2_5: 0.5831
+- under_3_5: 0.6410
+- over_3_5: 0.3590
+- Kaynak oranları: {'over_2_5': 1.34, 'under_2_5': 2.13, 'over_3_5': 2.01, 'under_3_5': 1.39, 'home_win': 4.69, 'draw': 3.96, 'away_win': 1.34, 'btts_yes': 1.44, 'btts_no': 1.91, 'double_chance_1x': 2.02}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=double_chance_1x | Olasılık=0.7109858471740962 | Oran=2.02 | EV=0.43619141129167427
+- Simülasyon kontrolü (double_chance_1x): MC=71.1% | stres=61.8% | bootstrap=70.8% | bootstrap %95 aralığı=58.3%–81.8%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Union Abong-Mbang - FC Gazelle
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -273,22 +324,26 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### 6 Yard Etihad (W) - Al Orthodoxi AmmanWomen
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Abia Angels FC Women - Adamawa Queens Women
 - Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.6599
-- draw: 0.1742
-- away_win: 0.1660
-- double_chance_1x: 0.8340
-- double_chance_x2: 0.3401
-- double_chance_12: 0.8258
-- btts_yes: 0.6537
-- btts_no: 0.3463
-- under_1_5: 0.1083
-- over_1_5: 0.8917
-- under_2_5: 0.2706
-- over_2_5: 0.7294
-- under_3_5: 0.4757
-- over_3_5: 0.5243
+- Veri kalitesi: 87/100
+- home_win: 0.4945
+- draw: 0.2472
+- away_win: 0.2583
+- double_chance_1x: 0.7417
+- double_chance_x2: 0.5055
+- double_chance_12: 0.7528
+- btts_yes: 0.5351
+- btts_no: 0.4649
+- under_1_5: 0.2451
+- over_1_5: 0.7549
+- under_2_5: 0.4887
+- over_2_5: 0.5113
+- under_3_5: 0.7097
+- over_3_5: 0.2903
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -334,7 +389,7 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Al-Tadhmon - Al-Shabbab
+### Al Ahli SC - Al Nassr
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -342,9 +397,27 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Busaiteen - Um Alhassam
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+### Gambia Armed Force - Elite United
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 89/100
+- home_win: 0.3813
+- draw: 0.2580
+- away_win: 0.3607
+- double_chance_1x: 0.6393
+- double_chance_x2: 0.6187
+- double_chance_12: 0.7420
+- btts_yes: 0.5489
+- btts_no: 0.4511
+- under_1_5: 0.2483
+- over_1_5: 0.7517
+- under_2_5: 0.4932
+- over_2_5: 0.5068
+- under_3_5: 0.7137
+- over_3_5: 0.2863
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### PAOK Saloniki - AEL Larisa
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -355,26 +428,34 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Vllaznia Shkoder - FK Vora
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Solares U19 - CF Bansander U19
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3711
-- draw: 0.2704
-- away_win: 0.3584
-- double_chance_1x: 0.6416
-- double_chance_x2: 0.6289
-- double_chance_12: 0.7296
-- btts_yes: 0.5077
-- btts_no: 0.4923
-- under_1_5: 0.2887
-- over_1_5: 0.7113
-- under_2_5: 0.5455
-- over_2_5: 0.4545
-- under_3_5: 0.7590
-- over_3_5: 0.2410
+- home_win: 0.3041
+- draw: 0.2425
+- away_win: 0.4534
+- double_chance_1x: 0.5466
+- double_chance_x2: 0.6959
+- double_chance_12: 0.7575
+- btts_yes: 0.5845
+- btts_no: 0.4155
+- under_1_5: 0.2100
+- over_1_5: 0.7900
+- under_2_5: 0.4392
+- over_2_5: 0.5608
+- under_3_5: 0.6631
+- over_3_5: 0.3369
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Somos La Union (W) - FF San Ramon (W)
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 76/100
 
 ### Venados FC Yucatán - Club America
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -396,10 +477,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Union Bank of India - Mumbai Ultras FC
-- Karar: VERİ KALİTESİ YETERSİZ
-- Veri kalitesi: 83/100
-
 ### Shandong U18 Women - Shanghai U18 Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -420,6 +497,28 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Garhwal FC - Noida City FC
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5123
+- draw: 0.2445
+- away_win: 0.2431
+- double_chance_1x: 0.7569
+- double_chance_x2: 0.4877
+- double_chance_12: 0.7555
+- btts_yes: 0.5283
+- btts_no: 0.4717
+- under_1_5: 0.2463
+- over_1_5: 0.7537
+- under_2_5: 0.4905
+- over_2_5: 0.5095
+- under_3_5: 0.7112
+- over_3_5: 0.2888
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Karvan Evlakh - Sabail FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -439,6 +538,10 @@
 ### Jiangsu U18 Women - Zhejiang U18 Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Al Zawraa U21 - Al Naft SC U21
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 80/100
 
 ### Zob Ahan - Kheybar Khorramabad
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -491,6 +594,28 @@
 ### SAK Football W - ZED FC Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Al-Suwaiq - Mudhaibi Club
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6469
+- draw: 0.2029
+- away_win: 0.1503
+- double_chance_1x: 0.8497
+- double_chance_x2: 0.3531
+- double_chance_12: 0.7971
+- btts_yes: 0.5057
+- btts_no: 0.4943
+- under_1_5: 0.2121
+- over_1_5: 0.7879
+- under_2_5: 0.4423
+- over_2_5: 0.5577
+- under_3_5: 0.6661
+- over_3_5: 0.3339
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Al-Ahli Saudi FC Youth - Muhayil Youth
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -576,10 +701,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Ironi Nir Ramat HaSharon - Hapoel Hadera
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Al Hilal SC Al Managil - Shabab Al Managil
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -620,6 +741,28 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Simba Sports Club - Mbeya City
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6082
+- draw: 0.2205
+- away_win: 0.1714
+- double_chance_1x: 0.8286
+- double_chance_x2: 0.3918
+- double_chance_12: 0.7795
+- btts_yes: 0.4960
+- btts_no: 0.5040
+- under_1_5: 0.2383
+- over_1_5: 0.7617
+- under_2_5: 0.4795
+- over_2_5: 0.5205
+- under_3_5: 0.7012
+- over_3_5: 0.2988
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Al Talaba - Erbil SC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -648,7 +791,7 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Buri - Bahrain SC
+### Qalali - Al-Budaiya
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -700,43 +843,9 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Dunbeholden FC - Arnett Gardens
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Racing United - Mount Pleasant FA
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Tru-Juice FC - Montego Bay Utd
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Molynes United - Chapelton
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Hops FC Women - Kickstart Karnataka FC Women
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.7137
-- draw: 0.1477
-- away_win: 0.1386
-- double_chance_1x: 0.8614
-- double_chance_x2: 0.2863
-- double_chance_12: 0.8523
-- btts_yes: 0.6968
-- btts_no: 0.3032
-- under_1_5: 0.0706
-- over_1_5: 0.9294
-- under_2_5: 0.1944
-- over_2_5: 0.8056
-- under_3_5: 0.3729
-- over_3_5: 0.6271
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Tai Po - Eastern SC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -758,7 +867,7 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Agudat Sport Nordia Jerusalem - Sderot
+### Maccabi Ironi Kiryat Ata Bialik Fc - Beitar Nahariya
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -782,6 +891,10 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Hapoel Ihud Bnei Jatt - Hapoel Ironi Baka El Garbiya
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
 ### Nassaji Mazandaran - Sanat-Naft
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -791,10 +904,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Chainat Hornbill FC - BEC Tero Sasana
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Hapoel Bnei Musmus - FC Tzeirey Tamra
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -830,11 +939,15 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Hutteen FC - Al-Taliya
+### Al-Wahda Damascus - Al-Horiyah
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Al-Karamah - Al-Shorta Damascus
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Al Nawair - Al-Fotuwa SC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -903,26 +1016,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Khor Fakkan U23 - Al-Nasr SC U23
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.2709
-- draw: 0.2069
-- away_win: 0.5222
-- double_chance_1x: 0.4778
-- double_chance_x2: 0.7291
-- double_chance_12: 0.7931
-- btts_yes: 0.6907
-- btts_no: 0.3093
-- under_1_5: 0.1186
-- over_1_5: 0.8814
-- under_2_5: 0.2898
-- over_2_5: 0.7102
-- under_3_5: 0.4995
-- over_3_5: 0.5005
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### C.A.Bizertin - Progres Sakiet Eddaier
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -1080,7 +1175,7 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Zakho SC - Duhok SC
+### Newroz SC - Al Karkh
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1276,6 +1371,10 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Cong An Ho Chi Minh City - Truong Tuoi Dong Nai
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
 ### Al-Washm - Al-Kawkab
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -1313,10 +1412,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Eastleigh - Worthing
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Hebburn Town - South Shields
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1452,10 +1547,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Al Khor SC - Al-Rayyan Sports Club
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Melbourne City Women - Sydney FC Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -1469,6 +1560,10 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Melbourne City - Auckland FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Kowloon City U22 - Lee Man FC U22
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1497,10 +1592,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### GD Chaves - SCU Torreense
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Life FC - Nagaworld FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1600,7 +1691,7 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Mutondo Stars - ZESCO United Ndola
+### Kansanshi Dynamos - Zanaco
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -1756,6 +1847,10 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Tambo FC - Etoile Filante de Lomé
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
 ### Tranent FC - Cumnock Juniors FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -1816,17 +1911,13 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### F.C.Barcelona Futsal - Inter Movistar Futsal
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### National Defense Forces - Trinidad Tobago Police FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Club Sando Moruga - QPCC
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+### Carnbee/Mt. Pleasant - FC Phoenix 1976
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 83/100
 
 ### WS Wanderers Women - Canberra United Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -1988,11 +2079,15 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Hampton Richmond Borough - Hemel Hempstead Town
+### Braintree Town - Folkestone
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Torquay United - Salisbury City
+### Farnham Town - Dorking
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Maidenhead United - Walton & Hersham
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2032,15 +2127,11 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Buxton FC - Radcliffe Borough
+### Bedford Town - Kings Lynn
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Oxford City - Hereford United
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Spennymoor Town - Hebburn Town
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2140,6 +2231,28 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Arnett Gardens - Cavalier FC
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4955
+- draw: 0.2384
+- away_win: 0.2661
+- double_chance_1x: 0.7339
+- double_chance_x2: 0.5045
+- double_chance_12: 0.7616
+- btts_yes: 0.5708
+- btts_no: 0.4292
+- under_1_5: 0.2139
+- over_1_5: 0.7861
+- under_2_5: 0.4450
+- over_2_5: 0.5550
+- under_3_5: 0.6687
+- over_3_5: 0.3313
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Melbourne Victory Women - Wellington Phoenix Women
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2189,22 +2302,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Dubai United - Khor Fakkan SSC
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### AS Marsa - Stade tunisien
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Esperance Sportive de Tunis - C.A.Bizertin
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Etoile Sahel - US Ben Guerdane
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Jeunesse Sportive Omrane - Esperance Sportive Zarzis
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2277,10 +2374,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### RC Kouba - GC Mascara
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Tishreen SC - Al-Wahda Damascus
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2528,6 +2621,40 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Colchester United - Crawley Town
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Crewe Alexandra - Tranmere Rovers
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Gillingham - Barnet
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Grimsby Town - Oldham Athletic
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4924
+- draw: 0.2084
+- away_win: 0.2992
+- double_chance_1x: 0.7008
+- double_chance_x2: 0.5076
+- double_chance_12: 0.7916
+- btts_yes: 0.7085
+- btts_no: 0.2915
+- under_1_5: 0.1111
+- over_1_5: 0.8889
+- under_2_5: 0.2759
+- over_2_5: 0.7241
+- under_3_5: 0.4823
+- over_3_5: 0.5177
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Mumbai Customs - ICL Mumbai
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2537,26 +2664,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Ayutthaya FC - Ratchaburi FC
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.4574
-- draw: 0.2109
-- away_win: 0.3317
-- double_chance_1x: 0.6683
-- double_chance_x2: 0.5426
-- double_chance_12: 0.7891
-- btts_yes: 0.7175
-- btts_no: 0.2825
-- under_1_5: 0.1086
-- over_1_5: 0.8914
-- under_2_5: 0.2713
-- over_2_5: 0.7287
-- under_3_5: 0.4765
-- over_3_5: 0.5235
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Brisbane Roar - Perth Glory
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2570,10 +2679,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Chiangrai United - Port FC
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Kuching City FC - Penang FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2581,6 +2686,28 @@
 ### Al-Saqer - Hajer
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Kahraba Ismailia - El Sekka El Hadid
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4864
+- draw: 0.2181
+- away_win: 0.2955
+- double_chance_1x: 0.7045
+- double_chance_x2: 0.5136
+- double_chance_12: 0.7819
+- btts_yes: 0.6682
+- btts_no: 0.3318
+- under_1_5: 0.1394
+- over_1_5: 0.8606
+- under_2_5: 0.3270
+- over_2_5: 0.6730
+- under_3_5: 0.5437
+- over_3_5: 0.4563
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Pharco - La Viena
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2591,26 +2718,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Maleyat Kafr El Zayat - Ismaily SC
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.4445
-- draw: 0.3113
-- away_win: 0.2442
-- double_chance_1x: 0.7558
-- double_chance_x2: 0.5555
-- double_chance_12: 0.6887
-- btts_yes: 0.3597
-- btts_no: 0.6403
-- under_1_5: 0.4369
-- over_1_5: 0.5631
-- under_2_5: 0.7067
-- over_2_5: 0.2933
-- under_3_5: 0.8766
-- over_3_5: 0.1234
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### El Dakhlia SC - El Mansoura
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2637,36 +2746,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Singida Fountain Gate - Geita Gold
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.3284
-- draw: 0.2767
-- away_win: 0.3949
-- double_chance_1x: 0.6051
-- double_chance_x2: 0.6716
-- double_chance_12: 0.7233
-- btts_yes: 0.4841
-- btts_no: 0.5159
-- under_1_5: 0.3113
-- over_1_5: 0.6887
-- under_2_5: 0.5731
-- over_2_5: 0.4269
-- under_3_5: 0.7815
-- over_3_5: 0.2185
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### CS Sfaxien - U.S.Monastir
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### CS.Hammam-Lif - Hamam-Sousse
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Etoile Metlaoui - Progres Sakiet Eddaier
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -2677,6 +2756,10 @@
 ### Chirundu United - Mufulira Wanderers
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Bana Nouvelle Generation - Diables Noirs
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 80/100
 
 ### Aigles du Congo - FC MK Etancheite
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2699,26 +2782,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Azam - Young Africans
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.3221
-- draw: 0.2518
-- away_win: 0.4261
-- double_chance_1x: 0.5739
-- double_chance_x2: 0.6779
-- double_chance_12: 0.7482
-- btts_yes: 0.5613
-- btts_no: 0.4387
-- under_1_5: 0.2339
-- over_1_5: 0.7661
-- under_2_5: 0.4733
-- over_2_5: 0.5267
-- under_3_5: 0.6956
-- over_3_5: 0.3044
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Peinsa F.S. Cartagena Futsal - Vaidepenas Futsal
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2740,6 +2805,28 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Noia Portus Apostoli Futsal - DKV Seguros Zaragoza Indoor So
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5670
+- draw: 0.1472
+- away_win: 0.2858
+- double_chance_1x: 0.7142
+- double_chance_x2: 0.4330
+- double_chance_12: 0.8528
+- btts_yes: 0.9249
+- btts_no: 0.0751
+- under_1_5: 0.0091
+- over_1_5: 0.9909
+- under_2_5: 0.0357
+- over_2_5: 0.9643
+- under_3_5: 0.0957
+- over_3_5: 0.9043
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Palma Futsal - Jaen Paraiso Interior Futsal
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2749,26 +2836,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Entebbe UPPC - SC Villa
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.3212
-- draw: 0.2888
-- away_win: 0.3899
-- double_chance_1x: 0.6101
-- double_chance_x2: 0.6788
-- double_chance_12: 0.7112
-- btts_yes: 0.4479
-- btts_no: 0.5521
-- under_1_5: 0.3497
-- over_1_5: 0.6503
-- under_2_5: 0.6174
-- over_2_5: 0.3826
-- under_3_5: 0.8154
-- over_3_5: 0.1846
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Chemal FC - AS Armee
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2791,26 +2860,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### CR Belouizdad - CS Constantine
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.5524
-- draw: 0.2352
-- away_win: 0.2124
-- double_chance_1x: 0.7876
-- double_chance_x2: 0.4476
-- double_chance_12: 0.7648
-- btts_yes: 0.5195
-- btts_no: 0.4805
-- under_1_5: 0.2412
-- over_1_5: 0.7588
-- under_2_5: 0.4835
-- over_2_5: 0.5165
-- under_3_5: 0.7049
-- over_3_5: 0.2951
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Coventry City - Brentford
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2827,6 +2878,28 @@
 ### Manchester United - Sunderland
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Newcastle United - Nottingham Forest
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4280
+- draw: 0.2555
+- away_win: 0.3166
+- double_chance_1x: 0.6834
+- double_chance_x2: 0.5720
+- double_chance_12: 0.7445
+- btts_yes: 0.5467
+- btts_no: 0.4533
+- under_1_5: 0.2470
+- over_1_5: 0.7530
+- under_2_5: 0.4913
+- over_2_5: 0.5087
+- under_3_5: 0.7120
+- over_3_5: 0.2880
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### St Johnstone F.C. - Heart of Midlothian F.C.
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2849,26 +2922,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### ASC Police - F.C. Nouadhibou
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.4678
-- draw: 0.2961
-- away_win: 0.2361
-- double_chance_1x: 0.7639
-- double_chance_x2: 0.5322
-- double_chance_12: 0.7039
-- btts_yes: 0.3858
-- btts_no: 0.6142
-- under_1_5: 0.4006
-- over_1_5: 0.5994
-- under_2_5: 0.6713
-- over_2_5: 0.3287
-- under_3_5: 0.8535
-- over_3_5: 0.1465
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### DHJ Difaa Hassani Jadidi - Maghreb Fez
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2881,6 +2936,28 @@
 ### Dunbeholden FC - Montego Bay Utd
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Waterhouse FC - Chapelton
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6816
+- draw: 0.2054
+- away_win: 0.1130
+- double_chance_1x: 0.8870
+- double_chance_x2: 0.3184
+- double_chance_12: 0.7946
+- btts_yes: 0.3970
+- btts_no: 0.6030
+- under_1_5: 0.2786
+- over_1_5: 0.7214
+- under_2_5: 0.5328
+- over_2_5: 0.4672
+- under_3_5: 0.7483
+- over_3_5: 0.2517
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Estoril - Alverca
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2897,33 +2974,6 @@
 ### Aston Villa - Liverpool
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### erzurumspor fk - antalyaspor
-- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.3189
-- draw: 0.2528
-- away_win: 0.4282
-- double_chance_1x: 0.5718
-- double_chance_x2: 0.6811
-- double_chance_12: 0.7472
-- btts_yes: 0.5565
-- btts_no: 0.4435
-- under_1_5: 0.2380
-- over_1_5: 0.7620
-- under_2_5: 0.4790
-- over_2_5: 0.5210
-- under_3_5: 0.7008
-- over_3_5: 0.2992
-- Kaynak oranları: {'over_3_5': 1.3, 'under_3_5': 2.24, 'btts_yes': 1.7, 'btts_no': 1.6, 'double_chance_x2': 4.66}
-- MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
-- Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=under_3_5 | Olasılık=0.700823174878446 | Oran=2.24 | EV=0.5698439117277192
-- Simülasyon kontrolü (under_3_5): MC=70.2% | stres=60.7% | bootstrap=70.0% | bootstrap %95 aralığı=56.9%–81.8%
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ## BASKETBOL
 
@@ -2960,8 +3010,34 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Dubai - Panathinaikos AKTOR B.C.
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5336
+- away_win: 0.4664
+- home_margin_over_minus_10_5: 0.8066
+- home_margin_over_minus_5_5: 0.6891
+- home_margin_over_minus_3_5: 0.6348
+- home_margin_over_3_5: 0.4301
+- home_margin_over_5_5: 0.3727
+- home_margin_over_10_5: 0.2430
+- under_154_5: 0.1674
+- over_154_5: 0.8326
+- under_159_5: 0.2767
+- over_159_5: 0.7233
+- under_170_5: 0.5893
+- over_170_5: 0.4107
+- under_175_5: 0.7249
+- over_175_5: 0.2751
+- Kaynak oranları: {'home_win': 1.51, 'away_win': 1.78, 'home_margin_over_2_5': 1.7, 'over_166_5': 1.64, 'under_166_5': 1.63}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5335918893966187 | Oran=1.51 | EV=-0.19427624701110568
+- Simülasyon kontrolü (home_win): MC=53.0% | stres=15.1% | bootstrap=53.3% | bootstrap %95 aralığı=38.7%–66.9%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### Basket Club Vienna - Nitra Blue Wings
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2972,29 +3048,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Stal Ostrow Wielkopolski - Siden Torun
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.4676
-- away_win: 0.5324
-- home_margin_over_minus_10_5: 0.7174
-- home_margin_over_minus_5_5: 0.6035
-- home_margin_over_minus_3_5: 0.5547
-- home_margin_over_3_5: 0.3820
-- home_margin_over_5_5: 0.3353
-- home_margin_over_10_5: 0.2303
-- under_159_5: 0.2461
-- over_159_5: 0.7539
-- under_164_5: 0.3541
-- over_164_5: 0.6459
-- under_175_5: 0.6231
-- over_175_5: 0.3769
-- under_180_5: 0.7344
-- over_180_5: 0.2656
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
-- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
-- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
-- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### Kormend - Albacomp Fehervar
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3003,6 +3058,31 @@
 ### Issa Town - Al Manama
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### SK Legia Warszawa - Strasbourg
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5567
+- away_win: 0.4433
+- home_margin_over_minus_10_5: 0.7867
+- home_margin_over_minus_5_5: 0.6859
+- home_margin_over_minus_3_5: 0.6406
+- home_margin_over_3_5: 0.4702
+- home_margin_over_5_5: 0.4211
+- home_margin_over_10_5: 0.3051
+- under_154_5: 0.2243
+- over_154_5: 0.7757
+- under_159_5: 0.3274
+- over_159_5: 0.6726
+- under_170_5: 0.5934
+- over_170_5: 0.4066
+- under_175_5: 0.7078
+- over_175_5: 0.2922
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### VEF Riga Juniors - Benetton Fribourg Olympic
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3033,8 +3113,8 @@
 - over_180_5: 0.2748
 - Kaynak oranları: {'home_win': 1.59, 'away_win': 1.67, 'home_margin_over_1_5': 1.69, 'over_164_5': 1.61, 'under_164_5': 1.65}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=home_win | Olasılık=0.7657933373574992 | Oran=1.59 | EV=0.2176114063984238
 - Simülasyon kontrolü (home_win): MC=74.2% | stres=37.7% | bootstrap=77.1% | bootstrap %95 aralığı=66.1%–87.1%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3043,29 +3123,8 @@
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### KK Split - Batumi-RSU
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.8102
-- away_win: 0.1898
-- home_margin_over_minus_10_5: 0.9349
-- home_margin_over_minus_5_5: 0.8871
-- home_margin_over_minus_3_5: 0.8622
-- home_margin_over_3_5: 0.7476
-- home_margin_over_5_5: 0.7075
-- home_margin_over_10_5: 0.5962
-- under_159_5: 0.2378
-- over_159_5: 0.7622
-- under_164_5: 0.3406
-- over_164_5: 0.6594
-- under_175_5: 0.6004
-- over_175_5: 0.3996
-- under_180_5: 0.7111
-- over_180_5: 0.2889
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
-- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
-- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
-- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### Zalgiris Kaunas - Valencia
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
@@ -3088,8 +3147,8 @@
 - over_200_5: 0.3026
 - Kaynak oranları: {'home_win': 1.57, 'away_win': 1.71, 'home_margin_over_2_5': 1.78, 'over_183_5': 1.63, 'under_183_5': 1.64}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5452181579759758 | Oran=1.57 | EV=-0.1440074919777179
 - Simülasyon kontrolü (home_win): MC=54.3% | stres=21.3% | bootstrap=54.6% | bootstrap %95 aralığı=40.4%–68.6%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3117,6 +3176,36 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### Crvena Zvezda Belgrade - Baskonia Vitoria
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5685
+- away_win: 0.4315
+- home_margin_over_minus_10_5: 0.7696
+- home_margin_over_minus_5_5: 0.6803
+- home_margin_over_minus_3_5: 0.6409
+- home_margin_over_3_5: 0.4937
+- home_margin_over_5_5: 0.4508
+- home_margin_over_10_5: 0.3473
+- under_169_5: 0.2849
+- over_169_5: 0.7151
+- under_174_5: 0.3823
+- over_174_5: 0.6177
+- under_185_5: 0.6151
+- over_185_5: 0.3849
+- under_190_5: 0.7129
+- over_190_5: 0.2871
+- Kaynak oranları: {'home_win': 1.07, 'away_win': 3.41, 'home_margin_over_8_5': 1.65, 'over_174_5': 1.65, 'under_174_5': 1.62}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_174_5 | Olasılık=0.6176597758185511 | Oran=1.65 | EV=0.019138630100609344
+- Simülasyon kontrolü (over_174_5): MC=60.2% | stres=28.6% | bootstrap=62.2% | bootstrap %95 aralığı=47.7%–76.8%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
 ### Zlatibor - KK Cedevita Junior
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -3141,39 +3230,34 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Olimpia Milano - Paris
-- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+### New Basket Brindisi - Ruvo Di Puglia
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Baltur Cento - PMS Torino
+- Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5573
-- away_win: 0.4427
-- home_margin_over_minus_10_5: 0.8095
-- home_margin_over_minus_5_5: 0.7010
-- home_margin_over_minus_3_5: 0.6510
-- home_margin_over_3_5: 0.4602
-- home_margin_over_5_5: 0.4054
-- home_margin_over_10_5: 0.2783
-- under_159_5: 0.2011
-- over_159_5: 0.7989
-- under_164_5: 0.3124
-- over_164_5: 0.6876
-- under_175_5: 0.6094
-- over_175_5: 0.3906
-- under_180_5: 0.7344
-- over_180_5: 0.2656
-- Kaynak oranları: {'home_win': 1.27, 'away_win': 2.28, 'home_margin_over_4_5': 1.59, 'over_173_5': 1.63, 'under_173_5': 1.64}
-- MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5572678921983687 | Oran=1.27 | EV=-0.29226977690807177
-- Simülasyon kontrolü (home_win): MC=54.7% | stres=19.1% | bootstrap=55.8% | bootstrap %95 aralığı=41.0%–69.8%
+- home_win: 0.4374
+- away_win: 0.5626
+- home_margin_over_minus_10_5: 0.7070
+- home_margin_over_minus_5_5: 0.5832
+- home_margin_over_minus_3_5: 0.5305
+- home_margin_over_3_5: 0.3476
+- home_margin_over_5_5: 0.2996
+- home_margin_over_10_5: 0.1949
+- under_144_5: 0.2473
+- over_144_5: 0.7527
+- under_149_5: 0.3636
+- over_149_5: 0.6364
+- under_160_5: 0.6506
+- over_160_5: 0.3494
+- under_165_5: 0.7647
+- over_165_5: 0.2353
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
-
-### New Basket Brindisi - Ruvo Di Puglia
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Montecatiniterme Basketball - Urania Milano
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3188,29 +3272,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Libertas Livorno - Victoria Libertas Pesaro
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.7816
-- away_win: 0.2184
-- home_margin_over_minus_10_5: 0.9485
-- home_margin_over_minus_5_5: 0.8895
-- home_margin_over_minus_3_5: 0.8558
-- home_margin_over_3_5: 0.6891
-- home_margin_over_5_5: 0.6297
-- home_margin_over_10_5: 0.4701
-- under_149_5: 0.2051
-- over_149_5: 0.7949
-- under_154_5: 0.3381
-- over_154_5: 0.6619
-- under_165_5: 0.6828
-- over_165_5: 0.3172
-- under_170_5: 0.8110
-- over_170_5: 0.1890
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
-- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
-- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
-- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### MiroRadici Finance Vigevano - Gemini Mestre
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3228,31 +3291,26 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Orlando Magic - Charlotte Hornets
-- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+### Flamengo - E.c. Pinheiros Sao Paolo
+- Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.6116
-- away_win: 0.3884
-- home_margin_over_minus_10_5: 0.8341
-- home_margin_over_minus_5_5: 0.7400
-- home_margin_over_minus_3_5: 0.6959
-- home_margin_over_3_5: 0.5217
-- home_margin_over_5_5: 0.4696
-- home_margin_over_10_5: 0.3433
-- under_209_5: 0.2920
-- over_209_5: 0.7080
-- under_214_5: 0.4128
-- over_214_5: 0.5872
-- under_225_5: 0.6913
-- over_225_5: 0.3087
-- under_230_5: 0.7958
-- over_230_5: 0.2042
-- Kaynak oranları: {'home_win': 1.42, 'away_win': 1.91, 'home_margin_over_4_5': 1.78, 'over_207_5': 1.61, 'under_207_5': 1.65}
-- MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.6116246602079627 | Oran=1.42 | EV=-0.131492982504693
-- Simülasyon kontrolü (home_win): MC=59.9% | stres=15.8% | bootstrap=61.6% | bootstrap %95 aralığı=47.4%–75.8%
+- home_win: 0.5608
+- away_win: 0.4392
+- home_margin_over_minus_10_5: 0.7919
+- home_margin_over_minus_5_5: 0.6910
+- home_margin_over_minus_3_5: 0.6454
+- home_margin_over_3_5: 0.4733
+- home_margin_over_5_5: 0.4236
+- home_margin_over_10_5: 0.3060
+- under_154_5: 0.2166
+- over_154_5: 0.7834
+- under_159_5: 0.3194
+- over_159_5: 0.6806
+- under_170_5: 0.5879
+- over_170_5: 0.4121
+- under_175_5: 0.7042
+- over_175_5: 0.2958
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
@@ -3263,12 +3321,63 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Boston Celtics - Portland Trail Blazers
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6417
+- away_win: 0.3583
+- home_margin_over_minus_10_5: 0.8222
+- home_margin_over_minus_5_5: 0.7443
+- home_margin_over_minus_3_5: 0.7088
+- home_margin_over_3_5: 0.5699
+- home_margin_over_5_5: 0.5277
+- home_margin_over_10_5: 0.4217
+- under_209_5: 0.2755
+- over_209_5: 0.7245
+- under_214_5: 0.3710
+- over_214_5: 0.6290
+- under_225_5: 0.6018
+- over_225_5: 0.3982
+- under_230_5: 0.7002
+- over_230_5: 0.2998
+- Kaynak oranları: {'home_win': 1.06, 'away_win': 3.48, 'home_margin_over_9_5': 1.6, 'over_216_5': 1.64, 'under_216_5': 1.63}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.6417349198419732 | Oran=1.06 | EV=-0.3197609849675084
+- Simülasyon kontrolü (home_win): MC=62.2% | stres=24.0% | bootstrap=64.5% | bootstrap %95 aralığı=50.7%–77.6%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### Brooklyn Nets - San Antonio Spurs
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4716
+- away_win: 0.5284
+- home_margin_over_minus_10_5: 0.7220
+- home_margin_over_minus_5_5: 0.6081
+- home_margin_over_minus_3_5: 0.5591
+- home_margin_over_3_5: 0.3854
+- home_margin_over_5_5: 0.3384
+- home_margin_over_10_5: 0.2323
+- under_214_5: 0.3053
+- over_214_5: 0.6947
+- under_219_5: 0.4228
+- over_219_5: 0.5772
+- under_230_5: 0.6902
+- over_230_5: 0.3098
+- under_235_5: 0.7912
+- over_235_5: 0.2088
+- Kaynak oranları: {'home_margin_over_minus_11_5': 1.62, 'over_216_5': 1.63, 'under_216_5': 1.64}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### New York Knicks - Utah Jazz
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3295,10 +3404,6 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Xinjiang Flying Tigers - Fujian Xunxing Sturgeons
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
-### Sloboda - Cacak 94
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -3350,10 +3455,6 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
-### Maccabi Tel Aviv - Ironi Nes Ziona
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-
 ### Tamis Petrohemija - KK Nis
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -3375,6 +3476,10 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Paderborn Baskets - BG Gottingen
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Sloga - KK Dynamic
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
@@ -3631,33 +3736,37 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Tennessee Volunteers - Norfolk State Spartans
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Mount St. Mary's Mountaineers - Marist Red Foxes
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Rider Broncs - Quinnipiac Bobcats
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.8073
-- away_win: 0.1927
-- home_margin_over_minus_10_5: 0.9221
-- home_margin_over_minus_5_5: 0.8763
-- home_margin_over_minus_3_5: 0.8535
-- home_margin_over_3_5: 0.7531
-- home_margin_over_5_5: 0.7188
-- home_margin_over_10_5: 0.6244
-- under_134_5: 0.2949
-- over_134_5: 0.7051
-- under_139_5: 0.3911
-- over_139_5: 0.6089
-- under_150_5: 0.6182
-- over_150_5: 0.3818
-- under_155_5: 0.7134
-- over_155_5: 0.2866
+- home_win: 0.4818
+- away_win: 0.5182
+- home_margin_over_minus_10_5: 0.6748
+- home_margin_over_minus_5_5: 0.5854
+- home_margin_over_minus_3_5: 0.5481
+- home_margin_over_3_5: 0.4161
+- home_margin_over_5_5: 0.3795
+- home_margin_over_10_5: 0.2931
+- under_139_5: 0.3366
+- over_139_5: 0.6634
+- under_144_5: 0.4270
+- over_144_5: 0.5730
+- under_155_5: 0.6325
+- over_155_5: 0.3675
+- under_160_5: 0.7177
+- over_160_5: 0.2823
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
-
-### Mount St. Mary's Mountaineers - Marist Red Foxes
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Massachusetts Minutemen - Akron Zips
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3676,33 +3785,37 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Evansville Purple Aces - Illinois State Redbirds
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### Texas A&M Aggies - Prairie View A&M Panthers
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+
+### TCU Horned Frogs - Oral Roberts Golden Eagles
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5082
-- away_win: 0.4918
-- home_margin_over_minus_10_5: 0.7524
-- home_margin_over_minus_5_5: 0.6432
-- home_margin_over_minus_3_5: 0.5952
-- home_margin_over_3_5: 0.4207
-- home_margin_over_5_5: 0.3722
-- home_margin_over_10_5: 0.2608
-- under_144_5: 0.2948
-- over_144_5: 0.7052
-- under_149_5: 0.4113
-- over_149_5: 0.5887
-- under_160_5: 0.6804
-- over_160_5: 0.3196
-- under_165_5: 0.7834
-- over_165_5: 0.2166
+- home_win: 0.8038
+- away_win: 0.1962
+- home_margin_over_minus_10_5: 0.9318
+- home_margin_over_minus_5_5: 0.8825
+- home_margin_over_minus_3_5: 0.8569
+- home_margin_over_3_5: 0.7401
+- home_margin_over_5_5: 0.6995
+- home_margin_over_10_5: 0.5874
+- under_149_5: 0.3073
+- over_149_5: 0.6927
+- under_154_5: 0.4202
+- over_154_5: 0.5798
+- under_165_5: 0.6783
+- over_165_5: 0.3217
+- under_170_5: 0.7779
+- over_170_5: 0.2221
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
-
-### Texas A&M Aggies - Prairie View A&M Panthers
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Murray State Racers - UIC Flames
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3717,29 +3830,8 @@
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
 ### Boise State Broncos - Lamar Cardinals
-- Karar: TAHMİN KAYDEDİLDİ
-- Veri kalitesi: 95/100
-- home_win: 0.6263
-- away_win: 0.3737
-- home_margin_over_minus_10_5: 0.8181
-- home_margin_over_minus_5_5: 0.7353
-- home_margin_over_minus_3_5: 0.6976
-- home_margin_over_3_5: 0.5504
-- home_margin_over_5_5: 0.5060
-- home_margin_over_10_5: 0.3959
-- under_154_5: 0.2529
-- over_154_5: 0.7471
-- under_159_5: 0.3496
-- over_159_5: 0.6504
-- under_170_5: 0.5901
-- over_170_5: 0.4099
-- under_175_5: 0.6939
-- over_175_5: 0.3061
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
-- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
-- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
-- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### Arizona State Sun Devils - Southern Illinois Salukis
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3765,6 +3857,66 @@
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 
+### los angeles clippers - golden state warriors
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4792
+- away_win: 0.5208
+- home_margin_over_minus_10_5: 0.7114
+- home_margin_over_minus_5_5: 0.6053
+- home_margin_over_minus_3_5: 0.5600
+- home_margin_over_3_5: 0.3992
+- home_margin_over_5_5: 0.3551
+- home_margin_over_10_5: 0.2540
+- under_214_5: 0.2603
+- over_214_5: 0.7397
+- under_219_5: 0.3623
+- over_219_5: 0.6377
+- under_230_5: 0.6127
+- over_230_5: 0.3873
+- under_235_5: 0.7179
+- over_235_5: 0.2821
+- Kaynak oranları: {'home_win': 2.14, 'away_win': 1.32, 'home_margin_over_minus_4_5': 1.67, 'over_226_5': 1.62, 'under_226_5': 1.65}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.5208373027584794 | Oran=1.32 | EV=-0.3124947603588072
+- Simülasyon kontrolü (away_win): MC=51.8% | stres=13.4% | bootstrap=52.0% | bootstrap %95 aralığı=37.7%–66.1%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### los angeles lakers - denver nuggets
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5919
+- away_win: 0.4081
+- home_margin_over_minus_10_5: 0.7960
+- home_margin_over_minus_5_5: 0.7068
+- home_margin_over_minus_3_5: 0.6667
+- home_margin_over_3_5: 0.5136
+- home_margin_over_5_5: 0.4684
+- home_margin_over_10_5: 0.3584
+- under_219_5: 0.2803
+- over_219_5: 0.7197
+- under_224_5: 0.3827
+- over_224_5: 0.6173
+- under_235_5: 0.6274
+- over_235_5: 0.3726
+- under_240_5: 0.7285
+- over_240_5: 0.2715
+- Kaynak oranları: {'home_win': 1.31, 'away_win': 2.16, 'home_margin_over_4_5': 1.62, 'over_233_5': 1.6, 'under_233_5': 1.66}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5918838465225057 | Oran=1.31 | EV=-0.22463216105551753
+- Simülasyon kontrolü (home_win): MC=57.8% | stres=18.2% | bootstrap=59.6% | bootstrap %95 aralığı=45.3%–73.8%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
 ### atlanta hawks - detroit pistons
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
@@ -3786,8 +3938,8 @@
 - over_230_5: 0.2145
 - Kaynak oranları: {'home_win': 1.55, 'away_win': 1.72, 'home_margin_over_2_5': 1.74, 'over_219_5': 1.66, 'under_219_5': 1.6}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5749779503698496 | Oran=1.55 | EV=-0.10878417692673314
 - Simülasyon kontrolü (home_win): MC=57.0% | stres=12.6% | bootstrap=57.8% | bootstrap %95 aralığı=43.4%–72.0%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3816,10 +3968,69 @@
 - over_190_5: 0.2693
 - Kaynak oranları: {'home_win': 1.4, 'away_win': 1.96, 'home_margin_over_4_5': 1.83, 'over_174_5': 1.65, 'under_174_5': 1.62}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_174_5 | Olasılık=0.6467289577661179 | Oran=1.65 | EV=0.06710278031409445
 - Simülasyon kontrolü (over_174_5): MC=63.6% | stres=25.1% | bootstrap=65.1% | bootstrap %95 aralığı=49.4%–79.7%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### galatasaray mct technic - cibona zagreb
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5081
+- away_win: 0.4919
+- home_margin_over_minus_10_5: 0.7500
+- home_margin_over_minus_5_5: 0.6417
+- home_margin_over_minus_3_5: 0.5942
+- home_margin_over_3_5: 0.4216
+- home_margin_over_5_5: 0.3736
+- home_margin_over_10_5: 0.2631
+- under_154_5: 0.2378
+- over_154_5: 0.7622
+- under_159_5: 0.3439
+- over_159_5: 0.6561
+- under_170_5: 0.6116
+- over_170_5: 0.3884
+- under_175_5: 0.7241
+- over_175_5: 0.2759
+- Kaynak oranları: {'home_margin_over_12_5': 1.68, 'over_163_5': 1.63, 'under_163_5': 1.63}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### siauliai - turk telekom
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4842
+- away_win: 0.5158
+- home_margin_over_minus_10_5: 0.7320
+- home_margin_over_minus_5_5: 0.6199
+- home_margin_over_minus_3_5: 0.5713
+- home_margin_over_3_5: 0.3977
+- home_margin_over_5_5: 0.3502
+- home_margin_over_10_5: 0.2425
+- under_164_5: 0.2360
+- over_164_5: 0.7640
+- under_169_5: 0.3425
+- over_169_5: 0.6575
+- under_180_5: 0.6119
+- over_180_5: 0.3881
+- under_185_5: 0.7251
+- over_185_5: 0.2749
+- Kaynak oranları: {'home_win': 2.33, 'away_win': 1.26, 'home_margin_over_minus_4_5': 1.68, 'over_168_5': 1.63, 'under_168_5': 1.64}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.5158423684240889 | Oran=1.26 | EV=-0.350038615785648
+- Simülasyon kontrolü (away_win): MC=51.5% | stres=16.7% | bootstrap=51.5% | bootstrap %95 aralığı=37.2%–65.7%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
@@ -3850,8 +4061,8 @@
 - over_170_5: 0.3017
 - Kaynak oranları: {'home_margin_over_minus_13_5': 1.63, 'over_165_5': 1.62, 'under_165_5': 1.65}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_165_5 | Olasılık=0.5929249486596858 | Oran=1.65 | EV=-0.021673834711518514
 - Simülasyon kontrolü (under_165_5): MC=57.8% | stres=28.8% | bootstrap=59.6% | bootstrap %95 aralığı=45.3%–73.2%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3860,7 +4071,7 @@
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### milwaukee bucks - minnesota timberwolves
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
 - home_win: 0.4075
 - away_win: 0.5925
@@ -3880,8 +4091,8 @@
 - over_240_5: 0.2707
 - Kaynak oranları: {'home_margin_over_minus_10_5': 1.64, 'over_228_5': 1.64, 'under_228_5': 1.63}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_10_5 | Olasılık=0.6801436060737844 | Oran=1.64 | EV=0.11543551396100638
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=67.6% | stres=14.5% | bootstrap=68.5% | bootstrap %95 aralığı=54.8%–81.4%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3890,7 +4101,7 @@
 - Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### memphis grizzlies - toronto raptors
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
 - home_win: 0.5762
 - away_win: 0.4238
@@ -3910,8 +4121,8 @@
 - over_230_5: 0.2325
 - Kaynak oranları: {'home_win': 1.17, 'away_win': 2.68, 'home_margin_over_6_5': 1.59, 'over_217_5': 1.66, 'under_217_5': 1.6}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5762073391723764 | Oran=1.17 | EV=-0.3258374131683196
 - Simülasyon kontrolü (home_win): MC=56.4% | stres=15.8% | bootstrap=57.8% | bootstrap %95 aralığı=43.5%–71.2%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3940,8 +4151,8 @@
 - over_240_5: 0.3246
 - Kaynak oranları: {'home_win': 1.11, 'away_win': 3.09, 'home_margin_over_8_5': 1.61, 'over_237_5': 1.64, 'under_237_5': 1.63}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.6139604515847276 | Oran=1.11 | EV=-0.3185038987409523
 - Simülasyon kontrolü (home_win): MC=60.7% | stres=18.7% | bootstrap=61.7% | bootstrap %95 aralığı=47.7%–74.8%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
@@ -3970,10 +4181,159 @@
 - over_235_5: 0.2582
 - Kaynak oranları: {'home_win': 2.95, 'away_win': 1.13, 'home_margin_over_minus_7_5': 1.64, 'over_227_5': 1.64, 'under_227_5': 1.63}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5975204170613797 | Oran=2.95 | EV=0.7626852303310703
 - Simülasyon kontrolü (home_win): MC=59.2% | stres=11.5% | bootstrap=60.1% | bootstrap %95 aralığı=45.8%–74.3%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### sacramento kings - dallas mavericks
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3592
+- away_win: 0.6408
+- home_margin_over_minus_10_5: 0.6469
+- home_margin_over_minus_5_5: 0.5103
+- home_margin_over_minus_3_5: 0.4543
+- home_margin_over_3_5: 0.2721
+- home_margin_over_5_5: 0.2276
+- home_margin_over_10_5: 0.1361
+- under_214_5: 0.2003
+- over_214_5: 0.7997
+- under_219_5: 0.3123
+- over_219_5: 0.6877
+- under_230_5: 0.6115
+- over_230_5: 0.3885
+- under_235_5: 0.7371
+- over_235_5: 0.2629
+- Kaynak oranları: {'home_win': 2.42, 'away_win': 1.23, 'home_margin_over_minus_5_5': 1.66, 'over_225_5': 1.62, 'under_225_5': 1.65}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6407921816505504 | Oran=1.23 | EV=-0.21182561656982302
+- Simülasyon kontrolü (away_win): MC=62.4% | stres=14.2% | bootstrap=64.6% | bootstrap %95 aralığı=50.4%–78.7%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### orlando magic - charlotte hornets
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6116
+- away_win: 0.3884
+- home_margin_over_minus_10_5: 0.8341
+- home_margin_over_minus_5_5: 0.7400
+- home_margin_over_minus_3_5: 0.6959
+- home_margin_over_3_5: 0.5217
+- home_margin_over_5_5: 0.4696
+- home_margin_over_10_5: 0.3433
+- under_209_5: 0.2920
+- over_209_5: 0.7080
+- under_214_5: 0.4128
+- over_214_5: 0.5872
+- under_225_5: 0.6913
+- over_225_5: 0.3087
+- under_230_5: 0.7958
+- over_230_5: 0.2042
+- Kaynak oranları: {'home_win': 1.42, 'away_win': 1.91, 'home_margin_over_4_5': 1.78, 'over_207_5': 1.61, 'under_207_5': 1.65}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.6116246602079627 | Oran=1.42 | EV=-0.131492982504693
+- Simülasyon kontrolü (home_win): MC=59.9% | stres=15.8% | bootstrap=61.6% | bootstrap %95 aralığı=47.4%–75.8%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### olimpia milano - paris
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5573
+- away_win: 0.4427
+- home_margin_over_minus_10_5: 0.8095
+- home_margin_over_minus_5_5: 0.7010
+- home_margin_over_minus_3_5: 0.6510
+- home_margin_over_3_5: 0.4602
+- home_margin_over_5_5: 0.4054
+- home_margin_over_10_5: 0.2783
+- under_159_5: 0.2011
+- over_159_5: 0.7989
+- under_164_5: 0.3124
+- over_164_5: 0.6876
+- under_175_5: 0.6094
+- over_175_5: 0.3906
+- under_180_5: 0.7344
+- over_180_5: 0.2656
+- Kaynak oranları: {'home_win': 1.27, 'away_win': 2.28, 'home_margin_over_4_5': 1.59, 'over_173_5': 1.63, 'under_173_5': 1.64}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5572678921983687 | Oran=1.27 | EV=-0.29226977690807177
+- Simülasyon kontrolü (home_win): MC=54.7% | stres=19.1% | bootstrap=55.8% | bootstrap %95 aralığı=41.0%–69.8%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### tofas spor kulübü - napoli basket
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5254
+- away_win: 0.4746
+- home_margin_over_minus_10_5: 0.7680
+- home_margin_over_minus_5_5: 0.6606
+- home_margin_over_minus_3_5: 0.6128
+- home_margin_over_3_5: 0.4367
+- home_margin_over_5_5: 0.3872
+- home_margin_over_10_5: 0.2726
+- under_164_5: 0.2481
+- over_164_5: 0.7519
+- under_169_5: 0.3587
+- over_169_5: 0.6413
+- under_180_5: 0.6326
+- over_180_5: 0.3674
+- under_185_5: 0.7444
+- over_185_5: 0.2556
+- Kaynak oranları: {'home_win': 1.58, 'away_win': 1.69, 'home_margin_over_2_5': 1.79, 'over_173_5': 1.63, 'under_173_5': 1.64}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5253912816367372 | Oran=1.58 | EV=-0.16988177501395518
+- Simülasyon kontrolü (home_win): MC=52.2% | stres=17.5% | bootstrap=52.8% | bootstrap %95 aralığı=38.0%–68.4%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### isla de tenerife canarias - skyliners frankfurt
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6847
+- away_win: 0.3153
+- home_margin_over_minus_10_5: 0.8911
+- home_margin_over_minus_5_5: 0.8091
+- home_margin_over_minus_3_5: 0.7677
+- home_margin_over_3_5: 0.5911
+- home_margin_over_5_5: 0.5348
+- home_margin_over_10_5: 0.3934
+- under_169_5: 0.2387
+- over_169_5: 0.7613
+- under_174_5: 0.3621
+- over_174_5: 0.6379
+- under_185_5: 0.6679
+- over_185_5: 0.3321
+- under_190_5: 0.7858
+- over_190_5: 0.2142
+- Kaynak oranları: {'home_margin_over_16_5': 1.66, 'over_172_5': 1.59, 'under_172_5': 1.67}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
@@ -3982,6 +4342,36 @@
 ### maccabi tel aviv - anadolu efes
 - Karar: VERİ KALİTESİ YETERSİZ
 - Veri kalitesi: 65/100
+
+### london lions - u-mobitelco bt cluj napoca
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6339
+- away_win: 0.3661
+- home_margin_over_minus_10_5: 0.8386
+- home_margin_over_minus_5_5: 0.7520
+- home_margin_over_minus_3_5: 0.7114
+- home_margin_over_3_5: 0.5504
+- home_margin_over_5_5: 0.5014
+- home_margin_over_10_5: 0.3805
+- under_159_5: 0.2280
+- over_159_5: 0.7720
+- under_164_5: 0.3308
+- over_164_5: 0.6692
+- under_175_5: 0.5946
+- over_175_5: 0.4054
+- under_180_5: 0.7079
+- over_180_5: 0.2921
+- Kaynak oranları: {'home_win': 1.47, 'away_win': 1.84, 'home_margin_over_3_5': 1.77, 'over_166_5': 1.65, 'under_166_5': 1.62}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.6338667058272749 | Oran=1.47 | EV=-0.06821594243390594
+- Simülasyon kontrolü (home_win): MC=62.2% | stres=25.5% | bootstrap=63.7% | bootstrap %95 aralığı=49.5%–77.2%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
 
 ### new york knicks - utah
 - Karar: VERİ KALİTESİ YETERSİZ
@@ -4012,10 +4402,40 @@
 - over_160_5: 0.3116
 - Kaynak oranları: {'home_win': 1.57, 'away_win': 1.71, 'home_margin_over_2_5': 1.75, 'over_226_5': 1.6, 'under_226_5': 1.66}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6380569943330108 | Oran=1.71 | EV=0.09107746030944841
 - Simülasyon kontrolü (away_win): MC=62.4% | stres=33.1% | bootstrap=64.2% | bootstrap %95 aralığı=49.9%–77.8%
+- Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
+- Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
+- Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
+- Model uyarısı: Uzatma, tempo, kadro, sakatlık ve lig bazlı düzeltmeler bu temel sürümde bulunmaz.
+
+### phoenix suns - indiana
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.2516
+- away_win: 0.7484
+- home_margin_over_minus_10_5: 0.5933
+- home_margin_over_minus_5_5: 0.4227
+- home_margin_over_minus_3_5: 0.3566
+- home_margin_over_3_5: 0.1657
+- home_margin_over_5_5: 0.1264
+- home_margin_over_10_5: 0.0577
+- under_179_5: 0.1511
+- over_179_5: 0.8489
+- under_184_5: 0.2740
+- over_184_5: 0.7260
+- under_195_5: 0.6360
+- over_195_5: 0.3640
+- under_200_5: 0.7820
+- over_200_5: 0.2180
+- Kaynak oranları: {'home_win': 1.43, 'away_win': 1.9, 'home_margin_over_4_5': 1.78, 'over_224_5': 1.61, 'under_224_5': 1.65}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
+- Bahis filtresi: VALUE_CANDIDATE_REVIEW | Pazar=away_win | Olasılık=0.7483505253295002 | Oran=1.9 | EV=0.4218659981260504
+- Simülasyon kontrolü (away_win): MC=72.7% | stres=18.9% | bootstrap=75.3% | bootstrap %95 aralığı=63.0%–86.5%
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
 - Model uyarısı: Normal dağılım yaklaşımı, sabit 2.5 sayı saha avantajı ve en az 6 sayı standart sapma tabanı varsayar.
@@ -4042,8 +4462,8 @@
 - over_180_5: 0.2930
 - Kaynak oranları: {'home_margin_over_minus_9_5': 1.68, 'over_168_5': 1.6, 'under_168_5': 1.66}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-23T12:32:16.990078+00:00
-- Oran geçerlilik üst sınırı: 2026-12-23T12:47:16.990078+00:00
+- Oran yakalama zamanı: 2026-12-23T12:46:50.353862+00:00
+- Oran geçerlilik üst sınırı: 2026-12-23T13:01:50.353862+00:00
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Takım skor ortalamaları ile rakibin yediği sayı ortalamaları eşit ağırlıkla birleştirilmiştir.
 - Model uyarısı: Standart sapma eksikse açıkça varsayılan, temkinli %10/8 sayı tabanı kullanılır.
@@ -4053,9 +4473,9 @@
 > AI yorumları istatistiksel doğrulama değildir; kazanç garantisi verilmez.
 
 ## Oynanabilir bahis adayı kontrolü
-- BELOW_MINIMUM_CONFIDENCE: 11
+- BELOW_MINIMUM_CONFIDENCE: 20
 - ODDS_REQUIRED: 796
-- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 2
+- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 4
 - Bu çalıştırmada bütün güvenlik kapılarını geçen pozitif-EV adayı yok; sistem bahis önermiyor.
 
 Powered by SportScore — https://sportscore.com/
