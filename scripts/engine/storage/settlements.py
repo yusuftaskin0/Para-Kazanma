@@ -141,15 +141,13 @@ def _fixture_slug_key(fixture: Any) -> tuple[str, str, str, str, str] | None:
 
 
 def _bounded_detail_candidates(rows: list[dict[str, Any]], limit: int, rotation: int = 0) -> list[dict[str, Any]]:
-    """Select a deterministic, evenly distributed slice for bounded provider lookups."""
-    if limit < 1:
+    """Select a deterministic contiguous rotating window without repeating the prior batch."""
+    if limit < 1 or not rows:
         return []
-    if len(rows) <= limit:
-        return list(rows)
     count = len(rows)
-    offset = rotation % count
-    indexes = sorted({(offset + (index * count) // limit) % count for index in range(limit)})
-    return [rows[index] for index in indexes]
+    window = min(limit, count)
+    start = rotation % count
+    return [rows[(start + index) % count] for index in range(window)]
 
 
 def _raw_first(raw: Any, keys: tuple[str, ...]) -> Any:
@@ -821,6 +819,7 @@ class SettlementStore:
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
+            detail_rows_attempted = 0
             detail_rescheduled = detail_nonstarted_statuses = detail_status_conflicts = 0
             detail_queue_exhausted = False
             detail_status_text_counts: dict[str, int] = {}
@@ -988,13 +987,29 @@ class SettlementStore:
                     detail_provider_predictions = [
                         row for row in sport_predictions
                         if str(row.get("provider") or "SportScore").casefold() == "sportscore"
+                        and not any(
+                            _prediction_matches_fixture(
+                                row, item.fixture,
+                                competition_aliases=competition_aliases,
+                            )
+                            for item in results
+                        )
                     ]
                     detail_skipped_non_sportscore = max(
-                        0, len(sport_predictions) - len(detail_provider_predictions)
+                        0, len(sport_predictions) - sum(
+                            1 for row in sport_predictions
+                            if str(row.get("provider") or "SportScore").casefold() == "sportscore"
+                        )
                     )
-                    rotation = reference_time.toordinal() * 4 + reference_time.hour // 6
+                    # A single pending event may consume both its provider ID and
+                    # lookup slug. Reserve at most half the request budget for rows,
+                    # so every selected row can be attempted without silently
+                    # exhausting the request budget halfway through the batch.
+                    candidate_window = max(1, detail_lookup_budget // 2)
+                    rotation_slot = reference_time.toordinal() * 4 + reference_time.hour // 6
+                    rotation = rotation_slot * candidate_window
                     detail_candidates = _bounded_detail_candidates(
-                        detail_provider_predictions, detail_lookup_budget, rotation
+                        detail_provider_predictions, candidate_window, rotation
                     )
                     detail_deferred = max(
                         0, len(detail_provider_predictions) - len(detail_candidates)
@@ -1031,6 +1046,8 @@ class SettlementStore:
                             if (mode, value) in seen_lookup:
                                 continue
                             seen_lookup.add((mode, value))
+                            if len(seen_lookup) == 1:
+                                detail_rows_attempted += 1
                             detail_attempted += 1
                             try:
                                 kwargs = {"sport": sport, "max_retries": 1, "timeout": 10}
@@ -1349,6 +1366,8 @@ class SettlementStore:
                     "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
                     "detail_lookup_attempted": detail_attempted,
                     "detail_lookup_budget": detail_lookup_budget if callable(lookup_method) else 0,
+                    "detail_lookup_candidate_count": len(detail_candidates) if callable(lookup_method) else 0,
+                    "detail_lookup_rows_attempted": detail_rows_attempted if callable(lookup_method) else 0,
                     "detail_lookup_deferred_predictions": detail_deferred if callable(lookup_method) else 0,
                     "detail_lookup_skipped_non_sportscore_predictions": (
                         detail_skipped_non_sportscore if callable(lookup_method) else 0
@@ -1388,7 +1407,8 @@ class SettlementStore:
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
                     "unmatched_finished_results", "past_predictions_without_result",
                     "strict_provider_slug_fallback_fixtures",
-                    "detail_lookup_attempted", "detail_lookup_matched",
+                    "detail_lookup_attempted", "detail_lookup_candidate_count",
+                    "detail_lookup_rows_attempted", "detail_lookup_matched",
                     "detail_lookup_deferred_predictions",
                     "detail_lookup_not_finished", "detail_lookup_mismatch",
                     "detail_lookup_rescheduled", "detail_nonstarted_statuses",
@@ -1414,6 +1434,8 @@ class SettlementStore:
                     "matched_prediction_fixtures": None,
                     "unmatched_finished_results": None, "past_predictions_without_result": None,
                     "detail_lookup_attempted": detail_attempted,
+                    "detail_lookup_candidate_count": len(detail_candidates) if callable(lookup_method) else 0,
+                    "detail_lookup_rows_attempted": detail_rows_attempted if callable(lookup_method) else 0,
                     "detail_lookup_matched": detail_matched,
                     "detail_lookup_not_finished": detail_not_finished,
                     "detail_lookup_mismatch": detail_mismatch,
