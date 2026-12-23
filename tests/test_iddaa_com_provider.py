@@ -649,3 +649,95 @@ def test_live_observed_japanese_cup_short_team_names_join_exact_fixtures():
         assert snapshot.lookup(fixture)["home_win"] == 1.8
     assert stats["fixtures_priced"] == 3
     assert stats["team_aliases_applied"] == 6
+
+
+def test_live_observed_nba_city_names_resolve_to_exact_team_aliases_and_prices():
+    event = football_event(
+        home="Milwaukee", away="Minnesota", competition_id=20
+    )
+    client = FakeIddaaClient(
+        [{"i": 20, "n": "ABD Amerika Basketbol Ligi", "si": "2"}],
+        basketball=[event],
+    )
+    sportscore = FakeSportScoreSearch({
+        "Milwaukee Bucks": "milwaukee-bucks",
+        "Minnesota Timberwolves": "minnesota-timberwolves",
+    })
+    provider = IddaaComOddsProvider(client, clock=lambda: NOW)
+
+    fixtures, discovery = provider.discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1, discovery
+    fixture = fixtures[0]
+    assert fixture.home_name == "milwaukee bucks"
+    assert fixture.away_name == "minnesota timberwolves"
+    assert fixture.source_payload["home_slug"] == "milwaukee-bucks"
+    assert fixture.source_payload["away_slug"] == "minnesota-timberwolves"
+    assert ("Milwaukee Bucks", "basketball") in sportscore.calls
+    assert ("Minnesota Timberwolves", "basketball") in sportscore.calls
+
+    snapshot, stats = provider.fetch_for_fixtures(fixtures, now=NOW)
+    assert stats["events_identity_matched"] == 1
+    assert snapshot.lookup(fixture) is not None
+
+
+def test_live_observed_memphis_city_name_has_league_scoped_exact_alias():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    normalized, applied = provider._normalize_team(
+        "Memphis", "ABD Amerika Basketbol Ligi"
+    )
+    assert normalized == "memphis grizzlies"
+    assert applied is True
+    unrelated, applied_elsewhere = provider._normalize_team("Memphis", "Another League")
+    assert unrelated == "memphis"
+    assert applied_elsewhere is False
+
+
+def test_exact_team_search_extracts_slug_from_plural_teams_url():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    slug, ambiguous = provider._exact_team_search_slug(
+        {
+            "results": [{
+                "type": "team",
+                "name": "Milwaukee Bucks",
+                "url": "https://sportscore.com/basketball/teams/milwaukee-bucks/",
+            }]
+        },
+        "Milwaukee Bucks",
+    )
+    assert slug == "milwaukee-bucks"
+    assert ambiguous is False
+
+
+def test_exact_team_search_supports_plural_team_url_without_type_field():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    slug, ambiguous = provider._exact_team_search_slug(
+        {
+            "results": [{
+                "name": "Milwaukee Bucks",
+                "url": "https://sportscore.com/basketball/teams/milwaukee-bucks/",
+            }]
+        },
+        "Milwaukee Bucks",
+    )
+    assert slug == "milwaukee-bucks"
+    assert ambiguous is False
+
+
+def test_unresolved_search_diagnostics_are_bounded_and_do_not_create_fixture():
+    event = football_event()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch(responses={
+        "Home": {"teams": [{"name": "Home FC", "slug": "home-fc"}]},
+        "Away": {"teams": []},
+    })
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert fixtures == []
+    assert stats["search_results_unresolved"] == 2
+    assert len(stats["unresolved_team_samples"]) == 2
+    assert stats["unresolved_team_samples"][0]["candidate_names"] == ["Home FC"]
+    assert stats["skipped_samples"][0]["home_slug_found"] is False
+    assert stats["skipped_samples"][0]["away_slug_found"] is False
