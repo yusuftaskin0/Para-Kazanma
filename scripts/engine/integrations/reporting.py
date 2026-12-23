@@ -198,6 +198,23 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             lines.append(
                 "- Kalibrasyon şartı: en az 30 eğitim + 30 kronolojik holdout maçı ve holdout log-loss iyileşmesi en az 0.005."
             )
+        milestones = performance.get("settled_prediction_milestones", [])
+        if milestones:
+            lines.extend(["", "### 30/50/75/100 sonuçlandırılmış maç kontrol noktaları"])
+            for milestone in milestones:
+                target = milestone.get("target_predictions")
+                if milestone.get("ready") and isinstance(milestone.get("metrics"), dict):
+                    metrics = milestone["metrics"]
+                    lines.append(
+                        f"- {target} maç: Brier={metrics.get('brier')} | "
+                        f"log-loss={metrics.get('log_loss')} | doğruluk={metrics.get('accuracy')} "
+                        f"| pazar gözlemi={milestone.get('market_observations')}"
+                    )
+                else:
+                    lines.append(
+                        f"- {target} maç: BEKLENİYOR "
+                        f"({performance.get('settled_prediction_count', 0)}/{target})"
+                    )
         recommendation = performance.get("qualified_recommendation_performance", {})
         if recommendation:
             hit_rate = recommendation.get("hit_rate")
