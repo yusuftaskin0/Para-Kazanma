@@ -116,10 +116,12 @@ class IddaaComResultsProvider:
         if not isinstance(reference, datetime) or reference.tzinfo is None or reference.utcoffset() is None:
             raise DataValidationError("iddaa sonuç referans zamanı saat dilimli olmalıdır.")
         reference = reference.astimezone(timezone.utc)
-        start_day = _as_date(start_date, "start_date") - timedelta(days=1)
-        end_day = _as_date(end_date, "end_date") + timedelta(days=1)
-        if end_day < start_day:
+        requested_start = _as_date(start_date, "start_date")
+        requested_end = _as_date(end_date, "end_date")
+        if requested_end < requested_start:
             raise DataValidationError("iddaa sonuç tarih aralığı ters olamaz.")
+        start_day = requested_start - timedelta(days=1)
+        end_day = requested_end + timedelta(days=1)
         if (end_day - start_day).days > 16:
             raise DataValidationError("iddaa sonuç sorgu penceresi en fazla 16 gün olabilir.")
 
