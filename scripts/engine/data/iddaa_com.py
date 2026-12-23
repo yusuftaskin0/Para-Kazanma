@@ -130,6 +130,9 @@ class IddaaComOddsProvider:
         # Live-observed exact competition label from the iddaa.com event catalogue.
         "Japanese Emperor's Cup": "Japonya İmparatorluk Kupası",
         "FIBA Europe Cup": "Europe Kupası",
+        "Turkish Cup": "Türkiye Kupası",
+        "Basketball Champions League": "Şampiyonlar Ligi",
+        "EuroCup Basketball": "Eurocup",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -170,6 +173,35 @@ class IddaaComOddsProvider:
         ("ABD Amerika Basketbol Ligi", "Milwaukee"): "Milwaukee Bucks",
         ("ABD Amerika Basketbol Ligi", "Minnesota"): "Minnesota Timberwolves",
         ("ABD Amerika Basketbol Ligi", "Memphis"): "Memphis Grizzlies",
+        # Canonical names confirmed in exact same-kickoff NBA candidates and
+        # SportScore team pages from the 2026-12-23 live probe.
+        ("ABD Amerika Basketbol Ligi", "LA Clippers"): "Los Angeles Clippers",
+        ("ABD Amerika Basketbol Ligi", "Golden State"): "Golden State Warriors",
+        ("ABD Amerika Basketbol Ligi", "LA Lakers"): "Los Angeles Lakers",
+        ("ABD Amerika Basketbol Ligi", "Denver"): "Denver Nuggets",
+        ("ABD Amerika Basketbol Ligi", "Dallas"): "Dallas Mavericks",
+        ("ABD Amerika Basketbol Ligi", "Boston"): "Boston Celtics",
+        ("ABD Amerika Basketbol Ligi", "Portland"): "Portland Trail Blazers",
+        ("ABD Amerika Basketbol Ligi", "Brooklyn"): "Brooklyn Nets",
+        ("ABD Amerika Basketbol Ligi", "San Antonio"): "San Antonio Spurs",
+        ("ABD Amerika Basketbol Ligi", "Phoenix"): "Phoenix Suns",
+        # Exact same-time Turkish Cup fixture identities confirmed on SportScore.
+        ("Türkiye Kupası", "Fatih Karagümrük"): "Karagumruk",
+        ("Türkiye Kupası", "Rizespor"): "Caykur Rizespor",
+        # Exact EuroLeague event pair names confirmed by the live fixture feed.
+        ("Euroleague", "BC Dubai"): "Dubai",
+        ("Euroleague", "Panathinaikos"): "Panathinaikos AKTOR B.C.",
+        ("Euroleague", "Kızıl Yıldız"): "Crvena Zvezda Belgrade",
+        ("Euroleague", "Baskonia"): "Baskonia Vitoria",
+        # Official SportScore names observed in EuroCup search/fixture pages.
+        ("Eurocup", "BC Siauliai"): "Siauliai",
+        ("Eurocup", "Türk Telekom"): "Turk Telekom",
+        ("Eurocup", "Tofaş"): "Tofas Spor Kulübü",
+        ("Eurocup", "Tenerife"): "Isla De Tenerife Canarias",
+        ("Eurocup", "Frankfurt"): "Skyliners Frankfurt",
+        ("Eurocup", "U-BT Cluj-Napoca"): "U-Mobitelco BT Cluj Napoca",
+        # Basketball Champions League display-name variation.
+        ("Şampiyonlar Ligi", "Galatasaray"): "Galatasaray MCT Technic",
         # Japanese Emperor's Cup names observed together with exact kickoff/league candidates.
         ("Japonya İmparatorluk Kupası", "Shimizu"): "Shimizu S-Pulse",
         ("Japonya İmparatorluk Kupası", "Kashima"): "Kashima Antlers",
