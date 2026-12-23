@@ -328,3 +328,4 @@ def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_b
     assert stats["result_dates_selected_by_sport"]["football"] == 14
     assert stats["result_dates_deferred_by_sport"]["football"] == 16
     assert expected_recent_days.issubset(set(client.calls))
+    assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14
