@@ -282,15 +282,21 @@ class PredictionStore:
 
     @staticmethod
     def event_key_for_fixture(
-        fixture: Fixture, profile: str, model_version: str
+        fixture: Fixture, profile: str, model_version: str,
+        competition_aliases: Mapping[str, str] | None = None,
     ) -> tuple[str, str, str, str, str, str, str]:
         """Exact event key for duplicate prevention; never used as provider identity."""
         normalize = lambda value: " ".join(str(value).casefold().split())
+        aliases = {
+            normalize(key): normalize(value)
+            for key, value in (competition_aliases or {}).items()
+        }
+        competition = normalize(fixture.competition)
         return (
             fixture.sport,
             normalize(fixture.home_name),
             normalize(fixture.away_name),
-            normalize(fixture.competition),
+            aliases.get(competition, competition),
             _utc(fixture.kickoff).isoformat(),
             profile.strip(),
             model_version.strip(),
@@ -298,6 +304,7 @@ class PredictionStore:
 
     def existing_prediction_keys(
         self,
+        competition_aliases: Mapping[str, str] | None = None,
     ) -> tuple[
         set[tuple[str, str, str]],
         set[tuple[str, str, str, str, str, str, str]],
@@ -305,6 +312,11 @@ class PredictionStore:
         """Snapshot identity and exact-event idempotency keys once per analysis batch."""
         identity_keys = set()
         event_keys = set()
+        normalize = lambda value: " ".join(str(value).casefold().split())
+        aliases = {
+            normalize(key): normalize(value)
+            for key, value in (competition_aliases or {}).items()
+        }
         for row in self.list_records():
             profile = str(row.get("profile", "default"))
             model_version = str(row.get("model_version", ""))
@@ -317,7 +329,10 @@ class PredictionStore:
                     str(row.get("sport", "")),
                     normalize(row.get("home_name", "")),
                     normalize(row.get("away_name", "")),
-                    normalize(row.get("competition", "")),
+                    aliases.get(
+                        normalize(row.get("competition", "")),
+                        normalize(row.get("competition", "")),
+                    ),
                     _utc(datetime.fromisoformat(row["kickoff"])).isoformat(),
                     profile,
                     model_version,

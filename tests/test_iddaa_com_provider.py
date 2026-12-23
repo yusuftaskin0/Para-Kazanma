@@ -47,6 +47,143 @@ def football_event(*, mbs=1, home="Home", away="Away", competition_id=10):
     }
 
 
+class FakeSportScoreSearch:
+    def __init__(self, slugs=None, responses=None):
+        self.slugs = slugs or {}
+        self.responses = responses or {}
+        self.calls = []
+
+    def search(self, query, *, sport, limit, max_retries, timeout, max_slot_wait):
+        self.calls.append((query, sport))
+        if query in self.responses:
+            return self.responses[query]
+        slug = self.slugs.get(query)
+        return {"teams": [{"name": query, "slug": slug}]} if slug else {"teams": []}
+
+
+def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same_event():
+    event = football_event()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    provider = IddaaComOddsProvider(client, clock=lambda: NOW)
+
+    fixtures, discovery = provider.discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert discovery["search_errors"] == [], discovery["search_errors"]
+    assert discovery["search_requests"] == 2, discovery["search_requests"]
+    assert len(fixtures) == 1, discovery
+    fixture = fixtures[0]
+    assert fixture.provider == "iddaa.com"
+    assert fixture.provider_match_id == "123"
+    assert fixture.source_payload["home_slug"] == "home-canonical"
+    assert fixture.source_payload["away_slug"] == "away-canonical"
+    assert discovery["supplemental_fixtures_created"] == 1
+    assert discovery["search_requests"] == 2
+
+    snapshot, stats = provider.fetch_for_fixtures(fixtures, now=NOW)
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+    assert stats["events_identity_matched"] == 1
+
+
+def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
+    event = football_event(home="Home FC", away="Away")
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    provider = IddaaComOddsProvider(
+        client, team_map={"Home FC": "Home"}, clock=lambda: NOW
+    )
+
+    fixtures, stats = provider.discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1, stats
+    assert fixtures[0].home_name == "home"
+    assert fixtures[0].source_payload["iddaa_home_name"] == "Home FC"
+    assert stats["team_aliases_applied"] == 1
+
+
+def test_discover_mbs_one_skips_fuzzy_or_ambiguous_team_search_results():
+    event = football_event()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch(responses={
+        "Home": {"teams": [{"name": "Home FC", "slug": "home-fc"}]},
+        "Away": {"teams": [
+            {"name": "Away", "slug": "away-one"},
+            {"name": "Away", "slug": "away-two"},
+        ]},
+    })
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert fixtures == []
+    assert stats["supplemental_fixtures_created"] == 0
+    assert stats["missing_home_slug"] == 1
+    assert stats["ambiguous_team_searches"] == 1
+
+
+def test_exact_team_search_extracts_slug_from_team_url():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    slug, ambiguous = provider._exact_team_search_slug(
+        {"results": [{"type": "team", "name": "Home", "url": "https://sportscore.io/team/home-canonical/"}]},
+        "Home",
+    )
+    assert slug == "home-canonical"
+    assert ambiguous is False
+
+
+def test_discovery_continues_when_one_sport_event_feed_fails():
+    basketball_event = {
+        "i": 456, "d": (NOW + timedelta(hours=2)).timestamp(),
+        "ci": 20, "hn": "Home", "an": "Away", "mbc": 1, "m": [],
+    }
+
+    class PartiallyUnavailableIddaaClient(FakeIddaaClient):
+        def get_events(self, sport_id):
+            if sport_id == 1:
+                raise RuntimeError("football feed temporarily unavailable")
+            return super().get_events(sport_id)
+
+    client = PartiallyUnavailableIddaaClient(
+        [{"i": 20, "n": "League", "si": "2"}], basketball=[basketball_event]
+    )
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1
+    assert fixtures[0].sport == "basketball"
+    assert stats["status"] == "PARTIAL"
+    assert stats["sports_failed"] == ["football"]
+    assert stats["event_feed_errors"][0]["sport"] == "football"
+
+
+def test_discover_mbs_one_skips_events_already_covered_by_exact_sportscore_fixture():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event()])
+    sportscore = FakeSportScoreSearch()
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [fixture], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert fixtures == []
+    assert stats["existing_fixture_matches"] == 1
+    assert sportscore.calls == []
+
+
+def test_discover_mbs_one_never_uses_non_one_mbs_events():
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event(mbs=2)])
+    sportscore = FakeSportScoreSearch({"Home": "home", "Away": "away"})
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert fixtures == []
+    assert stats["mbs_one_events"] == 0
+    assert sportscore.calls == []
+
+
 def test_direct_football_prices_join_only_exact_fixture_and_mbs_one():
     fixture = make_fixture()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],

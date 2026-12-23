@@ -6,7 +6,7 @@ eligible. The adapter never places bets.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import json
 import math
@@ -338,6 +338,296 @@ class IddaaComOddsProvider:
         for key in ambiguous:
             result.pop(key, None)
         return result
+
+    def _exact_team_search_slug(
+        self, payload: Mapping[str, Any], expected_name: str
+    ) -> tuple[str | None, bool]:
+        """Return one canonical slug only for an exact team-name search result."""
+        slugs: set[str] = set()
+
+        def visit(node: Any, in_team_group: bool = False) -> None:
+            if isinstance(node, list):
+                for item in node:
+                    visit(item, in_team_group)
+                return
+            if not isinstance(node, Mapping):
+                return
+
+            name = node.get("name") or node.get("title") or node.get("display_name")
+            kind = str(
+                node.get("type") or node.get("entity_type") or node.get("category") or ""
+            ).casefold()
+            url = node.get("url") or node.get("site_url") or node.get("path") or ""
+            is_team = in_team_group or "team" in kind or (
+                isinstance(url, str) and "/team/" in url.casefold()
+            )
+            slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
+            if not isinstance(slug, str) and isinstance(url, str) and "/team/" in url.casefold():
+                slug = url.rstrip("/").split("/")[-1].split("?", 1)[0].split("#", 1)[0]
+            if (
+                is_team and isinstance(name, str) and isinstance(slug, str)
+                and slug.strip() and self._normalize(name) == self._normalize(expected_name)
+            ):
+                slugs.add(slug.strip())
+
+            for key, value in node.items():
+                visit(value, in_team_group or str(key).casefold() in {"team", "teams"})
+
+        visit(payload)
+        if len(slugs) == 1:
+            return next(iter(slugs)), False
+        return None, len(slugs) > 1
+
+    def discover_mbs_one_fixtures(
+        self,
+        sportscore_client: Any,
+        existing_fixtures: list[Fixture],
+        *,
+        now: datetime,
+        start_date: date | str,
+        end_date: date | str,
+        max_searches: int = 40,
+        max_supplemental_fixtures: int = 40,
+    ) -> tuple[list[Fixture], dict[str, Any]]:
+        """Build exact iddaa-sourced MBS=1 fixtures when SportScore omits the event.
+
+        iddaa.com supplies the event ID, teams, competition, kickoff and MBS=1
+        flag. SportScore is used only to resolve exact-name team slugs for
+        historical-form retrieval. No fuzzy names or guessed aliases are used.
+        """
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            raise DataValidationError("Supplemental fixture now must be timezone-aware.")
+        reference = now.astimezone(timezone.utc)
+
+        def as_date(value: date | str, field: str) -> date:
+            if isinstance(value, datetime):
+                if value.tzinfo is None or value.utcoffset() is None:
+                    raise DataValidationError(f"{field} datetime timezone-aware olmalıdır.")
+                return value.astimezone(timezone.utc).date()
+            if isinstance(value, date):
+                return value
+            if isinstance(value, str):
+                try:
+                    return date.fromisoformat(value)
+                except ValueError as exc:
+                    raise DataValidationError(f"{field} geçerli ISO tarih olmalıdır.") from exc
+            raise DataValidationError(f"{field} date veya ISO tarih olmalıdır.")
+
+        start_day, end_day = as_date(start_date, "start_date"), as_date(end_date, "end_date")
+        if end_day < start_day:
+            raise DataValidationError("Supplemental fixture date range ters olamaz.")
+        if (
+            isinstance(max_searches, bool) or not isinstance(max_searches, int)
+            or not 1 <= max_searches <= 100
+        ):
+            raise DataValidationError("max_searches 1-100 arasında olmalıdır.")
+        if (
+            isinstance(max_supplemental_fixtures, bool)
+            or not isinstance(max_supplemental_fixtures, int)
+            or not 1 <= max_supplemental_fixtures <= 100
+        ):
+            raise DataValidationError("max_supplemental_fixtures 1-100 arasında olmalıdır.")
+
+        stats: dict[str, Any] = {
+            "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,
+            "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
+            "search_requests": 0, "search_cache_hits": 0,
+            "missing_home_slug": 0, "missing_away_slug": 0,
+            "team_aliases_applied": 0,
+            "ambiguous_team_searches": 0, "duplicate_event_ids_skipped": 0,
+            "search_errors": [],
+            "event_feed_errors": [], "sports_failed": [],
+            "created_samples": [], "skipped_samples": [],
+        }
+        search_method = getattr(sportscore_client, "search", None)
+        if not callable(search_method):
+            stats["status"] = "SKIPPED_SEARCH_UNAVAILABLE"
+            return [], stats
+
+        competitions = self.client.list_competitions()
+        comp_by_id = {
+            str(row.get("i")): row for row in competitions
+            if isinstance(row, Mapping) and row.get("i") is not None
+        }
+        search_cache: dict[tuple[str, str], tuple[str | None, bool]] = {}
+        supplemental: list[Fixture] = []
+        seen_event_ids: set[tuple[int, str]] = set()
+
+        for sport_id, sport in ((1, "football"), (2, "basketball")):
+            try:
+                sport_events = self.client.get_events(sport_id)
+                if not isinstance(sport_events, list):
+                    raise DataValidationError(
+                        f"iddaa.com {sport} event feed list biçiminde olmalıdır."
+                    )
+            except Exception as exc:
+                stats["sports_failed"].append(sport)
+                if len(stats["event_feed_errors"]) < 4:
+                    stats["event_feed_errors"].append({
+                        "sport": sport,
+                        "error": f"{type(exc).__name__}: {str(exc)[:180]}",
+                    })
+                continue
+            for event in sport_events:
+                if len(supplemental) >= max_supplemental_fixtures:
+                    break
+                if not isinstance(event, Mapping):
+                    continue
+                stats["events_seen"] += 1
+                mbs = event.get("mbc")
+                if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
+                    continue
+                stamp = event.get("d")
+                if isinstance(stamp, bool) or not isinstance(stamp, (int, float)):
+                    continue
+                try:
+                    seconds = float(stamp)
+                    if seconds > 10_000_000_000:
+                        seconds /= 1000.0
+                    kickoff = datetime.fromtimestamp(seconds, tz=timezone.utc)
+                except (OverflowError, OSError, ValueError):
+                    continue
+                if kickoff <= reference or not start_day <= kickoff.date() <= end_day:
+                    continue
+                competition = comp_by_id.get(str(event.get("ci")))
+                if (
+                    not isinstance(competition, Mapping)
+                    or str(competition.get("si")) != str(sport_id)
+                ):
+                    continue
+                comp_name = competition.get("n")
+                home, away = event.get("hn"), event.get("an")
+                event_id = event.get("i")
+                if (
+                    not isinstance(comp_name, str) or not comp_name.strip()
+                    or not isinstance(home, str) or not home.strip()
+                    or not isinstance(away, str) or not away.strip()
+                    or isinstance(event_id, bool)
+                    or not isinstance(event_id, (int, str))
+                    or not str(event_id).strip()
+                ):
+                    continue
+                stats["mbs_one_events"] += 1
+                event_key = (sport_id, str(event_id).strip())
+                if event_key in seen_event_ids:
+                    stats["duplicate_event_ids_skipped"] += 1
+                    continue
+                seen_event_ids.add(event_key)
+
+                normalized_home, home_aliased = self._normalize_team(home, comp_name)
+                normalized_away, away_aliased = self._normalize_team(away, comp_name)
+                stats["team_aliases_applied"] += int(home_aliased) + int(away_aliased)
+                already_covered = any(
+                    fixture.sport == sport
+                    and self._normalize(fixture.home_name) == normalized_home
+                    and self._normalize(fixture.away_name) == normalized_away
+                    and self._normalize(
+                        self.league_map.get(fixture.competition, fixture.competition)
+                    ) == self._normalize(comp_name)
+                    and abs((
+                        fixture.kickoff.astimezone(timezone.utc) - kickoff
+                    ).total_seconds()) <= self.KICKOFF_TOLERANCE.total_seconds()
+                    for fixture in existing_fixtures
+                )
+                if already_covered:
+                    stats["existing_fixture_matches"] += 1
+                    continue
+
+                resolved: dict[str, str | None] = {}
+                # Keep the provider's display spelling for search requests. The
+                # canonical fixture name is normalized for identity comparisons,
+                # but lowercasing the query can break providers (and exact-search
+                # adapters) that index/display names with their original casing.
+                def search_name(raw_name: str) -> str:
+                    normalized = self._normalize(raw_name)
+                    scoped_key = self._normalize(comp_name) + "::" + normalized
+                    alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
+                    return alias.strip() if isinstance(alias, str) and alias.strip() else raw_name.strip()
+
+                for side, raw_team_name in (("home", home), ("away", away)):
+                    team_name = search_name(raw_team_name)
+                    cache_key = (sport, self._normalize(team_name))
+                    if cache_key in search_cache:
+                        stats["search_cache_hits"] += 1
+                        slug, ambiguous = search_cache[cache_key]
+                    else:
+                        if stats["search_requests"] >= max_searches:
+                            slug, ambiguous = None, False
+                        else:
+                            stats["search_requests"] += 1
+                            try:
+                                payload = search_method(
+                                    team_name, sport=sport, limit=10,
+                                    max_retries=0, timeout=8, max_slot_wait=5.0,
+                                )
+                                slug, ambiguous = self._exact_team_search_slug(payload, team_name)
+                            except Exception as exc:
+                                slug, ambiguous = None, False
+                                if len(stats["search_errors"]) < 10:
+                                    stats["search_errors"].append({
+                                        "sport": sport, "team": team_name,
+                                        "error": f"{type(exc).__name__}: {str(exc)[:140]}",
+                                    })
+                            search_cache[cache_key] = (slug, ambiguous)
+                    if ambiguous:
+                        stats["ambiguous_team_searches"] += 1
+                    resolved[side] = slug
+
+                if not resolved["home"]:
+                    stats["missing_home_slug"] += 1
+                if not resolved["away"]:
+                    stats["missing_away_slug"] += 1
+                if not resolved["home"] or not resolved["away"]:
+                    if len(stats["skipped_samples"]) < 10:
+                        stats["skipped_samples"].append({
+                            "event_id": str(event_id), "sport": sport,
+                            "home": home, "away": away,
+                            "home_slug_found": bool(resolved["home"]),
+                            "away_slug_found": bool(resolved["away"]),
+                        })
+                    continue
+                if len(supplemental) >= max_supplemental_fixtures:
+                    break
+
+                fixture = Fixture(
+                    sport=sport,
+                    home_name=normalized_home,
+                    away_name=normalized_away,
+                    competition=comp_name.strip(),
+                    kickoff=kickoff,
+                    provider="iddaa.com",
+                    provider_match_id=str(event_id).strip(),
+                    source_payload={
+                        "source": "iddaa.com",
+                        "iddaa_event_id": str(event_id).strip(),
+                        "mbc": 1,
+                        "competition": comp_name.strip(),
+                        "iddaa_home_name": home.strip(),
+                        "iddaa_away_name": away.strip(),
+                        "home": {"name": normalized_home, "slug": resolved["home"]},
+                        "away": {"name": normalized_away, "slug": resolved["away"]},
+                        "home_slug": resolved["home"],
+                        "away_slug": resolved["away"],
+                    },
+                )
+                supplemental.append(fixture)
+                if len(stats["created_samples"]) < 10:
+                    stats["created_samples"].append({
+                        "event_id": str(event_id), "sport": sport,
+                        "home": normalized_home, "away": normalized_away,
+                        "iddaa_home": home.strip(), "iddaa_away": away.strip(),
+                        "competition": comp_name.strip(),
+                        "kickoff": kickoff.isoformat(),
+                    })
+
+        stats["supplemental_fixtures_created"] = len(supplemental)
+        if stats["sports_failed"]:
+            stats["status"] = (
+                "FAILED_NO_SPORT_FEEDS"
+                if len(stats["sports_failed"]) == len(self.SPORT_IDS)
+                else "PARTIAL"
+            )
+        return supplemental, stats
 
     def fetch_for_fixtures(
         self, fixtures: list[Fixture], *, now: datetime | None = None

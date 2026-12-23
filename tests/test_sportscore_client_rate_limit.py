@@ -86,9 +86,10 @@ def test_search_uses_documented_query_sport_and_limit_parameters():
     client = SportScoreClient()
     captured = {}
 
-    def fake_get(url, params):
+    def fake_get(url, params, **kwargs):
         captured["url"] = url
         captured["params"] = params
+        captured["options"] = kwargs
         return {"teams": []}
 
     client._get = fake_get
@@ -97,5 +98,8 @@ def test_search_uses_documented_query_sport_and_limit_parameters():
         assert result == {"teams": []}
         assert captured["url"].endswith("/search/")
         assert captured["params"] == {"q": "Home FC", "limit": 5, "sport": "football"}
+        assert captured["options"] == {
+            "max_retries": 0, "timeout": 8, "max_slot_wait": 5.0
+        }
     finally:
         client.close()

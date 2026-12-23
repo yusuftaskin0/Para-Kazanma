@@ -213,6 +213,7 @@ class V8DailyRunner:
         odds_snapshot: IddaaOddsSnapshot | None = None,
         fixtures: list[Fixture] | None = None,
         clock: Callable[[], datetime] | None = None,
+        competition_aliases: Mapping[str, str] | None = None,
     ) -> tuple[list[dict[str, Any]], int, int, int, int]:
         service = FootballDataService(client) if sport == "football" else BasketballDataService(client)
         fixtures = (
@@ -240,7 +241,9 @@ class V8DailyRunner:
         simulator = FootballSimulationEngine() if sport == "football" else BasketballSimulationEngine()
 
         history_cache: dict[str, list[dict[str, Any]] | Exception] = {}
-        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys()
+        existing_identity_keys, existing_event_keys = self.predictions.existing_prediction_keys(
+            competition_aliases=competition_aliases
+        )
         prediction_profile = "default"
 
         def load_history(slug: str) -> list[dict[str, Any]]:
@@ -287,7 +290,8 @@ class V8DailyRunner:
                 # otherwise avoid duplicate work and report the missing price.
                 identity_key = (fixture.identity, prediction_profile, model_version)
                 event_key = self.predictions.event_key_for_fixture(
-                    fixture, prediction_profile, model_version
+                    fixture, prediction_profile, model_version,
+                    competition_aliases=competition_aliases,
                 )
                 is_existing_prediction = (
                     identity_key in existing_identity_keys
@@ -1132,12 +1136,6 @@ class V8DailyRunner:
                 sport for sport, rows in upcoming_by_sport.items()
                 if rows is not None
             ]
-            if not available_sports:
-                raise RuntimeError(
-                    "Futbol ve basketbol fikstür kaynaklarının ikisi de başarısız: "
-                    + "; ".join(source_errors)
-                )
-
             all_fixtures = [
                 fixture
                 for rows in upcoming_by_sport.values()
@@ -1161,15 +1159,16 @@ class V8DailyRunner:
             )
             odds_started = time.monotonic()
             direct_snapshot: IddaaOddsSnapshot | None = None
+            league_map: dict[str, str] = dict(IddaaComOddsProvider.DEFAULT_LEAGUE_ALIASES)
             try:
                 iddaa_client = IddaaComClient(
                     timeout=self.config.api_timeout_seconds,
                     max_retries=1,
                 )
                 try:
-                    league_map = IddaaComOddsProvider.parse_league_map(
+                    league_map.update(IddaaComOddsProvider.parse_league_map(
                         self.config.iddaa_com_league_map_json
-                    )
+                    ))
                     team_map = IddaaComOddsProvider.parse_team_map(
                         self.config.iddaa_com_team_map_json
                     )
@@ -1178,8 +1177,39 @@ class V8DailyRunner:
                         league_map=league_map,
                         team_map=team_map,
                     )
+                    supplemental_fixtures, supplemental_stats = (
+                        provider.discover_mbs_one_fixtures(
+                            client,
+                            all_fixtures,
+                            now=now,
+                            start_date=now.date(),
+                            end_date=(now + timedelta(days=7)).date(),
+                        )
+                    )
+                    combined_fixtures = [*all_fixtures, *supplemental_fixtures]
                     direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
-                        all_fixtures, now=datetime.now(timezone.utc)
+                        combined_fixtures, now=datetime.now(timezone.utc)
+                    )
+                    # Add iddaa-sourced fixtures to the analysis batch only after
+                    # the direct provider fetch succeeds. Their IDs remain in the
+                    # iddaa.com namespace; team histories are retrieved by exact
+                    # SportScore search slugs and still pass the normal quality gate.
+                    all_fixtures = combined_fixtures
+                    for supplemental_fixture in supplemental_fixtures:
+                        sport_rows = upcoming_by_sport.get(supplemental_fixture.sport)
+                        if sport_rows is None:
+                            sport_rows = []
+                            upcoming_by_sport[supplemental_fixture.sport] = sport_rows
+                        sport_rows.append(supplemental_fixture)
+                        fixture_counts[supplemental_fixture.sport] += 1
+                    available_sports = [
+                        sport for sport, rows in upcoming_by_sport.items()
+                        if rows is not None
+                    ]
+                    _progress(
+                        "iddaa_supplemental_fixtures_discovered",
+                        created=len(supplemental_fixtures),
+                        stats=supplemental_stats,
                     )
                 finally:
                     iddaa_client.close()
@@ -1198,6 +1228,7 @@ class V8DailyRunner:
                     kickoff_mismatches=odds_provider_stats.get("kickoff_mismatches", 0),
                     ambiguous_events=odds_provider_stats.get("ambiguous_events_skipped", 0),
                     team_aliases=odds_provider_stats.get("team_aliases_applied", 0),
+                    iddaa_supplemental_fixtures=len(supplemental_fixtures),
                     market_timestamp_available=odds_provider_stats.get("market_timestamp_available", False),
                     duration_seconds=round(time.monotonic() - odds_started, 2),
                 )
@@ -1210,6 +1241,10 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('events_mbs_not_one', 0)} MBS=1 olmadığı için atlandı; "
                     f"{odds_provider_stats.get('events_mbs_one', 0)} MBS=1 etkinlikten "
                     f"{odds_provider_stats.get('events_identity_matched', 0)} tam kimlik eşleşmesi; "
+                    f"{len(supplemental_fixtures)} iddaa kaynaklı ek fikstür oluşturuldu; "
+                    f"{supplemental_stats.get('search_requests', 0)} SportScore takım araması; "
+                    f"{supplemental_stats.get('missing_home_slug', 0)} ev sahibi ve "
+                    f"{supplemental_stats.get('missing_away_slug', 0)} deplasman slug'ı bulunamadı; "
                     f"{odds_provider_stats.get('team_name_mismatches', 0)} gerçek takım adı uyuşmazlığı; "
                     f"{odds_provider_stats.get('events_without_fixture_at_kickoff', 0)} etkinlikte aynı saatte SportScore fikstürü yok; "
                     f"{odds_provider_stats.get('events_without_competition_fixture_at_kickoff', 0)} etkinlikte aynı saat/lig fikstürü yok; "
@@ -1245,6 +1280,12 @@ class V8DailyRunner:
                     f"({safe_error_detail}); taze manuel iddaa.com snapshot yedek olarak deneniyor."
                 )
                 odds_snapshot = load_manual_snapshot()
+
+            if not available_sports:
+                raise RuntimeError(
+                    "SportScore fikstürleri ve iddaa.com MBS=1 ek fikstürleri alınamadı: "
+                    + "; ".join(source_errors)
+                )
 
             if odds_snapshot is None:
                 fallback_note = (
@@ -1287,6 +1328,7 @@ class V8DailyRunner:
                         odds_snapshot=analysis_odds_snapshot,
                         fixtures=fixtures_for_sport,
                         clock=lambda: datetime.now(timezone.utc),
+                        competition_aliases=league_map,
                     )
                     fixture_counts[sport] = count
                     blocked += blocked_count
@@ -1333,6 +1375,7 @@ class V8DailyRunner:
                 odds_provider_stats=odds_provider_stats,
                 bet_status_counts=bet_status_counts,
                 bet_candidates=bet_candidates,
+                competition_aliases=league_map,
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(

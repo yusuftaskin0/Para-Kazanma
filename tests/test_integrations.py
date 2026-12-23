@@ -376,11 +376,15 @@ def test_summary_report_exposes_deferred_provider_detail_queue():
         football_fixtures=0, basketball_fixtures=0, eligible=0,
         blocked_quality=0, analysis_errors=0, saved_predictions=0,
         settlement_diagnostics={
-            "by_sport": {"football": {"detail_lookup_queue_exhausted": True}}
+            "by_sport": {"football": {
+                "detail_lookup_queue_exhausted": True,
+                "detail_lookup_skipped_non_sportscore_predictions": 2,
+            }}
         },
         include_ai_section=False,
     )
     assert "İstek kuyruğu dolduğu için detay araması durduruldu: True" in report
+    assert "SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı: 2" in report
 
 
 def test_summary_report_includes_required_sportscore_attribution():

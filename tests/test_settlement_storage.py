@@ -54,11 +54,12 @@ class SettlementStoreTests(unittest.TestCase):
 
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
-        provider_match_id="id-77", home="Home", away="Away",
+        provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
+        competition="League",
     ):
         fixture = Fixture(
-            sport, home, away, "League", kickoff or self.now + timedelta(hours=2),
-            "SportScore", provider_match_id, source_payload or {},
+            sport, home, away, competition, kickoff or self.now + timedelta(hours=2),
+            provider, provider_match_id, source_payload or {},
         )
         if sport == "football":
             probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
@@ -218,7 +219,7 @@ class SettlementStoreTests(unittest.TestCase):
                     "id": fixture.provider_match_id,
                     "home": fixture.home_name,
                     "away": fixture.away_name,
-                    "competition": fixture.competition,
+                    "competition": "EuroLeague",
                     "time": fixture.kickoff.isoformat(),
                     "status": "finished",
                     "home_score": 2,
@@ -291,7 +292,7 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.settle(
             result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
         )
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 1, f"rows={rows!r}; stats={self.store.last_reconciliation_stats!r}; errors={self.store.last_reconciliation_errors!r}")
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         self.assertEqual(rows[0]["fixture_identity"], fixture.identity)
         self.assertEqual(rows[0]["result_provider_match_id"], "different-provider-id")
@@ -342,10 +343,11 @@ class SettlementStoreTests(unittest.TestCase):
             changed_competition, 2, 1, "finished", fixture.kickoff + timedelta(hours=2)
         )
         rows = self.store.settle(
-            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1)
+            result, settled_at=fixture.kickoff + timedelta(hours=2, minutes=1),
+            competition_aliases={"Localized League": "League"},
         )
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         self.assertFalse(rows[0]["provider_identity_verified"])
         self.assertEqual(rows[0]["event_field_mismatches"], ["competition"])
 
@@ -388,11 +390,12 @@ class SettlementStoreTests(unittest.TestCase):
         rows = self.store.reconcile_provider(
             FakeClient(), "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
+            competition_aliases={"Localized League": "League"},
         )
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["identity_match_method"], "strict_team_kickoff_fallback")
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         stats = self.store.last_reconciliation_stats
-        self.assertEqual(stats["strict_team_kickoff_fallback_fixtures"], 1)
+        self.assertEqual(stats["strict_event_fallback_fixtures"], 1)
         self.assertEqual(stats["settled_predictions"], 1)
 
     def test_provider_slug_fallback_requires_exact_slug_tuple_and_kickoff(self):
@@ -673,6 +676,63 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_budget"], 40)
         self.assertEqual(stats["detail_lookup_attempted"], 40)
         self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
+
+    def test_iddaa_sourced_predictions_are_not_sent_to_sportscore_detail_endpoint(self):
+        fixture, _ = self.add_prediction(provider="iddaa.com", provider_match_id="iddaa-event-123")
+
+        class IdOnlyClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                return []
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("iddaa.com event IDs must not be queried as SportScore IDs")
+
+        self.store.reconcile_provider(
+            IdOnlyClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=2),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_skipped_non_sportscore_predictions"], 1)
+
+    def test_iddaa_prediction_can_settle_from_exact_finished_feed_without_detail_lookup(self):
+        fixture, _ = self.add_prediction(
+            provider="iddaa.com", provider_match_id="iddaa-event-123",
+            competition="Euroleague",
+        )
+
+        class FeedOnlyClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport != "football":
+                    return []
+                return [{
+                    "id": "sportscore-finished-123",
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": "EuroLeague",
+                    "start_time": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": 2,
+                    "away_score": 1,
+                }]
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("iddaa event IDs must not be sent to SportScore details")
+
+        rows = self.store.reconcile_provider(
+            FeedOnlyClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+            competition_aliases={"EuroLeague": "Euroleague"},
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "SETTLED")
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_skipped_non_sportscore_predictions"], 1)
 
     def test_rate_limited_detail_queue_defers_remaining_predictions_without_failure(self):
         fixture, _ = self.add_prediction()

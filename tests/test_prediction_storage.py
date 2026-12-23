@@ -115,6 +115,37 @@ class PredictionStoreTests(unittest.TestCase):
             event_keys,
         )
 
+    def test_cross_provider_event_key_uses_explicit_league_alias(self):
+        sportscore_fixture = Fixture(
+            "football", "Home", "Away", "EuroLeague",
+            self.fixture.kickoff, "SportScore", "sportscore-1", {},
+        )
+        prediction = ModelPrediction(
+            "football", sportscore_fixture.identity, "football-v1", 95,
+            1.5, 0.9,
+            {"home_win": 0.5, "draw": 0.28, "away_win": 0.22},
+        )
+        simulation = SimulationBundle(
+            "football", sportscore_fixture.identity,
+            self.simulation.monte_carlo, self.simulation.stress_test,
+            self.simulation.bootstrap, 7,
+        )
+        self.store.save(
+            sportscore_fixture, self.quality, prediction, simulation,
+            recorded_at=self.now,
+        )
+        aliases = {"EuroLeague": "Euroleague"}
+        _, existing = self.store.existing_prediction_keys(competition_aliases=aliases)
+        iddaa_fixture = Fixture(
+            "football", "Home", "Away", "Euroleague",
+            self.fixture.kickoff, "iddaa.com", "iddaa-1", {},
+        )
+        candidate = self.store.event_key_for_fixture(
+            iddaa_fixture, "default", "football-v1",
+            competition_aliases=aliases,
+        )
+        self.assertIn(candidate, existing)
+
     def test_quality_80_is_accepted_for_prediction_persistence(self):
         quality = DataQuality(80, True)
         prediction = ModelPrediction(

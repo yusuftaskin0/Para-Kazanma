@@ -454,8 +454,12 @@ class SportScoreClient:
         query: str,
         sport: Optional[str] = None,
         limit: int = 10,
+        *,
+        max_retries: Optional[int] = 0,
+        timeout: Optional[int] = 8,
+        max_slot_wait: Optional[float] = 5.0,
     ) -> Dict[str, Any]:
-        """Search SportScore teams/competitions/players and return the raw grouped payload."""
+        """Search SportScore teams/competitions/players with bounded default latency."""
         query = self._validate_text(query, "query")
         if sport is not None:
             sport = self._validate_sport(sport)
@@ -463,7 +467,10 @@ class SportScoreClient:
         params: Dict[str, Any] = {"q": query, "limit": limit}
         if sport is not None:
             params["sport"] = sport
-        data = self._get(f"{self.FIXTURES_BASE_URL}/search/", params)
+        data = self._get(
+            f"{self.FIXTURES_BASE_URL}/search/", params,
+            max_retries=max_retries, timeout=timeout, max_slot_wait=max_slot_wait,
+        )
         if not isinstance(data, dict):
             raise SportScoreError("SportScore search yanıtı nesne biçiminde olmalıdır.")
         return data
