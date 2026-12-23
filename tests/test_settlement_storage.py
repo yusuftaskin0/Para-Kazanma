@@ -621,6 +621,40 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_not_finished"], 0)
         self.assertEqual(stats["detail_lookup_rescheduled"], 0)
 
+    def test_finished_feed_match_is_removed_before_detail_batch_selection(self):
+        fixture, _ = self.add_prediction()
+
+        class FeedMatchClient:
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
+                if sport != "football":
+                    return []
+                return [{
+                    "id": "finished-feed-id",
+                    "home": fixture.home_name,
+                    "away": fixture.away_name,
+                    "competition": fixture.competition,
+                    "time": fixture.kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": 1,
+                    "away_score": 0,
+                }]
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("A feed-matched prediction must not spend detail budget")
+
+        rows = self.store.reconcile_provider(
+            FeedMatchClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(len(rows), 1)
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_candidate_count"], 0)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_attempted"], 0)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 0)
+
     def test_provider_detail_lookup_settles_when_range_feed_omits_prediction(self):
         fixture, _ = self.add_prediction()
 
