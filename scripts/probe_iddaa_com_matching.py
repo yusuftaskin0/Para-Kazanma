@@ -68,40 +68,12 @@ def _raw_provider_id(row: dict) -> str | None:
     return None
 
 
-def _exact_team_search_slugs(payload: dict, expected_name: str, provider: IddaaComOddsProvider) -> list[str]:
-    """Extract only canonical team slugs whose returned display name is exact."""
-    found: list[str] = []
-
-    def visit(node, in_team_group: bool = False) -> None:
-        if isinstance(node, list):
-            for item in node:
-                visit(item, in_team_group)
-            return
-        if not isinstance(node, dict):
-            return
-
-        name = node.get("name") or node.get("title") or node.get("display_name")
-        kind = str(node.get("type") or node.get("entity_type") or node.get("category") or "").casefold()
-        url = node.get("url") or node.get("site_url") or node.get("path") or ""
-        is_team = in_team_group or "team" in kind or (
-            isinstance(url, str) and "/team/" in url.casefold()
-        )
-        slug = node.get("slug") or node.get("team_slug") or node.get("teamSlug")
-        if not isinstance(slug, str) and isinstance(url, str) and "/team/" in url.casefold():
-            slug = url.rstrip("/").split("/")[-1]
-        if (
-            is_team and isinstance(name, str) and isinstance(slug, str)
-            and slug.strip()
-            and provider._normalize(name) == provider._normalize(expected_name)
-        ):
-            if slug.strip() not in found:
-                found.append(slug.strip())
-
-        for key, value in node.items():
-            visit(value, in_team_group or str(key).casefold() in {"team", "teams"})
-
-    visit(payload)
-    return found
+def _exact_team_search_slugs(
+    payload: dict, expected_name: str, provider: IddaaComOddsProvider
+) -> list[str]:
+    """Use the production resolver; reject ambiguous exact-name results."""
+    slug, ambiguous = provider._exact_team_search_slug(payload, expected_name)
+    return [slug] if slug and not ambiguous else []
 
 
 def _raw_competition_name(row: dict) -> str:
@@ -161,12 +133,8 @@ def probe_targeted_competition_fixtures(
         for event in iddaa.get_events(sport_id):
             if event.get("mbc") != 1 or isinstance(event.get("mbc"), bool):
                 continue
-            stamp = event.get("d")
-            if isinstance(stamp, bool) or not isinstance(stamp, (int, float)):
-                continue
-            try:
-                kickoff = datetime.fromtimestamp(float(stamp), tz=timezone.utc)
-            except (OverflowError, OSError, ValueError):
+            kickoff = provider._event_kickoff(event.get("d"))
+            if kickoff is None:
                 continue
             if kickoff <= now:
                 continue
@@ -299,7 +267,7 @@ def probe_targeted_competition_fixtures(
                         break
                     query_count += 1
                     try:
-                        search_payload = sportscore.search(team_name, sport=sport, limit=10)
+                        search_payload = sportscore.search(team_name, sport=sport, limit=30)
                         slugs = _exact_team_search_slugs(search_payload, team_name, provider)
                         group_report["search_queries"].append({
                             "event_id": event["event_id"], "query": team_name,

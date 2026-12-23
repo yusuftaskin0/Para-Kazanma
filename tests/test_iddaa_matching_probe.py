@@ -120,6 +120,67 @@ class SavedPredictionLoaderTests(unittest.TestCase):
             ["home-canonical"],
         )
 
+
+
+    def test_search_slug_extraction_uses_production_plural_teams_url_parser(self):
+        provider = IddaaComOddsProvider(object())
+        payload = {
+            "results": [{
+                "type": "team",
+                "name": "Milwaukee Bucks",
+                "url": "https://sportscore.com/basketball/teams/milwaukee-bucks/",
+            }]
+        }
+        self.assertEqual(
+            _exact_team_search_slugs(payload, "Milwaukee Bucks", provider),
+            ["milwaukee-bucks"],
+        )
+
+    def test_search_slug_extraction_rejects_ambiguous_exact_results(self):
+        provider = IddaaComOddsProvider(object())
+        payload = {
+            "teams": [
+                {"name": "Home FC", "slug": "home-one"},
+                {"name": "Home FC", "slug": "home-two"},
+            ]
+        }
+        self.assertEqual(_exact_team_search_slugs(payload, "Home FC", provider), [])
+
+    def test_targeted_probe_parses_millisecond_iddaa_kickoff(self):
+        kickoff = datetime(2026, 12, 24, 18, 0, tzinfo=timezone.utc)
+
+        class FakeIddaa:
+            def list_competitions(self):
+                return [{"i": 7, "n": "Premier League"}]
+
+            def get_events(self, sport_id):
+                if sport_id != 1:
+                    return []
+                return [{
+                    "i": 125, "mbc": 1, "d": kickoff.timestamp() * 1000,
+                    "ci": 7, "hn": "Home FC", "an": "Away FC",
+                }]
+
+        class FakeSportScore:
+            def get_fixtures(self, **kwargs):
+                return [{
+                    "id": "provider-125", "home": "Home FC", "away": "Away FC",
+                    "competition": "English Premier League",
+                    "start_time": kickoff.isoformat(),
+                }]
+
+        provider = IddaaComOddsProvider(
+            object(), league_map={"English Premier League": "Premier League"}
+        )
+        result = probe_targeted_competition_fixtures(
+            FakeSportScore(), FakeIddaa(), provider, [],
+            now=kickoff - timedelta(days=1), max_queries=4,
+        )
+        self.assertEqual(len(result["exact_event_matches"]), 1)
+        self.assertEqual(
+            result["exact_event_matches"][0]["provider_match_id"], "provider-125"
+        )
+
     def test_provider_id_diagnostic_accepts_all_real_provider_id_fields(self):
         self.assertEqual(_raw_provider_id({"fixtureId": "fixture-9"}), "fixture-9")
         self.assertIsNone(_raw_provider_id({"home": "Home FC", "away": "Away FC"}))
