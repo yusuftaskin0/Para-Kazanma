@@ -13,6 +13,26 @@
         "sport": "basketball"
       },
       {
+        "away": "indiana",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402772",
+        "home": "phoenix suns",
+        "iddaa_away": "Indiana",
+        "iddaa_home": "Phoenix",
+        "kickoff": "2026-12-24T02:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "golden state warriors",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402779",
+        "home": "los angeles clippers",
+        "iddaa_away": "Golden State",
+        "iddaa_home": "LA Clippers",
+        "kickoff": "2026-12-24T03:30:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "cleveland cavaliers",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402780",
@@ -81,26 +101,6 @@
         "iddaa_home": "Orlando",
         "kickoff": "2026-12-24T00:00:00+00:00",
         "sport": "basketball"
-      },
-      {
-        "away": "golden state warriors",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402779",
-        "home": "los angeles clippers",
-        "iddaa_away": "Golden State",
-        "iddaa_home": "LA Clippers",
-        "kickoff": "2026-12-24T03:30:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "houston",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402774",
-        "home": "philadelphia 76ers",
-        "iddaa_away": "Houston",
-        "iddaa_home": "Philadelphia",
-        "kickoff": "2026-12-24T00:30:00+00:00",
-        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
@@ -123,7 +123,7 @@
     "team_aliases_applied": 25,
     "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T20:49:57.384059+00:00",
+  "generated_at": "2026-12-23T21:04:53.766479+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
@@ -131,7 +131,7 @@
     "event_details_attempted": 15,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 992,
+    "event_details_markets_used": 1003,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 15,
     "events_identity_matched": 15,
@@ -142,14 +142,14 @@
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 781,
+    "fixtures_considered": 779,
     "fixtures_priced": 15,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
     "mbs_one_identity_match_rate": 1.0,
     "mbs_one_only": true,
     "mbs_one_priced_rate": 1.0,
-    "prices_mapped": 338,
+    "prices_mapped": 341,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 25,
@@ -179,7 +179,6 @@
       "British Super League Basketball",
       "Bulgaria National Basketball League",
       "Burkina Faso Division 1",
-      "CRC DW2",
       "Cambodian Premier League",
       "Cameroon Elite One",
       "Chinese Basketball Association",
@@ -287,7 +286,6 @@
       "Welsh Cymru Championship",
       "Welsh Premier League",
       "Yemen League Division 1",
-      "ZD1",
       "Zam WL",
       "Zambia Super League"
     ],
