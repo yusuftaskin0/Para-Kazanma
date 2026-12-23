@@ -180,6 +180,38 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
             "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
+        winner = performance.get("winner_performance", {})
+        winner_count = int(winner.get("count", 0) or 0)
+        lines.extend([
+            "",
+            "### Maç sonucu tahmini güvenilirliği (maç başına tek kayıt)",
+            f"- Tam ve doğrulanmış kazanan dağılımı olan maç: {winner_count}",
+            f"- Kazanan yönü doğruluğu: {f'{winner.get("accuracy"):.1%}' if isinstance(winner.get("accuracy"), (int, float)) else 'HESAPLANAMADI'}",
+        ])
+        interval = winner.get("accuracy_ci_95")
+        if isinstance(interval, (list, tuple)) and len(interval) == 2:
+            lines.append(
+                f"- Kazanan yönü doğruluğu %95 Wilson aralığı: {float(interval[0]):.1%}–{float(interval[1]):.1%}"
+            )
+        lines.extend([
+            f"- Ortalama en yüksek model olasılığı: {f'{winner.get("mean_top_probability"):.1%}' if isinstance(winner.get("mean_top_probability"), (int, float)) else 'HESAPLANAMADI'}",
+            f"- Çok sınıflı Brier (sınıf başına ortalama): {winner.get('brier')}",
+            f"- Kazanan sonucu log-loss: {winner.get('log_loss')}",
+            "- Not: Bu ölçüm maç başına tek sonuç yönünü sayar; pazar doğruluğu veya bahis getirisi değildir.",
+        ])
+        for sport, values in winner.get("by_sport", {}).items():
+            accuracy = values.get("accuracy")
+            accuracy_text = f"{accuracy:.1%}" if isinstance(accuracy, (int, float)) else "HESAPLANAMADI"
+            interval = values.get("accuracy_ci_95")
+            interval_text = (
+                f"{float(interval[0]):.1%}–{float(interval[1]):.1%}"
+                if isinstance(interval, (list, tuple)) and len(interval) == 2
+                else "HESAPLANAMADI"
+            )
+            lines.append(
+                f"- {sport.title()}: n={values.get('count', 0)} | "
+                f"doğruluk={accuracy_text} | %95 aralık={interval_text}"
+            )
         checkpoint_status = performance.get("checkpoint_status")
         if checkpoint_status:
             lines.append(f"- Öğrenme kontrol noktası: {checkpoint_status}")
