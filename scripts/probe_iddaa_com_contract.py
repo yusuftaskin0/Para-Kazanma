@@ -25,7 +25,13 @@ def _get(session: requests.Session, path: str, params: Mapping[str, Any] | None 
     return payload
 
 
-def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competitions_payload: Mapping[str, Any], market_config_payload: Mapping[str, Any], *, now: datetime) -> dict[str, Any]:
+def inspect_contract(
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    competitions_payload: Mapping[str, Any],
+    market_config_payload: Mapping[str, Any],
+    *,
+    now: datetime,
+) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
     competitions = competitions_payload.get("data")
@@ -41,14 +47,26 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
     if not isinstance(market_config, Mapping):
         raise RuntimeError("iddaa.com market config schema is not valid")
     timestamp = now.astimezone(timezone.utc).timestamp()
-    by_sport = {}
-    observed_market_codes = set()
-    for sport_id, payload in events_by_sport.items():
+    by_sport_query: dict[str, Any] = {}
+    observed_market_codes: set[str] = set()
+    query_errors: list[dict[str, Any]] = []
+    for query_key, payload in events_by_sport.items():
+        if not isinstance(payload, Mapping) or payload.get("probe_error"):
+            error = str(payload.get("probe_error", "invalid query response")) if isinstance(payload, Mapping) else "invalid query response"
+            query_errors.append({"query": query_key, "error": error[:240]})
+            by_sport_query[query_key] = {"status": "QUERY_FAILED", "error": error[:240]}
+            continue
+        parts = query_key.split(":type=", 1)
+        sport_id = parts[0]
+        event_type = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 0
         data = payload.get("data")
         events = data.get("events") if isinstance(data, Mapping) else None
         if not isinstance(events, list):
-            raise RuntimeError(f"iddaa.com events schema invalid for sport_id={sport_id}")
+            query_errors.append({"query": query_key, "error": "events schema invalid"})
+            by_sport_query[query_key] = {"status": "INVALID_SCHEMA"}
+            continue
         upcoming, with_markets, market_samples = [], 0, []
+        mbs_counts: Counter[str] = Counter()
         for event in events:
             if not isinstance(event, Mapping):
                 continue
@@ -58,22 +76,44 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
             if isinstance(kickoff, bool) or not isinstance(kickoff, (int, float)) or kickoff <= timestamp:
                 continue
             upcoming.append(event)
+            raw_mbs = event.get("mbc")
+            mbs_key = "missing" if "mbc" not in event else f"{type(raw_mbs).__name__}:{raw_mbs!r}"
+            mbs_counts[mbs_key] += 1
             markets = event.get("m")
             if isinstance(markets, list) and markets:
-                observed_market_codes.update(str(m.get("t")) + "_" + str(m.get("st")) for m in markets if isinstance(m, Mapping))
+                observed_market_codes.update(
+                    str(m.get("t")) + "_" + str(m.get("st"))
+                    for m in markets if isinstance(m, Mapping)
+                )
                 with_markets += 1
                 for market in markets:
                     if not isinstance(market, Mapping) or not isinstance(market.get("o"), list):
                         continue
-                    valid = [o for o in market["o"] if isinstance(o, Mapping) and isinstance(o.get("n"), str) and isinstance(o.get("odd"), (int, float)) and not isinstance(o.get("odd"), bool) and 1 < float(o["odd"]) <= 10000]
+                    valid = [
+                        o for o in market["o"]
+                        if isinstance(o, Mapping)
+                        and isinstance(o.get("n"), str)
+                        and isinstance(o.get("odd"), (int, float))
+                        and not isinstance(o.get("odd"), bool)
+                        and 1 < float(o["odd"]) <= 10000
+                    ]
                     if valid and len(market_samples) < 8:
                         market_samples.append({
                             "type": market.get("t"), "subtype": market.get("st"),
                             "special_value": market.get("sov"),
                             "outcomes": [{"name": o["n"], "price": float(o["odd"])} for o in valid[:3]],
                         })
-        by_sport[sport_id] = {
-            "events_returned": len(events), "upcoming_events": len(upcoming),
+        by_sport_query[query_key] = {
+            "status": "OK",
+            "sport_id": sport_id,
+            "event_type": event_type,
+            "events_returned": len(events),
+            "upcoming_events": len(upcoming),
+            "upcoming_events_mbs_one": sum(
+                1 for event in upcoming
+                if type(event.get("mbc")) is int and event.get("mbc") == 1
+            ),
+            "mbs_value_counts": dict(sorted(mbs_counts.items())),
             "upcoming_events_with_markets": with_markets,
             "sample_events": [{
                 "event_id": str(e.get("i")), "home": e.get("hn"), "away": e.get("an"),
@@ -85,9 +125,29 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
             } for e in upcoming[:5]],
             "sample_markets": market_samples,
         }
+    required_queries = {"1:type=0", "2:type=0"}
+    missing_required = sorted(required_queries - set(events_by_sport))
+    if missing_required:
+        query_errors.append({"query": "required", "error": f"missing default event queries: {missing_required}"})
+    failed_required = sorted(
+        query for query in required_queries
+        if by_sport_query.get(query, {}).get("status") != "OK"
+    )
     return {
-        "status": "CONTRACT_OK", "source": "sportsbookv2.iddaa.com",
+        "status": (
+            "CONTRACT_FAILED" if failed_required
+            else "CONTRACT_PARTIAL" if query_errors
+            else "CONTRACT_OK"
+        ),
+        "required_query_failures": failed_required,
+        "source": "sportsbookv2.iddaa.com",
         "captured_at": now.astimezone(timezone.utc).isoformat(),
+        "event_type_probe_values": sorted({
+            int(key.split(":type=", 1)[1])
+            for key in events_by_sport
+            if ":type=" in key and key.split(":type=", 1)[1].isdigit()
+        }),
+        "query_errors": query_errors,
         "competitions_returned": len(competitions),
         "competition_sport_ids": sport_counts,
         "competition_catalogue": sorted(
@@ -98,21 +158,37 @@ def inspect_contract(events_by_sport: Mapping[str, Mapping[str, Any]], competiti
             ],
             key=lambda row: (row["sport_id"], row["name"].casefold(), row["id"]),
         ),
-        "market_catalog": {key: market_config.get(key, {}).get("n") if isinstance(market_config.get(key), Mapping) else None for key in sorted(observed_market_codes)},
-        "by_sport_query": by_sport,
+        "market_catalog": {
+            key: market_config.get(key, {}).get("n")
+            if isinstance(market_config.get(key), Mapping) else None
+            for key in sorted(observed_market_codes)
+        },
+        "by_sport_query": by_sport_query,
     }
-
 
 def main() -> int:
     now = datetime.now(timezone.utc)
+    events: dict[str, Any] = {}
     with requests.Session() as session:
         session.headers.update({"Accept": "application/json", "User-Agent": "QuantitativeRiskEngine/8.0"})
-        events = {str(sport_id): _get(session, "events", {"st": sport_id, "type": 0, "version": 0}) for sport_id in (1, 2)}
+        # Read-only contract probe: compare the documented default type=0 with
+        # a small range of numeric event-type filters. No non-default response
+        # is ever passed into production pricing or betting logic.
+        for sport_id in (1, 2):
+            for event_type in range(5):
+                query_key = f"{sport_id}:type={event_type}"
+                try:
+                    events[query_key] = _get(
+                        session, "events",
+                        {"st": sport_id, "type": event_type, "version": 0},
+                    )
+                except Exception as exc:
+                    events[query_key] = {"probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"}
         competitions = _get(session, "competitions")
         market_config = _get(session, "get_market_config")
     result = inspect_contract(events, competitions, market_config, now=now)
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
-    return 0
+    return 1 if result["status"] == "CONTRACT_FAILED" else 0
 
 
 if __name__ == "__main__":
