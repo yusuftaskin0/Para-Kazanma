@@ -13,6 +13,7 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
                 "sport": "basketball",
                 "competition": "League A",
                 "market": "home_win",
+                "model_version": "basketball-form-venue-2.0",
                 "fixture_identity": f"fixture-{index}",
                 "recorded_at": f"2026-01-{1 + index // 24:02d}T12:{index % 60:02d}:00+00:00",
                 "kickoff": f"2026-01-{1 + index // 24:02d}T18:{index % 60:02d}:00+00:00",
@@ -43,6 +44,7 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
                 "sport": "basketball",
                 "competition": "League B",
                 "market": "home_win",
+                "model_version": "basketball-form-venue-2.0",
                 "fixture_identity": identity,
                 "decimal_odds": 1.80,
             })
@@ -71,6 +73,7 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
                 "sport": "basketball",
                 "competition": "Small League",
                 "market": "away_win",
+                "model_version": "basketball-form-venue-2.0",
                 "fixture_identity": f"small-{index}",
                 "probability": 0.9,
                 "outcome": 1,
@@ -83,6 +86,7 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
             "sport": "basketball",
             "competition": "Small League",
             "market": "away_win",
+            "model_version": "basketball-form-venue-2.0",
             "fixture_identity": f"small-bet-{index}",
             "decimal_odds": 1.8,
         } for index in range(12)]
@@ -103,7 +107,8 @@ class LeagueMarketEvidenceTests(unittest.TestCase):
     def test_conflicting_duplicate_fixture_observation_is_quarantined(self):
         base = {
             "sport": "basketball", "competition": "League C",
-            "market": "home_win", "fixture_identity": "duplicate",
+            "market": "home_win", "model_version": "basketball-form-venue-2.0",
+            "fixture_identity": "duplicate",
             "probability": 0.8, "outcome": 1,
         }
         report = evaluate_league_market_evidence(
