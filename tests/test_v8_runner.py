@@ -208,7 +208,7 @@ def test_existing_prediction_without_current_odds_surfaces_saved_match_result_fo
     assert results[0]["forecast_source"] == "KAYITLI_DEGISMEZ_TAHMIN"
     assert results[0]["forecast_recorded_at"] == "2026-12-20T10:00:00+00:00"
     assert results[0]["bet_assessment"]["status"] == "ODDS_REQUIRED"
-    assert client.calls == 0
+    assert results[0]["decision"] == "TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK"
 
 
 def _run_saved_fixture_with_forecast():
