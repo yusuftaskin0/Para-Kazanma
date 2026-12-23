@@ -674,6 +674,84 @@ class V8DailyRunner:
                     and math.isclose(float(selected_quote), float(selected_decimal), rel_tol=0.0, abs_tol=1e-9)
                 )
                 assessment_block_reason = snapshot_block_reason
+                simulation_check_line = None
+                if (
+                    assessment_block_reason is None
+                    and isinstance(assessment, Mapping)
+                    and assessment.get("status") == "VALUE_CANDIDATE_REVIEW"
+                    and (
+                        not needs_selected_quote
+                        or (has_live_price and selected_quote_matches)
+                    )
+                ):
+                    selected_market_for_gate = assessment.get("market")
+                    mc_values = (
+                        item.get("monte_carlo", {}).get("probabilities", {})
+                        if isinstance(item.get("monte_carlo"), Mapping) else {}
+                    )
+                    stress_values = (
+                        item.get("stress_test", {}).get("probabilities", {})
+                        if isinstance(item.get("stress_test"), Mapping) else {}
+                    )
+                    bootstrap_block = item.get("bootstrap")
+                    bootstrap_values = (
+                        bootstrap_block.get("probabilities", {})
+                        if isinstance(bootstrap_block, Mapping) else {}
+                    )
+                    intervals = (
+                        bootstrap_block.get("intervals_95", {})
+                        if isinstance(bootstrap_block, Mapping) else {}
+                    )
+                    interval = (
+                        intervals.get(selected_market_for_gate)
+                        if isinstance(intervals, Mapping)
+                        and isinstance(selected_market_for_gate, str)
+                        else None
+                    )
+                    simulation_values = []
+                    for values in (mc_values, stress_values, bootstrap_values):
+                        value = (
+                            values.get(selected_market_for_gate)
+                            if isinstance(values, Mapping)
+                            and isinstance(selected_market_for_gate, str)
+                            else None
+                        )
+                        if (
+                            isinstance(value, bool)
+                            or not isinstance(value, (int, float))
+                            or not math.isfinite(float(value))
+                            or not 0.0 <= float(value) <= 1.0
+                        ):
+                            simulation_values = []
+                            break
+                        simulation_values.append(float(value))
+                    valid_interval = (
+                        isinstance(interval, (list, tuple))
+                        and len(interval) == 2
+                        and all(
+                            not isinstance(value, bool)
+                            and isinstance(value, (int, float))
+                            and math.isfinite(float(value))
+                            for value in interval
+                        )
+                        and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
+                    )
+                    if len(simulation_values) != 3 or not valid_interval:
+                        assessment_block_reason = "SIMULATION_DATA_REQUIRED"
+                    else:
+                        interval_low, interval_high = float(interval[0]), float(interval[1])
+                        simulation_check_line = (
+                            f"- Simülasyon kontrolü ({selected_market_for_gate}): "
+                            f"MC={simulation_values[0]:.1%} | "
+                            f"stres={simulation_values[1]:.1%} | "
+                            f"bootstrap={simulation_values[2]:.1%} | "
+                            f"bootstrap %95 aralığı={interval_low:.1%}–{interval_high:.1%}"
+                        )
+                        if (
+                            any(value < minimum_pick_probability for value in simulation_values)
+                            or interval_low < minimum_pick_probability
+                        ):
+                            assessment_block_reason = "SIMULATION_CONFIDENCE_BELOW_MINIMUM"
                 if assessment_block_reason is None and needs_selected_quote:
                     if not has_live_price or not selected_quote_matches:
                         assessment_block_reason = "ODDS_REQUIRED"
@@ -697,6 +775,8 @@ class V8DailyRunner:
                             f"- Bahis filtresi: {assessment_block_reason} | Güncel aday değil; "
                             "oran ve EV değerlendirmesi geçerli kabul edilmedi."
                         )
+                        if simulation_check_line is not None:
+                            lines.append(simulation_check_line)
                     else:
                         lines.append(
                             "- Bahis filtresi: "
