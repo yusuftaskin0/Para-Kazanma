@@ -172,7 +172,10 @@ def evaluate_league_market_evidence(
             bet_rows[key].pop(identity, None)
             conflicted_bets[key].add(identity)
 
-    all_keys = sorted(set(forecasts) | set(bet_rows))
+    all_keys = sorted(
+        key for key in (set(forecasts) | set(bet_rows))
+        if forecasts.get(key) or bet_rows.get(key)
+    )
     segments: list[dict[str, Any]] = []
     for key in all_keys:
         sport, competition, market, model_version = key
