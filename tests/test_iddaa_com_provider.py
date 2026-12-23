@@ -104,6 +104,48 @@ def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
     assert stats["team_aliases_applied"] == 1
 
 
+def test_default_search_budget_covers_all_38_mbs_one_events():
+    events = []
+    slugs = {}
+    for index in range(38):
+        home, away = f"Home Club {index}", f"Away Club {index}"
+        event = football_event(home=home, away=away)
+        event["i"] = 2000 + index
+        events.append(event)
+        slugs[home] = f"home-club-{index}"
+        slugs[away] = f"away-club-{index}"
+
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=events
+    )
+    sportscore = FakeSportScoreSearch(slugs)
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+
+    assert len(fixtures) == 38, stats
+    assert stats["search_requests"] == 76
+    assert stats["search_budget_exhausted"] == 0
+    assert stats["search_results_resolved"] == 76
+    assert stats["search_results_unresolved"] == 0
+
+
+def test_search_budget_exhaustion_is_reported_separately_from_not_found():
+    event = football_event()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical"})
+    _, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+        max_searches=1,
+    )
+
+    assert stats["search_requests"] == 1
+    assert stats["search_results_resolved"] == 1
+    assert stats["search_results_unresolved"] == 0
+    assert stats["search_budget_exhausted"] == 1
+    assert stats["missing_away_slug"] == 1
+
+
 def test_discover_mbs_one_skips_fuzzy_or_ambiguous_team_search_results():
     event = football_event()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
@@ -338,6 +380,59 @@ def test_explicit_team_alias_is_used_but_fuzzy_matching_is_not():
     assert stats["team_aliases_applied"] == 1
     assert IddaaComOddsProvider.parse_team_map('{"Home FC":"Home"}') == {"home fc": "Home"}
 
+def test_league_alias_normalization_is_case_and_whitespace_insensitive():
+    fixture = make_fixture(competition="  english premier league  ", home="Chelsea", away="Aston Villa")
+    event = football_event(home="Chelsea", away="Aston Villa", competition_id=30)
+    client = FakeIddaaClient(
+        [{"i": 30, "n": "İngiltere Premier Lig", "si": "1"}], football=[event]
+    )
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+
+
+def test_live_observed_fiba_europe_cup_alias_prices_exact_fixture():
+    fixture = make_fixture(
+        sport="basketball", competition="FIBA Europe Cup",
+        home="Bakken Bears", away="Denizli Basket",
+    )
+    event = {
+        "i": 3400907, "d": fixture.kickoff.timestamp(), "ci": 70,
+        "hn": "Bakken Bears", "an": "Denizli Basket", "mbc": 1,
+        "m": [{"t": 1, "st": 2, "o": [{"n": "1", "odd": 1.8}, {"n": "2", "odd": 2.0}]}],
+    }
+    client = FakeIddaaClient(
+        [{"i": 70, "n": "Europe Kupası", "si": "2"}], basketball=[event]
+    )
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture) == {"home_win": 1.8, "away_win": 2.0}
+    assert stats["fixtures_priced"] == 1
+
+
+def test_iddaa_event_timestamp_milliseconds_is_parsed_for_price_matching():
+    fixture = make_fixture()
+    event = football_event()
+    event["d"] = fixture.kickoff.timestamp() * 1000
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=[event]
+    )
+
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert stats["fixtures_priced"] == 1
+
+
 def test_live_verified_premier_league_alias_prices_exact_fixture():
     fixture = make_fixture(competition="English Premier League", home="Chelsea", away="Aston Villa")
     event = football_event(home="Chelsea", away="Aston Villa", competition_id=30)
@@ -374,6 +469,10 @@ def test_live_verified_turkish_first_league_aliases_join_exact_fixture():
 def test_live_verified_nba_and_euroleague_aliases_are_competition_scoped():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
     assert provider._normalize_team("Charlotte", "ABD Amerika Basketbol Ligi") == ("charlotte hornets", True)
+    assert provider._normalize_team("Atlanta", "ABD Amerika Basketbol Ligi") == ("atlanta hawks", True)
+    assert provider._normalize_team("Detroit", "ABD Amerika Basketbol Ligi") == ("detroit pistons", True)
+    assert provider._normalize_team("Miami", "ABD Amerika Basketbol Ligi") == ("miami heat", True)
+    assert provider._normalize_team("Chicago", "ABD Amerika Basketbol Ligi") == ("chicago bulls", True)
     assert provider._normalize_team("Philadelphia", "ABD Amerika Basketbol Ligi") == ("philadelphia 76ers", True)
     assert provider._normalize_team("Bayern Münih", "Euroleague") == ("bayern munchen", True)
     assert provider._normalize_team("Asvel Villeurbanne", "Euroleague") == ("lyon-villeurbanne", True)
