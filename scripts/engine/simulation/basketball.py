@@ -73,8 +73,14 @@ class BasketballSimulationEngine:
         streams = np.random.SeedSequence(seed).spawn(3)
         rng_mc, rng_stress, rng_boot = (np.random.default_rng(s) for s in streams)
 
-        home_sd = max(6.0, float(np.std(hs, ddof=1)), float(np.std(awc, ddof=1)))
-        away_sd = max(6.0, float(np.std(aws, ddof=1)), float(np.std(hc, ddof=1)))
+        home_sd = max(
+            8.0,
+            float(np.sqrt((np.var(hs, ddof=1) + np.var(awc, ddof=1)) / 2.0)),
+        )
+        away_sd = max(
+            8.0,
+            float(np.sqrt((np.var(aws, ddof=1) + np.var(hc, ddof=1)) / 2.0)),
+        )
         total_sd = float(np.sqrt(home_sd ** 2 + away_sd ** 2))
 
         # 1) Baseline Monte Carlo.
@@ -156,11 +162,24 @@ class BasketballSimulationEngine:
         hc_b = rng_boot.choice(hc, size=(n, len(hc)), replace=True)
         aws_b = rng_boot.choice(aws, size=(n, len(aws)), replace=True)
         awc_b = rng_boot.choice(awc, size=(n, len(awc)), replace=True)
-        home_advantage = prediction.expected_home - (float(np.mean(hs)) + float(np.mean(awc))) / 2.0
-        home_mean_b = np.maximum(0.0, (hs_b.mean(axis=1) + awc_b.mean(axis=1)) / 2.0 + home_advantage)
-        away_mean_b = np.maximum(0.0, (aws_b.mean(axis=1) + hc_b.mean(axis=1)) / 2.0)
-        boot_home_sd = np.maximum(6.0, np.sqrt((hs_b.var(axis=1, ddof=1) + awc_b.var(axis=1, ddof=1)) / 2.0))
-        boot_away_sd = np.maximum(6.0, np.sqrt((aws_b.var(axis=1, ddof=1) + hc_b.var(axis=1, ddof=1)) / 2.0))
+        # Preserve the model's recency/venue-shrunk baseline in every bootstrap
+        # draw, while resampling the four observed score histories for uncertainty.
+        home_baseline = (float(np.mean(hs)) + float(np.mean(awc))) / 2.0
+        away_baseline = (float(np.mean(aws)) + float(np.mean(hc))) / 2.0
+        home_adjustment = prediction.expected_home - home_baseline
+        away_adjustment = prediction.expected_away - away_baseline
+        home_mean_b = np.maximum(
+            0.0, (hs_b.mean(axis=1) + awc_b.mean(axis=1)) / 2.0 + home_adjustment
+        )
+        away_mean_b = np.maximum(
+            0.0, (aws_b.mean(axis=1) + hc_b.mean(axis=1)) / 2.0 + away_adjustment
+        )
+        boot_home_sd = np.maximum(
+            8.0, np.sqrt((hs_b.var(axis=1, ddof=1) + awc_b.var(axis=1, ddof=1)) / 2.0)
+        )
+        boot_away_sd = np.maximum(
+            8.0, np.sqrt((aws_b.var(axis=1, ddof=1) + hc_b.var(axis=1, ddof=1)) / 2.0)
+        )
         # Bootstrap distribution of conditional probabilities, not percentiles
         # of individual binary match outcomes.
         margin_mean_b = home_mean_b - away_mean_b
@@ -188,6 +207,6 @@ class BasketballSimulationEngine:
             "nonparametric_history_bootstrap_predictive", bootstrap_runs,
             boot_probs, percentile_intervals(boot_samples),
             int(streams[2].generate_state(1)[0]),
-            ("Ham skor ve yenilen sayı geçmişleri bağımsız olarak yeniden örneklenir.",),
+            ("Ham skor geçmişleri yeniden örneklenir; recency/venue model düzeltmeleri her bootstrap çekiminde korunur.",),
         )
         return SimulationBundle("basketball", prediction.fixture_identity, mc, stress, bootstrap, seed)
