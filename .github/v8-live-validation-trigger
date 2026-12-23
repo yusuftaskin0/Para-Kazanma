@@ -59,3 +59,6 @@ Final end-to-end production validation after PR #19-23: verify provider slug per
 Post-PR #25 basketball-form-venue-2.0 live validation: run the V8 main-branch test suite and fresh SportScore/iddaa.com analysis; verify recency-weighted and venue-split basketball forecasts, per-fixture 500k/250k/50k simulations, model-version-isolated settled league/market evidence, and report persistence. Preserve all quality, probability, MBS, price parity, freshness, EV and simulation gates.
 
 Fresh 2026-12-23 evening validation: refresh iddaa.com sportsbook snapshot and SportScore upcoming fixtures; report exact MBS=1 identity-matched odds, capture-time freshness, new basketball-form-venue-2.0 predictions, per-fixture Monte Carlo/stress/bootstrap evidence, and qualified playable recommendations. Preserve all production gates; never infer market update time when the feed omits it.
+
+
+Post-PR #26 live verification: test-passed main 362d3a44f60f543441f3219c88da9c70b904a6e4; verify iddaa event-detail market contract, persisted MBS=1 event links, and statisticsv2 live-results secondary settlement; preserve all gates and report provider-level request errors.
