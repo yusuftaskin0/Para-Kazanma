@@ -132,7 +132,6 @@ class IddaaComOddsProvider:
         "FIBA Europe Cup": "Europe Kupası",
         "Turkish Cup": "Türkiye Kupası",
         "Basketball Champions League": "Şampiyonlar Ligi",
-        "EuroCup Basketball": "Eurocup",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
