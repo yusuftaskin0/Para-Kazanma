@@ -37,7 +37,7 @@ python -m pytest -q
 - Doğrulanmış bekleyen sonuç uzlaştırması, yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler.
 - `QUANTITATIVE RISK ENGINE V8 daily and manual analysis`: her gün 09:00 Türkiye saati (06:00 UTC) ve manuel tetiklemeyle çalışır.
 
-### Kritik güvenlik kuralları
+\n## Learning and calibration\n\n- Performance metrics and early-warning checks are checkpointed whenever a new block of 10 distinct, provider-verified settled predictions is reached. A repeated run with no new block does not duplicate the checkpoint.\n- The system tests market probability calibration using at least 30 earlier training fixtures and 30 later chronological holdout fixtures per model/market. A temperature calibrator becomes active only when holdout log-loss improves by at least 0.005.\n- Raw model probabilities are retained separately from calibrated probabilities, so future calibration training never re-trains on its own previously adjusted output.\n- Calibration does not lower the 75/100 data-quality gate, the 70% probability floor, exact iddaa.com/MBS=1 requirements, or the Monte Carlo/stress/bootstrap gates. Model architecture parameters are not automatically changed from a small sample.\n\n### Kritik güvenlik kuralları
 
 1. Sağlayıcı kimliği, spor + sağlayıcı + sağlayıcı maç kimliği eşleşmeden kabul edilmez.
 2. Lig, takım ve başlama zamanı eşleşmeleri doğrulanmadan oran bağlanmaz; yaklaşık/fuzzy eşleşme yapılmaz.
