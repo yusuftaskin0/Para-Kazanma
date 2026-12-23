@@ -328,7 +328,18 @@ def main() -> int:
             dino_client,
             dino_league_map_raw=os.getenv("DINO_LEAGUE_MAP_JSON"),
         )
-        print("IDDAA_DINO_PARITY_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+        summary = {
+            key: report.get(key)
+            for key in (
+                "status", "official_mbs_one_events", "official_details_verified",
+                "official_events_with_usable_prices", "fixtures_sent_to_shadow_provider",
+                "shadow_events_matched", "shadow_events_without_match",
+                "market_pairs_compared", "exact_price_matches",
+                "mismatched_price_pairs", "official_markets_missing_from_shadow",
+                "event_full_parity_rate", "parity_verified", "prices_authorized_for_ev",
+            )
+        }
+        print("IDDAA_DINO_PARITY_AUDIT " + json.dumps(summary, ensure_ascii=False, sort_keys=True))
         return 0
     except Exception as exc:
         report = {
