@@ -5,7 +5,7 @@ import fcntl
 import json
 import math
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -148,6 +148,30 @@ def _bounded_detail_candidates(rows: list[dict[str, Any]], limit: int, rotation:
     window = min(limit, count)
     start = rotation % count
     return [rows[(start + index) % count] for index in range(window)]
+
+
+def _bounded_date_candidates(
+    days: list[date],
+    limit: int,
+    rotation: int,
+    recent_count: int = 7,
+) -> tuple[list[date], int, int]:
+    """Keep recent days hot and rotate the remaining historical result dates."""
+    ordered = sorted(set(days))
+    if limit < 1 or not ordered:
+        return [], 0, len(ordered)
+    budget = min(limit, len(ordered))
+    recent = min(recent_count, budget)
+    recent_days = ordered[-recent:] if recent else []
+    older_days = ordered[:-recent] if recent else ordered
+    older_budget = max(0, budget - len(recent_days))
+    offset = rotation % len(older_days) if older_days and older_budget else 0
+    selected_older = [
+        older_days[(offset + index) % len(older_days)]
+        for index in range(min(older_budget, len(older_days)))
+    ]
+    selected = sorted(set(recent_days + selected_older))
+    return selected, offset, max(0, len(ordered) - len(selected))
 
 
 def _raw_first(raw: Any, keys: tuple[str, ...]) -> Any:
@@ -762,6 +786,9 @@ class SettlementStore:
             "provider_relevant_records": 0,
             "provider_irrelevant_records_skipped_before_identity_resolution": 0,
             "feed_date_queries": 0,
+            "feed_date_candidates": 0,
+            "feed_date_deferred": 0,
+            "feed_date_budget": 0,
             "team_feed_query_candidates": 0,
             "team_feed_queries": 0,
             "team_feed_deferred_queries": 0,
@@ -822,6 +849,10 @@ class SettlementStore:
             irrelevant_skipped = 0
             feed_date_queries = 0
             feed_dates_queried: list[str] = []
+            feed_date_candidate_count = 0
+            feed_date_deferred = 0
+            feed_date_budget = 14
+            feed_date_rotation_offset = 0
             team_feed_candidate_count = 0
             team_feed_queries = 0
             team_feed_deferred = 0
@@ -929,7 +960,7 @@ class SettlementStore:
 
                     range_start = str(kwargs.get("start_date", ""))
                     range_end = str(kwargs.get("end_date", ""))
-                    pending_dates: set[str] = set()
+                    pending_dates: set[date] = set()
                     for prediction in sport_predictions:
                         try:
                             kickoff = _aware_utc(
@@ -938,9 +969,30 @@ class SettlementStore:
                             )
                         except (KeyError, TypeError, ValueError, DataValidationError):
                             continue
-                        day = kickoff.date().isoformat()
-                        if range_start <= day <= range_end:
+                        day = kickoff.date()
+                        day_text = day.isoformat()
+                        if range_start <= day_text <= range_end:
                             pending_dates.add(day)
+
+                    nonlocal feed_date_candidate_count, feed_date_deferred
+                    nonlocal feed_date_budget, feed_date_rotation_offset
+                    feed_date_candidate_count = len(pending_dates)
+                    configured_feed_date_budget = getattr(
+                        client, "MAX_RESULT_FEED_DAYS_PER_SPORT", 14
+                    )
+                    if (
+                        isinstance(configured_feed_date_budget, bool)
+                        or not isinstance(configured_feed_date_budget, int)
+                        or configured_feed_date_budget < 1
+                    ):
+                        configured_feed_date_budget = 14
+                    feed_date_budget = min(30, configured_feed_date_budget)
+                    rotation_slot = reference_time.toordinal() * 4 + reference_time.hour // 6
+                    selected_dates, feed_date_rotation_offset, feed_date_deferred = _bounded_date_candidates(
+                        sorted(pending_dates),
+                        feed_date_budget,
+                        rotation_slot,
+                    )
 
                     rows: list[dict[str, Any]] = []
                     seen_provider_ids: set[str] = set()
@@ -961,7 +1013,8 @@ class SettlementStore:
                             added += 1
                         return added
 
-                    for feed_date in sorted(pending_dates):
+                    for feed_day in selected_dates:
+                        feed_date = feed_day.isoformat()
                         daily_kwargs = dict(kwargs)
                         daily_kwargs["start_date"] = feed_date
                         daily_kwargs["end_date"] = feed_date
@@ -1458,6 +1511,10 @@ class SettlementStore:
                     "provider_relevant_records": relevant_count,
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
                     "feed_date_queries": feed_date_queries,
+                    "feed_date_candidates": feed_date_candidate_count,
+                    "feed_date_deferred": feed_date_deferred,
+                    "feed_date_budget": feed_date_budget,
+                    "feed_date_rotation_offset": feed_date_rotation_offset,
                     "feed_dates_queried": feed_dates_queried,
                     "team_feed_query_candidates": team_feed_candidate_count,
                     "team_feed_queries": team_feed_queries,
@@ -1513,7 +1570,8 @@ class SettlementStore:
                     "pending_past_kickoff_predictions", "provider_raw_records",
                     "provider_relevant_records",
                     "provider_irrelevant_records_skipped_before_identity_resolution",
-                    "feed_date_queries",
+                    "feed_date_queries", "feed_date_candidates", "feed_date_deferred",
+                    "feed_date_budget",
                     "team_feed_query_candidates", "team_feed_queries",
                     "team_feed_deferred_queries", "team_feed_failed_queries",
                     "team_feed_rows_seen",
@@ -1539,6 +1597,10 @@ class SettlementStore:
                     "provider_relevant_records": relevant_count,
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
                     "feed_date_queries": feed_date_queries,
+                    "feed_date_candidates": feed_date_candidate_count,
+                    "feed_date_deferred": feed_date_deferred,
+                    "feed_date_budget": feed_date_budget,
+                    "feed_date_rotation_offset": feed_date_rotation_offset,
                     "feed_dates_queried": feed_dates_queried,
                     "team_feed_query_candidates": team_feed_candidate_count,
                     "team_feed_queries": team_feed_queries,
