@@ -239,6 +239,13 @@ class DailyIntegrationPipeline:
         secondary_provider_errors: list[str] = []
         if iddaa_results_client is not None:
             try:
+                # SportScore may have settled predictions moments ago; refresh the
+                # append-only settlement IDs before querying the secondary feed.
+                existing_settled_ids = {
+                    row.get("prediction_id")
+                    for row in self.settlements.list_records()
+                    if isinstance(row.get("prediction_id"), str)
+                }
                 iddaa_results, iddaa_stats = IddaaComResultsProvider(
                     iddaa_results_client,
                     max_dates_per_sport=14,
