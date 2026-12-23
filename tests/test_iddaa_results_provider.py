@@ -286,7 +286,7 @@ def test_result_provider_excludes_unlinked_records_outside_requested_window():
 
 
 def test_result_provider_rejects_reversed_requested_date_window():
-    with pytest.raises(Exception):
+    with pytest.raises(DataValidationError):
         IddaaComResultsProvider(FakeResultsClient({})).fetch_for_predictions(
             [],
             start_date="2026-12-24",
