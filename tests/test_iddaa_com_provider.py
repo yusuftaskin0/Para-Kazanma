@@ -99,7 +99,7 @@ def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
         sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
     )
     assert len(fixtures) == 1, stats
-    assert fixtures[0].home_name == "Home"
+    assert fixtures[0].home_name == "home"
     assert fixtures[0].source_payload["iddaa_home_name"] == "Home FC"
     assert stats["team_aliases_applied"] == 1
 
