@@ -286,7 +286,7 @@ class LearningEngineTests(unittest.TestCase):
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
         self.assertIn("Maç sonucu tahmini güvenilirliği", report)
         self.assertIn("Tam ve doğrulanmış kazanan dağılımı olan maç: 20", report)
-        self.assertIn("Futbol: n=12", report)
+        self.assertIn("Football: n=12", report)
         self.assertIn("Kazanma oranı: HESAPLANAMADI", report)
         self.assertIn("Yalnızca tüm güvenlik kapılarını geçen bahis önerileri", report)
 
