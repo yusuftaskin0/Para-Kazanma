@@ -105,35 +105,35 @@
       "train_events": 268
     },
     "football-poisson-1.0|away_win": {
-      "baseline_holdout_log_loss": 0.5088559471530031,
-      "calibrated_holdout_log_loss": 0.49464592133767965,
+      "baseline_holdout_log_loss": 0.5248032226956092,
+      "calibrated_holdout_log_loss": 0.5095987911250114,
       "holdout_end": "2026-12-23T10:32:33.124324+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.014210025815323435,
-      "holdout_start": "2026-12-21T20:42:01.159202+00:00",
+      "holdout_improvement": 0.01520443157059781,
+      "holdout_start": "2026-12-22T10:05:51.616679+00:00",
       "market": "away_win",
       "model_version": "football-poisson-1.0",
-      "promoted_at": "2026-12-23T15:15:54.266239+00:00",
-      "temperature": 0.8,
-      "train_events": 467
+      "promoted_at": "2026-12-23T15:40:00.757641+00:00",
+      "temperature": 0.75,
+      "train_events": 475
     },
     "football-poisson-1.0|over_1_5": {
-      "baseline_holdout_log_loss": 0.5254441896958248,
-      "calibrated_holdout_log_loss": 0.5194342705079673,
+      "baseline_holdout_log_loss": 0.5754785497210719,
+      "calibrated_holdout_log_loss": 0.5607480767731559,
       "holdout_end": "2026-12-23T10:32:33.124324+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.0060099191878575375,
-      "holdout_start": "2026-12-21T20:42:01.159202+00:00",
+      "holdout_improvement": 0.014730472947916073,
+      "holdout_start": "2026-12-22T10:05:51.616679+00:00",
       "market": "over_1_5",
       "model_version": "football-poisson-1.0",
-      "promoted_at": "2026-12-23T15:15:54.266239+00:00",
+      "promoted_at": "2026-12-23T15:40:00.757641+00:00",
       "temperature": 1.3,
-      "train_events": 467
+      "train_events": 475
     }
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-23T15:15:54.266239+00:00",
+  "last_calibration_evaluation_at": "2026-12-23T15:40:00.757641+00:00",
   "schema_version": 1,
   "versions": []
 }
