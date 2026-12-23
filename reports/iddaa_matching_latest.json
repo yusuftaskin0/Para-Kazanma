@@ -167,7 +167,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-23T16:35:45.046115+00:00",
+  "generated_at": "2026-12-23T16:42:35.193232+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
@@ -180,7 +180,7 @@
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 832,
+    "fixtures_considered": 841,
     "fixtures_priced": 29,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
@@ -356,6 +356,7 @@
       "Basketbol Super Ligi",
       "Belgian Pro League",
       "Benin Ligue 1",
+      "Brazilian Women's Cup",
       "British Super League Basketball",
       "Bulgaria National Basketball League",
       "Burkina Faso Division 1",
@@ -386,7 +387,6 @@
       "Ganzhou City Football Super League",
       "Ghana Division 1",
       "Ghana Premier League",
-      "Greek Basket League",
       "Greek Cup",
       "Greek Super League",
       "Greek U19",
@@ -478,6 +478,7 @@
       "Welsh Cymru Championship",
       "Welsh Premier League",
       "Yemen League Division 1",
+      "ZD1",
       "Zam WL",
       "Zambia Super League"
     ],
