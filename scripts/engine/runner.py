@@ -1159,16 +1159,16 @@ class V8DailyRunner:
             )
             odds_started = time.monotonic()
             direct_snapshot: IddaaOddsSnapshot | None = None
-            league_map: dict[str, str] = {}
+            league_map: dict[str, str] = dict(IddaaComOddsProvider.DEFAULT_LEAGUE_ALIASES)
             try:
                 iddaa_client = IddaaComClient(
                     timeout=self.config.api_timeout_seconds,
                     max_retries=1,
                 )
                 try:
-                    league_map = IddaaComOddsProvider.parse_league_map(
+                    league_map.update(IddaaComOddsProvider.parse_league_map(
                         self.config.iddaa_com_league_map_json
-                    )
+                    ))
                     team_map = IddaaComOddsProvider.parse_team_map(
                         self.config.iddaa_com_team_map_json
                     )
