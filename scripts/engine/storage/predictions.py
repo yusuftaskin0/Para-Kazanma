@@ -355,6 +355,7 @@ class PredictionStore:
         minimum_pick_probability: float = 0.70,
         profile: str = "default",
         recorded_at: datetime | None = None,
+        calibration_source_probabilities: Mapping[str, float] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(fixture, Fixture) or not fixture.provider_match_id.strip():
             raise DataValidationError("Gerçek sağlayıcı maç kimliği olan Fixture zorunludur.")
@@ -379,6 +380,11 @@ class PredictionStore:
             raise DataValidationError("Başlamış veya başlama anına gelmiş maç için pre-match tahmin kaydedilemez.")
 
         probabilities = _probabilities(prediction.probabilities)
+        calibration_source = _probabilities(
+            calibration_source_probabilities
+            if calibration_source_probabilities is not None
+            else prediction.probabilities
+        )
         clean_odds = _safe_odds(odds)
         if not isinstance(odds_parity_verified, bool):
             raise DataValidationError("odds_parity_verified boolean olmalıdır.")
@@ -413,6 +419,7 @@ class PredictionStore:
             "expected_home": float(prediction.expected_home),
             "expected_away": float(prediction.expected_away),
             "probabilities": probabilities,
+            "calibration_source_probabilities": calibration_source,
             "model_warnings": list(prediction.warnings),
             "odds": clean_odds,
             "odds_source": odds_source.strip() if clean_odds is not None else None,

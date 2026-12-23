@@ -178,8 +178,26 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- 0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: {overall.get('accuracy')}",
             "- Not: Aynı karşılaşmanın farklı pazarları ilişkili olabilir; pazar gözlemi sayısı bağımsız maç sayısı değildir.",
         ])
+        checkpoint_status = performance.get("checkpoint_status")
+        if checkpoint_status:
+            lines.append(f"- Öğrenme kontrol noktası: {checkpoint_status}")
         warning = performance.get("early_warning", {})
         lines.append(f"- 10 tahminlik erken uyarı penceresi hazır: {warning.get('ready', False)}")
+        calibration = performance.get("calibration", {})
+        if isinstance(calibration, dict):
+            lines.append(
+                f"- Aktif doğrulanmış pazar kalibratörü: {calibration.get('active_calibrators', 0)}"
+            )
+            lines.append(
+                f"- Bu kontrol noktasında doğrulanarak terfi eden kalibratör: {calibration.get('promoted_this_checkpoint', 0)}"
+            )
+            if calibration.get("promoted_markets"):
+                lines.append(
+                    "- Kalibre edilen pazarlar: " + ", ".join(calibration["promoted_markets"])
+                )
+            lines.append(
+                "- Kalibrasyon şartı: en az 30 eğitim + 30 kronolojik holdout maçı ve holdout log-loss iyileşmesi en az 0.005."
+            )
         recommendation = performance.get("qualified_recommendation_performance", {})
         if recommendation:
             hit_rate = recommendation.get("hit_rate")

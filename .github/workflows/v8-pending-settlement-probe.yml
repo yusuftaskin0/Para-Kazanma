@@ -3,9 +3,10 @@ name: V8 verified pending settlement reconciliation
 on:
   workflow_dispatch:
   push:
-    branches: [v8.0-architecture]
+    branches: [main, v8.0-architecture]
     paths:
       - .github/v8-provider-validation-trigger
+      - .github/v8-settlement-learning-trigger
   # Settlement reconciliation runs on its six-hour schedule or explicit manual dispatch.
   # Provider changes are validated by the dedicated V8 live-analysis and contract workflows.
   schedule:
@@ -25,9 +26,10 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
     steps:
-      - name: Checkout feature branch
+      - name: Checkout production branch
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
       - name: Restore immutable V8 runtime snapshot
         run: |
@@ -64,12 +66,16 @@ jobs:
           cp -a /tmp/v8-settlement-snapshot/data/. data/
           mkdir -p reports
           cp -a /tmp/v8-settlement-snapshot/reports/. reports/
-          git add data/settlements.jsonl
+          for file in data/settlements.jsonl data/performance_history.jsonl data/model_state.json; do
+            if [ -f "$file" ]; then
+              git add "$file"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
             git push origin HEAD:v8-runtime-state
           else
-            echo "No newly verified settlements to persist."
+            echo "No new settlement or learning-state records to persist."
           fi
       - name: Upload settlement evidence
         if: always()

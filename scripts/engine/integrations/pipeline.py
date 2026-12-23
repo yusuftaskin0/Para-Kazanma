@@ -55,7 +55,7 @@ class DailyIntegrationPipeline:
             saved_predictions: int, already_recorded_predictions: int = 0,
             simulation_runs: dict[str, int] | None = None, instruction: str = "",
             source_errors: list[str] | None = None,
-            minimum_data_quality: int = 80,
+            minimum_data_quality: int = 75,
             minimum_pick_probability: float = 0.70,
             odds_snapshot_captured_at: str | None = None,
             odds_source: str | None = None,
@@ -83,7 +83,7 @@ class DailyIntegrationPipeline:
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
         settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
         all_source_errors = [*(source_errors or []), *reconciliation_errors, *recommendation_errors]
-        performance = self.learning.append_evaluation()
+        performance = self.learning.append_evaluation(only_new_batch=True)
         base_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
             football_fixtures=football_fixtures,

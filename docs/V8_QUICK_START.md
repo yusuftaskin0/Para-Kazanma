@@ -34,6 +34,12 @@ For normal operation, the daily schedule is set to 09:00 Europe/Istanbul (06:00 
 - GitHub Actions run artifact — immutable run evidence uploaded with the run.
 - Telegram — the latest analysis summary and any eligible manual-review candidates, if the configured Telegram secret is available.
 
+## Learning and calibration
+
+- Every new block of 10 distinct, provider-verified settled predictions triggers a performance checkpoint; duplicate runs do not duplicate the checkpoint.
+- Probability calibration requires at least 30 training fixtures plus 30 later chronological holdout fixtures per market and a holdout log-loss improvement of at least 0.005.
+- Raw model probabilities are stored separately from calibrated probabilities. Calibration never relaxes quality, probability, MBS, odds-freshness, or simulation gates.
+
 ## Before considering any candidate
 
 A V8 candidate is a manual-review lead, not an instruction or a guarantee. Immediately before placing any wager, independently re-open the same match and market on iddaa.com and verify the current decimal price, the event-level MBS, event status and kickoff. A report's 15-minute capture window is a data-quality gate, not a guarantee that the price remains unchanged after publication.

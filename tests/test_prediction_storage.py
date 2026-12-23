@@ -48,6 +48,9 @@ class PredictionStoreTests(unittest.TestCase):
             "competition_slug": "league", "lookup_slug": "home-fc-vs-away-fc",
         })
         self.assertEqual(row["simulations"]["monte_carlo"]["runs"], 100)
+        self.assertEqual(
+            row["calibration_source_probabilities"], row["probabilities"]
+        )
         self.assertEqual(len(self.store.list_records()), 1)
         self.assertEqual(json.loads(self.path.read_text())["odds"]["home_win"], 1.8)
 
