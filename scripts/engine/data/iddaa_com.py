@@ -110,7 +110,7 @@ class IddaaComClient:
         if isinstance(event_id, bool) or not isinstance(event_id, (str, int)):
             raise DataValidationError("iddaa event_id metin veya tam sayı olmalıdır.")
         identifier = str(event_id).strip()
-        if not identifier or len(identifier) > 80 or not all(ch.isalnum() or ch in "-_" for ch in identifier):
+        if not identifier or len(identifier) > 80 or not all(ch.isascii() and (ch.isalnum() or ch in "-_") for ch in identifier):
             raise DataValidationError("iddaa event_id biçimi geçersiz.")
         payload = self._get(f"event/{identifier}")
         data = payload.get("data")
@@ -131,7 +131,7 @@ class IddaaComClient:
         if isinstance(day, datetime):
             if day.tzinfo is None or day.utcoffset() is None:
                 raise DataValidationError("iddaa sonuç günü için datetime saat dilimli olmalıdır.")
-            day_value = day.astimezone(timezone.utc).date().isoformat()
+            day_value = day.astimezone(timezone(timedelta(hours=3))).date().isoformat()
         elif isinstance(day, date):
             day_value = day.isoformat()
         elif isinstance(day, str):
