@@ -365,6 +365,11 @@ class GeminiSearchResearcher:
                 sources_by_url[chunks[index]["url"]] = dict(chunks[index])
             source_list = list(sources_by_url.values())
             cited_summary = "".join(cited_pieces)
+            explicitly_no_evidence = "NO_VERIFIED_WEB_EVIDENCE" in section.upper()
+            if explicitly_no_evidence:
+                cited_summary = ""
+                source_list = []
+                citation_segments = []
             status = "SUCCEEDED" if cited_summary.strip() and source_list else (
                 "NO_VERIFIED_WEB_SOURCE" if section else "EMPTY_FIXTURE_SECTION"
             )
@@ -538,6 +543,7 @@ class GeminiSearchResearcher:
             if ref in cached
         }
         pending = [(ref, fixture) for ref, fixture in fixture_items if ref not in cached]
+        circuit_open = False
         stats: dict[str, Any] = {
             "status": "SUCCEEDED",
             "fixtures_total": len(fixture_items),
@@ -571,7 +577,6 @@ class GeminiSearchResearcher:
                 (len(pending) + self.batch_size - 1) // self.batch_size,
                 self.max_requests,
             )
-            circuit_open = False
             consecutive_failures = 0
             for batch_index in range(batch_count):
                 batch = pending[
@@ -622,33 +627,24 @@ class GeminiSearchResearcher:
                 if self.pause_seconds:
                     self._sleep(self.pause_seconds)
 
-        for ref, fixture in fixture_items:
-            record = selected_records.get(ref)
-            if record is None:
-                record = {
-                    "fixture_ref": ref,
-                    **self._fixture_payload(fixture),
-                    "status": "SKIPPED_REQUEST_BUDGET" if self.api_key and enabled else "NOT_RESEARCHED",
-                    "researched_at": reference.isoformat(),
-                    "batch_id": "",
-                    "summary": "",
-                    "sources": [],
-                    "citation_segments": [],
-                    "search_queries": [],
-                    "search_suggestions_html": "",
-                }
         if enabled and self.api_key:
             cache_records = [
                 selected_records[ref]
                 for ref, _ in fixture_items
                 if ref in selected_records and selected_records[ref].get("status") == "SUCCEEDED"
-                and ref not in cached
             ]
             if cache_records:
                 try:
-                    with store.open("a", encoding="utf-8") as handle:
-                        for record in cache_records:
-                            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+                    # Compact the append-only research cache to the latest
+                    # successful records still inside the TTL. This avoids
+                    # duplicate/stale rows growing without bound.
+                    _atomic_write(
+                        store,
+                        "".join(
+                            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                            for record in cache_records
+                        ),
+                    )
                 except OSError:
                     stats["provider_errors"] += 1
                     stats["provider_error_codes"]["CACHE_WRITE_FAILED"] = 1
