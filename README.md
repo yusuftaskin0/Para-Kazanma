@@ -32,6 +32,7 @@ python -m pytest -q
 - Takım ve lig adı doğrulanmış eşleşmeli; lig farklı yazılıyorsa yalnızca canlı katalog ve aynı saat/lig adaylarıyla doğrulanmış açık alias'lar kullanılmalıdır. Başlama zamanı toleransı en fazla 5 dakikadır; belirsiz/çakışan eşleşmeler reddedilir.
 - Doğrudan akış eşleşme üretmezse yalnızca taze manuel `data/iddaa_odds.json` snapshot yedek olabilir.
 - Diğer bahis siteleri veya üçüncü taraf `iddaa_tr` aynaları, doğrudan iddaa.com fiyatı ve etkinlik MBS=1 doğrulamasının yerine geçemez. Harici kaynak verisi yalnızca bağımsız araştırma/karşılaştırma olarak raporlanabilir.
+- `reports/iddaa_dino_parity_latest.json` bu gölge karşılaştırmanın kapsamını, karşılaştırılabilir market sayısını, birebir eşleşen/farklı fiyatları ve eşleşmeyen olayları tutar. Parite raporu kendi başına sağlayıcıyı bahis kullanımına açmaz.
 
 ### Kapsamın doğru okunması
 
@@ -41,6 +42,7 @@ Rapor, tüm SportScore fikstürleri içindeki fiyatlı maç oranını ve iddaa.c
 
 - V8 tam test workflow'u derleme ve regresyon testlerini çalıştırır.
 - SportScore, iddaa.com ve Dino Markets katalog sözleşme kontrolleri sağlayıcı veri biçimlerini salt-okunur doğrular; tek başına fiyat paritesi veya MBS=1 kanıtı değildir.
+- Canlı analiz, doğrudan iddaa.com MBS=1 fiyatları ile Dino iddaa_tr aynasını ayrı bir shadow audit içinde karşılaştırır. Bu denetim yalnızca rapor üretir; üçüncü taraf oranları hiçbir koşulda otomatik olarak EV veya tahmin girdisi yapmaz.
 - Doğrulanmış bekleyen sonuç uzlaştırması, yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler.
 - `QUANTITATIVE RISK ENGINE V8 daily and manual analysis`: her gün 09:00 Türkiye saati (06:00 UTC) ve manuel tetiklemeyle çalışır.
 
