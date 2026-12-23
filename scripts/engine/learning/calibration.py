@@ -100,6 +100,11 @@ def fit_market_calibrators(
             or outcome not in (0, 1, False, True)
         ):
             continue
+        # Complementary/derived markets are recalculated from their primitive
+        # probabilities after calibration; fitting them independently would
+        # create contradictory over/under or BTTS outputs.
+        if market.startswith("under_") or market == "btts_no" or market.startswith("double_chance_"):
+            continue
         key = (model_version, market)
         # Each event contributes at most one observation to a market.
         group = grouped.setdefault(key, {})
@@ -243,19 +248,31 @@ def calibrate_market_probabilities(
         result["double_chance_x2"] = result["draw"] + result["away_win"]
         result["double_chance_12"] = result["home_win"] + result["away_win"]
     elif {"home_win", "away_win"}.issubset(result):
-        total = result["home_win"] + result["away_win"]
-        if total <= 0 or not math.isfinite(total):
-            raise ValueError("Calibrated match-result probabilities do not form a valid distribution.")
-        result["home_win"] /= total
-        result["away_win"] /= total
+        home_key = f"{model_version}|home_win"
+        away_key = f"{model_version}|away_win"
+        if home_key in active_calibrators:
+            result["away_win"] = 1.0 - result["home_win"]
+        elif away_key in active_calibrators:
+            result["home_win"] = 1.0 - result["away_win"]
+        else:
+            total = result["home_win"] + result["away_win"]
+            if total <= 0 or not math.isfinite(total):
+                raise ValueError("Calibrated match-result probabilities do not form a valid distribution.")
+            result["home_win"] /= total
+            result["away_win"] /= total
 
     if "btts_yes" in result and "btts_no" in result:
-        result["btts_no"] = 1.0 - result["btts_yes"]
+        if f"{model_version}|btts_yes" in active_calibrators:
+            result["btts_no"] = 1.0 - result["btts_yes"]
 
     for market in list(result):
         if market.startswith("over_"):
             complement = "under_" + market[len("over_"):]
-            if complement in result:
+            if complement in result and f"{model_version}|{market}" in active_calibrators:
+                result[complement] = 1.0 - result[market]
+        elif market.startswith("under_"):
+            complement = "over_" + market[len("under_"):]
+            if complement in result and f"{model_version}|{market}" in active_calibrators:
                 result[complement] = 1.0 - result[market]
 
     return result, sorted(set(applied))
