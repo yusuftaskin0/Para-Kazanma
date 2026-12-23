@@ -347,7 +347,11 @@ class GeminiSearchResearcher:
                 supported_text = segment.get("text")
                 if not isinstance(supported_text, str) or not supported_text.strip():
                     continue
-                if text_value[seg_start:seg_end] != supported_text:
+                exact_range_valid = (
+                    section_start <= seg_start < seg_end <= section_end
+                    and text_value[seg_start:seg_end] == supported_text
+                )
+                if not exact_range_valid:
                     located = text_value.find(
                         supported_text, max(section_start, last_segment_end), section_end
                     )
@@ -357,11 +361,7 @@ class GeminiSearchResearcher:
                         continue
                     seg_start = located
                     seg_end = located + len(supported_text)
-                if (
-                    seg_start < section_start
-                    or seg_end > section_end
-                    or seg_start < last_segment_end
-                ):
+                if seg_start < last_segment_end:
                     continue
                 indexes = support.get("groundingChunkIndices", [])
                 indexes = [
