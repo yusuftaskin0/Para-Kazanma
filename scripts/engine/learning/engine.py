@@ -219,7 +219,7 @@ class LearningEngine:
             and 0.70 <= float(probability) <= 1.0
             and 1.0 < float(decimal_odds) <= 10000.0
             and float(expected_value) > 0.0
-            and float(quality) >= 80.0
+            and float(quality) >= 75.0
             and all(float(value) >= 0.70 for value in numeric[5:])
             and isinstance(interval, (list, tuple)) and len(interval) == 2
             and all(
@@ -347,7 +347,7 @@ class LearningEngine:
                 net_units -= 1.0
 
         return {
-            "definition": "Only persisted picks passing MBS=1, exact iddaa.com quote/parity, freshness <=15 minutes, data quality >=80, model/MC/stress/bootstrap probability >=70%, and bootstrap 95% lower bound >=70%. One unit flat stake; excludes commission.",
+            "definition": "Only persisted picks passing MBS=1, exact iddaa.com quote/parity, freshness <=15 minutes, data quality >=75, model/MC/stress/bootstrap probability >=70%, and bootstrap 95% lower bound >=70%. One unit flat stake; excludes commission.",
             "qualified_recommendations": qualified,
             "settled_qualified_recommendations": settled,
             "pending_qualified_recommendations": qualified - settled,
