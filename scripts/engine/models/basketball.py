@@ -57,13 +57,13 @@ class BasketballPredictionModel:
     def _venue_shrink(
         cls, baseline: float, venue_value: float | None, venue_matches: int, label: str
     ) -> float:
-        if venue_value is None or venue_matches <= 0:
-            return baseline
-        venue = finite_nonnegative(venue_value, label)
         if isinstance(venue_matches, bool) or not isinstance(venue_matches, int):
             raise DataValidationError(f"{label} venue match count tam sayı olmalıdır.")
         if venue_matches < 0:
             raise DataValidationError(f"{label} venue match count negatif olamaz.")
+        if venue_value is None or venue_matches == 0:
+            return baseline
+        venue = finite_nonnegative(venue_value, label)
         weight = min(cls.MAX_VENUE_WEIGHT, venue_matches / (venue_matches + cls.VENUE_PRIOR_MATCHES))
         return baseline * (1.0 - weight) + venue * weight
 
