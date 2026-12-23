@@ -71,3 +71,5 @@ Post-PR #28 validation: verify durable round-robin Gemini research cursor and Re
 Post-PR #30 live validation: run bounded 90-day result backfill, verify up to 14 date requests per sport with recent seven prioritized, report deferred older dates, run iddaa.com MBS=1 vs Dino iddaa_tr shadow parity, and verify Gemini queue cursor advancement after the prior HTTP 429.
 
 Post-PR #31 live validation: exact iddaa NBA label to live Dino NBA catalogue slug resolution; updated strict shadow parity probe; structured Gemini 429 quota classification and persistent provider cooldown. Re-run V8 and preserve all betting gates.
+
+Post-PR #32 live validation: exact NBA city-to-franchise aliases with strict identity only and mismatch diagnostics; Gemini ACCOUNT_QUOTA classification from observed 429 billing/quota message and persistent 24-hour cooldown. Re-run current main V8 analysis and shadow parity; preserve all betting gates.
