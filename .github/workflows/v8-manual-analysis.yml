@@ -46,6 +46,12 @@ jobs:
           if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
             git fetch origin v8-runtime-state
             git checkout FETCH_HEAD -- data reports 2>/dev/null || true
+            # Runtime code reads the plain JSONL path; keep the committed
+            # history compressed in Git to avoid repeatedly pushing a 60+ MB blob.
+            if [ -f data/performance_history.jsonl.gz ]; then
+              gzip -dc data/performance_history.jsonl.gz > data/performance_history.jsonl.tmp
+              mv data/performance_history.jsonl.tmp data/performance_history.jsonl
+            fi
             echo "Restored persisted V8 runtime data."
           else
             echo "No prior V8 runtime state exists yet."
@@ -122,6 +128,14 @@ jobs:
           mkdir -p data reports
           if [ -d /tmp/v8-runtime-snapshot/data ]; then cp -a /tmp/v8-runtime-snapshot/data/. data/; fi
           if [ -d /tmp/v8-runtime-snapshot/reports ]; then cp -a /tmp/v8-runtime-snapshot/reports/. reports/; fi
+
+          # Preserve every checkpoint, but commit its append-only history as a
+          # deterministic gzip archive. Restore expands it before the next run.
+          if [ -f data/performance_history.jsonl ]; then
+            gzip -n -c data/performance_history.jsonl > data/performance_history.jsonl.gz.tmp
+            mv data/performance_history.jsonl.gz.tmp data/performance_history.jsonl.gz
+            rm data/performance_history.jsonl
+          fi
 
           git add -A -- data/ reports/
           if ! git diff --cached --quiet; then
