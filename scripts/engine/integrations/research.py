@@ -246,8 +246,19 @@ class GeminiSearchResearcher:
             if match:
                 retry_delay = min(86400.0, max(0.0, float(match.group(1))))
         quota_ids = [row["quota_id"] for row in violations if row["quota_id"]]
+        lowered_message = message.casefold()
+        account_quota_message = any(
+            phrase in lowered_message
+            for phrase in (
+                "exceeded your current quota",
+                "check your plan and billing",
+                "check your billing details",
+                "current quota",
+            )
+        )
         quota_class = (
             "DAILY_QUOTA" if any("PerDay" in value for value in quota_ids)
+            else "ACCOUNT_QUOTA" if account_quota_message
             else "RATE_LIMIT" if violations or retry_delay is not None
             else "UNKNOWN"
         )
@@ -307,8 +318,10 @@ class GeminiSearchResearcher:
                     self.last_error_detail = self._error_detail(response)
                     self.last_retry_after_seconds = self.last_error_detail.get("retry_after_seconds")
                     # Daily quota exhaustion cannot be fixed by an immediate retry.
-                    daily_quota = self.last_error_detail.get("quota_class") == "DAILY_QUOTA"
-                    if status in self.retryable_statuses and attempt < self.max_retries and not daily_quota:
+                    quota_exhausted = self.last_error_detail.get("quota_class") in {
+                        "DAILY_QUOTA", "ACCOUNT_QUOTA"
+                    }
+                    if status in self.retryable_statuses and attempt < self.max_retries and not quota_exhausted:
                         delay = self._retry_delay(response, attempt)
                         if delay:
                             self._sleep(delay)
@@ -771,7 +784,10 @@ class GeminiSearchResearcher:
                     if self.last_error_detail:
                         stats["provider_error_detail"] = self.last_error_detail
                         retry_seconds = self.last_retry_after_seconds
-                        if self.last_error_detail.get("quota_class") == "DAILY_QUOTA":
+                        if self.last_error_detail.get("quota_class") in {"DAILY_QUOTA", "ACCOUNT_QUOTA"}:
+                            # Provider explicitly says the project/account quota is exhausted.
+                            # Stop scheduled jobs from hammering it; user billing/plan action
+                            # or provider quota reset is required before retrying.
                             retry_seconds = max(retry_seconds or 0.0, 86400.0)
                         elif error == "HTTP_429" and retry_seconds is None and self.last_error_detail.get("message"):
                             retry_seconds = 60.0
