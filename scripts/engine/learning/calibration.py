@@ -103,7 +103,12 @@ def fit_market_calibrators(
         # Complementary/derived markets are recalculated from their primitive
         # probabilities after calibration; fitting them independently would
         # create contradictory over/under or BTTS outputs.
-        if market.startswith("under_") or market == "btts_no" or market.startswith("double_chance_"):
+        if (
+            market.startswith("under_")
+            or market == "btts_no"
+            or market.startswith("double_chance_")
+            or (raw.get("sport") == "basketball" and market == "away_win")
+        ):
             continue
         key = (model_version, market)
         # Each event contributes at most one observation to a market.
