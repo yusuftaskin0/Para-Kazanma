@@ -42,3 +42,5 @@ Live V8 validation after PR #11: remaining observed NBA, Turkish Cup, EuroLeague
 
 
 Live V8 validation initiated after PR #11 merge and documentation threshold/status corrections; verify exact current-head matching, test suite, simulation gates, and persisted report.
+
+Post-merge production validation after PR #12 simulation-report gate and PR #13 settlement learning/calibration. Verify current main SHA end-to-end and persist runtime outputs.
