@@ -9,6 +9,7 @@ MBS, simulation, or minimum-probability gates.
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping
 
 
@@ -128,10 +129,19 @@ def fit_market_calibrators(
     temperatures = [0.5 + index * 0.05 for index in range(71)]  # 0.50 through 4.00.
 
     for (model_version, market), by_fixture in sorted(grouped.items()):
-        rows = sorted(
-            by_fixture.values(),
-            key=lambda row: (row["recorded_at"], row["fixture_identity"]),
-        )
+        def _chronological_key(row: Mapping[str, Any]) -> tuple[float, str]:
+            try:
+                parsed = datetime.fromisoformat(
+                    str(row["recorded_at"]).replace("Z", "+00:00")
+                )
+                if parsed.tzinfo is None or parsed.utcoffset() is None:
+                    raise ValueError("recorded_at timezone missing")
+                instant = parsed.astimezone(timezone.utc).timestamp()
+            except (TypeError, ValueError, OverflowError):
+                instant = float("-inf")
+            return instant, str(row["fixture_identity"])
+
+        rows = sorted(by_fixture.values(), key=_chronological_key)
         required = min_train_events + min_holdout_events
         key = f"{model_version}|{market}"
         if len(rows) < required:
@@ -233,10 +243,10 @@ def calibrate_market_probabilities(
             continue
         market = key[len(prefix):]
         if market in probabilities and key in active_calibrators:
-            try:
-                temperature = float(calibrator.get("temperature"))
-            except (TypeError, ValueError, OverflowError):
+            raw_temperature = calibrator.get("temperature")
+            if isinstance(raw_temperature, bool) or not isinstance(raw_temperature, (int, float)):
                 continue
+            temperature = float(raw_temperature)
             if math.isfinite(temperature) and 0.25 <= temperature <= 4.0:
                 applied.append(market)
 
