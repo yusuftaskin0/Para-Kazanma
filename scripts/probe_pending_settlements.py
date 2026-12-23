@@ -1,4 +1,4 @@
-"""Read-only probe for unresolved past V8 predictions."""
+"""Audit unresolved past V8 predictions and append only provider-verified settlements."""
 from __future__ import annotations
 import argparse, json, sys
 from datetime import datetime, timedelta, timezone
@@ -248,9 +248,8 @@ def main():
             report = reconcile_pending_results_from_feed(
                 predictions, settlement_store, client
             )
-            # Re-query only the still-unsettled records. This is read-only and
-            # distinguishes missing provider results from finished-but-unmatched
-            # events without weakening the settlement identity rules.
+            # Use the reconciliation counters directly; a second detail scan
+            # duplicates provider traffic and cannot change settlement evidence.
             by_sport = report.get("by_sport", {})
             report["remaining_pending_after_apply"] = sum(
                 int(item.get("unsettled_past_predictions", 0) or 0)
