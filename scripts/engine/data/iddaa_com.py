@@ -184,6 +184,12 @@ class IddaaComOddsProvider:
         ("ABD Amerika Basketbol Ligi", "Brooklyn"): "Brooklyn Nets",
         ("ABD Amerika Basketbol Ligi", "San Antonio"): "San Antonio Spurs",
         ("ABD Amerika Basketbol Ligi", "Phoenix"): "Phoenix Suns",
+        # Turkish Cup identities cross-checked against the exact opposing
+        # team, competition and kickoff in the live fixture catalogue. 1461
+        # Trabzon previously competed as Hekimoğlu Trabzon; Muşspor is the
+        # SportScore transliteration of Muş Spor Kulübü.
+        ("Türkiye Kupası", "1461 Trabzon FK"): "Hekimoglu Trabzon",
+        ("Türkiye Kupası", "Muş Spor Kulübü"): "Musspor",
         # Exact same-time Turkish Cup fixture identities confirmed on SportScore.
         ("Türkiye Kupası", "Fatih Karagümrük"): "Karagumruk",
         ("Türkiye Kupası", "Rizespor"): "Caykur Rizespor",
