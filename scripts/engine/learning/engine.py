@@ -13,6 +13,7 @@ from typing import Any, Mapping
 from ..errors import DataValidationError, PersistenceError
 from .calibration import fit_market_calibrators
 from .metrics import calculate_metrics, calculate_winner_metrics, grouped_metrics
+from .segments import evaluate_league_market_evidence
 
 
 class LearningEngine:
@@ -398,6 +399,20 @@ class LearningEngine:
             key: metrics for key, metrics in grouped.items()
             if int(metrics.get("count", 0) or 0) >= minimum_group_observations
         }
+        settled_rows = self._read_jsonl(self.settlements_path, "Sonuçlar")
+        qualified_recommendations = [
+            row for row in self._read_jsonl(self.recommendations_path, "Bahis önerileri")
+            if self._recommendation_is_qualified(row)
+        ]
+        league_market_evidence = evaluate_league_market_evidence(
+            observations,
+            qualified_recommendations,
+            settled_rows,
+            minimum_train_fixtures=30,
+            minimum_holdout_fixtures=30,
+            minimum_qualified_bets=30,
+            bootstrap_runs=5000,
+        )
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "settled_prediction_count": len(prediction_order),
@@ -406,6 +421,7 @@ class LearningEngine:
             "overall": calculate_metrics(observations),
             "winner_performance": calculate_winner_metrics(observations),
             "by_sport_league_market": retained_groups,
+            "league_market_evidence": league_market_evidence,
             "grouped_metric_retention": {
                 "minimum_observations_per_group": minimum_group_observations,
                 "total_groups": len(grouped),
