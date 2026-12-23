@@ -762,6 +762,11 @@ class SettlementStore:
             "provider_relevant_records": 0,
             "provider_irrelevant_records_skipped_before_identity_resolution": 0,
             "feed_date_queries": 0,
+            "team_feed_query_candidates": 0,
+            "team_feed_queries": 0,
+            "team_feed_deferred_queries": 0,
+            "team_feed_failed_queries": 0,
+            "team_feed_rows_seen": 0,
             "accepted_finished_feed_results": 0,
             "accepted_finished_detail_results": 0,
             "accepted_finished_results": 0,
@@ -817,6 +822,12 @@ class SettlementStore:
             irrelevant_skipped = 0
             feed_date_queries = 0
             feed_dates_queried: list[str] = []
+            team_feed_candidate_count = 0
+            team_feed_queries = 0
+            team_feed_deferred = 0
+            team_feed_failed = 0
+            team_feed_rows_seen = 0
+            team_feed_error_samples: list[dict[str, str]] = []
             detail_results_added = 0
             feed_result_count = 0
             detail_attempted = detail_matched = detail_not_finished = detail_mismatch = detail_failed = 0
@@ -851,9 +862,68 @@ class SettlementStore:
                 )
                 predictions_by_team_pair.setdefault(pair, []).append(prediction)
 
+            # Supplement capped global daily feeds with bounded team-specific
+            # requests. Only provider-issued team slugs from immutable prediction
+            # metadata are eligible; every returned event still passes the same
+            # exact identity and finished-score validation below.
+            configured_team_feed_budget = getattr(
+                client, "MAX_TEAM_FEED_QUERIES_PER_SPORT", 0
+            )
+            if (
+                isinstance(configured_team_feed_budget, bool)
+                or not isinstance(configured_team_feed_budget, int)
+                or configured_team_feed_budget < 0
+            ):
+                configured_team_feed_budget = 0
+            team_feed_query_budget = min(40, configured_team_feed_budget)
+            team_feed_candidates: list[dict[str, str]] = []
+            seen_team_feed_candidates: set[tuple[str, str]] = set()
+            for prediction in sport_predictions:
+                if str(prediction.get("provider") or "SportScore").strip().casefold() != "sportscore":
+                    continue
+                event = prediction.get("provider_event")
+                if not isinstance(event, dict):
+                    continue
+                try:
+                    kickoff = _aware_utc(
+                        datetime.fromisoformat(str(prediction["kickoff"])),
+                        "prediction.kickoff",
+                    )
+                except (KeyError, TypeError, ValueError, DataValidationError):
+                    continue
+                feed_date = kickoff.date().isoformat()
+                if not str(start_date) <= feed_date <= str(end_date):
+                    continue
+                for side in ("home", "away"):
+                    team_slug = event.get(f"{side}_slug")
+                    if not isinstance(team_slug, str) or not team_slug.strip():
+                        continue
+                    normalized_slug = team_slug.strip().casefold()
+                    candidate_key = (feed_date, normalized_slug)
+                    if candidate_key in seen_team_feed_candidates:
+                        continue
+                    seen_team_feed_candidates.add(candidate_key)
+                    team_feed_candidates.append({
+                        "feed_date": feed_date,
+                        "team_slug": normalized_slug,
+                    })
+            team_feed_candidate_count = len(team_feed_candidates)
+            team_feed_rotation_slot = (
+                reference_time.toordinal() * 4 + reference_time.hour // 6
+            )
+            selected_team_feed_candidates = _bounded_detail_candidates(
+                team_feed_candidates,
+                team_feed_query_budget,
+                team_feed_rotation_slot * team_feed_query_budget,
+            )
+            team_feed_deferred = max(
+                0, team_feed_candidate_count - len(selected_team_feed_candidates)
+            )
+
             class CountingClient:
                 def get_fixtures_range(inner_self, **kwargs: Any) -> Any:
-                    nonlocal raw_count, feed_date_queries
+                    nonlocal raw_count, feed_date_queries, team_feed_queries
+                    nonlocal team_feed_rows_seen, team_feed_failed
                     if not sport_predictions:
                         return []
 
@@ -874,6 +944,23 @@ class SettlementStore:
 
                     rows: list[dict[str, Any]] = []
                     seen_provider_ids: set[str] = set()
+
+                    def append_unique_rows(candidate_rows: Any) -> int:
+                        if not isinstance(candidate_rows, list):
+                            raise DataValidationError(
+                                "SportScore finished feed list biçiminde olmalıdır."
+                            )
+                        added = 0
+                        for raw_row in candidate_rows:
+                            provider_id = _raw_provider_id(raw_row)
+                            if provider_id is not None and provider_id in seen_provider_ids:
+                                continue
+                            if provider_id is not None:
+                                seen_provider_ids.add(provider_id)
+                            rows.append(raw_row)
+                            added += 1
+                        return added
+
                     for feed_date in sorted(pending_dates):
                         daily_kwargs = dict(kwargs)
                         daily_kwargs["start_date"] = feed_date
@@ -881,17 +968,34 @@ class SettlementStore:
                         daily_rows = client.get_fixtures_range(**daily_kwargs)
                         feed_date_queries += 1
                         feed_dates_queried.append(feed_date)
-                        if not isinstance(daily_rows, list):
-                            raise DataValidationError(
-                                "SportScore finished feed list biçiminde olmalıdır."
+                        append_unique_rows(daily_rows)
+
+                    # A global per-day results page can be dominated by unrelated
+                    # high-volume competitions. Query selected known teams directly
+                    # for their exact match date. These requests are bounded and
+                    # rotated across six-hour reconciliation runs to avoid starving
+                    # the backlog or creating unbounded provider traffic.
+                    for candidate in selected_team_feed_candidates:
+                        targeted_kwargs = dict(kwargs)
+                        targeted_kwargs["start_date"] = candidate["feed_date"]
+                        targeted_kwargs["end_date"] = candidate["feed_date"]
+                        targeted_kwargs["team"] = candidate["team_slug"]
+                        try:
+                            targeted_rows = client.get_fixtures_range(**targeted_kwargs)
+                            team_feed_queries += 1
+                            team_feed_rows_seen += (
+                                len(targeted_rows) if isinstance(targeted_rows, list) else 0
                             )
-                        for raw_row in daily_rows:
-                            provider_id = _raw_provider_id(raw_row)
-                            if provider_id is not None and provider_id in seen_provider_ids:
-                                continue
-                            if provider_id is not None:
-                                seen_provider_ids.add(provider_id)
-                            rows.append(raw_row)
+                            append_unique_rows(targeted_rows)
+                        except Exception as exc:
+                            team_feed_failed += 1
+                            if len(team_feed_error_samples) < 5:
+                                team_feed_error_samples.append({
+                                    "feed_date": candidate["feed_date"],
+                                    "team_slug": candidate["team_slug"],
+                                    "error": f"{type(exc).__name__}: {str(exc)[:140]}",
+                                })
+                            continue
 
                     if isinstance(rows, list):
                         raw_count += len(rows)
@@ -1355,6 +1459,12 @@ class SettlementStore:
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
                     "feed_date_queries": feed_date_queries,
                     "feed_dates_queried": feed_dates_queried,
+                    "team_feed_query_candidates": team_feed_candidate_count,
+                    "team_feed_queries": team_feed_queries,
+                    "team_feed_deferred_queries": team_feed_deferred,
+                    "team_feed_failed_queries": team_feed_failed,
+                    "team_feed_rows_seen": team_feed_rows_seen,
+                    "team_feed_error_samples": team_feed_error_samples,
                     "accepted_finished_feed_results": feed_result_count,
                     "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": len(results),
@@ -1404,6 +1514,9 @@ class SettlementStore:
                     "provider_relevant_records",
                     "provider_irrelevant_records_skipped_before_identity_resolution",
                     "feed_date_queries",
+                    "team_feed_query_candidates", "team_feed_queries",
+                    "team_feed_deferred_queries", "team_feed_failed_queries",
+                    "team_feed_rows_seen",
                     "accepted_finished_feed_results", "accepted_finished_detail_results",
                     "accepted_finished_results", "duplicate_finished_result_event_records",
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
@@ -1427,6 +1540,12 @@ class SettlementStore:
                     "provider_irrelevant_records_skipped_before_identity_resolution": irrelevant_skipped,
                     "feed_date_queries": feed_date_queries,
                     "feed_dates_queried": feed_dates_queried,
+                    "team_feed_query_candidates": team_feed_candidate_count,
+                    "team_feed_queries": team_feed_queries,
+                    "team_feed_deferred_queries": team_feed_deferred,
+                    "team_feed_failed_queries": team_feed_failed,
+                    "team_feed_rows_seen": team_feed_rows_seen,
+                    "team_feed_error_samples": team_feed_error_samples,
                     "feed_status": "ERROR",
                     "accepted_finished_feed_results": None,
                     "accepted_finished_detail_results": detail_results_added,
@@ -1449,6 +1568,11 @@ class SettlementStore:
                     "detail_lookup_failed": detail_failed,
                 }
                 for key, value in (
+                    ("team_feed_query_candidates", team_feed_candidate_count),
+                    ("team_feed_queries", team_feed_queries),
+                    ("team_feed_deferred_queries", team_feed_deferred),
+                    ("team_feed_failed_queries", team_feed_failed),
+                    ("team_feed_rows_seen", team_feed_rows_seen),
                     ("detail_lookup_attempted", detail_attempted),
                     ("detail_lookup_candidate_count", len(detail_candidates) if callable(lookup_method) else 0),
                     ("detail_lookup_rows_attempted", detail_rows_attempted if callable(lookup_method) else 0),

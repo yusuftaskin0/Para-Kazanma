@@ -1,3 +1,5 @@
 Trigger post-merge validation of verified settlement reconciliation and ten-settlement learning checkpoints. This file has no runtime effect.
 
 Post-merge settlement validation after PR #13: verify exact finished results, ten-settlement performance checkpoint, raw-probability calibration state, and runtime-branch persistence.
+
+Post-merge targeted-feed validation after PR #16: verify bounded team/date lookups, exact finished-result settlement, deferred-query rotation, and runtime-branch persistence.
