@@ -13,6 +13,36 @@
         "sport": "basketball"
       },
       {
+        "away": "cleveland cavaliers",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402780",
+        "home": "washington wizards",
+        "iddaa_away": "Cleveland",
+        "iddaa_home": "Washington",
+        "kickoff": "2026-12-24T00:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "maxima roma",
+        "competition": "Eurocup",
+        "event_id": "3400925",
+        "home": "reyer venezia",
+        "iddaa_away": "Maxima Roma",
+        "iddaa_home": "Reyer Venezia",
+        "kickoff": "2026-12-23T19:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "detroit pistons",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402776",
+        "home": "atlanta hawks",
+        "iddaa_away": "Detroit",
+        "iddaa_home": "Atlanta",
+        "kickoff": "2026-12-24T00:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -30,26 +60,6 @@
         "iddaa_away": "Denver",
         "iddaa_home": "LA Lakers",
         "kickoff": "2026-12-24T03:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "detroit pistons",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402776",
-        "home": "atlanta hawks",
-        "iddaa_away": "Detroit",
-        "iddaa_home": "Atlanta",
-        "kickoff": "2026-12-24T00:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
-        "away": "maxima roma",
-        "competition": "Eurocup",
-        "event_id": "3400925",
-        "home": "reyer venezia",
-        "iddaa_away": "Maxima Roma",
-        "iddaa_home": "Reyer Venezia",
-        "kickoff": "2026-12-23T19:00:00+00:00",
         "sport": "basketball"
       },
       {
@@ -91,31 +101,21 @@
         "iddaa_home": "Sacramento",
         "kickoff": "2026-12-24T03:00:00+00:00",
         "sport": "basketball"
-      },
-      {
-        "away": "cleveland cavaliers",
-        "competition": "ABD Amerika Basketbol Ligi",
-        "event_id": "3402780",
-        "home": "washington wizards",
-        "iddaa_away": "Cleveland",
-        "iddaa_home": "Washington",
-        "kickoff": "2026-12-24T00:00:00+00:00",
-        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 126,
-    "existing_fixture_matches": 6,
-    "mbs_one_events": 28,
-    "missing_away_slug": 2,
+    "events_seen": 104,
+    "existing_fixture_matches": 3,
+    "mbs_one_events": 23,
+    "missing_away_slug": 1,
     "missing_home_slug": 0,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 44,
-    "search_results_resolved": 42,
-    "search_results_unresolved": 2,
+    "search_requests": 40,
+    "search_results_resolved": 39,
+    "search_results_unresolved": 1,
     "skipped_samples": [
       {
         "away": "Olimp Ljubljana",
@@ -124,20 +124,12 @@
         "home": "Le Mans",
         "home_slug_found": true,
         "sport": "basketball"
-      },
-      {
-        "away": "Körfez Basket",
-        "away_slug_found": false,
-        "event_id": "3400903",
-        "home": "KB Bashkimi",
-        "home_slug_found": true,
-        "sport": "basketball"
       }
     ],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 20,
-    "team_aliases_applied": 32,
+    "supplemental_fixtures_created": 19,
+    "team_aliases_applied": 30,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
@@ -151,46 +143,33 @@
           "teams"
         ],
         "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Körfez Basket",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
       }
     ]
   },
-  "generated_at": "2026-12-23T17:08:20.836680+00:00",
+  "generated_at": "2026-12-23T18:48:31.524991+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "events_identity_matched": 26,
-    "events_mbs_not_one": 98,
-    "events_mbs_one": 28,
+    "events_identity_matched": 22,
+    "events_mbs_not_one": 81,
+    "events_mbs_one": 23,
     "events_missing_id": 0,
-    "events_returned": 126,
+    "events_returned": 104,
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 839,
-    "fixtures_priced": 26,
+    "fixtures_considered": 818,
+    "fixtures_priced": 22,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.9285714285714286,
+    "mbs_one_identity_match_rate": 0.9565217391304348,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.9285714285714286,
-    "prices_mapped": 120,
+    "mbs_one_priced_rate": 0.9565217391304348,
+    "prices_mapped": 104,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 32,
+    "team_aliases_applied": 30,
     "team_name_mismatch_samples": [
       {
         "event_id": "3400919",
@@ -278,61 +257,9 @@
             "home_name_exact": false
           }
         ]
-      },
-      {
-        "event_id": "3400903",
-        "iddaa_away": "Körfez Basket",
-        "iddaa_competition": "Europe Kupası",
-        "iddaa_home": "KB Bashkimi",
-        "kickoff_utc": "2026-12-23T18:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "KK Parnu",
-            "competition": "FIBA Europe Cup",
-            "home": "Wilki Morskie Szczecin"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Valencia",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Zalgiris Kaunas",
-            "home_name_exact": false
-          },
-          {
-            "away": "NJIT Highlanders",
-            "away_name_exact": false,
-            "competition": "NCAA Division I Men's Basketball",
-            "home": "Wagner Seahawks",
-            "home_name_exact": false
-          },
-          {
-            "away": "PAOK B.C.",
-            "away_name_exact": false,
-            "competition": "EuroCup Basketball",
-            "home": "Ratiopharm Ulm",
-            "home_name_exact": false
-          },
-          {
-            "away": "KK Parnu",
-            "away_name_exact": false,
-            "competition": "FIBA Europe Cup",
-            "home": "Wilki Morskie Szczecin",
-            "home_name_exact": false
-          },
-          {
-            "away": "paok",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "ratiopharm ulm",
-            "home_name_exact": false
-          }
-        ]
       }
     ],
-    "team_name_mismatches": 2,
+    "team_name_mismatches": 1,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "AFC Champions League Elite",
@@ -355,7 +282,6 @@
       "Basketbol Super Ligi",
       "Belgian Pro League",
       "Benin Ligue 1",
-      "Brazilian Women's Cup",
       "British Super League Basketball",
       "Bulgaria National Basketball League",
       "Burkina Faso Division 1",
@@ -381,12 +307,10 @@
       "English Southern Football League",
       "English Southern League Central Division",
       "Ethiopia Premier League",
-      "EuroCup Basketball",
       "Gambia League First Division",
       "Ganzhou City Football Super League",
       "Ghana Division 1",
       "Ghana Premier League",
-      "Greek Super League",
       "Greek U19",
       "HK U22L",
       "Hainan Football City League",
@@ -445,15 +369,12 @@
       "Scottish League Two",
       "Scottish Lowland Football League",
       "Scottish Premiership",
-      "Senegal Premier League Cup",
       "Serbia Basketball League",
       "Sichuan City Football League",
       "Sierra Leone Premier League",
-      "South Africa Premier Soccer League",
       "Spain Primera FEB",
       "Spanish Futsal Division De Honor",
       "Spanish Regional League",
-      "Spanish U19 League",
       "Sudanese Premier League",
       "Syrian Premier League",
       "Tanzanian Premier League",
@@ -565,61 +486,9 @@
             "home_name_exact": false
           }
         ]
-      },
-      {
-        "event_id": "3400903",
-        "iddaa_away": "Körfez Basket",
-        "iddaa_competition": "Europe Kupası",
-        "iddaa_home": "KB Bashkimi",
-        "kickoff_utc": "2026-12-23T18:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "KK Parnu",
-            "competition": "FIBA Europe Cup",
-            "home": "Wilki Morskie Szczecin"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Valencia",
-            "away_name_exact": false,
-            "competition": "EuroLeague",
-            "home": "Zalgiris Kaunas",
-            "home_name_exact": false
-          },
-          {
-            "away": "NJIT Highlanders",
-            "away_name_exact": false,
-            "competition": "NCAA Division I Men's Basketball",
-            "home": "Wagner Seahawks",
-            "home_name_exact": false
-          },
-          {
-            "away": "PAOK B.C.",
-            "away_name_exact": false,
-            "competition": "EuroCup Basketball",
-            "home": "Ratiopharm Ulm",
-            "home_name_exact": false
-          },
-          {
-            "away": "KK Parnu",
-            "away_name_exact": false,
-            "competition": "FIBA Europe Cup",
-            "home": "Wilki Morskie Szczecin",
-            "home_name_exact": false
-          },
-          {
-            "away": "paok",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "ratiopharm ulm",
-            "home_name_exact": false
-          }
-        ]
       }
     ],
-    "upcoming_events": 126
+    "upcoming_events": 104
   },
   "source": "iddaa.com:sportsbookv2"
 }
