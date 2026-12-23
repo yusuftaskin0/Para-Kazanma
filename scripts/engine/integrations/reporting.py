@@ -134,6 +134,19 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- Eşleştiği hâlde sonuçlandırılamayan tahmin: {settlement_diagnostics.get('matched_but_not_settled')}",
             f"- Henüz sonuçlandırılmamış geçmiş tahmin: {settlement_diagnostics.get('unsettled_past_predictions')}",
         ])
+        result_window = settlement_diagnostics.get("result_reconciliation_window")
+        if isinstance(result_window, dict):
+            lines.extend([
+                "",
+                "### Geriye dönük sonuç tarama penceresi",
+                f"- İstek penceresi: {result_window.get('requested_start')} → {result_window.get('requested_end')}",
+                f"- Etkin tarama penceresi: {result_window.get('effective_start')} → {result_window.get('effective_end')}",
+                f"- Pencere sınırı: {result_window.get('max_days')} gün",
+                f"- En eski bekleyen maç: {result_window.get('earliest_pending_kickoff_date')}",
+                f"- 90 günlük sınır dışında kalan bekleyen tahmin: {result_window.get('pending_older_than_window')}",
+                f"- Her spor için tarih sorgu bütçesi: {result_window.get('date_batch_limit_per_sport')}",
+                f"- Her turda öncelikli tutulan son gün: {result_window.get('date_batches_keep_latest_days')}",
+            ])
         for provider, stats in settlement_diagnostics.get("secondary_providers", {}).items():
             lines.extend([
                 "",
@@ -148,6 +161,15 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 f"- Geçersiz skor: {stats.get('invalid_score_events', 0)}",
                 f"- Belirsiz olay kimliği: {stats.get('ambiguous_event_ids', 0)}",
             ])
+            for sport in ("football", "basketball"):
+                candidates = (stats.get("result_date_candidates_by_sport") or {}).get(sport)
+                if candidates is not None:
+                    selected = (stats.get("result_dates_selected_by_sport") or {}).get(sport, 0)
+                    deferred = (stats.get("result_dates_deferred_by_sport") or {}).get(sport, 0)
+                    lines.append(
+                        f"- {sport.title()} tarih sorgusu: {selected}/{candidates}; "
+                        f"sonraki tura bırakılan: {deferred}"
+                    )
             for error in stats.get("result_request_errors", [])[:5]:
                 lines.append(f"- Sağlayıcı hatası: {error}")
             if stats.get("error"):
@@ -157,6 +179,10 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             labels = (
                 ("feed_status", "Sonuç akışı durumu"),
                 ("pending_past_kickoff_predictions", "Başlamış bekleyen tahmin"),
+                ("feed_date_queries", "Sonuç akışının bu turdaki tarih sorgusu"),
+                ("feed_date_candidates", "Sonuç akışındaki bekleyen tarih adayı"),
+                ("feed_date_deferred", "Sonraki turda taranacak eski tarih"),
+                ("feed_date_budget", "Spor başına tarih sorgu bütçesi"),
                 ("provider_raw_records", "Ham sonuç kaydı"),
                 ("provider_relevant_records", "Bekleyen tahminlerle kesin eşleşen ham aday"),
                 ("provider_irrelevant_records_skipped_before_identity_resolution", "Kimlik sorgusundan önce atlanan eşleşmeyen kayıt"),
