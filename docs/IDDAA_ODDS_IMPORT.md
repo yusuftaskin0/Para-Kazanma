@@ -80,8 +80,9 @@ Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad i�
 açık alias eklenebilir. 22 Aralık 2026 canlı eşleşme raporunda doğrulanan
 lig kapsamlı alias'lar arasında EuroLeague'de Beşiktaş/Besiktas,
 Fenerbahçe/Fenerbahçe Tarfin, Hapoel Tel Aviv/Hap Tel Aviv ve
-Partizan/Partizan Mozzart Bet Beograd; NBA'de Washington/Washington Wizards
-ve Toronto/Toronto Raptors bulunur. Japonya İmparatorluk Kupası'nda Shimizu →
+Partizan/Partizan Mozzart Bet Beograd; NBA'de Washington/Washington Wizards,
+Toronto/Toronto Raptors, Milwaukee/Milwaukee Bucks,
+Minnesota/Minnesota Timberwolves ve Memphis/Memphis Grizzlies bulunur. Japonya İmparatorluk Kupası'nda Shimizu →
 Shimizu S-Pulse, Kashima → Kashima Antlers, FC Machida Zelvia → Machida Zelvia,
 Kashiwa → Kashiwa Reysol, Yokohama → Yokohama FC ve Yokohama Marinos →
 Yokohama F. Marinos eşleşmeleri de doğrulanmıştır. Alias, takım adı veya
@@ -99,8 +100,13 @@ Takım alias örneği (yalnızca gerçek katalog farkı doğrulandıktan sonra):
 Takım alias anahtarı iddaa.com akışındaki tam takım adıdır; değer SportScore
 fikstüründeki tam takım adıdır. Belirsiz kulüp adları için anahtarın başına
 `iddaa.com lig adı::` ekleyerek alias ligle sınırlandırılabilir; bu önerilen
-kullanımdır. Sadece takım adını yazmak alias'ı tüm liglerde uygular. Alias uygulanmadığında takım adları tam
-eşleşmelidir. Genel suffix silme, fuzzy eşleştirme veya benzerlik puanı yoktur.
+kullanımdır. Sadece takım adını yazmak alias'ı tüm liglerde uygular. Canlı akışta kısa şehir
+adları görüldüğünde eşlemeler NBA ligiyle sınırlandırılır; örneğin Milwaukee,
+Minnesota ve Memphis tam NBA takım adlarına dönüştürülür. Arama sonuçlarında
+takım türü ve tam görünen ad doğrulanır; slug alanı yoksa yalnızca doğrulanmış
+takım sonucunun /team/ veya /teams/ URL yolundan çıkarılır. Arama sonucu
+belirsiz veya tam ad eşleşmesizse fikstür oluşturulmaz. Rapor, bulunamayan
+sorguları ve dönen takım adayı örneklerini teşhis için saklar. Genel suffix silme, fuzzy eşleştirme veya benzerlik puanı yoktur.
 
 ## Eşleştirme ve MBS güvenliği
 

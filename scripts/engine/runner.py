@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
+import json
 import math
+from pathlib import Path
 from statistics import mean, stdev
 import time
 from typing import Any, Callable, Mapping
@@ -1190,6 +1192,31 @@ class V8DailyRunner:
                     direct_snapshot, odds_provider_stats = provider.fetch_for_fixtures(
                         combined_fixtures, now=datetime.now(timezone.utc)
                     )
+                    # Persist bounded, structured join diagnostics separately from
+                    # the Telegram/report summary so unresolved identities can be
+                    # investigated without truncating the evidence.
+                    try:
+                        diagnostics_path = Path("reports") / "iddaa_matching_latest.json"
+                        diagnostics_path.parent.mkdir(parents=True, exist_ok=True)
+                        diagnostics_path.write_text(
+                            json.dumps(
+                                {
+                                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                                    "source": "iddaa.com:sportsbookv2",
+                                    "discovery": supplemental_stats,
+                                    "odds_matching": odds_provider_stats,
+                                },
+                                ensure_ascii=False,
+                                indent=2,
+                                sort_keys=True,
+                            ) + "\\n",
+                            encoding="utf-8",
+                        )
+                    except (OSError, TypeError, ValueError) as diagnostics_error:
+                        _progress(
+                            "iddaa_diagnostics_write_failed",
+                            error=f"{type(diagnostics_error).__name__}: {str(diagnostics_error)[:160]}",
+                        )
                     # Add iddaa-sourced fixtures to the analysis batch only after
                     # the direct provider fetch succeeds. Their IDs remain in the
                     # iddaa.com namespace; team histories are retrieved by exact
@@ -1248,6 +1275,9 @@ class V8DailyRunner:
                     f"{supplemental_stats.get('search_results_unresolved', 0)} takım araması slug bulamadı; "
                     f"{supplemental_stats.get('missing_home_slug', 0)} ev sahibi ve "
                     f"{supplemental_stats.get('missing_away_slug', 0)} deplasman slug'ı bulunamadı; "
+                    f"slug bulunamayan takım örnekleri: {supplemental_stats.get('unresolved_team_samples', [])[:15]}; "
+                    f"slug araması başarısız etkinlik örnekleri: {supplemental_stats.get('skipped_samples', [])[:15]}; "
+                    f"arama hataları: {supplemental_stats.get('search_errors', [])[:8]}; "
                     f"{odds_provider_stats.get('team_name_mismatches', 0)} gerçek takım adı uyuşmazlığı; "
                     f"{odds_provider_stats.get('events_without_fixture_at_kickoff', 0)} etkinlikte aynı saatte SportScore fikstürü yok; "
                     f"{odds_provider_stats.get('events_without_competition_fixture_at_kickoff', 0)} etkinlikte aynı saat/lig fikstürü yok; "
@@ -1257,7 +1287,8 @@ class V8DailyRunner:
                     f"{odds_provider_stats.get('team_aliases_applied', 0)} açık takım alias'ı kullanıldı. "
                     "Market bazlı güncelleme zamanı akışta yok; 15 dakikalık sınır yakalama zamanına uygulanır. "
                     f"Örnek lig uyuşmazlıkları: {odds_provider_stats.get('competition_mismatch_samples', [])[:3]}; "
-                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:3]}; "
+                    f"örnek takım uyuşmazlıkları: {odds_provider_stats.get('team_name_mismatch_samples', [])[:10]}; "
+                    "Ayrıntılı, yapılandırılmış eşleşme teşhisi: reports/iddaa_matching_latest.json. "
                     f"eşlenmeyen ligler: {odds_provider_stats.get('unmapped_competitions', [])[:8]}."
                 )
                 if not direct_snapshot.fixtures:
