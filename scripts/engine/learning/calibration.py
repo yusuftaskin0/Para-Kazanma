@@ -92,11 +92,23 @@ def fit_market_calibrators(
         recorded_at = raw.get("recorded_at")
         probability = _finite_probability(raw.get("probability"))
         outcome = raw.get("outcome")
+        valid_recorded_at = False
+        if isinstance(recorded_at, str) and recorded_at.strip():
+            try:
+                parsed_recorded_at = datetime.fromisoformat(
+                    recorded_at.replace("Z", "+00:00")
+                )
+                valid_recorded_at = (
+                    parsed_recorded_at.tzinfo is not None
+                    and parsed_recorded_at.utcoffset() is not None
+                )
+            except (TypeError, ValueError, OverflowError):
+                valid_recorded_at = False
         if (
             not isinstance(model_version, str) or not model_version.strip()
             or not isinstance(market, str) or not market.strip()
             or not isinstance(fixture_identity, str) or not fixture_identity.strip()
-            or not isinstance(recorded_at, str) or not recorded_at.strip()
+            or not valid_recorded_at
             or probability is None
             or outcome not in (0, 1, False, True)
         ):
