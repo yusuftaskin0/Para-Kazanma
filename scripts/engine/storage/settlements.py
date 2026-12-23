@@ -823,6 +823,7 @@ class SettlementStore:
             detail_rows_attempted = 0
             detail_rescheduled = detail_nonstarted_statuses = detail_status_conflicts = 0
             detail_queue_exhausted = False
+            detail_candidates: list[dict[str, Any]] = []
             detail_status_text_counts: dict[str, int] = {}
             detail_status_conflict_samples: list[dict[str, Any]] = []
             detail_lookup_samples: list[dict[str, Any]] = []
