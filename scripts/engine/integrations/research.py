@@ -6,6 +6,7 @@ odds, EV, simulation results, or the bet-selection gates.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import json
@@ -199,6 +200,25 @@ class GeminiSearchResearcher:
             f"FIXTURES:\n{encoded}"
         )
 
+    @staticmethod
+    def _retry_delay(response: Any, attempt: int) -> float:
+        """Respect Retry-After (seconds or HTTP date), with a bounded fallback."""
+        headers = getattr(response, "headers", {}) or {}
+        raw = headers.get("Retry-After") if hasattr(headers, "get") else None
+        if raw:
+            try:
+                delay = float(raw)
+            except (TypeError, ValueError):
+                try:
+                    retry_at = parsedate_to_datetime(str(raw))
+                    if retry_at.tzinfo is None or retry_at.utcoffset() is None:
+                        retry_at = retry_at.replace(tzinfo=timezone.utc)
+                    delay = (retry_at.astimezone(timezone.utc) - datetime.now(timezone.utc)).total_seconds()
+                except (TypeError, ValueError, OverflowError):
+                    delay = min(2.0, 0.5 * (2 ** attempt))
+            return min(120.0, max(0.0, delay))
+        return min(2.0, 0.5 * (2 ** attempt))
+
     def _request(self, prompt: str) -> tuple[dict[str, Any] | None, str | None]:
         if not self.api_key:
             return None, "MISSING_API_KEY"
@@ -222,12 +242,9 @@ class GeminiSearchResearcher:
                 )
                 status = int(response.status_code)
                 if status in self.retryable_statuses and attempt < self.max_retries:
-                    retry_after = response.headers.get("Retry-After") if hasattr(response, "headers") else None
-                    try:
-                        delay = min(5.0, max(0.5, float(retry_after))) if retry_after else min(2.0, 0.5 * (2 ** attempt))
-                    except (TypeError, ValueError):
-                        delay = min(2.0, 0.5 * (2 ** attempt))
-                    self._sleep(delay)
+                    delay = self._retry_delay(response, attempt)
+                    if delay:
+                        self._sleep(delay)
                     continue
                 if status != 200:
                     return None, f"HTTP_{status}"
@@ -570,6 +587,44 @@ class GeminiSearchResearcher:
             if ref in cached
         }
         pending = [(ref, fixture) for ref, fixture in fixture_items if ref not in cached]
+        # A failed first batch must not starve every later fixture on subsequent
+        # runs. Keep a compact cursor outside the success-only research cache.
+        queue_state_path = store.with_name(f"{store.stem}_queue_state.json")
+        queue_cursor: str | None = None
+        queue_state_malformed = False
+        if queue_state_path.exists():
+            try:
+                if queue_state_path.stat().st_size > 32_000:
+                    raise ValueError("queue state too large")
+                queue_state = json.loads(queue_state_path.read_text(encoding="utf-8"))
+                candidate_cursor = queue_state.get("last_attempted_fixture_ref") if isinstance(queue_state, dict) else None
+                if (
+                    not isinstance(queue_state, dict)
+                    or queue_state.get("schema_version") != 1
+                    or (
+                        candidate_cursor is not None
+                        and (
+                            not isinstance(candidate_cursor, str)
+                            or not re.fullmatch(r"[0-9a-f]{20}", candidate_cursor)
+                        )
+                    )
+                ):
+                    raise ValueError("invalid queue state")
+                queue_cursor = candidate_cursor
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                queue_state_malformed = True
+
+        all_fixture_refs = [ref for ref, _ in fixture_items]
+        queue_rotation_applied = queue_cursor in all_fixture_refs
+        if queue_rotation_applied and pending:
+            cursor_index = all_fixture_refs.index(queue_cursor)
+            next_index = (cursor_index + 1) % len(all_fixture_refs)
+            rotated_refs = all_fixture_refs[next_index:] + all_fixture_refs[:next_index]
+            pending_by_ref = dict(pending)
+            pending = [(ref, pending_by_ref[ref]) for ref in rotated_refs if ref in pending_by_ref]
+
+        last_attempted_ref = queue_cursor
+        last_error_code: str | None = None
         circuit_open = False
         stats: dict[str, Any] = {
             "status": "SUCCEEDED",
@@ -590,6 +645,10 @@ class GeminiSearchResearcher:
             "batch_size": self.batch_size,
             "model": self.model,
             "cache_hours": self.cache_hours,
+            "queue_rotation_applied": queue_rotation_applied,
+            "queue_state_malformed": queue_state_malformed,
+            "queue_previous_cursor": queue_cursor,
+            "queue_first_pending_fixture_ref": pending[0][0] if pending else None,
             "grounding_cost_note": "Google Gemini 3 search grounding may bill each Search query generated by a prompt; request count is not a billing-query cap.",
         }
         if not enabled:
@@ -619,6 +678,14 @@ class GeminiSearchResearcher:
                 stats["requests_attempted"] += 1
                 stats["fixtures_submitted_to_search"] += len(batch)
                 response, error = self._request(self._prompt(payload))
+                if error in {"HTTP_401", "HTTP_403"}:
+                    # Credentials/permissions cannot be repaired by rotating fixtures.
+                    last_error_code = error
+                else:
+                    # In particular, rotate after HTTP 429 so a quota-limited
+                    # first batch cannot permanently starve the remaining queue.
+                    last_attempted_ref = batch[-1][0]
+                    last_error_code = error
                 if response is None:
                     stats["provider_errors"] += 1
                     codes = stats["provider_error_codes"]
@@ -642,6 +709,8 @@ class GeminiSearchResearcher:
                         circuit_open = True
                         break
                     continue
+                last_attempted_ref = batch[-1][0]
+                last_error_code = None
                 consecutive_failures = 0
                 batch_records, batch_stats = self._parse_batch(
                     response, batch, researched_at=reference, batch_id=batch_id
@@ -655,6 +724,27 @@ class GeminiSearchResearcher:
                     self._sleep(self.pause_seconds)
 
         if enabled and self.api_key:
+            try:
+                queue_payload = {
+                    "schema_version": 1,
+                    "last_attempted_fixture_ref": last_attempted_ref,
+                    "last_error_code": last_error_code,
+                    "updated_at": reference.isoformat(),
+                }
+                _atomic_write(
+                    queue_state_path,
+                    json.dumps(queue_payload, ensure_ascii=False, sort_keys=True) + "\n",
+                )
+                stats["queue_state_persisted"] = True
+                stats["queue_last_attempted_fixture_ref"] = last_attempted_ref
+                stats["queue_last_error_code"] = last_error_code
+            except OSError:
+                stats["queue_state_persisted"] = False
+                stats["provider_errors"] += 1
+                stats["provider_error_codes"]["QUEUE_STATE_WRITE_FAILED"] = (
+                    stats["provider_error_codes"].get("QUEUE_STATE_WRITE_FAILED", 0) + 1
+                )
+
             cache_records_by_ref = dict(cached)
             cache_records_by_ref.update({
                 ref: selected_records[ref]
