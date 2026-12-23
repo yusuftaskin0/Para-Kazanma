@@ -628,21 +628,21 @@ class GeminiSearchResearcher:
                     self._sleep(self.pause_seconds)
 
         if enabled and self.api_key:
-            cache_records = [
-                selected_records[ref]
+            cache_records_by_ref = dict(cached)
+            cache_records_by_ref.update({
+                ref: selected_records[ref]
                 for ref, _ in fixture_items
                 if ref in selected_records and selected_records[ref].get("status") == "SUCCEEDED"
-            ]
-            if cache_records:
+            })
+            if cache_records_by_ref or store.exists():
                 try:
-                    # Compact the append-only research cache to the latest
-                    # successful records still inside the TTL. This avoids
-                    # duplicate/stale rows growing without bound.
+                    # Compact all fresh cache rows, including fixtures outside
+                    # the current window; remove only expired/malformed rows.
                     _atomic_write(
                         store,
                         "".join(
-                            json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
-                            for record in cache_records
+                            json.dumps(cache_records_by_ref[ref], ensure_ascii=False, sort_keys=True) + "\n"
+                            for ref in sorted(cache_records_by_ref)
                         ),
                     )
                 except OSError:
