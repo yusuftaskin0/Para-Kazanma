@@ -103,6 +103,18 @@ def test_calibration_preserves_match_result_and_complementary_market_invariants(
     assert calibrated["under_2_5"] == 1.0 - calibrated["over_2_5"]
 
 
+def test_basketball_binary_calibration_recomputes_the_opposite_winner(tmp_path):
+    version = "basketball-normal-1.0"
+    calibrated, applied = calibrate_market_probabilities(
+        {"home_win": 0.8, "away_win": 0.2},
+        model_version=version,
+        active_calibrators={f"{version}|home_win": {"temperature": 2.0}},
+    )
+    assert applied == ["home_win"]
+    assert abs(calibrated["home_win"] + calibrated["away_win"] - 1.0) < 1e-12
+    assert calibrated["away_win"] == 1.0 - calibrated["home_win"]
+
+
 def test_learning_checkpoint_is_written_once_per_new_ten_settled_fixtures(tmp_path):
     predictions_path = tmp_path / "predictions.jsonl"
     settlements_path = tmp_path / "settlements.jsonl"
