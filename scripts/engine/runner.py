@@ -1817,16 +1817,17 @@ class V8DailyRunner:
                 enabled=self.config.gemini_research_enabled,
             )
             research_started = time.monotonic()
-            researcher = GeminiSearchResearcher(
-                self.config.gemini_api_key,
-                model=self.config.gemini_model,
-                timeout=self.config.gemini_research_timeout_seconds,
-                batch_size=self.config.gemini_research_batch_size,
-                max_requests=self.config.gemini_research_max_requests,
-                cache_hours=self.config.gemini_research_cache_hours,
-                max_retries=1,
-            )
+            researcher: GeminiSearchResearcher | None = None
             try:
+                researcher = GeminiSearchResearcher(
+                    self.config.gemini_api_key,
+                    model=self.config.gemini_model,
+                    timeout=self.config.gemini_research_timeout_seconds,
+                    batch_size=self.config.gemini_research_batch_size,
+                    max_requests=self.config.gemini_research_max_requests,
+                    cache_hours=self.config.gemini_research_cache_hours,
+                    max_retries=1,
+                )
                 research_summary = researcher.research_fixtures(
                     all_fixtures,
                     now=now,
@@ -1862,7 +1863,14 @@ class V8DailyRunner:
                     duration_seconds=round(time.monotonic() - research_started, 2),
                 )
             finally:
-                researcher.close()
+                if researcher is not None:
+                    try:
+                        researcher.close()
+                    except Exception as close_error:
+                        _progress(
+                            "match_research_close_failed",
+                            error=f"{type(close_error).__name__}: {str(close_error)[:120]}",
+                        )
 
             odds_snapshot_used_any = False
             for sport in ("football", "basketball"):
