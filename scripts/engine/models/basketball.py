@@ -167,6 +167,7 @@ class BasketballPredictionModel:
             "Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.",
             "Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.",
             "Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.",
+            "Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.",
             "Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.",
         )
         return ModelPrediction(
