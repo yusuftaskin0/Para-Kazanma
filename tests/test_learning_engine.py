@@ -277,6 +277,12 @@ class LearningEngineTests(unittest.TestCase):
             performance={
                 "settled_prediction_count": 10, "market_observation_count": 100,
                 "overall": {"brier": .2, "log_loss": .6, "accuracy": .74},
+                "grouped_metric_retention": {
+                    "minimum_observations_per_group": 5,
+                    "total_groups": 5,
+                    "stored_groups": 0,
+                    "suppressed_low_sample_groups": 5,
+                },
                 "winner_performance": {
                     "count": 20, "accuracy": .75, "accuracy_ci_95": [.53, .89],
                     "mean_top_probability": .72, "brier": .19, "log_loss": .51,
@@ -311,6 +317,8 @@ class LearningEngineTests(unittest.TestCase):
             },
         )
         self.assertIn("0.5 eşiğinde ikili pazar sınıflandırma doğruluğu: 0.74", report)
+        self.assertIn("Ayrıntılı lig/pazar arşivi: 0/5 grup saklandı", report)
+        self.assertIn("Genel performans puanları tüm gözlemleri içerir.", report)
         self.assertIn("Maç sonucu tahmini güvenilirliği", report)
         self.assertIn("yeni çalıştırılan tekrar sayısı değildir", report)
         self.assertIn("Tam ve doğrulanmış kazanan dağılımı olan maç: 20", report)
