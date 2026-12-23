@@ -419,6 +419,9 @@ class V8DailyRunner:
                 ] = stored_row
             try:
                 stored_competition = normalize_event_name(stored_row.get("competition", ""))
+                stored_kickoff = datetime.fromisoformat(str(stored_row["kickoff"]))
+                if stored_kickoff.tzinfo is None or stored_kickoff.utcoffset() is None:
+                    continue
                 stored_event_key = (
                     str(stored_row.get("sport", "")),
                     normalize_event_name(stored_row.get("home_name", "")),
@@ -426,8 +429,7 @@ class V8DailyRunner:
                     normalized_competition_aliases.get(
                         stored_competition, stored_competition
                     ),
-                    datetime.fromisoformat(str(stored_row["kickoff"]))
-                    .astimezone(timezone.utc).isoformat(),
+                    stored_kickoff.astimezone(timezone.utc).isoformat(),
                     stored_profile,
                     stored_model_version,
                 )
@@ -872,9 +874,11 @@ class V8DailyRunner:
         if forecast_rows:
             for sport_label, match_label, forecast in forecast_rows:
                 source_note = (
-                    f" | kayıt zamanı={forecast['recorded_at']}"
-                    if isinstance(forecast.get("recorded_at"), str) else ""
+                    f" | kaynak={forecast['source']}"
+                    if isinstance(forecast.get("source"), str) else ""
                 )
+                if isinstance(forecast.get("recorded_at"), str):
+                    source_note += f" | kayıt zamanı={forecast['recorded_at']}"
                 lines.append(
                     f"- {sport_label} | {match_label}: **{forecast['label']}** "
                     f"| model={forecast['probability']:.1%} "
