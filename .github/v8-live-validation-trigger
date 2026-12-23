@@ -51,3 +51,5 @@ Final V8 production validation after PR #12 simulation report gating, PR #13 raw
 Post-merge V8 reliability verification: Gemini quality floor 75, non-overlapping verified-settlement batches, feed-match detail-lookup bypass, and competition-scoped Turkish Cup aliases.
 
 Post-merge live analysis after PR #17: verify visible 1X2 match-result forecasts from immutable saved predictions, original forecast timestamps, and separate 70% model/simulation gates. Persist Telegram and match-report evidence.
+
+Live V8 verification after PR #18: include concise 1X2 forecast preview in v8_latest.md and Telegram while retaining the full match forecast list in v8_matches_latest.md.
