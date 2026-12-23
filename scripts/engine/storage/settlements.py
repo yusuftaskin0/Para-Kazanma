@@ -1274,7 +1274,7 @@ class SettlementStore:
                     ):
                         provider_key = (provider_name.strip().casefold(), str(provider_match_id))
                         provider_prediction_index.setdefault(provider_key, []).append(prediction_index)
-                    event_key = _prediction_event_key(prediction_row)
+                    event_key = _prediction_event_key(prediction_row, competition_aliases)
                     if event_key is not None:
                         event_prediction_index.setdefault(event_key, []).append(prediction_index)
                     slug_key = _prediction_slug_key(prediction_row)
@@ -1290,6 +1290,7 @@ class SettlementStore:
                         sport=result_fixture.sport, home=result_fixture.home_name,
                         away=result_fixture.away_name, competition=result_fixture.competition,
                         kickoff=result_fixture.kickoff,
+                        competition_aliases=competition_aliases,
                     )
                     result_event_keys.add(result_key)
                     result_slug_key = _fixture_slug_key(result_fixture)
