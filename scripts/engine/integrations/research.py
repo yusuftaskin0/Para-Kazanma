@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 import time
-from typing import Any, Iterable, Mapping
+from typing import Any, Mapping
 from urllib.parse import urlsplit
 
 import requests
@@ -319,8 +319,23 @@ class GeminiSearchResearcher:
                 if (
                     isinstance(seg_start, bool) or not isinstance(seg_start, int)
                     or isinstance(seg_end, bool) or not isinstance(seg_end, int)
-                    or seg_start < section_start or seg_end > section_end or seg_end <= seg_start
+                    or seg_start < 0 or seg_end <= seg_start
                 ):
+                    continue
+                # Grounding offsets can differ from Python character offsets when
+                # non-ASCII team names are present. Verify the exact supported text;
+                # if the offsets do not slice that exact text, locate the exact
+                # segment inside the current fixture section instead.
+                supported_text = segment.get("text")
+                if not isinstance(supported_text, str) or not supported_text.strip():
+                    continue
+                if text_value[seg_start:seg_end] != supported_text:
+                    located = text_value.find(supported_text, section_start, section_end)
+                    if located < 0:
+                        continue
+                    seg_start = located
+                    seg_end = located + len(supported_text)
+                if seg_start < section_start or seg_end > section_end:
                     continue
                 indexes = support.get("groundingChunkIndices", [])
                 indexes = [
@@ -514,7 +529,13 @@ class GeminiSearchResearcher:
             store, now=reference, max_age=timedelta(hours=self.cache_hours)
         )
         selected_records: dict[str, dict[str, Any]] = {
-            ref: cached[ref] for ref, _ in fixture_items if ref in cached
+            ref: {
+                **cached[ref],
+                **self._fixture_payload(fixture),
+                "fixture_ref": ref,
+            }
+            for ref, fixture in fixture_items
+            if ref in cached
         }
         pending = [(ref, fixture) for ref, fixture in fixture_items if ref not in cached]
         stats: dict[str, Any] = {
@@ -601,7 +622,6 @@ class GeminiSearchResearcher:
                 if self.pause_seconds:
                     self._sleep(self.pause_seconds)
 
-        fresh_records = []
         for ref, fixture in fixture_items:
             record = selected_records.get(ref)
             if record is None:
@@ -617,8 +637,6 @@ class GeminiSearchResearcher:
                     "search_queries": [],
                     "search_suggestions_html": "",
                 }
-            if record.get("status") == "SUCCEEDED":
-                fresh_records.append(record)
         if enabled and self.api_key:
             cache_records = [
                 selected_records[ref]
