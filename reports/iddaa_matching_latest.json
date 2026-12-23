@@ -3,6 +3,16 @@
     "ambiguous_team_searches": 0,
     "created_samples": [
       {
+        "away": "anadolu efes",
+        "competition": "Euroleague",
+        "event_id": "3400938",
+        "home": "maccabi tel aviv",
+        "iddaa_away": "Anadolu Efes",
+        "iddaa_home": "Maccabi Tel Aviv",
+        "kickoff": "2026-12-23T19:05:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -63,16 +73,6 @@
         "sport": "basketball"
       },
       {
-        "away": "paok",
-        "competition": "Eurocup",
-        "event_id": "3400933",
-        "home": "ratiopharm ulm",
-        "iddaa_away": "PAOK",
-        "iddaa_home": "Ratiopharm Ulm",
-        "kickoff": "2026-12-23T18:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "hapoel jerusalem",
         "competition": "Eurocup",
         "event_id": "3400921",
@@ -105,24 +105,24 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 170,
-    "existing_fixture_matches": 8,
-    "mbs_one_events": 37,
+    "events_seen": 153,
+    "existing_fixture_matches": 7,
+    "mbs_one_events": 35,
     "missing_away_slug": 4,
     "missing_home_slug": 1,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 58,
-    "search_results_resolved": 53,
+    "search_requests": 56,
+    "search_results_resolved": 51,
     "search_results_unresolved": 5,
     "skipped_samples": [
       {
-        "away": "1461 Trabzon FK",
-        "away_slug_found": false,
-        "event_id": "3452275",
-        "home": "Alanyaspor",
-        "home_slug_found": true,
+        "away": "AL Nassr",
+        "away_slug_found": true,
+        "event_id": "3489566",
+        "home": "Ahli Saudi",
+        "home_slug_found": false,
         "sport": "football"
       },
       {
@@ -134,11 +134,11 @@
         "sport": "football"
       },
       {
-        "away": "AL Nassr",
-        "away_slug_found": true,
-        "event_id": "3489566",
-        "home": "Ahli Saudi",
-        "home_slug_found": false,
+        "away": "1461 Trabzon FK",
+        "away_slug_found": false,
+        "event_id": "3452275",
+        "home": "Alanyaspor",
+        "home_slug_found": true,
         "sport": "football"
       },
       {
@@ -160,13 +160,17 @@
     ],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 24,
-    "team_aliases_applied": 39,
+    "supplemental_fixtures_created": 23,
+    "team_aliases_applied": 37,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
-        "candidate_names": [],
-        "query": "1461 Trabzon FK",
+        "candidate_names": [
+          "Al-Ahli Saudi FC U19",
+          "Al-Ahli Saudi FC Women",
+          "Al-Ahli Saudi FC Youth"
+        ],
+        "query": "Ahli Saudi",
         "response_keys": [
           "competitions",
           "players",
@@ -191,12 +195,8 @@
       },
       {
         "ambiguous": false,
-        "candidate_names": [
-          "Al-Ahli Saudi FC U19",
-          "Al-Ahli Saudi FC Women",
-          "Al-Ahli Saudi FC Youth"
-        ],
-        "query": "Ahli Saudi",
+        "candidate_names": [],
+        "query": "1461 Trabzon FK",
         "response_keys": [
           "competitions",
           "players",
@@ -234,30 +234,30 @@
       }
     ]
   },
-  "generated_at": "2026-12-23T12:46:50.354997+00:00",
+  "generated_at": "2026-12-23T14:59:07.836557+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "events_identity_matched": 32,
-    "events_mbs_not_one": 133,
-    "events_mbs_one": 37,
+    "events_identity_matched": 30,
+    "events_mbs_not_one": 118,
+    "events_mbs_one": 35,
     "events_missing_id": 0,
-    "events_returned": 170,
+    "events_returned": 153,
     "events_without_competition_fixture_at_kickoff": 2,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 829,
-    "fixtures_priced": 32,
+    "fixtures_considered": 816,
+    "fixtures_priced": 30,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.8648648648648649,
+    "mbs_one_identity_match_rate": 0.8571428571428571,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.8648648648648649,
-    "prices_mapped": 153,
+    "mbs_one_priced_rate": 0.8571428571428571,
+    "prices_mapped": 138,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 39,
+    "team_aliases_applied": 37,
     "team_name_mismatch_samples": [
       {
         "event_id": "3452275",
@@ -272,7 +272,7 @@
             "home": "Alanyaspor"
           }
         ],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Wydad Temara",
@@ -303,10 +303,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Al Nassr",
+            "away": "Al-Shabbab",
             "away_name_exact": false,
-            "competition": "Saudi Arabia Super Cup",
-            "home": "Al Ahli SC",
+            "competition": "Bahrain Division 2",
+            "home": "Al-Tadhmon",
+            "home_name_exact": false
+          },
+          {
+            "away": "Nimba Kwado",
+            "away_name_exact": false,
+            "competition": "Liberian second Division",
+            "home": "Kortu FA",
             "home_name_exact": false
           }
         ]
@@ -376,17 +383,17 @@
             "home_name_exact": false
           },
           {
-            "away": "maxima roma",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "reyer venezia",
-            "home_name_exact": false
-          },
-          {
             "away": "anadolu efes",
             "away_name_exact": false,
             "competition": "Euroleague",
             "home": "maccabi tel aviv",
+            "home_name_exact": false
+          },
+          {
+            "away": "maxima roma",
+            "away_name_exact": false,
+            "competition": "Eurocup",
+            "home": "reyer venezia",
             "home_name_exact": false
           }
         ]
@@ -404,7 +411,7 @@
             "home": "Wilki Morskie Szczecin"
           }
         ],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 5,
         "same_time_fixture_candidates": [
           {
             "away": "Valencia",
@@ -418,6 +425,13 @@
             "away_name_exact": false,
             "competition": "NCAA Division I Men's Basketball",
             "home": "Wagner Seahawks",
+            "home_name_exact": false
+          },
+          {
+            "away": "PAOK B.C.",
+            "away_name_exact": false,
+            "competition": "EuroCup Basketball",
+            "home": "Ratiopharm Ulm",
             "home_name_exact": false
           },
           {
@@ -464,7 +478,6 @@
       "British Super League Basketball",
       "Bulgaria National Basketball League",
       "Burkina Faso Division 1",
-      "CRC DW2",
       "Cambodian Premier League",
       "Cameroon Elite One",
       "Chinese Basketball Association",
@@ -486,9 +499,8 @@
       "English Northern Premier League",
       "English Southern Football League",
       "English Southern League Central Division",
-      "Ethiopia HL W",
       "Ethiopia Premier League",
-      "Gabon Championnat D1",
+      "EuroCup Basketball",
       "Gambia League First Division",
       "Gambia League Second Division",
       "Ganzhou City Football Super League",
@@ -497,6 +509,7 @@
       "Greece A2",
       "Greek Basket League",
       "Greek Cup",
+      "Greek Super League",
       "Greek U19",
       "HK U22L",
       "Hainan Football City League",
@@ -515,15 +528,16 @@
       "Israel Premier League",
       "Israel Women's First National",
       "Italian Serie B",
-      "Italy Amateur Eccellenza Puglia",
       "JORC U21",
       "Jamaica Premier League",
       "Jordan Premier League",
       "Jordan Women's League",
       "Kuwaiti Emir Cup",
       "Lega Nazionale Pallacanestro Serie A2",
+      "Liberian second Division",
       "Libyan Premier League",
       "Liga Femenina de Baloncesto",
+      "Liga Feminina de Basquetebol",
       "Liga Nationala de Baschet Masculin",
       "Liga Portugal 2",
       "Ligat HaAl",
@@ -533,6 +547,7 @@
       "Malaysian Super League",
       "Mali Premiere Division",
       "Mauritania Ligue 1",
+      "Myanmar Cup",
       "Myanmar Professional League",
       "NCAA Division I Men's Basketball",
       "National Youth Women's Football Games",
@@ -548,10 +563,12 @@
       "Polska Liga Koszykowk",
       "Qatari Stars Cup",
       "Rwandan National League",
+      "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
-      "Saudi Arabia Super Cup",
       "Saudi Arabia Youth League",
+      "Scottish Championship",
       "Scottish Highland Football League",
+      "Scottish League One",
       "Scottish Lowland Football League",
       "Scottish Premiership",
       "Senegal Premier League Cup",
@@ -584,10 +601,94 @@
       "Welsh Cymru Championship",
       "Welsh Premier League",
       "Yemen League Division 1",
-      "ZD1",
       "Zambia Super League"
     ],
     "unmatched_mbs_one_samples": [
+      {
+        "event_id": "3489566",
+        "iddaa_away": "AL Nassr",
+        "iddaa_competition": "Suudi Arabistan Süper Kupa",
+        "iddaa_home": "Ahli Saudi",
+        "kickoff_utc": "2026-12-23T16:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Wydad Temara",
+            "away_name_exact": false,
+            "competition": "The Botola Pro",
+            "home": "Renaissance de Berkane",
+            "home_name_exact": false
+          },
+          {
+            "away": "Shabab Al Ordon",
+            "away_name_exact": false,
+            "competition": "Jordan Premier League",
+            "home": "Al-Hussein SC (Irbid)",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hekimoglu Trabzon",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Alanyaspor",
+            "home_name_exact": false
+          },
+          {
+            "away": "AS Real Bamako",
+            "away_name_exact": false,
+            "competition": "Mali Premiere Division",
+            "home": "USFAS Bamako",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Shabbab",
+            "away_name_exact": false,
+            "competition": "Bahrain Division 2",
+            "home": "Al-Tadhmon",
+            "home_name_exact": false
+          },
+          {
+            "away": "Nimba Kwado",
+            "away_name_exact": false,
+            "competition": "Liberian second Division",
+            "home": "Kortu FA",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3452266",
+        "iddaa_away": "Muş Spor Kulübü",
+        "iddaa_competition": "Türkiye Kupası",
+        "iddaa_home": "Galatasaray",
+        "kickoff_utc": "2026-12-23T17:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Chippa United",
+            "away_name_exact": false,
+            "competition": "South Africa Premier Soccer League",
+            "home": "Durban City FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "FK Vora",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "Vllaznia Shkoder",
+            "home_name_exact": false
+          },
+          {
+            "away": "AS Dakar Sacre Coeur",
+            "away_name_exact": false,
+            "competition": "Senegal Premier League Cup",
+            "home": "Pikine",
+            "home_name_exact": false
+          }
+        ]
+      },
       {
         "event_id": "3452275",
         "iddaa_away": "1461 Trabzon FK",
@@ -601,7 +702,7 @@
             "home": "Alanyaspor"
           }
         ],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Wydad Temara",
@@ -632,81 +733,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Al Nassr",
+            "away": "Al-Shabbab",
             "away_name_exact": false,
-            "competition": "Saudi Arabia Super Cup",
-            "home": "Al Ahli SC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3452266",
-        "iddaa_away": "Muş Spor Kulübü",
-        "iddaa_competition": "Türkiye Kupası",
-        "iddaa_home": "Galatasaray",
-        "kickoff_utc": "2026-12-23T17:30:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Chippa United",
-            "away_name_exact": false,
-            "competition": "South Africa Premier Soccer League",
-            "home": "Durban City FC",
+            "competition": "Bahrain Division 2",
+            "home": "Al-Tadhmon",
             "home_name_exact": false
           },
           {
-            "away": "FK Vora",
+            "away": "Nimba Kwado",
             "away_name_exact": false,
-            "competition": "Albanian Super league",
-            "home": "Vllaznia Shkoder",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3489566",
-        "iddaa_away": "AL Nassr",
-        "iddaa_competition": "Suudi Arabistan Süper Kupa",
-        "iddaa_home": "Ahli Saudi",
-        "kickoff_utc": "2026-12-23T16:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Wydad Temara",
-            "away_name_exact": false,
-            "competition": "The Botola Pro",
-            "home": "Renaissance de Berkane",
-            "home_name_exact": false
-          },
-          {
-            "away": "Shabab Al Ordon",
-            "away_name_exact": false,
-            "competition": "Jordan Premier League",
-            "home": "Al-Hussein SC (Irbid)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Hekimoglu Trabzon",
-            "away_name_exact": false,
-            "competition": "Turkish Cup",
-            "home": "Alanyaspor",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Real Bamako",
-            "away_name_exact": false,
-            "competition": "Mali Premiere Division",
-            "home": "USFAS Bamako",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Nassr",
-            "away_name_exact": true,
-            "competition": "Saudi Arabia Super Cup",
-            "home": "Al Ahli SC",
+            "competition": "Liberian second Division",
+            "home": "Kortu FA",
             "home_name_exact": false
           }
         ]
@@ -776,17 +813,17 @@
             "home_name_exact": false
           },
           {
-            "away": "maxima roma",
-            "away_name_exact": false,
-            "competition": "Eurocup",
-            "home": "reyer venezia",
-            "home_name_exact": false
-          },
-          {
             "away": "anadolu efes",
             "away_name_exact": false,
             "competition": "Euroleague",
             "home": "maccabi tel aviv",
+            "home_name_exact": false
+          },
+          {
+            "away": "maxima roma",
+            "away_name_exact": false,
+            "competition": "Eurocup",
+            "home": "reyer venezia",
             "home_name_exact": false
           }
         ]
@@ -804,7 +841,7 @@
             "home": "Wilki Morskie Szczecin"
           }
         ],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 5,
         "same_time_fixture_candidates": [
           {
             "away": "Valencia",
@@ -818,6 +855,13 @@
             "away_name_exact": false,
             "competition": "NCAA Division I Men's Basketball",
             "home": "Wagner Seahawks",
+            "home_name_exact": false
+          },
+          {
+            "away": "PAOK B.C.",
+            "away_name_exact": false,
+            "competition": "EuroCup Basketball",
+            "home": "Ratiopharm Ulm",
             "home_name_exact": false
           },
           {
@@ -837,7 +881,7 @@
         ]
       }
     ],
-    "upcoming_events": 170
+    "upcoming_events": 153
   },
   "source": "iddaa.com:sportsbookv2"
 }
