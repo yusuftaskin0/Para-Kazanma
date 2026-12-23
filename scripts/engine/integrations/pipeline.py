@@ -1,7 +1,7 @@
 """Coordinates settlement, learning, AI review, report persistence and Telegram delivery."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -11,6 +11,7 @@ from ..config import (
 )
 from ..learning import LearningEngine
 from ..storage.settlements import SettlementStore
+from ..data.iddaa_results import IddaaComResultsProvider
 from .ai import AIReviewResult, AIReviewService, GeminiClient
 from .reporting import build_daily_report
 from .telegram import TelegramClient
@@ -99,6 +100,7 @@ class DailyIntegrationPipeline:
 
     def run(self, *, statistical_report: str, sportscore_client: Any,
             start_date: date | str, end_date: date | str,
+            iddaa_results_client: Any | None = None,
             generated_at: str, football_fixtures: int, basketball_fixtures: int,
             eligible: int, blocked_quality: int, analysis_errors: int,
             saved_predictions: int, already_recorded_predictions: int = 0,
@@ -131,7 +133,58 @@ class DailyIntegrationPipeline:
         )
         reconciliation_errors = list(self.settlements.last_reconciliation_errors)
         settlement_diagnostics = dict(self.settlements.last_reconciliation_stats)
-        all_source_errors = [*(source_errors or []), *reconciliation_errors, *recommendation_errors]
+        secondary_settlement_stats: dict[str, Any] = {}
+        secondary_provider_errors: list[str] = []
+        if iddaa_results_client is not None:
+            try:
+                try:
+                    reference_time = datetime.fromisoformat(
+                        generated_at.replace("Z", "+00:00")
+                    )
+                    if reference_time.tzinfo is None or reference_time.utcoffset() is None:
+                        raise ValueError("generated_at must include a timezone")
+                    reference_time = reference_time.astimezone(timezone.utc)
+                except (AttributeError, TypeError, ValueError):
+                    reference_time = datetime.now(timezone.utc)
+                existing_settled_ids = {
+                    row.get("prediction_id")
+                    for row in self.settlements.list_records()
+                    if isinstance(row.get("prediction_id"), str)
+                }
+                iddaa_results, iddaa_stats = IddaaComResultsProvider(
+                    iddaa_results_client
+                ).fetch_for_predictions(
+                    self.settlements.predictions.list_records(),
+                    start_date=start_date,
+                    end_date=end_date,
+                    now=reference_time,
+                    settled_prediction_ids=existing_settled_ids,
+                )
+                iddaa_settled = self.settlements.reconcile(
+                    iddaa_results,
+                    settled_at=reference_time,
+                    competition_aliases=competition_aliases,
+                )
+                settled.extend(iddaa_settled)
+                iddaa_stats["settled_predictions"] = len(iddaa_settled)
+                secondary_settlement_stats["iddaa.com"] = iddaa_stats
+                secondary_provider_errors.extend(
+                    f"iddaa.com sonuç akışı: {item}"
+                    for item in iddaa_stats.get("result_request_errors", [])
+                )
+            except Exception as exc:
+                failure = {
+                    "status": "FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:180]}",
+                    "settled_predictions": 0,
+                }
+                secondary_settlement_stats["iddaa.com"] = failure
+                secondary_provider_errors.append(
+                    f"iddaa.com sonuç sağlayıcısı: {failure['error']}"
+                )
+        if secondary_settlement_stats:
+            settlement_diagnostics["secondary_providers"] = secondary_settlement_stats
+        all_source_errors = [*(source_errors or []), *reconciliation_errors, *recommendation_errors, *secondary_provider_errors]
         performance = self.learning.append_evaluation(only_new_batch=True)
         base_report = build_daily_report(
             engine_version="8.0.0", generated_at=generated_at,
@@ -212,6 +265,7 @@ class DailyIntegrationPipeline:
             "settled_count": len(settled),
             "recommendation_recording": recommendation_recording,
             "settlement_diagnostics": settlement_diagnostics,
+            "secondary_settlement_stats": secondary_settlement_stats,
             "source_errors": all_source_errors,
             "reconciliation_errors": reconciliation_errors,
             "performance": performance,
