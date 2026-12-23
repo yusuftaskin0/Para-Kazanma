@@ -53,3 +53,5 @@ Post-merge V8 reliability verification: Gemini quality floor 75, non-overlapping
 Post-merge live analysis after PR #17: verify visible 1X2 match-result forecasts from immutable saved predictions, original forecast timestamps, and separate 70% model/simulation gates. Persist Telegram and match-report evidence.
 
 Live V8 verification after PR #18: include concise 1X2 forecast preview in v8_latest.md and Telegram while retaining the full match forecast list in v8_matches_latest.md.
+
+Post-merge live verification after PR #19 and PR #22: validate current main with fresh iddaa.com MBS=1/parity/15-minute odds, deterministic fixture-specific simulation streams, full 1X2 forecast scorecard, report evidence accounting, Telegram delivery, and persisted runtime state.
