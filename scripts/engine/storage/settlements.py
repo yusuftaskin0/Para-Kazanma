@@ -777,6 +777,26 @@ class SettlementStore:
         """Reconcile result feeds, then verify unmatched past predictions by provider detail ID/slug."""
         self.last_reconciliation_errors = []
         reference_time = _aware_utc(settled_at or datetime.now(timezone.utc), "settled_at")
+
+        def _date_bound(value: Any, field: str) -> date:
+            if isinstance(value, datetime):
+                if value.tzinfo is None or value.utcoffset() is None:
+                    raise DataValidationError(f"{field} timezone-aware olmalıdır.")
+                return value.astimezone(timezone.utc).date()
+            if isinstance(value, date):
+                return value
+            if isinstance(value, str):
+                try:
+                    return date.fromisoformat(value[:10])
+                except ValueError as exc:
+                    raise DataValidationError(f"{field} YYYY-MM-DD olmalıdır.") from exc
+            raise DataValidationError(f"{field} geçerli bir tarih olmalıdır.")
+
+        result_window_start = _date_bound(start_date, "start_date")
+        result_window_end = _date_bound(end_date, "end_date")
+        if result_window_end < result_window_start:
+            raise DataValidationError("Sonuç sorgu tarih aralığı ters olamaz.")
+
         predictions = self.predictions.list_records()
         existing_settlements = self.list_records()
         settled_prediction_ids = {row["prediction_id"] for row in existing_settlements}
@@ -1146,6 +1166,10 @@ class SettlementStore:
                     detail_provider_predictions = [
                         row for row in sport_predictions
                         if str(row.get("provider") or "SportScore").casefold() == "sportscore"
+                        and isinstance(row.get("kickoff"), str)
+                        and result_window_start <= datetime.fromisoformat(
+                            row["kickoff"].replace("Z", "+00:00")
+                        ).astimezone(timezone.utc).date() <= result_window_end
                         and not any(
                             _prediction_matches_fixture(
                                 row, item.fixture,
