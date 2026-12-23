@@ -180,16 +180,11 @@ class GeminiSearchResearcher:
             "bookmaker's prices as iddaa.com prices. Distinguish confirmed facts from reports and "
             "unknown information. If reliable information cannot be found for a fixture, say "
             "NO_VERIFIED_WEB_EVIDENCE for that fixture. Keep each fixture section to at most "
-            "90 words.
-
-"
+            "90 words.\n\n"
             "Return exactly one section for EVERY input fixture, in the same order, using the "
             "literal heading MATCH_REF:<value> on its own line. Do not merge fixture sections. "
-            "Use plain text and source citations from Google Search.
-
-"
-            f"FIXTURES:
-{encoded}"
+            "Use plain text and source citations from Google Search.\n\n"
+            f"FIXTURES:\n{encoded}"
         )
 
     def _request(self, prompt: str) -> tuple[dict[str, Any] | None, str | None]:
