@@ -23,6 +23,16 @@ class TeamHistoryQuality:
     conceded_mean: float | None
     scored_std: float | None = None
     conceded_std: float | None = None
+    weighted_scored_mean: float | None = None
+    weighted_conceded_mean: float | None = None
+    home_scored_mean: float | None = None
+    home_conceded_mean: float | None = None
+    home_matches: int = 0
+    away_scored_mean: float | None = None
+    away_conceded_mean: float | None = None
+    away_matches: int = 0
+    home_win_rate: float | None = None
+    away_win_rate: float | None = None
 
 
 def _aware(value: datetime, field: str) -> datetime:
@@ -52,6 +62,16 @@ def _history(value: TeamHistoryQuality | Mapping[str, Any], label: str) -> TeamH
             conceded_mean=value.get("conceded_mean"),
             scored_std=value.get("scored_std"),
             conceded_std=value.get("conceded_std"),
+            weighted_scored_mean=value.get("weighted_scored_mean"),
+            weighted_conceded_mean=value.get("weighted_conceded_mean"),
+            home_scored_mean=value.get("home_scored_mean"),
+            home_conceded_mean=value.get("home_conceded_mean"),
+            home_matches=value.get("home_matches", 0),
+            away_scored_mean=value.get("away_scored_mean"),
+            away_conceded_mean=value.get("away_conceded_mean"),
+            away_matches=value.get("away_matches", 0),
+            home_win_rate=value.get("home_win_rate"),
+            away_win_rate=value.get("away_win_rate"),
         )
     else:
         raise DataValidationError(f"{label} geçmiş özeti geçersiz.")
@@ -59,6 +79,15 @@ def _history(value: TeamHistoryQuality | Mapping[str, Any], label: str) -> TeamH
         raise DataValidationError(f"{label} maç sayısı negatif olmayan tam sayı olmalıdır.")
     if result.latest_match_at is not None:
         _aware(result.latest_match_at, f"{label}.latest_match_at")
+    for field_name in ("home_matches", "away_matches"):
+        count = getattr(result, field_name)
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise DataValidationError(f"{label}.{field_name} negatif olmayan tam sayı olmalıdır.")
+    for field_name in ("home_win_rate", "away_win_rate"):
+        rate = getattr(result, field_name)
+        if rate is not None:
+            if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0.0 <= float(rate) <= 1.0:
+                raise DataValidationError(f"{label}.{field_name} 0-1 aralığında olmalıdır.")
     return result
 
 
