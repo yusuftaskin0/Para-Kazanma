@@ -76,7 +76,10 @@ class LearningEngine:
             raise PersistenceError(f"{label} okunamadı.") from exc
         return rows
 
-    def observations(self) -> list[dict[str, Any]]:
+    def observations(self, *, for_calibration: bool = False) -> list[dict[str, Any]]:
+        """Return settled market observations; calibration may request raw source probabilities."""
+        if not isinstance(for_calibration, bool):
+            raise DataValidationError("for_calibration boolean olmalıdır.")
         predictions = self._read_jsonl(self.predictions_path, "Tahminler")
         settlements = self._read_jsonl(self.settlements_path, "Sonuçlar")
         by_id = {row.get("prediction_id"): row for row in predictions}
@@ -162,6 +165,10 @@ class LearningEngine:
                     if isinstance(item, dict) and "outcome" in item
                 } if isinstance(evaluated, dict) else {}
             probabilities = canonical.get("probabilities", {})
+            if for_calibration:
+                raw_probabilities = canonical.get("calibration_source_probabilities")
+                if isinstance(raw_probabilities, dict):
+                    probabilities = raw_probabilities
             if not isinstance(actual, dict) or not isinstance(probabilities, dict):
                 raise PersistenceError("Sonuç veya tahmin pazar verisi geçersiz.")
             for market, probability in probabilities.items():
@@ -419,7 +426,8 @@ class LearningEngine:
                 return report
 
         observations = self.observations()
-        promoted, diagnostics = fit_market_calibrators(observations)
+        calibration_observations = self.observations(for_calibration=True)
+        promoted, diagnostics = fit_market_calibrators(calibration_observations)
         state = self._load_state()
         active = state.get("active_calibrators", {})
         if not isinstance(active, dict):
