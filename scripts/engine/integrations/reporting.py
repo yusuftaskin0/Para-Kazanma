@@ -229,6 +229,50 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                     f"- {sport.title()}: n={values.get('count', 0)} | "
                     f"doğruluk={accuracy_text} | %95 aralık={interval_text}"
                 )
+        threshold_blocks = winner.get("confidence_threshold_performance", {})
+        if isinstance(threshold_blocks, dict):
+            for threshold_key, threshold_data in sorted(threshold_blocks.items()):
+                if not isinstance(threshold_data, dict):
+                    continue
+                try:
+                    threshold_percent = round(float(threshold_key) * 100)
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                overall_threshold = threshold_data.get("overall", {})
+                if not isinstance(overall_threshold, dict):
+                    continue
+                threshold_accuracy = overall_threshold.get("accuracy")
+                threshold_accuracy_text = (
+                    f"{threshold_accuracy:.1%}"
+                    if isinstance(threshold_accuracy, (int, float))
+                    else "HESAPLANAMADI"
+                )
+                threshold_ci = overall_threshold.get("accuracy_ci_95")
+                threshold_ci_text = (
+                    f"{float(threshold_ci[0]):.1%}–{float(threshold_ci[1]):.1%}"
+                    if isinstance(threshold_ci, (list, tuple)) and len(threshold_ci) == 2
+                    else "HESAPLANAMADI"
+                )
+                lines.append(
+                    f"- Model güveni >= {threshold_percent}%: "
+                    f"n={overall_threshold.get('count', 0)} | "
+                    f"isabet={threshold_accuracy_text} | %95 Wilson={threshold_ci_text}"
+                )
+                threshold_sports = threshold_data.get("by_sport", {})
+                if isinstance(threshold_sports, dict):
+                    for sport, values in threshold_sports.items():
+                        if not isinstance(values, dict):
+                            continue
+                        sport_accuracy = values.get("accuracy")
+                        sport_accuracy_text = (
+                            f"{sport_accuracy:.1%}"
+                            if isinstance(sport_accuracy, (int, float))
+                            else "HESAPLANAMADI"
+                        )
+                        lines.append(
+                            f"  - {sport.title()} >= {threshold_percent}%: "
+                            f"n={values.get('count', 0)} | isabet={sport_accuracy_text}"
+                        )
         checkpoint_status = performance.get("checkpoint_status")
         if checkpoint_status:
             lines.append(f"- Öğrenme kontrol noktası: {checkpoint_status}")
