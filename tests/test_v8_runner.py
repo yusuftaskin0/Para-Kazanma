@@ -503,7 +503,11 @@ def test_statistical_report_prints_match_result_prediction_separately_from_bet_s
         },
         "bet_assessment": {"status": "ODDS_REQUIRED"},
     }
-    report = V8DailyRunner._statistical_report([item], [], now.isoformat())
+    report = V8DailyRunner._statistical_report(
+        [item], [], now.isoformat(),
+        bet_status_counts={"ODDS_REQUIRED": 1},
+        bet_candidates=[],
+    )
     assert "MAÇ SONUCU TAHMİNLERİ (1X2" in report
     assert "Away FC kazanır" in report
     assert "model=60.0%" in report
