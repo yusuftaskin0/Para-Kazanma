@@ -13,16 +13,6 @@
         "sport": "basketball"
       },
       {
-        "away": "hapoel jerusalem",
-        "competition": "Eurocup",
-        "event_id": "3400921",
-        "home": "rigas zelli",
-        "iddaa_away": "Hapoel Jerusalem",
-        "iddaa_home": "Rigas Zelli",
-        "kickoff": "2026-12-23T17:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "golden state warriors",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402779",
@@ -63,16 +53,6 @@
         "sport": "basketball"
       },
       {
-        "away": "cibona zagreb",
-        "competition": "Şampiyonlar Ligi",
-        "event_id": "3400947",
-        "home": "galatasaray mct technic",
-        "iddaa_away": "Cibona Zagreb",
-        "iddaa_home": "Galatasaray",
-        "kickoff": "2026-12-23T17:00:00+00:00",
-        "sport": "basketball"
-      },
-      {
         "away": "minnesota timberwolves",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3402771",
@@ -101,20 +81,40 @@
         "iddaa_home": "Miami",
         "kickoff": "2026-12-24T00:30:00+00:00",
         "sport": "basketball"
+      },
+      {
+        "away": "dallas mavericks",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402773",
+        "home": "sacramento kings",
+        "iddaa_away": "Dallas",
+        "iddaa_home": "Sacramento",
+        "kickoff": "2026-12-24T03:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "cleveland cavaliers",
+        "competition": "ABD Amerika Basketbol Ligi",
+        "event_id": "3402780",
+        "home": "washington wizards",
+        "iddaa_away": "Cleveland",
+        "iddaa_home": "Washington",
+        "kickoff": "2026-12-24T00:00:00+00:00",
+        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 137,
+    "events_seen": 126,
     "existing_fixture_matches": 6,
-    "mbs_one_events": 31,
+    "mbs_one_events": 28,
     "missing_away_slug": 2,
     "missing_home_slug": 0,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 50,
-    "search_results_resolved": 48,
+    "search_requests": 44,
+    "search_results_resolved": 42,
     "search_results_unresolved": 2,
     "skipped_samples": [
       {
@@ -136,8 +136,8 @@
     ],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 23,
-    "team_aliases_applied": 34,
+    "supplemental_fixtures_created": 20,
+    "team_aliases_applied": 32,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
@@ -167,30 +167,30 @@
       }
     ]
   },
-  "generated_at": "2026-12-23T16:42:35.193232+00:00",
+  "generated_at": "2026-12-23T17:08:20.836680+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "events_identity_matched": 29,
-    "events_mbs_not_one": 106,
-    "events_mbs_one": 31,
+    "events_identity_matched": 26,
+    "events_mbs_not_one": 98,
+    "events_mbs_one": 28,
     "events_missing_id": 0,
-    "events_returned": 137,
+    "events_returned": 126,
     "events_without_competition_fixture_at_kickoff": 0,
     "events_without_fixture_at_kickoff": 0,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 841,
-    "fixtures_priced": 29,
+    "fixtures_considered": 839,
+    "fixtures_priced": 26,
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.9354838709677419,
+    "mbs_one_identity_match_rate": 0.9285714285714286,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.9354838709677419,
-    "prices_mapped": 131,
+    "mbs_one_priced_rate": 0.9285714285714286,
+    "prices_mapped": 120,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 34,
+    "team_aliases_applied": 32,
     "team_name_mismatch_samples": [
       {
         "event_id": "3400919",
@@ -205,7 +205,7 @@
             "home": "reyer venezia"
           }
         ],
-        "same_time_fixture_candidate_count": 11,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
           {
             "away": "Baskonia Vitoria",
@@ -257,6 +257,13 @@
             "home_name_exact": false
           },
           {
+            "away": "Valmiera",
+            "away_name_exact": false,
+            "competition": "FIBA Europe Cup",
+            "home": "Manchester Basketball",
+            "home_name_exact": false
+          },
+          {
             "away": "Subotica Spartak",
             "away_name_exact": false,
             "competition": "Basketball Champions League",
@@ -268,13 +275,6 @@
             "away_name_exact": false,
             "competition": "EuroLeague",
             "home": "Maccabi Tel Aviv",
-            "home_name_exact": false
-          },
-          {
-            "away": "anadolu efes",
-            "away_name_exact": false,
-            "competition": "Euroleague",
-            "home": "maccabi tel aviv",
             "home_name_exact": false
           }
         ]
@@ -337,7 +337,6 @@
       "2.Basketball Bundesliga ProA",
       "AFC Champions League Elite",
       "Adriatic Basketball D2",
-      "Adriatic Women's Basketball League",
       "Albanian Division 1",
       "Albanian Super league",
       "Algerian Ligue Professionnelle 1",
@@ -387,7 +386,6 @@
       "Ganzhou City Football Super League",
       "Ghana Division 1",
       "Ghana Premier League",
-      "Greek Cup",
       "Greek Super League",
       "Greek U19",
       "HK U22L",
@@ -428,7 +426,6 @@
       "Myanmar Professional League",
       "NCAA Division I Men's Basketball",
       "National Youth Women's Football Games",
-      "Nemzeti Bajnokság I/A",
       "Nigeria Premier League",
       "Northern Ireland Football League Championship",
       "Northern Ireland Premier League",
@@ -478,7 +475,6 @@
       "Welsh Cymru Championship",
       "Welsh Premier League",
       "Yemen League Division 1",
-      "ZD1",
       "Zam WL",
       "Zambia Super League"
     ],
@@ -496,7 +492,7 @@
             "home": "reyer venezia"
           }
         ],
-        "same_time_fixture_candidate_count": 11,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
           {
             "away": "Baskonia Vitoria",
@@ -548,6 +544,13 @@
             "home_name_exact": false
           },
           {
+            "away": "Valmiera",
+            "away_name_exact": false,
+            "competition": "FIBA Europe Cup",
+            "home": "Manchester Basketball",
+            "home_name_exact": false
+          },
+          {
             "away": "Subotica Spartak",
             "away_name_exact": false,
             "competition": "Basketball Champions League",
@@ -559,13 +562,6 @@
             "away_name_exact": false,
             "competition": "EuroLeague",
             "home": "Maccabi Tel Aviv",
-            "home_name_exact": false
-          },
-          {
-            "away": "anadolu efes",
-            "away_name_exact": false,
-            "competition": "Euroleague",
-            "home": "maccabi tel aviv",
             "home_name_exact": false
           }
         ]
@@ -623,7 +619,7 @@
         ]
       }
     ],
-    "upcoming_events": 137
+    "upcoming_events": 126
   },
   "source": "iddaa.com:sportsbookv2"
 }
