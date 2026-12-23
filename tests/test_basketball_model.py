@@ -64,3 +64,48 @@ def test_basketball_total_lines_scale_to_lower_scoring_competitions():
     assert "over_119_5" in result.probabilities
     assert "under_140_5" in result.probabilities
     assert "over_220_5" not in result.probabilities
+
+
+
+def test_basketball_model_uses_recency_and_shrunk_venue_splits():
+    base_home = history(100, 102, 10, 10)
+    base_away = history(101, 99, 10, 10)
+    enriched_home = TeamHistoryQuality(
+        12, datetime(2026, 12, 18, tzinfo=timezone.utc), 100, 102, 10, 10,
+        weighted_scored_mean=115, weighted_conceded_mean=95,
+        home_scored_mean=122, home_conceded_mean=91, home_matches=6,
+        away_scored_mean=92, away_conceded_mean=111, away_matches=6,
+        home_win_rate=0.83, away_win_rate=0.33,
+    )
+    enriched_away = TeamHistoryQuality(
+        12, datetime(2026, 12, 18, tzinfo=timezone.utc), 101, 99, 10, 10,
+        weighted_scored_mean=98, weighted_conceded_mean=106,
+        home_scored_mean=108, home_conceded_mean=94, home_matches=6,
+        away_scored_mean=95, away_conceded_mean=109, away_matches=6,
+        home_win_rate=0.67, away_win_rate=0.33,
+    )
+    model = BasketballPredictionModel()
+    baseline = model.predict(
+        fixture(), base_home, base_away, DataQuality(95, True)
+    )
+    enriched = model.predict(
+        fixture(), enriched_home, enriched_away, DataQuality(95, True)
+    )
+    assert enriched.model_version == "basketball-form-venue-2.0"
+    assert enriched.expected_home > baseline.expected_home
+    assert enriched.expected_away < baseline.expected_away
+    assert any("son maçlara üstel ağırlık" in warning for warning in enriched.warnings)
+    assert any("doğrulanmış akışta bulunmadığından" in warning for warning in enriched.warnings)
+
+
+def test_basketball_venue_split_is_shrunk_when_sample_is_small():
+    baseline = BasketballPredictionModel._venue_shrink(100.0, 130.0, 1, "venue")
+    strong_sample = BasketballPredictionModel._venue_shrink(100.0, 130.0, 20, "venue")
+    assert baseline == pytest.approx(105.0)
+    assert strong_sample > baseline
+    assert strong_sample < 130.0
+
+
+def test_basketball_rejects_invalid_venue_sample_count():
+    with pytest.raises(DataValidationError):
+        BasketballPredictionModel._venue_shrink(100.0, 130.0, -1, "venue")

@@ -320,6 +320,71 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                         f"- {target} maç: BEKLENİYOR "
                         f"({performance.get('settled_prediction_count', 0)}/{target})"
                     )
+        league_evidence = performance.get("league_market_evidence", {})
+        if isinstance(league_evidence, dict):
+            segments = league_evidence.get("segments", [])
+            lines.extend([
+                "",
+                "### Lig ve bahis pazarı kanıtı (gerçekleşmiş sonuçlar)",
+                f"- Ölçülen lig/pazar grubu: {league_evidence.get('segment_count', 0)}",
+                f"- Kronolojik holdout'ta temel oranı geçen grup: {league_evidence.get('holdout_edge_segments', 0)}",
+                f"- Pozitif ROI için %95 bootstrap alt sınırı sıfırın üzerinde olan grup: {league_evidence.get('positive_roi_evidence_segments', 0)}",
+                f"- Tahmin holdout şartı: {league_evidence.get('minimum_train_fixtures', 30)} eğitim + {league_evidence.get('minimum_holdout_fixtures', 30)} sonraki maç.",
+                f"- Gerçek bahis ROI şartı: en az {league_evidence.get('minimum_qualified_bets_for_roi_evidence', 30)} sonuçlanmış, tüm kapılardan geçmiş bahis.",
+            ])
+            if isinstance(segments, list):
+                for sport in ("basketball", "football"):
+                    selected_segments = [
+                        row for row in segments
+                        if isinstance(row, dict)
+                        and row.get("sport") == sport
+                        and (
+                            int(row.get("unique_settled_fixtures", 0) or 0) >= 5
+                            or int(row.get("qualified_bets_settled", 0) or 0) > 0
+                        )
+                    ]
+                    selected_segments.sort(
+                        key=lambda row: (
+                            -int(row.get("unique_settled_fixtures", 0) or 0),
+                            -int(row.get("qualified_bets_settled", 0) or 0),
+                            str(row.get("competition", "")),
+                            str(row.get("market", "")),
+                        )
+                    )
+                    if selected_segments:
+                        lines.append(f"- {sport.title()} lig/pazar ayrıntısı:")
+                    for row in selected_segments[:10]:
+                        holdout = row.get("holdout", {})
+                        holdout_status = (
+                            holdout.get("status", "UNKNOWN")
+                            if isinstance(holdout, dict) else "UNKNOWN"
+                        )
+                        roi_ci = row.get("qualified_bet_roi_ci_95")
+                        roi_ci_text = (
+                            f"{float(roi_ci[0]):.1%}–{float(roi_ci[1]):.1%}"
+                            if isinstance(roi_ci, (list, tuple)) and len(roi_ci) == 2
+                            else "HESAPLANAMADI"
+                        )
+                        brier = row.get("brier")
+                        log_loss = row.get("log_loss")
+                        roi_value = row.get("qualified_bet_roi")
+                        brier_text = f"{brier:.4f}" if isinstance(brier, (int, float)) else "—"
+                        log_loss_text = f"{log_loss:.4f}" if isinstance(log_loss, (int, float)) else "—"
+                        roi_text = f"{roi_value:.1%}" if isinstance(roi_value, (int, float)) else "—"
+                        lines.append(
+                            f"  - {row.get('competition')} | {row.get('market')} | "
+                            f"model={row.get('model_version', 'UNKNOWN')} | "
+                            f"maç n={row.get('unique_settled_fixtures', 0)} | "
+                            f"Brier={brier_text} | log-loss={log_loss_text} | "
+                            f"holdout={holdout_status} | "
+                            f"sonuçlanmış nitelikli bahis={row.get('qualified_bets_settled', 0)} | "
+                            f"ROI={roi_text} | ROI %95 aralığı={roi_ci_text} | "
+                            f"bahis kanıtı={row.get('qualified_bet_evidence_status', 'UNKNOWN')}"
+                        )
+            lines.append(
+                "- Model sürümleri birbirinden ayrı ölçülür; 'HOLDOUT_BEATS_TRAIN_BASELINE' tahmin kalitesi sinyalidir, gerçek bahis kârlılığı değildir. "
+                "'POSITIVE_ROI_CONFIDENCE_INTERVAL' yalnızca doğrulanmış bahis sonuçları için raporlanır. ROI brüt 1 birim sabit bahis varsayımıdır; komisyon hariçtir."
+            )
         recommendation = performance.get("qualified_recommendation_performance", {})
         if recommendation:
             hit_rate = recommendation.get("hit_rate")

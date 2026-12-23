@@ -1188,3 +1188,31 @@ def test_fixture_simulation_seed_is_stable_but_independent_per_match():
     assert first != changed_model
     assert first != changed_base
     assert first >= 0
+
+
+
+def test_basketball_history_derives_weighted_form_and_home_away_splits():
+    rows = [
+        {"status": "finished", "home": {"name": "Hoops"}, "away": {"name": "A"},
+         "score": {"home": 90, "away": 85}, "start_time": "2026-12-01T12:00:00Z"},
+        {"status": "finished", "home": {"name": "B"}, "away": {"name": "Hoops"},
+         "score": {"home": 88, "away": 92}, "start_time": "2026-12-03T12:00:00Z"},
+        {"status": "finished", "home": {"name": "Hoops"}, "away": {"name": "C"},
+         "score": {"home": 95, "away": 90}, "start_time": "2026-12-05T12:00:00Z"},
+        {"status": "finished", "home": {"name": "D"}, "away": {"name": "Hoops"},
+         "score": {"home": 89, "away": 96}, "start_time": "2026-12-07T12:00:00Z"},
+        {"status": "finished", "home": {"name": "Hoops"}, "away": {"name": "E"},
+         "score": {"home": 110, "away": 91}, "start_time": "2026-12-09T12:00:00Z"},
+    ]
+    summary, scored, conceded = summarize_team_history(
+        rows, "Hoops", as_of=datetime(2026, 12, 10, tzinfo=timezone.utc)
+    )
+    assert summary.matches == 5
+    assert summary.home_matches == 3
+    assert summary.away_matches == 2
+    assert summary.home_scored_mean == (90 + 95 + 110) / 3
+    assert summary.away_scored_mean == (92 + 96) / 2
+    assert summary.weighted_scored_mean > summary.scored_mean
+    assert summary.home_win_rate == 1.0
+    assert summary.away_win_rate == 1.0
+    assert len(scored) == len(conceded) == 5
