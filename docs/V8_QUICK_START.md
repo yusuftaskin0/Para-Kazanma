@@ -10,8 +10,8 @@ A match is eligible for an actionable candidate only when all relevant checks pa
 
 1. Exact sport, provider match ID, teams, competition and kickoff identity.
 2. iddaa.com event-level MBS is exactly 1.
-3. Data quality is at least 80/100.
-4. Model probability is at least 70%.
+3. Data quality is at least **75/100**.
+4. Model probability is at least **70%**.
 5. A matching iddaa.com market price exists and its capture time is no more than 15 minutes old when the final report is assembled.
 6. The selected market has positive expected value.
 7. Monte Carlo, stress and bootstrap point estimates for that exact market must each be at least 70%, and the bootstrap 95% lower bound must also be at least 70%.
@@ -23,11 +23,9 @@ Unknown, ambiguous, expired or missing data fails closed. No fuzzy team matching
 
 ### Manual run
 
-Before V8 is merged, GitHub's manual-dispatch button may not be available because GitHub only accepts `workflow_dispatch` for workflows present on the default branch. Feature-branch live validation is therefore triggered by the controlled push validation path; the repository maintainer does not need to edit code or start Actions manually for that check.
+The V8 workflow is available on the default branch. Start a manual run from **Actions** → **QUANTITATIVE RISK ENGINE V8 daily and manual analysis** → **Run workflow**. Select the intended branch and verify it before starting.
 
-After V8 is merged into the default branch, a manual run can be started from **Actions** → **QUANTITATIVE RISK ENGINE V8 daily and manual analysis** → **Run workflow**, selecting the desired branch.
-
-For normal operation, the daily schedule is set to 09:00 Europe/Istanbul. GitHub only runs scheduled workflows from the repository's default branch, so the schedule becomes active only after the V8 pull request is approved and merged into `main`.
+For normal operation, the daily schedule is set to 09:00 Europe/Istanbul (06:00 UTC).
 
 ## Where to read results
 
@@ -46,5 +44,4 @@ Do not use a candidate if its price changed, the event was rescheduled/started, 
 
 - Prediction and settlement records are append-only on `v8-runtime-state`.
 - The engine does not place bets or change historical prediction rows.
-- Keep PR #1 in draft until a successful live end-to-end run on the current feature-branch head has been reviewed.
-- Do not merge the V8 PR into `main` without explicit release approval.
+- The production daily workflow runs from `main`; feature changes must pass the full test suite and current-head live validation before release.
