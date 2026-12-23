@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from ..errors import DataValidationError, PersistenceError
+from .calibration import fit_market_calibrators
 from .metrics import calculate_metrics, grouped_metrics
 
 
@@ -167,6 +168,9 @@ class LearningEngine:
                 if market in actual:
                     observations.append({
                         "prediction_id": canonical.get("prediction_id"),
+                        "fixture_identity": canonical.get("fixture_identity"),
+                        "recorded_at": canonical.get("recorded_at"),
+                        "kickoff": canonical.get("kickoff"),
                         "sport": canonical.get("sport", "unknown"),
                         "competition": canonical.get("competition", "unknown"),
                         "market": market,
@@ -384,16 +388,87 @@ class LearningEngine:
             },
         }
 
-    def append_evaluation(self) -> dict[str, Any]:
+    def append_evaluation(self, *, only_new_batch: bool = False) -> dict[str, Any]:
+        """Persist a performance/calibration checkpoint after each new settled batch."""
+        if not isinstance(only_new_batch, bool):
+            raise DataValidationError("only_new_batch boolean olmalıdır.")
         report = self.evaluate()
+        current_count = int(report.get("settled_prediction_count", 0) or 0)
+        if only_new_batch:
+            previous_count = 0
+            previous_rows = self._read_jsonl(self.history_path, "Performans geçmişi")
+            if previous_rows:
+                try:
+                    previous_count = int(previous_rows[-1].get("settled_prediction_count", 0) or 0)
+                except (TypeError, ValueError):
+                    previous_count = 0
+            crossed_batch = (
+                current_count >= self.batch_size
+                and current_count // self.batch_size > previous_count // self.batch_size
+            )
+            if not crossed_batch:
+                state = self._load_state()
+                active = state.get("active_calibrators", {})
+                report["checkpoint_status"] = "NO_NEW_SETTLED_BATCH"
+                report["next_checkpoint_at"] = (current_count // self.batch_size + 1) * self.batch_size
+                report["calibration"] = {
+                    "active_calibrators": len(active) if isinstance(active, dict) else 0,
+                    "promoted_this_checkpoint": 0,
+                    "note": "Yeni 10 sonuçlandırılmış maçlık blok oluşmadı; kalibrasyon yeniden eğitilmedi.",
+                }
+                return report
+
+        observations = self.observations()
+        promoted, diagnostics = fit_market_calibrators(observations)
+        state = self._load_state()
+        active = state.get("active_calibrators", {})
+        if not isinstance(active, dict):
+            active = {}
+        updated = 0
+        now = datetime.now(timezone.utc).isoformat()
+        for key, candidate in promoted.items():
+            prior = active.get(key)
+            prior_improvement = (
+                float(prior.get("holdout_improvement", 0.0))
+                if isinstance(prior, dict)
+                and isinstance(prior.get("holdout_improvement", 0.0), (int, float))
+                else 0.0
+            )
+            if prior is None or float(candidate["holdout_improvement"]) > prior_improvement:
+                active[key] = {**candidate, "promoted_at": now}
+                updated += 1
+        state["active_calibrators"] = active
+        state["last_calibration_evaluation_at"] = now
+        if updated:
+            self._write_state_atomic(state)
+
+        report["checkpoint_status"] = "RECORDED"
+        report["calibration"] = {
+            "active_calibrators": len(active),
+            "promoted_this_checkpoint": updated,
+            "evaluated_markets": len(diagnostics),
+            "insufficient_history": sum(row.get("status") == "INSUFFICIENT_HISTORY" for row in diagnostics),
+            "no_validated_improvement": sum(row.get("status") == "NO_VALIDATED_IMPROVEMENT" for row in diagnostics),
+            "promoted_markets": [row["key"] for row in diagnostics if row.get("status") == "PROMOTED"],
+            "minimum_train_events": 30,
+            "minimum_holdout_events": 30,
+            "minimum_holdout_log_loss_improvement": 0.005,
+            "note": "Kalibratör yalnızca kronolojik holdout log-loss en az 0.005 iyileşirse etkinleşir; bahis ve simülasyon eşikleri değişmez.",
+        }
         self.history_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path = self.history_path.with_suffix(self.history_path.suffix + ".lock")
         try:
             with lock_path.open("a+", encoding="utf-8") as lock:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
                 try:
-                    payload = json.dumps(report, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(",", ":")) + "\n"
-                    fd = os.open(self.history_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+                    payload = json.dumps(
+                        report, ensure_ascii=False, sort_keys=True,
+                        allow_nan=False, separators=(",", ":")
+                    ) + "\n"
+                    fd = os.open(
+                        self.history_path,
+                        os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600
+                    )
                     with os.fdopen(fd, "a", encoding="utf-8") as output:
                         output.write(payload)
                         output.flush()
