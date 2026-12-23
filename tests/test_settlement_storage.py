@@ -393,7 +393,7 @@ class SettlementStoreTests(unittest.TestCase):
             competition_aliases={"Localized League": "League"},
         )
         if not rows:
-            self.fail(f"rows={rows!r}; stats={self.store.last_reconciliation_stats!r}; errors={self.last_reconciliation_errors!r}")
+            self.fail(f"rows={rows!r}; stats={self.store.last_reconciliation_stats!r}; errors={self.store.last_reconciliation_errors!r}")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         stats = self.store.last_reconciliation_stats
