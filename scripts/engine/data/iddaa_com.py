@@ -517,7 +517,18 @@ class IddaaComOddsProvider:
                     continue
 
                 resolved: dict[str, str | None] = {}
-                for side, team_name in (("home", normalized_home), ("away", normalized_away)):
+                # Keep the provider's display spelling for search requests. The
+                # canonical fixture name is normalized for identity comparisons,
+                # but lowercasing the query can break providers (and exact-search
+                # adapters) that index/display names with their original casing.
+                def search_name(raw_name: str) -> str:
+                    normalized = self._normalize(raw_name)
+                    scoped_key = self._normalize(comp_name) + "::" + normalized
+                    alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
+                    return alias.strip() if isinstance(alias, str) and alias.strip() else raw_name.strip()
+
+                for side, raw_team_name in (("home", home), ("away", away)):
+                    team_name = search_name(raw_team_name)
                     cache_key = (sport, self._normalize(team_name))
                     if cache_key in search_cache:
                         stats["search_cache_hits"] += 1
