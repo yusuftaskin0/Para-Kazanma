@@ -79,10 +79,20 @@ yalnızca ilgili tam ad çiftleri için açık alias'tır.
 Bunların dışındaki ligler tahmin edilmez; ancak katalogdan doğrulanan ad için
 açık alias eklenebilir. 22 Aralık 2026 canlı eşleşme raporunda doğrulanan
 lig kapsamlı alias'lar arasında EuroLeague'de Beşiktaş/Besiktas,
-Fenerbahçe/Fenerbahçe Tarfin, Hapoel Tel Aviv/Hap Tel Aviv ve
-Partizan/Partizan Mozzart Bet Beograd; NBA'de Washington/Washington Wizards,
-Toronto/Toronto Raptors, Milwaukee/Milwaukee Bucks,
-Minnesota/Minnesota Timberwolves ve Memphis/Memphis Grizzlies bulunur. Japonya İmparatorluk Kupası'nda Shimizu →
+Fenerbahçe/Fenerbahçe Tarfin, Hapoel Tel Aviv/Hap Tel Aviv, Partizan/Partizan
+Mozzart Bet Beograd, BC Dubai/Dubai ve Panathinaikos/Panathinaikos AKTOR B.C.;
+NBA'de Washington/Washington Wizards, Toronto/Toronto Raptors,
+Milwaukee/Milwaukee Bucks, Minnesota/Minnesota Timberwolves,
+Memphis/Memphis Grizzlies, Golden State/Golden State Warriors,
+LA Clippers/Los Angeles Clippers, LA Lakers/Los Angeles Lakers,
+Denver/Denver Nuggets, Dallas/Dallas Mavericks, Boston/Boston Celtics,
+Portland/Portland Trail Blazers, Brooklyn/Brooklyn Nets,
+San Antonio/San Antonio Spurs ve Phoenix/Phoenix Suns bulunur.
+Türkiye Kupası'nda Fatih Karagümrük/Karagumruk ile Rizespor/Caykur Rizespor;
+EuroCup'ta Türk Telekom/Turk Telekom, Tofaş/Tofas Spor Kulübü,
+Tenerife/Isla De Tenerife Canarias ve Frankfurt/Skyliners Frankfurt;
+Şampiyonlar Ligi'nde Galatasaray/Galatasaray MCT Technic eşleşmeleri
+canlı SportScore adlarıyla doğrulanmış lig kapsamlı alias'lardır. Japonya İmparatorluk Kupası'nda Shimizu →
 Shimizu S-Pulse, Kashima → Kashima Antlers, FC Machida Zelvia → Machida Zelvia,
 Kashiwa → Kashiwa Reysol, Yokohama → Yokohama FC ve Yokohama Marinos →
 Yokohama F. Marinos eşleşmeleri de doğrulanmıştır. Alias, takım adı veya
@@ -212,10 +222,13 @@ isim eşleştirmesine veya MBS filtresini atlamaya izin vermez.
 
 Lig alias'ları kaynak etiketin harf büyüklüğü ve çevresindeki boşluklardan bağımsız
 olarak uygulanır; hedef lig adı yine katalogdaki tam normalize adla eşleşmelidir.
-Canlı teşhiste aynı takım çifti ve başlangıç zamanıyla görülen FIBA Europe Cup →
-Europe Kupası farkı açık alias olarak tanımlanmıştır. NBA kısa adları Atlanta,
-Detroit, Miami ve Chicago yalnızca ABD Amerika Basketbol Ligi kapsamında sırasıyla
-Atlanta Hawks, Detroit Pistons, Miami Heat ve Chicago Bulls olarak eşlenir.
+Canlı teşhiste görülen FIBA Europe Cup → Europe Kupası ve Turkish Cup →
+Türkiye Kupası lig adları açık alias olarak tanımlanmıştır. NBA kısa adları
+yalnızca ABD Amerika Basketbol Ligi kapsamında tam SportScore adlarına çevrilir.
+Türkiye Kupası, EuroLeague, EuroCup ve Şampiyonlar Ligi takım alias'ları da
+ilgili lig anahtarıyla sınırlıdır; alias uygulanması tek başına eşleşme sayılmaz.
+Her fiyat için spor, iki takım adı, lig, başlama zamanı ve tekil aday kontrolleri
+ayrıca zorunludur.
 
 iddaa etkinlik zamanı hem Unix saniye hem milisaniye biçiminde gelebilir; her iki
 akışta aynı doğrulayıcı parser kullanılır. Geçersiz veya sonlu olmayan zaman damgaları
