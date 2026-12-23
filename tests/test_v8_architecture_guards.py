@@ -10,7 +10,7 @@ def read(relative_path: str) -> str:
     return (ROOT / relative_path).read_text(encoding="utf-8")
 
 
-def test_v8_has_one_shared_80_point_quality_gate():
+def test_v8_has_one_shared_75_point_quality_gate():
     config = read("scripts/engine/config.py")
     quality = read("scripts/engine/data/quality.py")
     schema = read("scripts/engine/schemas.py")
@@ -19,19 +19,19 @@ def test_v8_has_one_shared_80_point_quality_gate():
     simulation = read("scripts/engine/simulation/common.py")
     workflow = read(".github/workflows/v8-manual-analysis.yml")
 
-    assert "DEFAULT_MIN_DATA_QUALITY = 80" in config
+    assert "DEFAULT_MIN_DATA_QUALITY = 75" in config
     assert "DEFAULT_MIN_DATA_QUALITY" in model
     assert "DEFAULT_MIN_DATA_QUALITY" in simulation
-    assert "80 <= minimum_score <= 100" in quality
-    assert "self.score < 80" in schema
-    assert "quality.score < 80" in predictions
-    assert 'ENGINE_MIN_DATA_QUALITY: "80"' in workflow
+    assert "75 <= minimum_score <= 100" in quality
+    assert "self.score < 75" in schema
+    assert "quality.score < 75" in predictions
+    assert 'ENGINE_MIN_DATA_QUALITY: "75"' in workflow
 
     engine_sources = list((ROOT / "scripts" / "engine").rglob("*.py"))
     for path in engine_sources:
         source = path.read_text(encoding="utf-8")
-        assert not re.search(r"(?:quality\.score|data_quality_score)\s*<\s*75\b", source), (
-            f"Stale 75-point quality gate found in {path.relative_to(ROOT)}"
+        assert not re.search(r"(?:quality\.score|data_quality_score)\s*<\s*80\b", source), (
+            f"Stale 80-point quality gate found in {path.relative_to(ROOT)}"
         )
 
 
