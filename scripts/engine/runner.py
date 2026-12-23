@@ -526,7 +526,7 @@ class V8DailyRunner:
     @staticmethod
     def _statistical_report(
         football: list[dict[str, Any]], basketball: list[dict[str, Any]],
-        generated_at: str, minimum_data_quality: int = 80,
+        generated_at: str, minimum_data_quality: int = 75,
         minimum_pick_probability: float = 0.70,
         odds_available: bool = False,
         odds_source: str | None = None,
@@ -1375,7 +1375,6 @@ class V8DailyRunner:
                 odds_provider_stats=odds_provider_stats,
                 bet_status_counts=bet_status_counts,
                 bet_candidates=bet_candidates,
-                competition_aliases=league_map,
             )
             if self.pipeline is None:
                 self.pipeline = DailyIntegrationPipeline(
