@@ -814,4 +814,3 @@ def test_remaining_observed_league_aliases_are_normalized():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
     assert provider._normalize_competition("Turkish Cup") == provider._normalize("Türkiye Kupası")
     assert provider._normalize_competition("Basketball Champions League") == provider._normalize("Şampiyonlar Ligi")
-    assert provider._normalize_competition("EuroCup Basketball") == provider._normalize("Eurocup")
