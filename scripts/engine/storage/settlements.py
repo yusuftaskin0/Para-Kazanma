@@ -813,18 +813,6 @@ class SettlementStore:
                 key for row in sport_predictions
                 if (key := _prediction_slug_key(row)) is not None
             }
-            all_team_time_counts: dict[tuple[str, str, str, str], int] = {}
-            for row in predictions:
-                team_time_key = _prediction_team_time_key(row)
-                if team_time_key is not None and row.get("sport") == sport:
-                    all_team_time_counts[team_time_key] = all_team_time_counts.get(team_time_key, 0) + 1
-            unique_team_time_keys = {
-                key for key, count in all_team_time_counts.items() if count == 1
-            }
-            pending_team_time_keys = {
-                key for row in sport_predictions
-                if (key := _prediction_team_time_key(row)) is not None and key in unique_team_time_keys
-            }
             raw_count = 0
             relevant_count = 0
             irrelevant_skipped = 0
