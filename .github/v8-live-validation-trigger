@@ -33,3 +33,5 @@ V8.5 post-merge live validation: strict settlement identity, iddaa.com MBS=1 sup
 Post-merge V8 validation rerun: unified 75/100 quality gate is now enforced in config, quality scoring, schema, prediction persistence, and regression tests.
 
 Post-fix live validation: remove unsupported competition_aliases report kwarg; report default quality threshold aligned to 75.
+
+Live iddaa matching validation after PR #8: 100-search budget, explicit observed aliases, normalized league aliases, and second/millisecond timestamp parser.
