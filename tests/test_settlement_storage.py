@@ -84,7 +84,7 @@ class SettlementStoreTests(unittest.TestCase):
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
         provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
-        competition="League",
+        competition="League", recorded_at=None,
     ):
         fixture = Fixture(
             sport, home, away, competition, kickoff or self.now + timedelta(hours=2),
@@ -99,7 +99,13 @@ class SettlementStoreTests(unittest.TestCase):
         stress = SimulationResult("stress", 10, {"home_win": .5}, {}, 2)
         boot = SimulationResult("boot", 10, {"home_win": .5}, {}, 3)
         bundle = SimulationBundle(sport, fixture.identity, mc, stress, boot, 4)
-        row = self.pred_store.save(fixture, DataQuality(95, True), prediction, bundle, recorded_at=self.now)
+        row = self.pred_store.save(
+            fixture,
+            DataQuality(95, True),
+            prediction,
+            bundle,
+            recorded_at=recorded_at or self.now,
+        )
         return fixture, row
 
 
@@ -123,12 +129,14 @@ class SettlementStoreTests(unittest.TestCase):
         self.add_prediction(
             kickoff=old_kickoff,
             provider_match_id="outside-window",
+            recorded_at=old_kickoff - timedelta(hours=1),
             home="Old Home",
             away="Old Away",
         )
         self.add_prediction(
             kickoff=recent_kickoff,
             provider_match_id="inside-window",
+            recorded_at=recent_kickoff - timedelta(hours=1),
             home="Recent Home",
             away="Recent Away",
         )
@@ -160,9 +168,11 @@ class SettlementStoreTests(unittest.TestCase):
 
         client = EmptyResultsClient()
         for index in range(20):
+            kickoff = self.now - timedelta(days=index + 1)
             self.add_prediction(
-                kickoff=self.now - timedelta(days=index + 1),
+                kickoff=kickoff,
                 provider_match_id=f"old-{index}",
+                recorded_at=kickoff - timedelta(hours=1),
             )
         self.store.reconcile_provider(
             client,
