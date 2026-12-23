@@ -129,8 +129,17 @@ def inspect_contract(
     missing_required = sorted(required_queries - set(events_by_sport))
     if missing_required:
         query_errors.append({"query": "required", "error": f"missing default event queries: {missing_required}"})
+    failed_required = sorted(
+        query for query in required_queries
+        if by_sport_query.get(query, {}).get("status") != "OK"
+    )
     return {
-        "status": "CONTRACT_PARTIAL" if query_errors else "CONTRACT_OK",
+        "status": (
+            "CONTRACT_FAILED" if failed_required
+            else "CONTRACT_PARTIAL" if query_errors
+            else "CONTRACT_OK"
+        ),
+        "required_query_failures": failed_required,
         "source": "sportsbookv2.iddaa.com",
         "captured_at": now.astimezone(timezone.utc).isoformat(),
         "event_type_probe_values": sorted({
@@ -179,7 +188,7 @@ def main() -> int:
         market_config = _get(session, "get_market_config")
     result = inspect_contract(events, competitions, market_config, now=now)
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
-    return 0
+    return 1 if result["status"] == "CONTRACT_FAILED" else 0
 
 
 if __name__ == "__main__":
