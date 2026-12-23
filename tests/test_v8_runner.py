@@ -1,7 +1,7 @@
 """Tests for V8 orchestration's strict historical data parsing."""
 from datetime import datetime, timedelta, timezone
 from scripts.engine.config import EngineConfig
-from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug
+from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug, fixture_simulation_seed
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.odds import IddaaOddsSnapshot
@@ -1175,3 +1175,16 @@ def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
     assert candidates[0]["market"] == "double_chance_1x"
     assert candidates[0]["ensemble_floor"] == 0.80
     assert candidates[0]["probability"] == 0.82
+
+def test_fixture_simulation_seed_is_stable_but_independent_per_match():
+    first = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-1.0")
+    repeated = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-1.0")
+    second = fixture_simulation_seed(731, "sportscore:football:match-b", "football-poisson-1.0")
+    changed_model = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-2.0")
+    changed_base = fixture_simulation_seed(732, "sportscore:football:match-a", "football-poisson-1.0")
+
+    assert first == repeated
+    assert first != second
+    assert first != changed_model
+    assert first != changed_base
+    assert first >= 0
