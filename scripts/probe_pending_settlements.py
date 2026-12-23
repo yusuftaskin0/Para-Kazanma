@@ -9,9 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.engine.config import PREDICTIONS_FILE, SETTLEMENTS_FILE
+from scripts.engine.config import (MODEL_STATE_FILE, PERFORMANCE_HISTORY_FILE, PREDICTIONS_FILE, SETTLEMENTS_FILE)
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
+from scripts.engine.learning.engine import LearningEngine
 from scripts.engine.storage.predictions import PredictionStore
 from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates, _detail_fixture, _detail_result, _prediction_matches_fixture
 
@@ -250,14 +251,32 @@ def main():
             # Re-query only the still-unsettled records. This is read-only and
             # distinguishes missing provider results from finished-but-unmatched
             # events without weakening the settlement identity rules.
-            remaining = probe_pending_results(
-                PredictionStore(PREDICTIONS_FILE).list_records(),
-                settlement_store.list_records(),
-                client,
+            by_sport = report.get("by_sport", {})
+            report["remaining_pending_after_apply"] = sum(
+                int(item.get("unsettled_past_predictions", 0) or 0)
+                for item in by_sport.values() if isinstance(item, Mapping)
             )
-            report["remaining_diagnostic"] = remaining
-            report["remaining_pending_after_apply"] = remaining["pending_checked"]
-            report["verified_finished_not_yet_settled"] = remaining["verified_finished"]
+            report["verified_finished_not_yet_settled"] = sum(
+                int(item.get("matched_but_not_settled", 0) or 0)
+                for item in by_sport.values() if isinstance(item, Mapping)
+            )
+            try:
+                learning = LearningEngine(
+                    PREDICTIONS_FILE,
+                    SETTLEMENTS_FILE,
+                    PERFORMANCE_HISTORY_FILE,
+                    MODEL_STATE_FILE,
+                )
+                report["performance_checkpoint"] = learning.append_evaluation(
+                    only_new_batch=True
+                )
+            except Exception as exc:
+                report["performance_checkpoint"] = {
+                    "checkpoint_status": "FAILED",
+                    "error_type": type(exc).__name__,
+                    "message": str(exc)[:240],
+                }
+                report["status"] = "SUCCEEDED_WITH_WARNINGS"
         else:
             report = probe_pending_results(predictions, settlements, client)
         print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
