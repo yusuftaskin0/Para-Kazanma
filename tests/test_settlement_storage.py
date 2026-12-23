@@ -495,6 +495,97 @@ class SettlementStoreTests(unittest.TestCase):
         )
         self.assertEqual(stats["settled_predictions"], 1)
 
+    def test_targeted_team_feed_finds_finished_result_beyond_global_daily_cap(self):
+        fixture, _ = self.add_prediction(
+            source_payload={
+                "home_slug": "home-provider-slug",
+                "away_slug": "away-provider-slug",
+                "competition_slug": "league-provider-slug",
+            }
+        )
+
+        class TargetedTeamFeedClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 40
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                self.calls.append(dict(kwargs))
+                if kwargs.get("sport") == "football" and kwargs.get("team") == "home-provider-slug":
+                    return [{
+                        "id": "finished-result-id",
+                        "home": fixture.home_name,
+                        "away": fixture.away_name,
+                        "competition": fixture.competition,
+                        "home_slug": "home-provider-slug",
+                        "away_slug": "away-provider-slug",
+                        "competition_slug": "league-provider-slug",
+                        "time": fixture.kickoff.isoformat(),
+                        "status": "finished",
+                        "score": {"home": 2, "away": 1},
+                    }]
+                return []
+
+            def get_match_details(self, **kwargs):
+                raise AssertionError("An exact targeted-feed result must bypass detail lookup.")
+
+        client = TargetedTeamFeedClient()
+        rows = self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
+        targeted_calls = [call for call in client.calls if call.get("team")]
+        self.assertEqual(
+            {(call["team"], call["start_date"], call["end_date"]) for call in targeted_calls},
+            {("home-provider-slug", "2026-01-01", "2026-01-01"),
+             ("away-provider-slug", "2026-01-01", "2026-01-01")},
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["team_feed_query_candidates"], 2)
+        self.assertEqual(stats["team_feed_queries"], 2)
+        self.assertEqual(stats["accepted_finished_feed_results"], 1)
+        self.assertEqual(stats["settled_predictions"], 1)
+
+    def test_targeted_team_feed_never_settles_wrong_opponent(self):
+        fixture, _ = self.add_prediction(
+            source_payload={
+                "home_slug": "home-provider-slug",
+                "away_slug": "away-provider-slug",
+                "competition_slug": "league-provider-slug",
+            }
+        )
+
+        class WrongOpponentFeedClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 40
+
+            def get_fixtures_range(self, **kwargs):
+                if kwargs.get("team") == "home-provider-slug":
+                    return [{
+                        "id": "wrong-event-id",
+                        "home": fixture.home_name,
+                        "away": "Different Opponent",
+                        "competition": fixture.competition,
+                        "time": fixture.kickoff.isoformat(),
+                        "status": "finished",
+                        "score": {"home": 8, "away": 0},
+                    }]
+                return []
+
+        rows = self.store.reconcile_provider(
+            WrongOpponentFeedClient(), "2026-01-01", "2026-01-01",
+            settled_at=fixture.kickoff + timedelta(hours=3),
+        )
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["accepted_finished_feed_results"], 0)
+        self.assertEqual(stats["settled_predictions"], 0)
+
     def test_provider_detail_lookup_classifies_same_id_future_kickoff_as_rescheduled(self):
         fixture, _ = self.add_prediction()
 
