@@ -78,13 +78,14 @@ def evaluate_league_market_evidence(
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise ValueError(f"{name} must be a positive integer.")
 
-    forecasts: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
-    conflicted: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    forecasts: dict[tuple[str, str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
+    conflicted: dict[tuple[str, str, str, str], set[str]] = defaultdict(set)
     for raw in observations:
         if not isinstance(raw, Mapping):
             continue
-        sport, competition, market = (
-            raw.get("sport"), raw.get("competition"), raw.get("market")
+        sport, competition, market, model_version = (
+            raw.get("sport"), raw.get("competition"), raw.get("market"),
+            raw.get("model_version"),
         )
         identity = raw.get("fixture_identity")
         probability = _valid_probability(raw.get("probability"))
@@ -93,12 +94,13 @@ def evaluate_league_market_evidence(
             sport not in {"football", "basketball"}
             or not isinstance(competition, str) or not competition.strip()
             or not isinstance(market, str) or not market.strip()
+            or not isinstance(model_version, str) or not model_version.strip()
             or not isinstance(identity, str) or not identity.strip()
             or probability is None
             or outcome not in (0, 1, False, True)
         ):
             continue
-        key = (sport, competition.strip(), market)
+        key = (sport, competition.strip(), market, model_version.strip())
         candidate = {
             "fixture_identity": identity,
             "probability": probability,
@@ -125,13 +127,14 @@ def evaluate_league_market_evidence(
         ):
             settled_by_identity[settlement["fixture_identity"]].append(settlement)
 
-    bet_rows: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
-    conflicted_bets: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    bet_rows: dict[tuple[str, str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
+    conflicted_bets: dict[tuple[str, str, str, str], set[str]] = defaultdict(set)
     for row in recommendations:
         if not isinstance(row, Mapping):
             continue
-        sport, competition, market = (
-            row.get("sport"), row.get("competition"), row.get("market")
+        sport, competition, market, model_version = (
+            row.get("sport"), row.get("competition"), row.get("market"),
+            row.get("model_version"),
         )
         identity = row.get("fixture_identity")
         odds = row.get("decimal_odds")
@@ -141,6 +144,7 @@ def evaluate_league_market_evidence(
             or sport not in {"football", "basketball"}
             or not isinstance(competition, str) or not competition.strip()
             or not isinstance(market, str) or not market.strip()
+            or not isinstance(model_version, str) or not model_version.strip()
             or not isinstance(identity, str) or not identity.strip()
             or isinstance(odds, bool) or not isinstance(odds, (int, float))
             or not math.isfinite(float(odds)) or float(odds) <= 1.0
@@ -155,7 +159,7 @@ def evaluate_league_market_evidence(
         outcome = actual.get(market)
         if outcome not in (0, 1, False, True):
             continue
-        key = (sport, competition.strip(), market)
+        key = (sport, competition.strip(), market, model_version.strip())
         candidate = {
             "fixture_identity": identity,
             "outcome": int(outcome),
@@ -171,7 +175,7 @@ def evaluate_league_market_evidence(
     all_keys = sorted(set(forecasts) | set(bet_rows))
     segments: list[dict[str, Any]] = []
     for key in all_keys:
-        sport, competition, market = key
+        sport, competition, market, model_version = key
         rows = sorted(
             forecasts.get(key, {}).values(),
             key=lambda row: (row["recorded_at"], row["kickoff"], row["fixture_identity"]),
@@ -265,6 +269,7 @@ def evaluate_league_market_evidence(
             "sport": sport,
             "competition": competition,
             "market": market,
+            "model_version": model_version,
             "unique_settled_fixtures": len(rows),
             "market_observations": len(rows),
             "mean_probability": mean_probability,
