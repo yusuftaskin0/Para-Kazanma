@@ -34,6 +34,14 @@ For normal operation, the daily schedule is set to 09:00 Europe/Istanbul (06:00 
 - GitHub Actions run artifact — immutable run evidence uploaded with the run.
 - Telegram — the latest analysis summary and any eligible manual-review candidates, if the configured Telegram secret is available.
 
+## Historical settlement
+
+- The verified settlement worker runs every six hours and appends only provider-verified finished results.
+- Finished-feed matches are processed before detail lookups; feed-matched predictions are excluded from the detail API queue.
+- Detail lookups are capped at 40 requests per sport per run. Because one prediction can require both an ID and a URL-slug lookup, no more than 20 pending fixtures are selected in one rotating batch.
+- Rotating batches advance through the pending list instead of repeatedly sampling the same first group. The report shows selected candidates, distinct matches queried, API requests used and predictions deferred to a later run.
+- A past prediction stays pending when its result cannot be confirmed. A missing or delayed result is never converted into a guessed settlement.
+
 ## Learning and calibration
 
 - Every new block of 10 distinct, provider-verified settled predictions triggers a performance checkpoint; duplicate runs do not duplicate the checkpoint.
