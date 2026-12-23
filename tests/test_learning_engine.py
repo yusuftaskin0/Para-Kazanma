@@ -123,7 +123,7 @@ class LearningEngineTests(unittest.TestCase):
                 "edge": .25, "expected_value_per_unit": .5,
                 "monte_carlo_probability": .74, "stress_test_probability": .73,
                 "bootstrap_probability": .76, "bootstrap_interval_95": [.71, .81],
-                "data_quality": 95, "odds_source": "iddaa.com:sportsbookv2",
+                "data_quality": 75, "odds_source": "iddaa.com:sportsbookv2",
                 "odds_captured_at": captured, "odds_valid_until": "2026-01-01T18:05:00+00:00",
                 "odds_parity_verified": True, "selected_quote_verified": True,
             }
