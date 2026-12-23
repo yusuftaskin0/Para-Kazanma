@@ -75,3 +75,5 @@ Post-PR #31 live validation: exact iddaa NBA label to live Dino NBA catalogue sl
 Post-PR #32 live validation: exact NBA city-to-franchise aliases with strict identity only and mismatch diagnostics; Gemini ACCOUNT_QUOTA classification from observed 429 billing/quota message and persistent 24-hour cooldown. Re-run current main V8 analysis and shadow parity; preserve all betting gates.
 
 Live V8 coverage attribution validation after PR #33: exact identity audit for MBS-excluded events, per-sport MBS distribution, no MBS safety relaxation.
+
+Post-PR #35 live verification: confirm NBA-only canonical team-history slug resolution for Houston and Utah; inspect zero-row team history counts, quality-gate effects, and full V8 live run without changing any betting thresholds.
