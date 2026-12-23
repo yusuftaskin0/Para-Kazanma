@@ -110,6 +110,24 @@ def build_daily_report(*, engine_version: str, generated_at: str,
             f"- Eşleştiği hâlde sonuçlandırılamayan tahmin: {settlement_diagnostics.get('matched_but_not_settled')}",
             f"- Henüz sonuçlandırılmamış geçmiş tahmin: {settlement_diagnostics.get('unsettled_past_predictions')}",
         ])
+        for provider, stats in settlement_diagnostics.get("secondary_providers", {}).items():
+            lines.extend([
+                "",
+                f"### İkincil sonuç kaynağı: {provider}",
+                f"- Kaynak durumu: {stats.get('status', 'UNKNOWN')}",
+                f"- Bağlantılı bekleyen tahmin: {stats.get('eligible_linked_predictions', 0)}",
+                f"- Sonuç API isteği: {stats.get('result_requests', 0)}",
+                f"- Ham sonuç kaydı: {stats.get('provider_raw_records', 0)}",
+                f"- Kesin olay kimliğiyle eşleşen tamamlanmış sonuç: {stats.get('accepted_finished_results', 0)}",
+                f"- Sonuçlandırılan tahmin: {stats.get('settled_predictions', 0)}",
+                f"- Tamamlanmamış olay: {stats.get('not_finished_events', 0)}",
+                f"- Geçersiz skor: {stats.get('invalid_score_events', 0)}",
+                f"- Belirsiz olay kimliği: {stats.get('ambiguous_event_ids', 0)}",
+            ])
+            for error in stats.get("result_request_errors", [])[:5]:
+                lines.append(f"- Sağlayıcı hatası: {error}")
+            if stats.get("error"):
+                lines.append(f"- Sağlayıcı hatası: {stats.get('error')}")
         for sport, stats in settlement_diagnostics.get("by_sport", {}).items():
             lines.extend(["", f"### {sport.title()}"])
             labels = (
