@@ -276,7 +276,7 @@ class DinoIddaaOddsProvider:
         if not isinstance(value, str):
             return ""
         # Deliberately conservative: Unicode normalization, case and whitespace
-        # only. No accent stripping, token similarity, token similarity or fuzzy match.
+        # only. No accent stripping, token similarity or fuzzy match.
         return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
     @classmethod
@@ -695,8 +695,10 @@ class DinoIddaaOddsProvider:
                         stats["event_team_name_mismatch_skipped"] += 1
                         if len(stats["team_name_mismatch_samples"]) < 20:
                             stats["team_name_mismatch_samples"].append({
-                                "fixture_home": group_fixtures[0].home_name,
-                                "fixture_away": group_fixtures[0].away_name,
+                                "fixture_candidates": [
+                                    {"home": fixture.home_name, "away": fixture.away_name}
+                                    for fixture in group_fixtures[:5]
+                                ],
                                 "provider_home": provider_home,
                                 "provider_away": provider_away,
                                 "sport": sport,
