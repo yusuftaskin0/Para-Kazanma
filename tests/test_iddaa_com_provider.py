@@ -655,6 +655,10 @@ def test_live_observed_nba_city_names_resolve_to_exact_team_aliases_and_prices()
     event = football_event(
         home="Milwaukee", away="Minnesota", competition_id=20
     )
+    event["m"] = [{
+        "t": 1, "st": 2,
+        "o": [{"n": "1", "odd": 1.8}, {"n": "2", "odd": 2.1}],
+    }]
     client = FakeIddaaClient(
         [{"i": 20, "n": "ABD Amerika Basketbol Ligi", "si": "2"}],
         basketball=[event],
