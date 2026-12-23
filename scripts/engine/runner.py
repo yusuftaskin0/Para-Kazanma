@@ -202,6 +202,133 @@ def summarize_team_history(
     )
     return summary, scored, conceded
 
+
+def _match_result_forecast(
+    item: Mapping[str, Any],
+    *,
+    minimum_data_quality: int = 75,
+    minimum_probability: float = 0.70,
+) -> dict[str, Any] | None:
+    """Return an explicit 1X2/winner forecast without implying it is a bet."""
+    fixture = item.get("fixture")
+    probabilities = item.get("probabilities")
+    if not isinstance(fixture, Fixture) or not isinstance(probabilities, Mapping):
+        return None
+
+    quality = item.get("quality")
+    if (
+        isinstance(quality, bool)
+        or not isinstance(quality, (int, float))
+        or not math.isfinite(float(quality))
+        or float(quality) < minimum_data_quality
+    ):
+        return None
+
+    markets = (
+        ("home_win", "draw", "away_win")
+        if fixture.sport == "football"
+        else ("home_win", "away_win")
+        if fixture.sport == "basketball"
+        else ()
+    )
+    if not markets:
+        return None
+
+    values: dict[str, float] = {}
+    for market in markets:
+        raw = probabilities.get(market)
+        if (
+            isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(float(raw))
+            or not 0.0 <= float(raw) <= 1.0
+        ):
+            return None
+        values[market] = float(raw)
+    if not math.isclose(sum(values.values()), 1.0, rel_tol=0.0, abs_tol=0.02):
+        return None
+
+    selected_market = max(markets, key=lambda market: values[market])
+    selected_probability = values[selected_market]
+    if selected_market == "home_win":
+        label = f"{fixture.home_name} kazanır"
+    elif selected_market == "away_win":
+        label = f"{fixture.away_name} kazanır"
+    else:
+        label = "Beraberlik"
+
+    def simulation_probability(block_name: str, market: str) -> float | None:
+        block = item.get(block_name)
+        source = block.get("probabilities") if isinstance(block, Mapping) else None
+        raw = source.get(market) if isinstance(source, Mapping) else None
+        if (
+            isinstance(raw, bool)
+            or not isinstance(raw, (int, float))
+            or not math.isfinite(float(raw))
+            or not 0.0 <= float(raw) <= 1.0
+        ):
+            return None
+        return float(raw)
+
+    mc = simulation_probability("monte_carlo", selected_market)
+    stress = simulation_probability("stress_test", selected_market)
+    bootstrap = simulation_probability("bootstrap", selected_market)
+    bootstrap_block = item.get("bootstrap")
+    intervals = (
+        bootstrap_block.get("intervals_95")
+        if isinstance(bootstrap_block, Mapping) else None
+    )
+    interval = intervals.get(selected_market) if isinstance(intervals, Mapping) else None
+    valid_interval = (
+        isinstance(interval, (list, tuple))
+        and len(interval) == 2
+        and all(
+            not isinstance(value, bool)
+            and isinstance(value, (int, float))
+            and math.isfinite(float(value))
+            for value in interval
+        )
+        and 0.0 <= float(interval[0]) <= float(interval[1]) <= 1.0
+    )
+    interval_low = float(interval[0]) if valid_interval else None
+    interval_high = float(interval[1]) if valid_interval else None
+    simulation_values = [mc, stress, bootstrap, interval_low]
+    simulation_complete = all(value is not None for value in simulation_values)
+    simulation_floor = min(simulation_values) if simulation_complete else None
+    model_gate_pass = selected_probability >= minimum_probability
+    simulation_gate_pass = (
+        simulation_complete and simulation_floor is not None
+        and simulation_floor >= minimum_probability
+    )
+    if not model_gate_pass:
+        confidence_status = "MODEL_70_ESIGI_ALTINDA"
+    elif not simulation_complete:
+        confidence_status = "SIMULASYON_KANITI_EKSIK"
+    elif not simulation_gate_pass:
+        confidence_status = "SIMULASYON_70_ESIGI_ALTINDA"
+    else:
+        confidence_status = "MODEL_VE_SIMULASYON_70_ESIGINI_GECTI"
+
+    return {
+        "market": selected_market,
+        "label": label,
+        "probability": selected_probability,
+        "probabilities": values,
+        "model_gate_pass": model_gate_pass,
+        "monte_carlo_probability": mc,
+        "stress_test_probability": stress,
+        "bootstrap_probability": bootstrap,
+        "bootstrap_interval_low": interval_low,
+        "bootstrap_interval_high": interval_high,
+        "simulation_complete": simulation_complete,
+        "simulation_gate_pass": bool(simulation_gate_pass),
+        "simulation_floor": simulation_floor,
+        "confidence_status": confidence_status,
+        "recorded_at": item.get("forecast_recorded_at"),
+        "source": item.get("forecast_source"),
+    }
+
+
 class V8DailyRunner:
     def __init__(self, config: EngineConfig | None = None, *, client: Any = None,
                  prediction_store: PredictionStore | None = None,
@@ -266,6 +393,83 @@ class V8DailyRunner:
             competition_aliases=competition_aliases
         )
         prediction_profile = "default"
+        list_prediction_records = getattr(self.predictions, "list_records", None)
+        existing_prediction_records = (
+            list_prediction_records() if callable(list_prediction_records) else []
+        )
+        existing_records_by_identity: dict[tuple[str, str, str], dict[str, Any]] = {}
+        existing_records_by_event: dict[
+            tuple[str, str, str, str, str, str, str], dict[str, Any]
+        ] = {}
+        ambiguous_existing_event_keys: set[tuple[str, str, str, str, str, str, str]] = set()
+        normalize_event_name = lambda value: " ".join(str(value).casefold().split())
+        normalized_competition_aliases = {
+            normalize_event_name(key): normalize_event_name(value)
+            for key, value in (competition_aliases or {}).items()
+        }
+        for stored_row in existing_prediction_records:
+            if not isinstance(stored_row, dict):
+                continue
+            stored_profile = str(stored_row.get("profile", "default"))
+            stored_model_version = str(stored_row.get("model_version", ""))
+            stored_identity = stored_row.get("fixture_identity")
+            if isinstance(stored_identity, str):
+                existing_records_by_identity[
+                    (stored_identity, stored_profile, stored_model_version)
+                ] = stored_row
+            try:
+                stored_competition = normalize_event_name(stored_row.get("competition", ""))
+                stored_kickoff = datetime.fromisoformat(str(stored_row["kickoff"]))
+                if stored_kickoff.tzinfo is None or stored_kickoff.utcoffset() is None:
+                    continue
+                stored_event_key = (
+                    str(stored_row.get("sport", "")),
+                    normalize_event_name(stored_row.get("home_name", "")),
+                    normalize_event_name(stored_row.get("away_name", "")),
+                    normalized_competition_aliases.get(
+                        stored_competition, stored_competition
+                    ),
+                    stored_kickoff.astimezone(timezone.utc).isoformat(),
+                    stored_profile,
+                    stored_model_version,
+                )
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+            if stored_event_key in ambiguous_existing_event_keys:
+                continue
+            previous = existing_records_by_event.get(stored_event_key)
+            if (
+                previous is not None
+                and previous.get("prediction_id") != stored_row.get("prediction_id")
+            ):
+                existing_records_by_event.pop(stored_event_key, None)
+                ambiguous_existing_event_keys.add(stored_event_key)
+            else:
+                existing_records_by_event[stored_event_key] = stored_row
+
+        def stored_forecast_fields(stored_row: Mapping[str, Any] | None) -> dict[str, Any]:
+            if not isinstance(stored_row, Mapping):
+                return {}
+            data_quality = stored_row.get("data_quality")
+            quality_score = (
+                data_quality.get("score")
+                if isinstance(data_quality, Mapping) else None
+            )
+            simulations = stored_row.get("simulations")
+            simulations = simulations if isinstance(simulations, Mapping) else {}
+            monte_carlo = simulations.get("monte_carlo")
+            stress_test = simulations.get("stress_test")
+            bootstrap = simulations.get("bootstrap")
+            return {
+                "quality": quality_score,
+                "probabilities": stored_row.get("probabilities"),
+                "monte_carlo": monte_carlo if isinstance(monte_carlo, Mapping) else {},
+                "stress_test": stress_test if isinstance(stress_test, Mapping) else {},
+                "bootstrap": bootstrap if isinstance(bootstrap, Mapping) else {},
+                "forecast_source": "KAYITLI_DEGISMEZ_TAHMIN",
+                "forecast_recorded_at": stored_row.get("recorded_at"),
+                "warnings": stored_row.get("model_warnings", []),
+            }
 
         def load_history(slug: str) -> list[dict[str, Any]]:
             if slug not in history_cache:
@@ -326,14 +530,19 @@ class V8DailyRunner:
                 )
                 if is_existing_prediction and not existing_live_odds:
                     already_recorded += 1
+                    stored_forecast = (
+                        existing_records_by_identity.get(identity_key)
+                        or existing_records_by_event.get(event_key)
+                    )
                     results.append({
                         "fixture": fixture,
                         "decision": "TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK",
                         "model_version": model_version,
                         "simulation_skipped": (
-                            "Tahmin zaten kayıtlı; güncel ve tam maç kimliğiyle "
-                            "eşleşen iddaa.com fiyatı bulunmadığından aday üretilemez."
+                            "Güncel iddaa.com oranı bulunmadığından yeni bahis/EV değerlendirmesi "
+                            "yapılmadı; kayıtlı maç sonucu tahmini aynen gösteriliyor."
                         ),
+                        **stored_forecast_fields(stored_forecast),
                         "bet_assessment": {
                             "status": "ODDS_REQUIRED",
                             "note": "Güncel, birebir iddaa.com oranı bulunamadı.",
@@ -643,6 +852,52 @@ class V8DailyRunner:
                 f"- MBS=1 eşleşmeyen etkinlik örnekleri: {stats.get('unmatched_mbs_one_samples', [])[:8]}",
                 "",
             ])
+        forecast_rows: list[tuple[str, str, dict[str, Any]]] = []
+        for sport_label, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
+            for item in items:
+                forecast = _match_result_forecast(
+                    item,
+                    minimum_data_quality=minimum_data_quality,
+                    minimum_probability=minimum_pick_probability,
+                )
+                fixture = item.get("fixture")
+                if forecast is not None and isinstance(fixture, Fixture):
+                    forecast_rows.append((sport_label, f"{fixture.home_name} - {fixture.away_name}", forecast))
+        lines.extend([
+            "## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)",
+            f"- Veri kalitesi ve 1X2 tahmini bulunan maç: {len(forecast_rows)}",
+            f"- Model olasılığı en az {minimum_pick_probability:.0%} olan sonuç: "
+            f"{sum(1 for _, _, row in forecast_rows if row['model_gate_pass'])}",
+            f"- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: "
+            f"{sum(1 for _, _, row in forecast_rows if row['confidence_status'] == 'MODEL_VE_SIMULASYON_70_ESIGINI_GECTI')}",
+        ])
+        if forecast_rows:
+            for sport_label, match_label, forecast in forecast_rows:
+                source_note = (
+                    f" | kaynak={forecast['source']}"
+                    if isinstance(forecast.get("source"), str) else ""
+                )
+                if isinstance(forecast.get("recorded_at"), str):
+                    source_note += f" | kayıt zamanı={forecast['recorded_at']}"
+                lines.append(
+                    f"- {sport_label} | {match_label}: **{forecast['label']}** "
+                    f"| model={forecast['probability']:.1%} "
+                    f"| güven kontrolü={forecast['confidence_status']}{source_note}"
+                )
+                if forecast["simulation_complete"]:
+                    lines.append(
+                        f"  - Aynı sonuç için MC={forecast['monte_carlo_probability']:.1%}, "
+                        f"stres={forecast['stress_test_probability']:.1%}, "
+                        f"bootstrap={forecast['bootstrap_probability']:.1%}, "
+                        f"%95 alt sınır={forecast['bootstrap_interval_low']:.1%}"
+                    )
+        else:
+            lines.append("- Bu çalıştırmada yeterli kaliteli veriyle sonuç olasılığı üretilebilen maç yok.")
+        lines.extend([
+            "- Sonuç yönü, en yüksek model 1X2 olasılığıdır; gerçekleşmiş skor veya kazanç garantisi değildir.",
+            "- %70 model ve simülasyon kapıları geçmeyen sonuçlar bilgi amaçlı tahmindir; oynanabilir seçim sayılmaz.",
+            "",
+        ])
         for sport, items in (("FUTBOL", football), ("BASKETBOL", basketball)):
             lines.extend([f"## {sport}", ""])
             if not items:
@@ -657,6 +912,31 @@ class V8DailyRunner:
                 if "probabilities" in item:
                     for market, probability in item["probabilities"].items():
                         lines.append(f"- {market}: {probability:.4f}")
+                    forecast = _match_result_forecast(
+                        item,
+                        minimum_data_quality=minimum_data_quality,
+                        minimum_probability=minimum_pick_probability,
+                    )
+                    if forecast is not None:
+                        source_text = (
+                            f" (kayıt zamanı: {forecast['recorded_at']})"
+                            if isinstance(forecast.get("recorded_at"), str) else ""
+                        )
+                        lines.append(
+                            f"- MAÇ SONUCU TAHMİNİ: {forecast['label']} "
+                            f"(model {forecast['probability']:.1%}){source_text}"
+                        )
+                        lines.append(
+                            f"- 70% sonuç güven kontrolü: {forecast['confidence_status']}"
+                        )
+                        if forecast["simulation_complete"]:
+                            lines.append(
+                                f"- Sonuç simülasyon kontrolü: "
+                                f"MC={forecast['monte_carlo_probability']:.1%} | "
+                                f"stres={forecast['stress_test_probability']:.1%} | "
+                                f"bootstrap={forecast['bootstrap_probability']:.1%} | "
+                                f"%95 alt sınır={forecast['bootstrap_interval_low']:.1%}"
+                            )
                 if "reason" in item:
                     lines.append(f"- Açıklama: {item['reason']}")
                 raw_odds_captured_at = item.get("odds_captured_at")

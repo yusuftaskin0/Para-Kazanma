@@ -49,3 +49,5 @@ Post-merge production validation after PR #12 simulation-report gate and PR #13 
 Final V8 production validation after PR #12 simulation report gating, PR #13 raw-probability holdout calibration and settlement persistence, and PR #14 30/50/75/100 milestones. Verify the merged main head with fresh SportScore/iddaa.com data and persist the latest report.
 
 Post-merge V8 reliability verification: Gemini quality floor 75, non-overlapping verified-settlement batches, feed-match detail-lookup bypass, and competition-scoped Turkish Cup aliases.
+
+Post-merge live analysis after PR #17: verify visible 1X2 match-result forecasts from immutable saved predictions, original forecast timestamps, and separate 70% model/simulation gates. Persist Telegram and match-report evidence.
