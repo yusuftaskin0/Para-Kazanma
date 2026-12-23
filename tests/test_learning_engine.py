@@ -1,4 +1,5 @@
 """Tests for learning metrics and guarded parameter promotion/rollback."""
+import math
 from pathlib import Path
 import json
 import tempfile
@@ -164,8 +165,8 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(football["confidence_bands"][3]["unique_match_count"], 1)
         self.assertEqual(basketball["unique_match_count"], 1)
         self.assertEqual(basketball["accuracy"], 0.0)
-        self.assertAlmostEqual(basketball["multiclass_brier"], 0.68)
-        self.assertAlmostEqual(basketball["log_loss"], -__import__("math").log(0.20))
+        self.assertAlmostEqual(basketball["multiclass_brier"], 1.28)
+        self.assertAlmostEqual(basketball["log_loss"], -math.log(0.20))
         self.assertEqual(evaluation["grouped_metric_retention"]["total_groups"], 5)
         self.assertEqual(evaluation["grouped_metric_retention"]["stored_groups"], 0)
         self.assertEqual(evaluation["grouped_metric_retention"]["suppressed_low_sample_groups"], 5)
