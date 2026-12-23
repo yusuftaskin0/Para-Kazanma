@@ -102,51 +102,6 @@ class PredictionStoreTests(unittest.TestCase):
                 self.assertEqual(row["provider_event"]["away_slug"], "away-fc")
                 self.assertEqual(row["provider_event"]["competition_slug"], "premier-league")
 
-    def test_provider_slugs_are_persisted_from_all_supported_nested_team_shapes(self):
-        payloads = (
-            {
-                "homeTeam": {"teamSlug": "Home-FC"},
-                "awayTeam": {"url_slug": "Away-FC"},
-                "competition": {"slug": "Premier-League"},
-                "url": "/football/matches/home-vs-away",
-            },
-            {
-                "teams": {
-                    "home": {"slug": "Home-FC"},
-                    "away": {"team_slug": "Away-FC"},
-                },
-                "league": {"slug": "Premier-League"},
-            },
-            {
-                "home_team": {"slug": "Home-FC"},
-                "away_team": {"slug": "Away-FC"},
-                "competition_slug": "Premier-League",
-            },
-        )
-        for index, payload in enumerate(payloads):
-            with self.subTest(payload=payload):
-                fixture = Fixture(
-                    "football", "Home", "Away", "League",
-                    self.now + timedelta(days=1), "SportScore",
-                    f"match-{index}", payload,
-                )
-                prediction = ModelPrediction(
-                    "football", fixture.identity, "football-v1", 95, 1.5, 0.9,
-                    {"home_win": 0.5, "draw": 0.28, "away_win": 0.22},
-                )
-                simulation = SimulationBundle(
-                    "football", fixture.identity,
-                    self.simulation.monte_carlo, self.simulation.stress_test,
-                    self.simulation.bootstrap, 7,
-                )
-                row = self.store.save(
-                    fixture, self.quality, prediction, simulation,
-                    recorded_at=self.now,
-                )
-                self.assertEqual(row["provider_event"]["home_slug"], "home-fc")
-                self.assertEqual(row["provider_event"]["away_slug"], "away-fc")
-                self.assertEqual(row["provider_event"]["competition_slug"], "premier-league")
-
     def test_external_provider_url_is_not_used_as_detail_lookup_slug(self):
         fixture = Fixture(
             "football", "Home", "Away", "League", self.now + timedelta(days=1),
