@@ -42,7 +42,7 @@ def build_daily_report(*, engine_version: str, generated_at: str,
         f"- Yeni kaydedilen pre-match tahmin: {saved_predictions}",
         f"- Zaten kayıtlı olduğu için atlanan: {already_recorded_predictions}",
         "- Önceden kayıtlı maçlar çoğaltılmaz; yalnızca güncel birebir iddaa.com oranı varsa takım geçmişi/model/simülasyon yeniden çalıştırılır.",
-        f"- Simülasyon toplamları: Monte Carlo={((simulation_runs or {}).get('monte_carlo', 0))}, "
+        f"- Rapora dahil simülasyon kanıtı toplamı (önceden kayıtlı ve güncel kanıt; yeni çalıştırılan tekrar sayısı değildir): Monte Carlo={((simulation_runs or {}).get('monte_carlo', 0))}, "
         f"Stres testi={((simulation_runs or {}).get('stress_test', 0))}, "
         f"Bootstrap={((simulation_runs or {}).get('bootstrap', 0))}",
         f"- Bu çalıştırmada yeni sonuçlandırılan tahmin: {settlement_count}",
