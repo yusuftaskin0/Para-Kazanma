@@ -269,6 +269,19 @@ class TestDinoOdds:
             "national basketball association", "usa nba",
         }
 
+    def test_iddaa_city_only_nba_team_names_match_exact_official_franchise_names(self):
+        aliases = DinoIddaaOddsProvider.NBA_TEAM_ALIASES
+        for city, franchise in aliases.items():
+            assert DinoIddaaOddsProvider._team_identity(city, "basketball") == franchise
+            assert DinoIddaaOddsProvider._team_identity(franchise, "basketball") == franchise
+        assert DinoIddaaOddsProvider._team_identity("LA Clippers", "basketball") == "los angeles clippers"
+        assert DinoIddaaOddsProvider._team_identity("LA Lakers", "basketball") == "los angeles lakers"
+
+    def test_nba_team_alias_does_not_make_fuzzy_or_partial_matches(self):
+        assert DinoIddaaOddsProvider._team_identity("New York", "basketball") != DinoIddaaOddsProvider._team_identity("New York Nets", "basketball")
+        assert DinoIddaaOddsProvider._team_identity("LA Clippers", "basketball") != DinoIddaaOddsProvider._team_identity("Los Angeles Lakers", "basketball")
+        assert DinoIddaaOddsProvider._team_identity("Milwaukee", "football") == "milwaukee"
+
     def test_iddaa_nba_alias_refuses_ambiguous_catalogue_matches(self):
         fixture = Fixture(
             "basketball", "Milwaukee", "Minnesota", "ABD Amerika Basketbol Ligi",
