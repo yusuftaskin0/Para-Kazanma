@@ -425,7 +425,6 @@ class LearningEngine:
                 }
                 return report
 
-        observations = self.observations()
         calibration_observations = self.observations(for_calibration=True)
         promoted, diagnostics = fit_market_calibrators(calibration_observations)
         state = self._load_state()
@@ -433,6 +432,7 @@ class LearningEngine:
         if not isinstance(active, dict):
             active = {}
         updated = 0
+        updated_keys: list[str] = []
         now = datetime.now(timezone.utc).isoformat()
         for key, candidate in promoted.items():
             prior = active.get(key)
@@ -445,6 +445,7 @@ class LearningEngine:
             if prior is None or float(candidate["holdout_improvement"]) > prior_improvement:
                 active[key] = {**candidate, "promoted_at": now}
                 updated += 1
+                updated_keys.append(key)
         state["active_calibrators"] = active
         state["last_calibration_evaluation_at"] = now
         if updated:
@@ -457,7 +458,7 @@ class LearningEngine:
             "evaluated_markets": len(diagnostics),
             "insufficient_history": sum(row.get("status") == "INSUFFICIENT_HISTORY" for row in diagnostics),
             "no_validated_improvement": sum(row.get("status") == "NO_VALIDATED_IMPROVEMENT" for row in diagnostics),
-            "promoted_markets": [row["key"] for row in diagnostics if row.get("status") == "PROMOTED"],
+            "promoted_markets": updated_keys,
             "minimum_train_events": 30,
             "minimum_holdout_events": 30,
             "minimum_holdout_log_loss_improvement": 0.005,
