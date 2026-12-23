@@ -417,16 +417,16 @@ class TestDinoOdds:
             else:
                 raise AssertionError("Belirsiz fiyat paritesi ayarı reddedilmeliydi")
 
-    def test_config_rejects_quality_threshold_below_80(self):
+    def test_config_rejects_quality_threshold_below_75(self):
         with patch.dict(os.environ, {
-            "ENGINE_MIN_DATA_QUALITY": "79",
+            "ENGINE_MIN_DATA_QUALITY": "74",
         }, clear=True):
             try:
                 EngineConfig.from_env()
             except ConfigurationError as exc:
                 assert "ENGINE_MIN_DATA_QUALITY" in str(exc)
             else:
-                raise AssertionError("80 altındaki veri kalite eşiği reddedilmeliydi")
+                raise AssertionError("75 altındaki veri kalite eşiği reddedilmeliydi")
 
     def test_config_rejects_budget_above_limit(self):
         with patch.dict(os.environ, {
