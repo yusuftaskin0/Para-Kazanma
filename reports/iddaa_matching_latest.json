@@ -105,7 +105,7 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 62,
+    "events_seen": 60,
     "existing_fixture_matches": 3,
     "mbs_one_events": 15,
     "missing_away_slug": 0,
@@ -123,33 +123,149 @@
     "team_aliases_applied": 25,
     "unresolved_team_samples": []
   },
-  "generated_at": "2026-12-23T22:22:07.837267+00:00",
+  "generated_at": "2026-12-23T23:22:36.680777+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
-    "competition_mismatch_samples": [],
-    "competition_mismatches": 0,
+    "competition_mismatch_samples": [
+      {
+        "event_id": "3407050",
+        "iddaa_away": "Telecom Egypt",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "AL Nasr Cairo",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "sportscore_fixtures": []
+      },
+      {
+        "event_id": "3478536",
+        "iddaa_away": "Erbil SC",
+        "iddaa_competition": "Irak Ligi",
+        "iddaa_home": "AL Talaba",
+        "kickoff_utc": "2026-12-24T15:30:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "Erbil SC",
+            "competition": "Iraq Stars League",
+            "home": "Al Talaba"
+          }
+        ]
+      },
+      {
+        "event_id": "3402733",
+        "iddaa_away": "Team FC Cairo",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "Ismaily Sc",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "Team FC Cairo",
+            "competition": "Egyptian Division 2",
+            "home": "Ismaily SC"
+          }
+        ]
+      },
+      {
+        "event_id": "3402766",
+        "iddaa_away": "Idaho Vandals",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Arizona State Sun Devils",
+        "kickoff_utc": "2026-12-24T01:00:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "Idaho Vandals",
+            "competition": "NCAA Division I Men's Basketball",
+            "home": "Arizona State Sun Devils"
+          }
+        ]
+      },
+      {
+        "event_id": "3402768",
+        "iddaa_away": "SE Louisiana Lions",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Dayton Flyers",
+        "kickoff_utc": "2026-12-24T00:00:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "SE Louisiana Lions",
+            "competition": "NCAA Division I Men's Basketball",
+            "home": "Dayton Flyers"
+          }
+        ]
+      },
+      {
+        "event_id": "3402767",
+        "iddaa_away": "St. John's Red Storm",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Seton Hall Pirates",
+        "kickoff_utc": "2026-12-24T01:00:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "St. John's Red Storm",
+            "competition": "NCAA Division I Men's Basketball",
+            "home": "Seton Hall Pirates"
+          }
+        ]
+      }
+    ],
+    "competition_mismatches": 6,
     "event_details_attempted": 15,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 1004,
+    "event_details_markets_used": 991,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 15,
     "events_identity_matched": 15,
-    "events_mbs_not_one": 47,
+    "events_mbs_not_one": 45,
+    "events_mbs_not_one_by_sport": {
+      "basketball": 7,
+      "football": 38
+    },
+    "events_mbs_not_one_identity_matched": 0,
+    "events_mbs_not_one_identity_matched_by_sport": {
+      "basketball": 0,
+      "football": 0
+    },
+    "events_mbs_not_one_identity_samples": [],
     "events_mbs_one": 15,
+    "events_mbs_one_by_sport": {
+      "basketball": 15,
+      "football": 0
+    },
     "events_missing_id": 0,
-    "events_returned": 62,
-    "events_without_competition_fixture_at_kickoff": 0,
-    "events_without_fixture_at_kickoff": 0,
+    "events_returned": 60,
+    "events_returned_by_sport": {
+      "basketball": 22,
+      "football": 38
+    },
+    "events_without_competition_fixture_at_kickoff": 26,
+    "events_without_fixture_at_kickoff": 13,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 781,
+    "fixtures_considered": 773,
+    "fixtures_considered_by_sport": {
+      "basketball": 146,
+      "football": 627
+    },
     "fixtures_priced": 15,
+    "fixtures_priced_by_sport": {
+      "basketball": 15,
+      "football": 0
+    },
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
     "mbs_one_identity_match_rate": 1.0,
     "mbs_one_only": true,
     "mbs_one_priced_rate": 1.0,
-    "prices_mapped": 339,
+    "mbs_value_counts_by_sport": {
+      "basketball": {
+        "1": 15,
+        "2": 4,
+        "3": 3
+      },
+      "football": {
+        "2": 8,
+        "3": 30
+      }
+    },
+    "prices_mapped": 337,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 25,
@@ -216,7 +332,6 @@
       "Indian Women's League",
       "Indonesian Super League",
       "International Club Friendly",
-      "Iran Azadegan League",
       "Iran Pro League",
       "Iraq Stars League",
       "Israel B League",
@@ -287,11 +402,1367 @@
       "Welsh Cymru Championship",
       "Welsh Premier League",
       "Yemen League Division 1",
+      "ZD1",
       "Zam WL",
       "Zambia Super League"
     ],
-    "unmatched_mbs_one_samples": [],
-    "upcoming_events": 62
+    "unmatched_mbs_one_samples": [
+      {
+        "event_id": "3492114",
+        "iddaa_away": "Young Africans SC",
+        "iddaa_competition": "Tanzanya Premier Lig",
+        "iddaa_home": "Dodoma FC",
+        "kickoff_utc": "2026-12-24T17:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "KF Tirana",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "FC Dinamo City",
+            "home_name_exact": false
+          },
+          {
+            "away": "Egnatia",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "Teuta Durres",
+            "home_name_exact": false
+          },
+          {
+            "away": "Eskisehirspor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Besiktas JK",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3411883",
+        "iddaa_away": "AL Bahrain",
+        "iddaa_competition": "Bahreyn 2. Lig",
+        "iddaa_home": "Bouri",
+        "kickoff_utc": "2026-12-24T16:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al Batnan",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Al-Tahaddi",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sebat Genclikspor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Trabzonspor",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Budaiya",
+            "away_name_exact": false,
+            "competition": "Bahrain Division 2",
+            "home": "Qalali",
+            "home_name_exact": false
+          },
+          {
+            "away": "Shabab Al Ordon U21",
+            "away_name_exact": false,
+            "competition": "JORC U21",
+            "home": "Al-Hussein SC U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Fahaheel SC",
+            "away_name_exact": false,
+            "competition": "Kuwaiti Emir Cup",
+            "home": "Al Kuwait SC",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402747",
+        "iddaa_away": "AL Rayan",
+        "iddaa_competition": "Suudi Arabistan Second Division, Group A",
+        "iddaa_home": "Al-Taraji Club",
+        "kickoff_utc": "2026-12-24T11:55:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al-Rayyan",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Division 2",
+            "home": "Al Taraji",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ratchaburi FC",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Lamphun Warriors",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Arabi(JOR)",
+            "away_name_exact": false,
+            "competition": "Jordan Premier League",
+            "home": "Al-Jazeera",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kocaelispor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Ankara Keciorengucu",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402754",
+        "iddaa_away": "Al-Arabi",
+        "iddaa_competition": "Ürdün Pro Ligi",
+        "iddaa_home": "Al Jazeera",
+        "kickoff_utc": "2026-12-24T12:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al-Rayyan",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Division 2",
+            "home": "Al Taraji",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ratchaburi FC",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Lamphun Warriors",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Arabi(JOR)",
+            "away_name_exact": false,
+            "competition": "Jordan Premier League",
+            "home": "Al-Jazeera",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kocaelispor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Ankara Keciorengucu",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402750",
+        "iddaa_away": "AL Khaleej Khor Fakkan",
+        "iddaa_competition": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "iddaa_home": "Al-Nasr Dubai SC",
+        "kickoff_utc": "2026-12-24T12:50:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Mudhaibi Club",
+            "away_name_exact": false,
+            "competition": "Oman Tamkeen League",
+            "home": "Al-Suwaiq",
+            "home_name_exact": false
+          },
+          {
+            "away": "Muhayil Youth",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Youth League",
+            "home": "Al-Ahli Saudi FC Youth",
+            "home_name_exact": false
+          },
+          {
+            "away": "Khor Fakkan SSC",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al-Nasr Dubai",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ajman SCC U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Al Wasl SC U23",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hatta Club U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Dubai United U23",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Ittihad Kalba U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Baniyas SC U23",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3466186",
+        "iddaa_away": "Arnett Gardens FC",
+        "iddaa_competition": "Jamaika Premier Lig",
+        "iddaa_home": "Dunbeholden FC",
+        "kickoff_utc": "2026-12-24T20:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402749",
+        "iddaa_away": "Ratchaburi",
+        "iddaa_competition": "Tayland 1.Lig",
+        "iddaa_home": "Lamphun Warrior",
+        "kickoff_utc": "2026-12-24T12:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al-Rayyan",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Division 2",
+            "home": "Al Taraji",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ratchaburi FC",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Lamphun Warriors",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Arabi(JOR)",
+            "away_name_exact": false,
+            "competition": "Jordan Premier League",
+            "home": "Al-Jazeera",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kocaelispor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Ankara Keciorengucu",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3400667",
+        "iddaa_away": "KF Tirana",
+        "iddaa_competition": "Arnavutluk Süper Ligi",
+        "iddaa_home": "Dinamo Tirana",
+        "kickoff_utc": "2026-12-24T17:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "KF Tirana",
+            "away_name_exact": true,
+            "competition": "Albanian Super league",
+            "home": "FC Dinamo City",
+            "home_name_exact": false
+          },
+          {
+            "away": "Egnatia",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "Teuta Durres",
+            "home_name_exact": false
+          },
+          {
+            "away": "Eskisehirspor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Besiktas JK",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3468370",
+        "iddaa_away": "Club Sportif Sfaxien",
+        "iddaa_competition": "Tunus 1. Lig",
+        "iddaa_home": "Olympique Beja",
+        "kickoff_utc": "2026-12-24T13:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidates": [
+          {
+            "away": "CS Sfaxien",
+            "away_name_exact": false,
+            "competition": "Tunisian Professional League 1",
+            "home": "Olympique de Beja",
+            "home_name_exact": false
+          },
+          {
+            "away": "Mosul FC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al-Kahraba Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Trident FC",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Makeni All Stars",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sepahan",
+            "away_name_exact": false,
+            "competition": "Iran Pro League",
+            "home": "Paykan",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ittihad Al Askari",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Al Taawun",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Akhdar",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Darnes",
+            "home_name_exact": false
+          },
+          {
+            "away": "Doqarah FC U21",
+            "away_name_exact": false,
+            "competition": "JORC U21",
+            "home": "Al Salt U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Play It Forward FC",
+            "away_name_exact": false,
+            "competition": "ZD1",
+            "home": "Atletico Lusaka FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kabwe Warriors",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Green Buffaloes",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3478537",
+        "iddaa_away": "Diyala FC",
+        "iddaa_competition": "Irak Ligi",
+        "iddaa_home": "Karbalaa",
+        "kickoff_utc": "2026-12-24T15:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Erbil SC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al Talaba",
+            "home_name_exact": false
+          },
+          {
+            "away": "Diyala",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Karbala'a",
+            "home_name_exact": false
+          },
+          {
+            "away": "Salitas FC",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "Vitesse Delft",
+            "home_name_exact": false
+          },
+          {
+            "away": "AS Douanes Ouagadougou",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "Sonabel Ouagadougou",
+            "home_name_exact": false
+          },
+          {
+            "away": "FocuSport FC",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "CFFEB",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dakar FC",
+            "away_name_exact": false,
+            "competition": "Senegal Premier League Cup",
+            "home": "ASFA Dakar",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Ain FC",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al-Sharjah",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3478534",
+        "iddaa_away": "AL Mosul SC",
+        "iddaa_competition": "Irak Ligi",
+        "iddaa_home": "AL Kahraba",
+        "kickoff_utc": "2026-12-24T13:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidates": [
+          {
+            "away": "CS Sfaxien",
+            "away_name_exact": false,
+            "competition": "Tunisian Professional League 1",
+            "home": "Olympique de Beja",
+            "home_name_exact": false
+          },
+          {
+            "away": "Mosul FC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al-Kahraba Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Trident FC",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Makeni All Stars",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sepahan",
+            "away_name_exact": false,
+            "competition": "Iran Pro League",
+            "home": "Paykan",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ittihad Al Askari",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Al Taawun",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Akhdar",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Darnes",
+            "home_name_exact": false
+          },
+          {
+            "away": "Doqarah FC U21",
+            "away_name_exact": false,
+            "competition": "JORC U21",
+            "home": "Al Salt U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Play It Forward FC",
+            "away_name_exact": false,
+            "competition": "ZD1",
+            "home": "Atletico Lusaka FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kabwe Warriors",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Green Buffaloes",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3494874",
+        "iddaa_away": "CS Cartagines",
+        "iddaa_competition": "Kosta Rika Primera Lig, Açılış",
+        "iddaa_home": "Alajuelense",
+        "kickoff_utc": "2026-12-24T02:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidates": [
+          {
+            "away": "CS Cartagines",
+            "away_name_exact": true,
+            "competition": "Costa Rica Primera Division",
+            "home": "LD Alajuelense",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sichuan U18 Women",
+            "away_name_exact": false,
+            "competition": "National Youth Women's Football Games",
+            "home": "Jiangxi U18",
+            "home_name_exact": false
+          },
+          {
+            "away": "Fujian U18 Women",
+            "away_name_exact": false,
+            "competition": "National Youth Women's Football Games",
+            "home": "Beijing U18 Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "Shaanxi U18 Women",
+            "away_name_exact": false,
+            "competition": "National Youth Women's Football Games",
+            "home": "Chongqing U18 Women",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402738",
+        "iddaa_away": "ZED",
+        "iddaa_competition": "Mısır Premier Lig",
+        "iddaa_home": "AL Ittihad",
+        "kickoff_utc": "2026-12-24T15:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidates": [
+          {
+            "away": "ZED FC",
+            "away_name_exact": false,
+            "competition": "Egyptian Premier League",
+            "home": "Ittihad Alexandria SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hapoel Tel Aviv Women",
+            "away_name_exact": false,
+            "competition": "Israel Women's First National",
+            "home": "Hapoel Raanana Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "Bnot Netanya Women",
+            "away_name_exact": false,
+            "competition": "Israel Women's First National",
+            "home": "AS Tel Aviv University Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "Maccabi Hadera Women",
+            "away_name_exact": false,
+            "competition": "Israel Women's First National",
+            "home": "Maccabi Holon FC Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hapoel Jerusalem Women",
+            "away_name_exact": false,
+            "competition": "Israel Women's First National",
+            "home": "Qiryat Gat Women",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3400690",
+        "iddaa_away": "Arema FC",
+        "iddaa_competition": "Endonezya 1. Lig",
+        "iddaa_home": "Pusamania Borneo",
+        "kickoff_utc": "2026-12-24T08:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Arema FC",
+            "away_name_exact": true,
+            "competition": "Indonesian Super League",
+            "home": "Borneo FC",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3407190",
+        "iddaa_away": "AL Ain FC",
+        "iddaa_competition": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "iddaa_home": "Sharjah FC",
+        "kickoff_utc": "2026-12-24T15:35:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Erbil SC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al Talaba",
+            "home_name_exact": false
+          },
+          {
+            "away": "Diyala",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Karbala'a",
+            "home_name_exact": false
+          },
+          {
+            "away": "Salitas FC",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "Vitesse Delft",
+            "home_name_exact": false
+          },
+          {
+            "away": "AS Douanes Ouagadougou",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "Sonabel Ouagadougou",
+            "home_name_exact": false
+          },
+          {
+            "away": "FocuSport FC",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "CFFEB",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dakar FC",
+            "away_name_exact": false,
+            "competition": "Senegal Premier League Cup",
+            "home": "ASFA Dakar",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Ain FC",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al-Sharjah",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402736",
+        "iddaa_away": "Modern Sport Club",
+        "iddaa_competition": "Mısır Premier Lig",
+        "iddaa_home": "Petrojet Fc",
+        "kickoff_utc": "2026-12-24T18:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3400663",
+        "iddaa_away": "KF Egnatia Rrogozhine",
+        "iddaa_competition": "Arnavutluk Süper Ligi",
+        "iddaa_home": "Teuta",
+        "kickoff_utc": "2026-12-24T17:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "KF Tirana",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "FC Dinamo City",
+            "home_name_exact": false
+          },
+          {
+            "away": "Egnatia",
+            "away_name_exact": false,
+            "competition": "Albanian Super league",
+            "home": "Teuta Durres",
+            "home_name_exact": false
+          },
+          {
+            "away": "Eskisehirspor",
+            "away_name_exact": false,
+            "competition": "Turkish Cup",
+            "home": "Besiktas JK",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3478519",
+        "iddaa_away": "Wydad",
+        "iddaa_competition": "Fas Premier Ligi",
+        "iddaa_home": "R Casablanca",
+        "kickoff_utc": "2026-12-24T18:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402731",
+        "iddaa_away": "Maleyat Kafr El Zayat",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "Haras Hodood",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kahraba Ismailia",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Tanta",
+            "home_name_exact": false
+          },
+          {
+            "away": "Baladiyat El Mahalla",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "La Viena",
+            "home_name_exact": false
+          },
+          {
+            "away": "Maleyat Kafr El Zayat",
+            "away_name_exact": true,
+            "competition": "Egyptian Division 2",
+            "home": "Haras El Hodood",
+            "home_name_exact": false
+          },
+          {
+            "away": "FC Masar",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "El Entag Al Harby",
+            "home_name_exact": false
+          },
+          {
+            "away": "Team FC Cairo",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Ismaily SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "El Masry W",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "Al Mokawloon Al Arab Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "ZED FC Women",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "SAK Football W",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3466185",
+        "iddaa_away": "Humble Lions FC",
+        "iddaa_competition": "Jamaika Premier Lig",
+        "iddaa_home": "Waterhouse FC",
+        "kickoff_utc": "2026-12-24T00:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3466196",
+        "iddaa_away": "Mount Pleasant FC",
+        "iddaa_competition": "Jamaika Premier Lig",
+        "iddaa_home": "Racing United FC",
+        "kickoff_utc": "2026-12-24T20:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3466180",
+        "iddaa_away": "Montego Bay United",
+        "iddaa_competition": "Jamaika Premier Lig",
+        "iddaa_home": "Tru-Juice FC",
+        "kickoff_utc": "2026-12-24T20:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3411885",
+        "iddaa_away": "AL Budaiya",
+        "iddaa_competition": "Bahreyn 2. Lig",
+        "iddaa_home": "Qalali Club",
+        "kickoff_utc": "2026-12-24T16:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402748",
+        "iddaa_away": "Chonburi FC",
+        "iddaa_competition": "Tayland 1.Lig",
+        "iddaa_home": "Pattani FC",
+        "kickoff_utc": "2026-12-24T11:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Chonburi FC",
+            "away_name_exact": true,
+            "competition": "Thai League 1",
+            "home": "Pattani",
+            "home_name_exact": false
+          },
+          {
+            "away": "Zhejiang U18 Women",
+            "away_name_exact": false,
+            "competition": "National Youth Women's Football Games",
+            "home": "Jiangsu U18 Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "Abanto",
+            "away_name_exact": false,
+            "competition": "Spanish Regional League",
+            "home": "Aurrera Ondarroa",
+            "home_name_exact": false
+          },
+          {
+            "away": "Amanat Baghdad U21",
+            "away_name_exact": false,
+            "competition": "IRQ U21",
+            "home": "Al Quwa Al Jawiya U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Samarra U21",
+            "away_name_exact": false,
+            "competition": "IRQ U21",
+            "home": "Al Karma U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Green Eagles (W)",
+            "away_name_exact": false,
+            "competition": "Zam WL",
+            "home": "YASA (w)",
+            "home_name_exact": false
+          },
+          {
+            "away": "Team 23xmvkhgv9xqg8n",
+            "away_name_exact": false,
+            "competition": "IRQ U21",
+            "home": "Kadhimiya SC U21",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402735",
+        "iddaa_away": "Baladiyyat AL Mehalla",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "La Viena FC",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kahraba Ismailia",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Tanta",
+            "home_name_exact": false
+          },
+          {
+            "away": "Baladiyat El Mahalla",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "La Viena",
+            "home_name_exact": false
+          },
+          {
+            "away": "Maleyat Kafr El Zayat",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Haras El Hodood",
+            "home_name_exact": false
+          },
+          {
+            "away": "FC Masar",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "El Entag Al Harby",
+            "home_name_exact": false
+          },
+          {
+            "away": "Team FC Cairo",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Ismaily SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "El Masry W",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "Al Mokawloon Al Arab Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "ZED FC Women",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "SAK Football W",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402734",
+        "iddaa_away": "Kahrabaa Ismailia",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "Tanta",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kahraba Ismailia",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Tanta",
+            "home_name_exact": true
+          },
+          {
+            "away": "Baladiyat El Mahalla",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "La Viena",
+            "home_name_exact": false
+          },
+          {
+            "away": "Maleyat Kafr El Zayat",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Haras El Hodood",
+            "home_name_exact": false
+          },
+          {
+            "away": "FC Masar",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "El Entag Al Harby",
+            "home_name_exact": false
+          },
+          {
+            "away": "Team FC Cairo",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Ismaily SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "El Masry W",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "Al Mokawloon Al Arab Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "ZED FC Women",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "SAK Football W",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402732",
+        "iddaa_away": "FC Masar",
+        "iddaa_competition": "Mısır 2. LİG",
+        "iddaa_home": "Entag Harby",
+        "kickoff_utc": "2026-12-24T12:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kahraba Ismailia",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Tanta",
+            "home_name_exact": false
+          },
+          {
+            "away": "Baladiyat El Mahalla",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "La Viena",
+            "home_name_exact": false
+          },
+          {
+            "away": "Maleyat Kafr El Zayat",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Haras El Hodood",
+            "home_name_exact": false
+          },
+          {
+            "away": "FC Masar",
+            "away_name_exact": true,
+            "competition": "Egyptian Division 2",
+            "home": "El Entag Al Harby",
+            "home_name_exact": false
+          },
+          {
+            "away": "Team FC Cairo",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Ismaily SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "El Masry W",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "Al Mokawloon Al Arab Women",
+            "home_name_exact": false
+          },
+          {
+            "away": "ZED FC Women",
+            "away_name_exact": false,
+            "competition": "Egyptian Women's Premier League",
+            "home": "SAK Football W",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3411882",
+        "iddaa_away": "AL Hala",
+        "iddaa_competition": "Bahreyn 2. Lig",
+        "iddaa_home": "Etehad Alreef",
+        "kickoff_utc": "2026-12-25T16:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Mosul FC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al-Kahraba Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Jolan SC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al-Mina'a SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Quwa Al Jawiya",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al Shorta",
+            "home_name_exact": false
+          },
+          {
+            "away": "Erbil SC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al Talaba",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Karma",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al Zawraa SC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Naft SC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Ghaz Al Shamal",
+            "home_name_exact": false
+          },
+          {
+            "away": "Diyala",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Karbala'a",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402737",
+        "iddaa_away": "El Ahly (MISIR)",
+        "iddaa_competition": "Mısır Premier Lig",
+        "iddaa_home": "Ceramica Cleopatra",
+        "kickoff_utc": "2026-12-24T18:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3409890",
+        "iddaa_away": "Ario Eslamshahr",
+        "iddaa_competition": "İran Azadegan Ligi",
+        "iddaa_home": "Shenavar Sazi Qeshm",
+        "kickoff_utc": "2026-12-24T12:45:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Mudhaibi Club",
+            "away_name_exact": false,
+            "competition": "Oman Tamkeen League",
+            "home": "Al-Suwaiq",
+            "home_name_exact": false
+          },
+          {
+            "away": "Muhayil Youth",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Youth League",
+            "home": "Al-Ahli Saudi FC Youth",
+            "home_name_exact": false
+          },
+          {
+            "away": "Khor Fakkan SSC",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al-Nasr Dubai",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ajman SCC U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Al Wasl SC U23",
+            "home_name_exact": false
+          },
+          {
+            "away": "Hatta Club U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Dubai United U23",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Ittihad Kalba U23",
+            "away_name_exact": false,
+            "competition": "UAE U23",
+            "home": "Baniyas SC U23",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402739",
+        "iddaa_away": "Kheybar Khorramabad FC",
+        "iddaa_competition": "İran Pro Ligi",
+        "iddaa_home": "ZOB Ahan Isfahan FC",
+        "kickoff_utc": "2026-12-24T11:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kheybar Khorramabad",
+            "away_name_exact": false,
+            "competition": "Iran Pro League",
+            "home": "Zob Ahan",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3468359",
+        "iddaa_away": "Al Fehaheel",
+        "iddaa_competition": "Kuveyt Emir Kupası",
+        "iddaa_home": "Al Kuveyt SC",
+        "kickoff_utc": "2026-12-24T16:45:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3468364",
+        "iddaa_away": "AL Tadhamon",
+        "iddaa_competition": "Kuveyt Emir Kupası",
+        "iddaa_home": "Khaitan SC",
+        "kickoff_utc": "2026-12-24T14:25:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al-Ttadamon(KUW)",
+            "away_name_exact": false,
+            "competition": "Kuwaiti Emir Cup",
+            "home": "Khaitan",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402741",
+        "iddaa_away": "Shams Azar Qazvin",
+        "iddaa_competition": "İran Pro Ligi",
+        "iddaa_home": "Fajr Sepasi FC",
+        "kickoff_utc": "2026-12-24T11:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Kheybar Khorramabad",
+            "away_name_exact": false,
+            "competition": "Iran Pro League",
+            "home": "Zob Ahan",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402740",
+        "iddaa_away": "Mobarake Sep",
+        "iddaa_competition": "İran Pro Ligi",
+        "iddaa_home": "Paykan Fc",
+        "kickoff_utc": "2026-12-24T13:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidates": [
+          {
+            "away": "CS Sfaxien",
+            "away_name_exact": false,
+            "competition": "Tunisian Professional League 1",
+            "home": "Olympique de Beja",
+            "home_name_exact": false
+          },
+          {
+            "away": "Mosul FC",
+            "away_name_exact": false,
+            "competition": "Iraq Stars League",
+            "home": "Al-Kahraba Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Trident FC",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Makeni All Stars",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sepahan",
+            "away_name_exact": false,
+            "competition": "Iran Pro League",
+            "home": "Paykan",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ittihad Al Askari",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Al Taawun",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Akhdar",
+            "away_name_exact": false,
+            "competition": "Libyan Premier League",
+            "home": "Darnes",
+            "home_name_exact": false
+          },
+          {
+            "away": "Doqarah FC U21",
+            "away_name_exact": false,
+            "competition": "JORC U21",
+            "home": "Al Salt U21",
+            "home_name_exact": false
+          },
+          {
+            "away": "Play It Forward FC",
+            "away_name_exact": false,
+            "competition": "ZD1",
+            "home": "Atletico Lusaka FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kabwe Warriors",
+            "away_name_exact": false,
+            "competition": "Zambia Super League",
+            "home": "Green Buffaloes",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3402763",
+        "iddaa_away": "Dongbu Promy",
+        "iddaa_competition": "Güney Kore Basketbol Ligi",
+        "iddaa_home": "KCC Egis",
+        "kickoff_utc": "2026-12-24T10:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402755",
+        "iddaa_away": "Perth Wildcats",
+        "iddaa_competition": "Avustralya NBL",
+        "iddaa_home": "Adelaide 36ers",
+        "kickoff_utc": "2026-12-24T08:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402764",
+        "iddaa_away": "Anyang KGC",
+        "iddaa_competition": "Güney Kore Basketbol Ligi",
+        "iddaa_home": "KT Sonicboom",
+        "kickoff_utc": "2026-12-24T10:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3402804",
+        "iddaa_away": "Qingdao Eagles",
+        "iddaa_competition": "Çin CBA",
+        "iddaa_home": "Beijing Royal Fighters",
+        "kickoff_utc": "2026-12-24T11:35:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      }
+    ],
+    "upcoming_events": 60
   },
   "source": "iddaa.com:sportsbookv2"
 }
