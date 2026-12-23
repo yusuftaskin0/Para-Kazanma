@@ -253,6 +253,35 @@ class TestDinoOdds:
             assert client.calls == []
             assert stats["unmapped_competitions"] == [f"football:{competition}"]
 
+    def test_iddaa_nba_competition_resolves_only_to_unique_live_nba_catalogue_slug(self):
+        fixture = Fixture(
+            "basketball", "Milwaukee", "Minnesota", "ABD Amerika Basketbol Ligi",
+            self.fixture.kickoff, "iddaa.com", "nba-match",
+        )
+        catalog = [
+            {"league": "catalog_nba_slug", "sport": "basketball", "name": "NBA", "kind": "game"},
+        ]
+        client = FakeDinoClient(leagues=catalog, as_of=self.now.isoformat())
+        provider = self.provider(client)
+        assert provider._resolve_league(fixture, catalog) == "catalog_nba_slug"
+        assert provider._league_name_candidates(fixture) == {
+            "abd amerika basketbol ligi", "nba",
+            "national basketball association", "usa nba",
+        }
+
+    def test_iddaa_nba_alias_refuses_ambiguous_catalogue_matches(self):
+        fixture = Fixture(
+            "basketball", "Milwaukee", "Minnesota", "ABD Amerika Basketbol Ligi",
+            self.fixture.kickoff, "iddaa.com", "nba-match",
+        )
+        catalog = [
+            {"league": "nba_a", "sport": "basketball", "name": "NBA", "kind": "game"},
+            {"league": "nba_b", "sport": "basketball", "name": "National Basketball Association", "kind": "game"},
+        ]
+        client = FakeDinoClient(leagues=catalog, as_of=self.now.isoformat())
+        provider = self.provider(client)
+        assert provider._resolve_league(fixture, catalog) is None
+
     def test_exact_league_override_is_supported(self):
         fixture = Fixture(
             "football", "Home FC", "Away FC", "My Local League",
