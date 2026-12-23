@@ -102,6 +102,53 @@ class SettlementStoreTests(unittest.TestCase):
         row = self.pred_store.save(fixture, DataQuality(95, True), prediction, bundle, recorded_at=self.now)
         return fixture, row
 
+
+    def test_detail_lookup_candidates_respect_the_rolling_result_window(self):
+        class ResultAndDetailClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 0
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def __init__(self):
+                self.detail_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                self.detail_calls.append(kwargs)
+                return {}
+
+        old_kickoff = self.now - timedelta(days=45)
+        recent_kickoff = self.now - timedelta(days=2)
+        self.add_prediction(
+            kickoff=old_kickoff,
+            provider_match_id="outside-window",
+            home="Old Home",
+            away="Old Away",
+        )
+        self.add_prediction(
+            kickoff=recent_kickoff,
+            provider_match_id="inside-window",
+            home="Recent Home",
+            away="Recent Away",
+        )
+        client = ResultAndDetailClient()
+
+        self.store.reconcile_provider(
+            client,
+            (self.now - timedelta(days=30)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+
+        football_stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(football_stats["detail_lookup_candidate_count"], 1)
+        self.assertEqual(football_stats["detail_lookup_rows_attempted"], 1)
+        self.assertEqual(
+            [call.get("match_id") for call in client.detail_calls],
+            ["inside-window"],
+        )
+
     def test_reconciliation_feed_calls_are_bounded_to_fourteen_dates_per_sport(self):
         class EmptyResultsClient:
             def __init__(self):
