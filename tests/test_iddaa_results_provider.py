@@ -293,3 +293,39 @@ def test_result_provider_rejects_reversed_requested_date_window():
             end_date="2026-12-23",
             now=NOW,
         )
+
+
+def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_batch():
+    predictions = []
+    for index in range(30):
+        day = (NOW.date() - timedelta(days=index)).isoformat()
+        predictions.append(_prediction(
+            event_id=f"event-{index}",
+            kickoff=f"{day}T17:00:00+00:00",
+        ))
+    client = FakeResultsClient({})
+    provider = IddaaComResultsProvider(
+        client,
+        max_dates_per_sport=14,
+        recent_dates_per_sport=7,
+    )
+
+    results, stats = provider.fetch_for_predictions(
+        predictions,
+        start_date=(NOW.date() - timedelta(days=89)).isoformat(),
+        end_date=NOW.date().isoformat(),
+        now=NOW,
+    )
+
+    expected_recent_days = {
+        (1, NOW.date() - timedelta(days=index))
+        for index in range(7)
+    }
+    assert results == []
+    assert stats["status"] == "NO_VERIFIED_FINISHED_RESULTS"
+    assert stats["result_requests"] == 14
+    assert stats["result_date_candidates_by_sport"]["football"] == 30
+    assert stats["result_dates_selected_by_sport"]["football"] == 14
+    assert stats["result_dates_deferred_by_sport"]["football"] == 16
+    assert expected_recent_days.issubset(set(client.calls))
+    assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14

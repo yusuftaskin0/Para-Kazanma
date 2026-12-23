@@ -58,11 +58,47 @@ def _as_date(value: date | str, field: str) -> date:
     raise DataValidationError(f"{field} date veya ISO tarih olmalıdır.")
 
 
+def _bounded_result_days(
+    days: list[date],
+    limit: int,
+    rotation: int,
+    recent_count: int = 7,
+) -> tuple[list[date], int, int]:
+    """Keep recent result days current while rotating through older pending dates."""
+    ordered = sorted(set(days))
+    if limit < 1 or not ordered:
+        return [], 0, len(ordered)
+    budget = min(limit, len(ordered))
+    recent = min(recent_count, budget)
+    recent_days = ordered[-recent:] if recent else []
+    older_days = ordered[:-recent] if recent else ordered
+    older_budget = max(0, budget - len(recent_days))
+    offset = rotation % len(older_days) if older_days and older_budget else 0
+    selected_older = [
+        older_days[(offset + index) % len(older_days)]
+        for index in range(min(older_budget, len(older_days)))
+    ]
+    selected = sorted(set(recent_days + selected_older))
+    return selected, offset, max(0, len(ordered) - len(selected))
+
+
 class IddaaComResultsProvider:
     """Normalizes iddaa live-results records without guessing event identity."""
 
-    def __init__(self, client: Any):
+    def __init__(
+        self,
+        client: Any,
+        *,
+        max_dates_per_sport: int = 14,
+        recent_dates_per_sport: int = 7,
+    ):
+        if isinstance(max_dates_per_sport, bool) or not isinstance(max_dates_per_sport, int) or max_dates_per_sport < 1:
+            raise ValueError("max_dates_per_sport pozitif tam sayı olmalıdır.")
+        if isinstance(recent_dates_per_sport, bool) or not isinstance(recent_dates_per_sport, int) or recent_dates_per_sport < 0:
+            raise ValueError("recent_dates_per_sport negatif olmayan tam sayı olmalıdır.")
         self.client = client
+        self.max_dates_per_sport = max_dates_per_sport
+        self.recent_dates_per_sport = min(recent_dates_per_sport, max_dates_per_sport)
 
     @staticmethod
     def _event_id(prediction: Mapping[str, Any]) -> str | None:
@@ -122,8 +158,8 @@ class IddaaComResultsProvider:
             raise DataValidationError("iddaa sonuç tarih aralığı ters olamaz.")
         start_day = requested_start - timedelta(days=1)
         end_day = requested_end + timedelta(days=1)
-        if (end_day - start_day).days > 16:
-            raise DataValidationError("iddaa sonuç sorgu penceresi en fazla 16 gün olabilir.")
+        if (end_day - start_day).days > 92:
+            raise DataValidationError("iddaa sonuç sorgu penceresi en fazla 92 gün olabilir.")
 
         settled_ids = settled_prediction_ids or set()
         pending: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -132,7 +168,12 @@ class IddaaComResultsProvider:
             "status": "SUCCEEDED",
             "eligible_linked_predictions": 0,
             "unlinked_pending_predictions": 0,
+            "pending_predictions_outside_requested_window": 0,
             "result_requests": 0,
+            "result_date_candidates_by_sport": {},
+            "result_dates_selected_by_sport": {},
+            "result_dates_deferred_by_sport": {},
+            "result_dates_rotation_offset_by_sport": {},
             "result_request_errors": [],
             "provider_raw_records": 0,
             "matched_event_ids": 0,
@@ -153,6 +194,7 @@ class IddaaComResultsProvider:
                 continue
             local_day = kickoff.astimezone(TR_TIMEZONE).date()
             if not start_day <= local_day <= end_day:
+                stats["pending_predictions_outside_requested_window"] += 1
                 continue
             event_id = self._event_id(row)
             if event_id is None:
@@ -181,7 +223,19 @@ class IddaaComResultsProvider:
             }
             if not relevant_ids:
                 continue
-            for day in sorted(query_days_by_sport[sport]):
+            candidate_days = sorted(query_days_by_sport[sport])
+            rotation_slot = reference.date().toordinal() * 4 + reference.hour // 6
+            selected_days, rotation_offset, deferred_days = _bounded_result_days(
+                candidate_days,
+                self.max_dates_per_sport,
+                rotation_slot,
+                self.recent_dates_per_sport,
+            )
+            stats["result_date_candidates_by_sport"][sport] = len(candidate_days)
+            stats["result_dates_selected_by_sport"][sport] = len(selected_days)
+            stats["result_dates_deferred_by_sport"][sport] = deferred_days
+            stats["result_dates_rotation_offset_by_sport"][sport] = rotation_offset
+            for day in selected_days:
                 stats["result_requests"] += 1
                 try:
                     raw_events = self.client.get_live_results(SPORT_IDS[sport], day)

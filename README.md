@@ -43,7 +43,7 @@ Rapor, tüm SportScore fikstürleri içindeki fiyatlı maç oranını ve iddaa.c
 - V8 tam test workflow'u derleme ve regresyon testlerini çalıştırır.
 - SportScore, iddaa.com ve Dino Markets katalog sözleşme kontrolleri sağlayıcı veri biçimlerini salt-okunur doğrular; tek başına fiyat paritesi veya MBS=1 kanıtı değildir.
 - Canlı analiz, doğrudan iddaa.com MBS=1 fiyatları ile Dino iddaa_tr aynasını ayrı bir shadow audit içinde karşılaştırır. Bu denetim yalnızca rapor üretir; üçüncü taraf oranları hiçbir koşulda otomatik olarak EV veya tahmin girdisi yapmaz.
-- Doğrulanmış bekleyen sonuç uzlaştırması, yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçları `v8-runtime-state` dalına ekler.
+- Doğrulanmış bekleyen sonuç uzlaştırması, 90 güne kadar eski bekleyen tahminleri kapsar. SportScore ve iddaa.com her spor/çalıştırma için en fazla 14 tarih sorgular; son 7 gün her turda taranır, daha eski günler sonraki turlara döngüsel dağıtılır. Yalnızca sağlayıcıdan bitmiş durum, skor ve tam maç kimliği doğrulanan sonuçlar `v8-runtime-state` dalına eklenir.
 - `QUANTITATIVE RISK ENGINE V8 daily and manual analysis`: her gün 09:00 Türkiye saati (06:00 UTC) ve manuel tetiklemeyle çalışır.
 
 ### Öğrenme ve kalibrasyon

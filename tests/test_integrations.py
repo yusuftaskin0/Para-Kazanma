@@ -1,6 +1,7 @@
 """V8 integration tests: Gemini-only commentary, deterministic reporting and Telegram."""
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -11,7 +12,10 @@ from scripts.engine.integrations.ai import (
     AIReviewService,
     GeminiClient,
 )
-from scripts.engine.integrations.pipeline import DailyIntegrationPipeline
+from scripts.engine.integrations.pipeline import (
+    DailyIntegrationPipeline,
+    _reconciliation_window,
+)
 from scripts.engine.integrations.reporting import build_daily_report
 from scripts.engine.integrations.telegram import TelegramClient, split_message
 
@@ -554,6 +558,47 @@ def test_summary_report_explains_correlated_market_observations():
         self.assertIn("Bağlantılı bekleyen tahmin: 2", report)
         self.assertIn("Tamamlanmamış olay: 1", report)
 
+
+
+class ReconciliationWindowTests(unittest.TestCase):
+    def test_backfill_window_reaches_old_pending_predictions_but_caps_at_90_days(self):
+        now = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)
+        predictions = [
+            {"prediction_id": "recent", "sport": "football", "kickoff": (now - timedelta(days=12)).isoformat()},
+            {"prediction_id": "older", "sport": "basketball", "kickoff": (now - timedelta(days=60)).isoformat()},
+            {"prediction_id": "too_old", "sport": "football", "kickoff": (now - timedelta(days=120)).isoformat()},
+            {"prediction_id": "already_settled", "sport": "football", "kickoff": (now - timedelta(days=80)).isoformat()},
+            {"prediction_id": "future", "sport": "football", "kickoff": (now + timedelta(days=1)).isoformat()},
+        ]
+
+        start, end, stats = _reconciliation_window(
+            predictions,
+            {"already_settled"},
+            now=now,
+            requested_start=(now.date() - timedelta(days=7)).isoformat(),
+            requested_end=now.date().isoformat(),
+            max_days=90,
+        )
+
+        self.assertEqual(end, now.date().isoformat())
+        self.assertEqual(start, (now.date() - timedelta(days=89)).isoformat())
+        self.assertEqual(stats["pending_past_kickoff_predictions"], 3)
+        self.assertEqual(stats["earliest_pending_kickoff_date"], (now.date() - timedelta(days=120)).isoformat())
+        self.assertEqual(stats["pending_older_than_window"], 1)
+        self.assertEqual(stats["window_days"], 90)
+
+    def test_backfill_window_preserves_requested_start_when_no_past_pending(self):
+        now = datetime(2026, 12, 23, 20, 0, tzinfo=timezone.utc)
+        start, end, stats = _reconciliation_window(
+            [],
+            set(),
+            now=now,
+            requested_start="2026-12-20",
+            requested_end="2026-12-23",
+        )
+        self.assertEqual(start, "2026-12-20")
+        self.assertEqual(end, "2026-12-23")
+        self.assertEqual(stats["pending_past_kickoff_predictions"], 0)
 
 if __name__ == "__main__":
     unittest.main()

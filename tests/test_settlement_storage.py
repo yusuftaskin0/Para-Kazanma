@@ -1,5 +1,5 @@
 """Tests for result verification and append-only settlement storage."""
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import tempfile
 import unittest
@@ -12,7 +12,11 @@ from scripts.engine.models.common import ModelPrediction
 from scripts.engine.schemas import DataQuality, Fixture
 from scripts.engine.simulation.common import SimulationBundle, SimulationResult
 from scripts.engine.storage.predictions import PredictionStore
-from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates
+from scripts.engine.storage.settlements import (
+    SettlementStore,
+    _bounded_detail_candidates,
+    _bounded_date_candidates,
+)
 
 
 class BoundedDetailCandidateTests(unittest.TestCase):
@@ -45,6 +49,25 @@ class BoundedDetailCandidateTests(unittest.TestCase):
         self.assertEqual(_bounded_detail_candidates([], 30), [])
 
 
+
+
+class BoundedResultDateTests(unittest.TestCase):
+    def test_recent_dates_stay_selected_while_older_dates_rotate(self):
+        days = [date(2026, 1, 1) + timedelta(days=index) for index in range(30)]
+        first, first_offset, first_deferred = _bounded_date_candidates(days, 14, rotation=0)
+        second, second_offset, second_deferred = _bounded_date_candidates(days, 14, rotation=7)
+        self.assertEqual(len(first), 14)
+        self.assertEqual(len(second), 14)
+        self.assertEqual(first[-7:], days[-7:])
+        self.assertEqual(second[-7:], days[-7:])
+        self.assertNotEqual(first[:7], second[:7])
+        self.assertEqual(first_deferred, 16)
+        self.assertEqual(second_deferred, 16)
+        self.assertEqual(first_offset, 0)
+        self.assertEqual(second_offset, 7)
+
+
+
 class SettlementStoreTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -61,7 +84,7 @@ class SettlementStoreTests(unittest.TestCase):
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
         provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
-        competition="League",
+        competition="League", recorded_at=None,
     ):
         fixture = Fixture(
             sport, home, away, competition, kickoff or self.now + timedelta(hours=2),
@@ -76,8 +99,92 @@ class SettlementStoreTests(unittest.TestCase):
         stress = SimulationResult("stress", 10, {"home_win": .5}, {}, 2)
         boot = SimulationResult("boot", 10, {"home_win": .5}, {}, 3)
         bundle = SimulationBundle(sport, fixture.identity, mc, stress, boot, 4)
-        row = self.pred_store.save(fixture, DataQuality(95, True), prediction, bundle, recorded_at=self.now)
+        row = self.pred_store.save(
+            fixture,
+            DataQuality(95, True),
+            prediction,
+            bundle,
+            recorded_at=recorded_at or self.now,
+        )
         return fixture, row
+
+
+    def test_detail_lookup_candidates_respect_the_rolling_result_window(self):
+        class ResultAndDetailClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 0
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+
+            def __init__(self):
+                self.detail_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                self.detail_calls.append(kwargs)
+                return {}
+
+        old_kickoff = self.now - timedelta(days=45)
+        recent_kickoff = self.now - timedelta(days=2)
+        self.add_prediction(
+            kickoff=old_kickoff,
+            provider_match_id="outside-window",
+            recorded_at=old_kickoff - timedelta(hours=1),
+            home="Old Home",
+            away="Old Away",
+        )
+        self.add_prediction(
+            kickoff=recent_kickoff,
+            provider_match_id="inside-window",
+            recorded_at=recent_kickoff - timedelta(hours=1),
+            home="Recent Home",
+            away="Recent Away",
+        )
+        client = ResultAndDetailClient()
+
+        self.store.reconcile_provider(
+            client,
+            (self.now - timedelta(days=30)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+
+        football_stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(football_stats["detail_lookup_candidate_count"], 1)
+        self.assertEqual(football_stats["detail_lookup_rows_attempted"], 1)
+        self.assertEqual(
+            [call.get("match_id") for call in client.detail_calls],
+            ["inside-window"],
+        )
+
+    def test_reconciliation_feed_calls_are_bounded_to_fourteen_dates_per_sport(self):
+        class EmptyResultsClient:
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                self.calls.append(kwargs["start_date"])
+                return []
+
+        client = EmptyResultsClient()
+        for index in range(20):
+            kickoff = self.now - timedelta(days=index + 1)
+            self.add_prediction(
+                kickoff=kickoff,
+                provider_match_id=f"old-{index}",
+                recorded_at=kickoff - timedelta(hours=1),
+            )
+        self.store.reconcile_provider(
+            client,
+            (self.now - timedelta(days=30)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+        football_stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(len(client.calls), 14)
+        self.assertEqual(football_stats["feed_date_candidates"], 20)
+        self.assertEqual(football_stats["feed_date_queries"], 14)
+        self.assertEqual(football_stats["feed_date_deferred"], 6)
 
     def test_football_finished_result_settles_markets(self):
         fixture, _ = self.add_prediction()
