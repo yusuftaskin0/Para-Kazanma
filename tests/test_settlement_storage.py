@@ -392,7 +392,7 @@ class SettlementStoreTests(unittest.TestCase):
             settled_at=fixture.kickoff + timedelta(hours=3),
             competition_aliases={"Localized League": "League"},
         )
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 1, self.store.last_reconciliation_stats)
         self.assertEqual(rows[0]["identity_match_method"], "strict_event_fallback")
         stats = self.store.last_reconciliation_stats
         self.assertEqual(stats["strict_event_fallback_fixtures"], 1)
