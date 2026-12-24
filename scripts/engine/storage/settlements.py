@@ -1450,17 +1450,23 @@ class SettlementStore:
                 # expose a finished score even when the date feed/detail endpoint is
                 # stale. Query only immutable SportScore team slugs, then accept a row
                 # only if the complete saved fixture identity matches exactly.
-                history_query_budget = getattr(
-                    client, "MAX_TEAM_HISTORY_QUERIES_PER_SPORT", 30
+                team_history_supported = callable(
+                    getattr(client, "get_team_matches", None)
+                )
+                history_query_budget = (
+                    getattr(client, "MAX_TEAM_HISTORY_QUERIES_PER_SPORT", 30)
+                    if team_history_supported else 0
                 )
                 if (
                     isinstance(history_query_budget, bool)
                     or not isinstance(history_query_budget, int)
                     or history_query_budget < 0
                 ):
-                    history_query_budget = 30
+                    history_query_budget = 30 if team_history_supported else 0
                 history_query_budget = min(30, history_query_budget)
                 for prediction in sport_predictions:
+                    if not team_history_supported:
+                        break
                     if str(prediction.get("provider") or "SportScore").strip().casefold() != "sportscore":
                         continue
                     if not isinstance(prediction.get("kickoff"), str):
@@ -1555,8 +1561,8 @@ class SettlementStore:
                             for prediction in candidate_predictions
                         ):
                             continue
-                        team_history_verified_results += 1
                         if history_result.fixture.identity not in result_ids:
+                            team_history_verified_results += 1
                             results.append(history_result)
                             result_ids.add(history_result.fixture.identity)
                             all_results.append(history_result)
