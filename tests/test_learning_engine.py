@@ -221,6 +221,10 @@ class LearningEngineTests(unittest.TestCase):
         self.assertEqual(retention["stored_groups"], 0)
         self.assertEqual(retention["suppressed_low_sample_groups"], 5)
         self.assertEqual(retention["minimum_observations_per_group"], 5)
+        self.assertEqual(
+            retention["grouping_dimensions"],
+            ["sport", "competition", "market", "model_version"],
+        )
 
     def test_qualified_recommendation_hit_rate_uses_only_persisted_gated_picks(self):
         kickoff = "2026-01-01T18:00:00+00:00"
