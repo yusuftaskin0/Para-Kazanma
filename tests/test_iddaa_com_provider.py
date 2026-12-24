@@ -537,6 +537,42 @@ def test_live_audited_english_club_aliases_are_competition_scoped():
     )
 
 
+def test_2026_12_24_exact_probe_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    aliases = {
+        ("Bali United FC", "Bali United"),
+        ("Persebaya", "Persebaya Surabaya"),
+        ("Persija Jakarta", "Persatuan Sepakbola Indonesia Jakarta"),
+        ("Dewa United", "Dewa United FC"),
+        ("Persijap Jepara", "Persatuan Sepakbola Indonesia Jepara"),
+        ("PSM Makassar", "Persatuan Sepakbola Makassar"),
+        ("Albans City", "St Albans City"),
+        ("Charleroi", "RC Sporting Charleroi"),
+        ("Nanterre 92", "Nanterre"),
+        ("Dijon Basket", "Dijon"),
+    }
+    for source, expected in aliases:
+        assert provider._normalize_team(source, (
+            "Fransa Pro A" if source in {"Nanterre 92", "Dijon Basket"}
+            else "İngiltere Isthmian Ligi" if source == "Albans City"
+            else "Belçika Pro Lig" if source == "Charleroi"
+            else "Endonezya 1. Lig"
+        )) == (expected.casefold(), True)
+        normalized, applied = provider._normalize_team(source, "Unrelated Competition")
+        assert normalized == source.casefold()
+        assert applied is False
+
+
+def test_exact_probe_competition_aliases_are_normalized():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    assert provider._normalize_competition("Liga Portugal 2") == provider._normalize("Portekiz 2. Lig")
+    assert provider._normalize_competition("Australia A-League") == provider._normalize("Avustralya A-Ligi")
+    assert provider._normalize_competition("ENG National League North") == provider._normalize(
+        "İngiltere Amatör Konferans Ligi Kuzey"
+    )
+
+
 def test_live_verified_nba_aliases_map_direct_basketball_markets():
     fixture = make_fixture(
         sport="basketball", competition="National Basketball Association",
