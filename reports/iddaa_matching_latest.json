@@ -3,12 +3,42 @@
     "ambiguous_team_searches": 0,
     "created_samples": [
       {
+        "away": "swansea city",
+        "competition": "İngiltere Championship",
+        "event_id": "3407276",
+        "home": "wolverhampton wanderers",
+        "iddaa_away": "Swansea City",
+        "iddaa_home": "Wolverhampton",
+        "kickoff": "2026-12-26T15:00:00+00:00",
+        "sport": "football"
+      },
+      {
         "away": "bristol city",
         "competition": "İngiltere Championship",
         "event_id": "3407270",
         "home": "queens park rangers",
         "iddaa_away": "Bristol City",
         "iddaa_home": "Queens Park Rangers",
+        "kickoff": "2026-12-26T15:00:00+00:00",
+        "sport": "football"
+      },
+      {
+        "away": "west bromwich albion",
+        "competition": "İngiltere Championship",
+        "event_id": "3407271",
+        "home": "lincoln city",
+        "iddaa_away": "West Bromwich",
+        "iddaa_home": "Lincoln City",
+        "kickoff": "2026-12-26T15:00:00+00:00",
+        "sport": "football"
+      },
+      {
+        "away": "norwich city",
+        "competition": "İngiltere Championship",
+        "event_id": "3407273",
+        "home": "west ham united",
+        "iddaa_away": "Norwich City",
+        "iddaa_home": "West Ham",
         "kickoff": "2026-12-26T15:00:00+00:00",
         "sport": "football"
       },
@@ -33,12 +63,32 @@
         "sport": "football"
       },
       {
+        "away": "southampton",
+        "competition": "İngiltere Championship",
+        "event_id": "3407272",
+        "home": "charlton athletic",
+        "iddaa_away": "Southampton",
+        "iddaa_home": "Charlton",
+        "kickoff": "2026-12-26T15:00:00+00:00",
+        "sport": "football"
+      },
+      {
         "away": "millwall",
         "competition": "İngiltere Championship",
         "event_id": "3407266",
         "home": "cardiff city",
         "iddaa_away": "Millwall",
         "iddaa_home": "Cardiff City",
+        "kickoff": "2026-12-26T15:00:00+00:00",
+        "sport": "football"
+      },
+      {
+        "away": "birmingham city",
+        "competition": "İngiltere Championship",
+        "event_id": "3407267",
+        "home": "blackburn rovers",
+        "iddaa_away": "Birmingham",
+        "iddaa_home": "Blackburn Rovers",
         "kickoff": "2026-12-26T15:00:00+00:00",
         "sport": "football"
       },
@@ -51,85 +101,27 @@
         "iddaa_home": "Gil Vicente",
         "kickoff": "2026-12-28T18:45:00+00:00",
         "sport": "football"
-      },
-      {
-        "away": "sporting braga",
-        "competition": "Portekiz Premier Lig",
-        "event_id": "3409911",
-        "home": "maritimo",
-        "iddaa_away": "Braga",
-        "iddaa_home": "Maritimo",
-        "kickoff": "2026-12-28T18:00:00+00:00",
-        "sport": "football"
-      },
-      {
-        "away": "macarthur fc",
-        "competition": "Avustralya A-Ligi",
-        "event_id": "3411873",
-        "home": "sydney fc",
-        "iddaa_away": "Macarthur FC",
-        "iddaa_home": "Sydney FC",
-        "kickoff": "2026-12-28T08:00:00+00:00",
-        "sport": "football"
-      },
-      {
-        "away": "sunderland",
-        "competition": "İngiltere Premier Lig",
-        "event_id": "3407302",
-        "home": "everton",
-        "iddaa_away": "Sunderland",
-        "iddaa_home": "Everton",
-        "kickoff": "2026-12-26T15:00:00+00:00",
-        "sport": "football"
-      },
-      {
-        "away": "brentford",
-        "competition": "İngiltere Premier Lig",
-        "event_id": "3407301",
-        "home": "ipswich town",
-        "iddaa_away": "Brentford",
-        "iddaa_home": "Ipswich Town",
-        "kickoff": "2026-12-26T15:00:00+00:00",
-        "sport": "football"
-      },
-      {
-        "away": "manchester city",
-        "competition": "İngiltere Premier Lig",
-        "event_id": "3407304",
-        "home": "newcastle united",
-        "iddaa_away": "Manchester City",
-        "iddaa_home": "Newcastle United",
-        "kickoff": "2026-12-26T20:00:00+00:00",
-        "sport": "football"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 430,
-    "existing_fixture_matches": 16,
-    "mbs_one_events": 57,
-    "missing_away_slug": 13,
-    "missing_home_slug": 14,
+    "events_seen": 434,
+    "existing_fixture_matches": 14,
+    "mbs_one_events": 55,
+    "missing_away_slug": 10,
+    "missing_home_slug": 11,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
     "search_requests": 82,
-    "search_results_resolved": 55,
-    "search_results_unresolved": 27,
+    "search_results_resolved": 61,
+    "search_results_unresolved": 21,
     "skipped_samples": [
       {
         "away": "Westerlo",
         "away_slug_found": false,
         "event_id": "3407045",
         "home": "O.H. Leuven",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Swansea City",
-        "away_slug_found": true,
-        "event_id": "3407276",
-        "home": "Wolverhampton",
         "home_slug_found": false,
         "sport": "football"
       },
@@ -142,14 +134,6 @@
         "sport": "football"
       },
       {
-        "away": "West Bromwich",
-        "away_slug_found": false,
-        "event_id": "3407271",
-        "home": "Lincoln City",
-        "home_slug_found": true,
-        "sport": "football"
-      },
-      {
         "away": "SK Beveren",
         "away_slug_found": true,
         "event_id": "3407044",
@@ -158,42 +142,10 @@
         "sport": "football"
       },
       {
-        "away": "Norwich City",
-        "away_slug_found": true,
-        "event_id": "3407273",
-        "home": "West Ham",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Southampton",
-        "away_slug_found": true,
-        "event_id": "3407272",
-        "home": "Charlton",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Birmingham",
-        "away_slug_found": false,
-        "event_id": "3407267",
-        "home": "Blackburn Rovers",
-        "home_slug_found": true,
-        "sport": "football"
-      },
-      {
         "away": "N. Madeira",
         "away_slug_found": false,
         "event_id": "3409910",
         "home": "Porto",
-        "home_slug_found": true,
-        "sport": "football"
-      },
-      {
-        "away": "Brighton",
-        "away_slug_found": false,
-        "event_id": "3407305",
-        "home": "Fulham",
         "home_slug_found": true,
         "sport": "football"
       },
@@ -288,8 +240,8 @@
     ],
     "sports_failed": [],
     "status": "SUCCEEDED",
-    "supplemental_fixtures_created": 20,
-    "team_aliases_applied": 28,
+    "supplemental_fixtures_created": 26,
+    "team_aliases_applied": 31,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
@@ -325,28 +277,6 @@
       {
         "ambiguous": false,
         "candidate_names": [
-          "AFC Wolverhampton City",
-          "Wolverhampton Casuals",
-          "Wolverhampton Sporting Community",
-          "Wolverhampton U18",
-          "Wolverhampton U19",
-          "Wolverhampton U21",
-          "Wolverhampton U23",
-          "Wolverhampton Wanderers"
-        ],
-        "query": "Wolverhampton",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
           "East Preston",
           "East Preston Littlehampton Women",
           "Preston Athletics",
@@ -357,28 +287,6 @@
           "Preston Lions W U20"
         ],
         "query": "Preston",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "West Bromwich (R)",
-          "West Bromwich Albion",
-          "West Bromwich U18",
-          "West Bromwich U21",
-          "West Bromwich U23",
-          "West Bromwich WFC Women",
-          "West Bromwich XI",
-          "West BromwichU19"
-        ],
-        "query": "West Bromwich",
         "response_keys": [
           "competitions",
           "players",
@@ -406,96 +314,8 @@
       },
       {
         "ambiguous": false,
-        "candidate_names": [
-          "West Ham Reserve",
-          "West Ham United",
-          "West Ham United U18",
-          "West Ham United U19",
-          "West Ham United U21",
-          "West Ham United U23",
-          "West Ham United Women",
-          "West Ham United Xl"
-        ],
-        "query": "West Ham",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Charlton (R)",
-          "Charlton Athletic",
-          "Charlton Athletic (Youth)",
-          "Charlton Athletic U18",
-          "Charlton Athletic U21",
-          "Charlton Athletic XI",
-          "Charlton U20",
-          "Charlton U23"
-        ],
-        "query": "Charlton",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Birmingham (R)",
-          "Birmingham Academy (W)",
-          "Birmingham City",
-          "Birmingham City U23",
-          "Birmingham Hammers",
-          "Birmingham Legion",
-          "Birmingham Legion B",
-          "Birmingham Legion FC Women"
-        ],
-        "query": "Birmingham",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
         "candidate_names": [],
         "query": "N. Madeira",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Brighton   Hove Albion XI",
-          "Brighton & Hove Albion Women",
-          "Brighton Bulldogs Fc",
-          "Brighton H.A (R)",
-          "Brighton Hove Albion",
-          "Brighton Hove Albion U18",
-          "Brighton SC",
-          "Brighton SC (w)"
-        ],
-        "query": "Brighton",
         "response_keys": [
           "competitions",
           "players",
@@ -777,7 +597,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-24T14:23:05.208384+00:00",
+  "generated_at": "2026-12-24T18:36:56.993431+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -825,22 +645,22 @@
       }
     ],
     "competition_mismatches": 3,
-    "event_details_attempted": 36,
+    "event_details_attempted": 40,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 2021,
+    "event_details_markets_used": 2718,
     "event_details_mbs_mismatch": 0,
-    "event_details_succeeded": 36,
-    "events_identity_matched": 36,
-    "events_mbs_not_one": 373,
+    "event_details_succeeded": 40,
+    "events_identity_matched": 40,
+    "events_mbs_not_one": 379,
     "events_mbs_not_one_by_sport": {
-      "basketball": 81,
-      "football": 292
+      "basketball": 97,
+      "football": 282
     },
-    "events_mbs_not_one_identity_matched": 32,
+    "events_mbs_not_one_identity_matched": 33,
     "events_mbs_not_one_identity_matched_by_sport": {
       "basketball": 7,
-      "football": 25
+      "football": 26
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -867,6 +687,15 @@
         "event_id": "3409929",
         "home": "Heart of Midlothian F.C.",
         "kickoff": "2026-12-27T12:00:00+00:00",
+        "mbc": 2,
+        "sport": "football"
+      },
+      {
+        "away": "Gamba Osaka",
+        "competition": "Japanese Emperor's Cup",
+        "event_id": "3499898",
+        "home": "Kashiwa Reysol",
+        "kickoff": "2026-12-27T04:10:00+00:00",
         "mbc": 2,
         "sport": "football"
       },
@@ -898,21 +727,21 @@
         "sport": "football"
       },
       {
-        "away": "Erbil SC",
-        "competition": "Iraq Stars League",
-        "event_id": "3478536",
-        "home": "Al Talaba",
-        "kickoff": "2026-12-24T15:30:00+00:00",
-        "mbc": 3,
-        "sport": "football"
-      },
-      {
         "away": "PSIM Yogyakarta",
         "competition": "Indonesian Super League",
         "event_id": "3409880",
         "home": "Persib Bandung",
         "kickoff": "2026-12-27T12:00:00+00:00",
         "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Yokohama FC",
+        "competition": "Japanese Emperor's Cup",
+        "event_id": "3499906",
+        "home": "Kashima Antlers",
+        "kickoff": "2026-12-27T06:05:00+00:00",
+        "mbc": 2,
         "sport": "football"
       },
       {
@@ -1013,137 +842,54 @@
         "kickoff": "2026-12-28T15:00:00+00:00",
         "mbc": 3,
         "sport": "football"
-      },
-      {
-        "away": "Dulwich Hamlet",
-        "competition": "English Isthmian Premier League",
-        "event_id": "3411901",
-        "home": "Dartford",
-        "kickoff": "2026-12-28T15:00:00+00:00",
-        "mbc": 3,
-        "sport": "football"
       }
     ],
-    "events_mbs_one": 57,
+    "events_mbs_one": 55,
     "events_mbs_one_by_sport": {
       "basketball": 6,
-      "football": 51
+      "football": 49
     },
     "events_missing_id": 0,
-    "events_returned": 430,
+    "events_returned": 434,
     "events_returned_by_sport": {
-      "basketball": 87,
-      "football": 343
+      "basketball": 103,
+      "football": 331
     },
-    "events_without_competition_fixture_at_kickoff": 227,
-    "events_without_fixture_at_kickoff": 112,
+    "events_without_competition_fixture_at_kickoff": 223,
+    "events_without_fixture_at_kickoff": 122,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 756,
+    "fixtures_considered": 760,
     "fixtures_considered_by_sport": {
-      "basketball": 162,
+      "basketball": 166,
       "football": 594
     },
-    "fixtures_priced": 36,
+    "fixtures_priced": 40,
     "fixtures_priced_by_sport": {
       "basketball": 6,
-      "football": 30
+      "football": 34
     },
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.631578947368421,
+    "mbs_one_identity_match_rate": 0.7272727272727273,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.631578947368421,
+    "mbs_one_priced_rate": 0.7272727272727273,
     "mbs_value_counts_by_sport": {
       "basketball": {
         "1": 6,
-        "2": 63,
-        "3": 18
+        "2": 70,
+        "3": 27
       },
       "football": {
-        "1": 51,
-        "2": 50,
-        "3": 242
+        "1": 49,
+        "2": 49,
+        "3": 233
       }
     },
-    "prices_mapped": 543,
+    "prices_mapped": 624,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 65,
+    "team_aliases_applied": 69,
     "team_name_mismatch_samples": [
-      {
-        "event_id": "3407276",
-        "iddaa_away": "Swansea City",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Wolverhampton",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
       {
         "event_id": "3407274",
         "iddaa_away": "Derby County",
@@ -1152,9 +898,24 @@
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [
           {
+            "away": "swansea city",
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers"
+          },
+          {
             "away": "bristol city",
             "competition": "İngiltere Championship",
             "home": "queens park rangers"
+          },
+          {
+            "away": "west bromwich albion",
+            "competition": "İngiltere Championship",
+            "home": "lincoln city"
+          },
+          {
+            "away": "norwich city",
+            "competition": "İngiltere Championship",
+            "home": "west ham united"
           },
           {
             "away": "wrexham",
@@ -1167,92 +928,49 @@
             "home": "portsmouth"
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407271",
-        "iddaa_away": "West Bromwich",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Lincoln City",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
+            "home": "charlton athletic"
           },
           {
             "away": "millwall",
             "competition": "İngiltere Championship",
             "home": "cardiff city"
+          },
+          {
+            "away": "birmingham city",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers"
           }
         ],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -1270,77 +988,10 @@
             "home_name_exact": false
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407273",
-        "iddaa_away": "Norwich City",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "West Ham",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
+            "home": "charlton athletic",
             "home_name_exact": false
           },
           {
@@ -1351,229 +1002,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
+            "home_name_exact": false
+          },
+          {
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407272",
-        "iddaa_away": "Southampton",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Charlton",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407267",
-        "iddaa_away": "Birmingham",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Blackburn Rovers",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407305",
-        "iddaa_away": "Brighton",
-        "iddaa_competition": "İngiltere Premier Lig",
-        "iddaa_home": "Fulham",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "sunderland",
-            "competition": "İngiltere Premier Lig",
-            "home": "everton"
-          },
-          {
-            "away": "brentford",
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -1754,83 +1193,17 @@
         ]
       },
       {
-        "event_id": "3478537",
-        "iddaa_away": "Diyala FC",
-        "iddaa_competition": "Irak Ligi",
-        "iddaa_home": "Karbalaa",
-        "kickoff_utc": "2026-12-24T15:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Erbil SC",
-            "competition": "Iraq Stars League",
-            "home": "Al Talaba"
-          },
-          {
-            "away": "Diyala",
-            "competition": "Iraq Stars League",
-            "home": "Karbala'a"
-          }
-        ],
-        "same_time_fixture_candidate_count": 7,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Erbil SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Al Talaba",
-            "home_name_exact": false
-          },
-          {
-            "away": "Diyala",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Karbala'a",
-            "home_name_exact": true
-          },
-          {
-            "away": "RC Kadiogo",
-            "away_name_exact": false,
-            "competition": "Burkina Faso Division 1",
-            "home": "US Comoe",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Douanes Ouagadougou",
-            "away_name_exact": false,
-            "competition": "Burkina Faso Division 1",
-            "home": "Sonabel Ouagadougou",
-            "home_name_exact": false
-          },
-          {
-            "away": "FocuSport FC",
-            "away_name_exact": false,
-            "competition": "Burkina Faso Division 1",
-            "home": "CFFEB",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dakar FC",
-            "away_name_exact": false,
-            "competition": "Senegal Premier League Cup",
-            "home": "ASFA Dakar",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Ain FC",
-            "away_name_exact": false,
-            "competition": "United Arab Emirates Adnoc Pro-League",
-            "home": "Al-Sharjah",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407306",
         "iddaa_away": "Bournemouth",
         "iddaa_competition": "İngiltere Premier Lig",
         "iddaa_home": "Tottenham",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [
+          {
+            "away": "brighton hove albion",
+            "competition": "İngiltere Premier Lig",
+            "home": "fulham"
+          },
           {
             "away": "sunderland",
             "competition": "İngiltere Premier Lig",
@@ -1842,13 +1215,34 @@
             "home": "ipswich town"
           }
         ],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -1866,6 +1260,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -1873,17 +1274,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -2249,7 +1650,7 @@
             "home": "Three Bridges FC"
           }
         ],
-        "same_time_fixture_candidate_count": 48,
+        "same_time_fixture_candidate_count": 50,
         "same_time_fixture_candidates": [
           {
             "away": "Aveley",
@@ -2530,13 +1931,12 @@
         ]
       }
     ],
-    "team_name_mismatches": 20,
+    "team_name_mismatches": 13,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "ALG U20",
       "Adriatic Basketball D2",
       "Albanian Division 1",
-      "Albanian Super league",
       "Algeria Women's League",
       "Algerian Ligue Professionnelle 1",
       "Algerian Ligue Professionnelle 2",
@@ -2546,15 +1946,12 @@
       "B.League One",
       "B.League Premier",
       "BNXT",
-      "Bahrain Division 2",
       "Bangladesh Federation Cup",
       "Bangladesh Premier League",
-      "Basketball Super League",
       "Basketbol Super Ligi",
       "Benin Ligue 1",
       "British Super League Basketball",
       "Bulgaria National Basketball League",
-      "Burkina Faso Division 1",
       "Cambodian League 2",
       "Cambodian Premier League",
       "Cameroon Elite One",
@@ -2563,7 +1960,6 @@
       "Chinese Taiwan Mulan Football League",
       "Chongqing City Football Super League",
       "Congo Premier League",
-      "Cypriot Basketball Division A",
       "DR Congo Vodacom Ligue 1",
       "ENG National League North",
       "ENG National League South",
@@ -2580,7 +1976,6 @@
       "Greek U19",
       "HK U22L",
       "Hainan Football City League",
-      "IRQ U21",
       "Iceland Basketball Premier League",
       "Indian Mumbai elite League",
       "Indian Women's League",
@@ -2592,11 +1987,12 @@
       "Israel Cup",
       "Israel Premier League",
       "Israel Women's First National",
+      "Israel Youth League",
       "JORC U21",
       "Jamaica Premier League",
       "Jordan Premier League",
-      "Kuwaiti Emir Cup",
       "Libyan Premier League",
+      "Liga Asociación de Clubs de Baloncesto",
       "Liga Femenina de Baloncesto",
       "Liga Nationala de Baschet Masculin",
       "Liga Portugal 2",
@@ -2604,7 +2000,6 @@
       "Ligue Nationale de Basket Pro B",
       "Malaysia A1 Semi-Pro League",
       "Malaysian Super League",
-      "Mali Premiere Division",
       "Mauritania Ligue 1",
       "Morocco Botola 2",
       "Myanmar Professional League",
@@ -2622,10 +2017,10 @@
       "Rwandan National League",
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
+      "Saudi Arabia Youth League",
       "Saudi Professional League",
       "Scottish Highland Football League",
       "Scottish Lowland Football League",
-      "Senegal Premier League Cup",
       "Serbia Basketball League",
       "Sichuan City Football League",
       "Spain Primera FEB",
@@ -2656,6 +2051,66 @@
     ],
     "unmatched_mbs_one_samples": [
       {
+        "event_id": "3409932",
+        "iddaa_away": "Sukhothai FC",
+        "iddaa_competition": "Tayland 1.Lig",
+        "iddaa_home": "Chonburi FC",
+        "kickoff_utc": "2026-12-27T11:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Sukhothai",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Chonburi FC",
+            "home_name_exact": true
+          },
+          {
+            "away": "Rasisalai United",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Ratchaburi FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "TPF Uttaradit",
+            "away_name_exact": false,
+            "competition": "Thai League 2",
+            "home": "Khonkaen United",
+            "home_name_exact": false
+          },
+          {
+            "away": "PT Satun FC",
+            "away_name_exact": false,
+            "competition": "Thai League 2",
+            "home": "Nakhon Ratchasima Mazda FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "SCU Torreense",
+            "away_name_exact": false,
+            "competition": "Liga Portugal 2",
+            "home": "GD Chaves",
+            "home_name_exact": false
+          },
+          {
+            "away": "Nagaworld FC",
+            "away_name_exact": false,
+            "competition": "Cambodian Premier League",
+            "home": "Life FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Thonburi United FC",
+            "away_name_exact": false,
+            "competition": "Thai League 3 Cup",
+            "home": "Muang Trang United",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
         "event_id": "3407045",
         "iddaa_away": "Westerlo",
         "iddaa_competition": "Belçika Pro Lig",
@@ -2672,13 +2127,34 @@
         "iddaa_home": "Oxford",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -2696,6 +2172,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -2703,17 +2186,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -2725,13 +2208,34 @@
         "iddaa_home": "Notts County",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -2749,6 +2253,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -2756,17 +2267,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -2778,13 +2289,34 @@
         "iddaa_home": "Leicester City",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -2802,77 +2334,10 @@
             "home_name_exact": false
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407276",
-        "iddaa_away": "Swansea City",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Wolverhampton",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
+            "home": "charlton athletic",
             "home_name_exact": false
           },
           {
@@ -2883,17 +2348,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -2906,9 +2371,24 @@
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [
           {
+            "away": "swansea city",
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers"
+          },
+          {
             "away": "bristol city",
             "competition": "İngiltere Championship",
             "home": "queens park rangers"
+          },
+          {
+            "away": "west bromwich albion",
+            "competition": "İngiltere Championship",
+            "home": "lincoln city"
+          },
+          {
+            "away": "norwich city",
+            "competition": "İngiltere Championship",
+            "home": "west ham united"
           },
           {
             "away": "wrexham",
@@ -2921,18 +2401,49 @@
             "home": "portsmouth"
           },
           {
+            "away": "southampton",
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic"
+          },
+          {
             "away": "millwall",
             "competition": "İngiltere Championship",
             "home": "cardiff city"
+          },
+          {
+            "away": "birmingham city",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers"
           }
         ],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -2950,6 +2461,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -2957,17 +2475,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -2979,13 +2497,34 @@
         "iddaa_home": "Mansfield",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3003,6 +2542,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3010,17 +2556,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3032,13 +2578,34 @@
         "iddaa_home": "Luton Town",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3056,77 +2623,10 @@
             "home_name_exact": false
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407271",
-        "iddaa_away": "West Bromwich",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Lincoln City",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
+            "home": "charlton athletic",
             "home_name_exact": false
           },
           {
@@ -3137,17 +2637,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3159,13 +2659,34 @@
         "iddaa_home": "Huddersfield",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3183,6 +2704,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3190,17 +2718,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3212,13 +2740,34 @@
         "iddaa_home": "Doncaster",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3236,6 +2785,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3243,17 +2799,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3265,13 +2821,34 @@
         "iddaa_home": "Burton Albion",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3289,6 +2866,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3296,17 +2880,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3322,93 +2906,40 @@
         "same_time_fixture_candidates": []
       },
       {
-        "event_id": "3407273",
-        "iddaa_away": "Norwich City",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "West Ham",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407288",
         "iddaa_away": "Leyton Orient",
         "iddaa_competition": "İngiltere 1. Lig",
         "iddaa_home": "MK Dons",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3426,77 +2957,10 @@
             "home_name_exact": false
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407272",
-        "iddaa_away": "Southampton",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Charlton",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
+            "home": "charlton athletic",
             "home_name_exact": false
           },
           {
@@ -3507,17 +2971,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3529,13 +2993,34 @@
         "iddaa_home": "Bradford",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3553,77 +3038,10 @@
             "home_name_exact": false
           },
           {
-            "away": "millwall",
+            "away": "southampton",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407267",
-        "iddaa_away": "Birmingham",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Blackburn Rovers",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "bristol city",
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers"
-          },
-          {
-            "away": "wrexham",
-            "competition": "İngiltere Championship",
-            "home": "stoke city"
-          },
-          {
-            "away": "watford",
-            "competition": "İngiltere Championship",
-            "home": "portsmouth"
-          },
-          {
-            "away": "millwall",
-            "competition": "İngiltere Championship",
-            "home": "cardiff city"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
+            "home": "charlton athletic",
             "home_name_exact": false
           },
           {
@@ -3634,30 +3052,20 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
-      },
-      {
-        "event_id": "3468359",
-        "iddaa_away": "Al Fehaheel",
-        "iddaa_competition": "Kuveyt Emir Kupası",
-        "iddaa_home": "Al Kuveyt SC",
-        "kickoff_utc": "2026-12-24T16:45:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 0,
-        "same_time_fixture_candidates": []
       },
       {
         "event_id": "3407177",
@@ -3666,13 +3074,34 @@
         "iddaa_home": "Spartans Edinburgh FC",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3690,6 +3119,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3697,17 +3133,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3719,13 +3155,34 @@
         "iddaa_home": "P. Thistle",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3743,6 +3200,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3750,17 +3214,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3792,7 +3256,7 @@
         "iddaa_home": "Ebbsfleet United",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 19,
+        "same_time_fixture_candidate_count": 20,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -3873,13 +3337,34 @@
         "iddaa_home": "Kelty Hearts",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3897,6 +3382,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3904,17 +3396,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3926,13 +3418,34 @@
         "iddaa_home": "East Kilbri",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -3950,6 +3463,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -3957,17 +3477,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -3979,13 +3499,34 @@
         "iddaa_home": "Dumbarton",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4003,6 +3544,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4010,17 +3558,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4133,13 +3681,34 @@
         "iddaa_home": "Hamilton",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4157,6 +3726,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4164,17 +3740,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4186,13 +3762,34 @@
         "iddaa_home": "Dunfermline",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4210,6 +3807,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4217,17 +3821,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4249,13 +3853,34 @@
         "iddaa_home": "Harborough Town Fc",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4273,6 +3898,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4280,17 +3912,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4302,13 +3934,34 @@
         "iddaa_home": "Marine",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4326,6 +3979,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4333,17 +3993,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4365,13 +4025,34 @@
         "iddaa_home": "Malkiya Club",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4389,6 +4070,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4396,17 +4084,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4418,13 +4106,34 @@
         "iddaa_home": "Al-Ahli SC Manama",
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
           {
             "away": "bristol city",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
             "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
             "home_name_exact": false
           },
           {
@@ -4442,6 +4151,13 @@
             "home_name_exact": false
           },
           {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
             "away": "millwall",
             "away_name_exact": false,
             "competition": "İngiltere Championship",
@@ -4449,17 +4165,17 @@
             "home_name_exact": false
           },
           {
-            "away": "sunderland",
+            "away": "birmingham city",
             "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
             "home_name_exact": false
           },
           {
-            "away": "brentford",
+            "away": "brighton hove albion",
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
+            "home": "fulham",
             "home_name_exact": false
           }
         ]
@@ -4471,7 +4187,7 @@
         "iddaa_home": "ES Hammam Sousse",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 19,
+        "same_time_fixture_candidate_count": 20,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -4552,7 +4268,7 @@
         "iddaa_home": "Chaves",
         "kickoff_utc": "2026-12-27T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Sukhothai",
@@ -4590,6 +4306,13 @@
             "home_name_exact": false
           },
           {
+            "away": "Nagaworld FC",
+            "away_name_exact": false,
+            "competition": "Cambodian Premier League",
+            "home": "Life FC",
+            "home_name_exact": false
+          },
+          {
             "away": "Thonburi United FC",
             "away_name_exact": false,
             "competition": "Thai League 3 Cup",
@@ -4597,9 +4320,130 @@
             "home_name_exact": false
           }
         ]
+      },
+      {
+        "event_id": "3407607",
+        "iddaa_away": "TNS",
+        "iddaa_competition": "Galler Premier Lig",
+        "iddaa_home": "Connah's",
+        "kickoff_utc": "2026-12-26T14:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3407321",
+        "iddaa_away": "Ballymena U",
+        "iddaa_competition": "Kuzey İrlanda Premiership",
+        "iddaa_home": "Coleraine FC",
+        "kickoff_utc": "2026-12-26T15:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 12,
+        "same_time_fixture_candidates": [
+          {
+            "away": "swansea city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "wolverhampton wanderers",
+            "home_name_exact": false
+          },
+          {
+            "away": "bristol city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "queens park rangers",
+            "home_name_exact": false
+          },
+          {
+            "away": "west bromwich albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "lincoln city",
+            "home_name_exact": false
+          },
+          {
+            "away": "norwich city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "west ham united",
+            "home_name_exact": false
+          },
+          {
+            "away": "wrexham",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "stoke city",
+            "home_name_exact": false
+          },
+          {
+            "away": "watford",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "portsmouth",
+            "home_name_exact": false
+          },
+          {
+            "away": "southampton",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "charlton athletic",
+            "home_name_exact": false
+          },
+          {
+            "away": "millwall",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "cardiff city",
+            "home_name_exact": false
+          },
+          {
+            "away": "birmingham city",
+            "away_name_exact": false,
+            "competition": "İngiltere Championship",
+            "home": "blackburn rovers",
+            "home_name_exact": false
+          },
+          {
+            "away": "brighton hove albion",
+            "away_name_exact": false,
+            "competition": "İngiltere Premier Lig",
+            "home": "fulham",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3478515",
+        "iddaa_away": "Itt. Tanger",
+        "iddaa_competition": "Fas Premier Ligi",
+        "iddaa_home": "Wydad Temara",
+        "kickoff_utc": "2026-12-27T18:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3478533",
+        "iddaa_away": "AS Far Rabat",
+        "iddaa_competition": "Fas Premier Ligi",
+        "iddaa_home": "Moghreb",
+        "kickoff_utc": "2026-12-26T18:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3411875",
+        "iddaa_away": "Sitra Club",
+        "iddaa_competition": "Bahreyn Premier Lig",
+        "iddaa_home": "AL Khalidiyah",
+        "kickoff_utc": "2026-12-27T16:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
       }
     ],
-    "upcoming_events": 430
+    "upcoming_events": 434
   },
   "source": "iddaa.com:sportsbookv2"
 }
