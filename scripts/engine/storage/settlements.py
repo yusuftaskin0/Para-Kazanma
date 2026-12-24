@@ -1464,6 +1464,8 @@ class SettlementStore:
                 ):
                     history_query_budget = 30 if team_history_supported else 0
                 history_query_budget = min(30, history_query_budget)
+                team_history_team_names_by_slug: dict[str, set[str]] = {}
+                eligible_history_predictions: list[dict[str, Any]] = []
                 for prediction in sport_predictions:
                     if not team_history_supported:
                         break
@@ -1488,14 +1490,26 @@ class SettlementStore:
                         for item in results
                     ):
                         continue
+                    eligible_history_predictions.append(prediction)
                     event = prediction.get("provider_event")
                     if not isinstance(event, dict):
                         continue
+                    # One canonical team slug per fixture is sufficient: the team
+                    # history contains the fixture result. This keeps the query set
+                    # below the per-sport cap for the normal backlog size.
                     for side in ("home", "away"):
                         raw_slug = event.get(f"{side}_slug")
-                        if not isinstance(raw_slug, str) or not raw_slug.strip():
+                        team_name = prediction.get(f"{side}_name")
+                        if (
+                            not isinstance(raw_slug, str) or not raw_slug.strip()
+                            or not isinstance(team_name, str) or not team_name.strip()
+                        ):
                             continue
                         team_slug = raw_slug.strip().casefold()
+                        normalized_team_name = _normalize_identity_name(team_name)
+                        team_history_team_names_by_slug.setdefault(
+                            team_slug, set()
+                        ).add(normalized_team_name)
                         prediction_rows_for_slug = team_history_predictions_by_slug.setdefault(
                             team_slug, []
                         )
@@ -1504,6 +1518,32 @@ class SettlementStore:
                             for row in prediction_rows_for_slug
                         ):
                             prediction_rows_for_slug.append(prediction)
+                        break
+
+                # Older predictions may lack saved provider_event slugs. They can
+                # still be considered by a queried team's history only when one of
+                # their exact normalized display names equals the name attached to
+                # that provider-issued slug. Final settlement still requires the
+                # full exact fixture identity check below (teams, competition,
+                # kickoff and/or immutable provider ID); no fuzzy name matching.
+                for prediction in eligible_history_predictions:
+                    for side in ("home", "away"):
+                        team_name = prediction.get(f"{side}_name")
+                        if not isinstance(team_name, str) or not team_name.strip():
+                            continue
+                        normalized_team_name = _normalize_identity_name(team_name)
+                        for team_slug, known_names in team_history_team_names_by_slug.items():
+                            if normalized_team_name not in known_names:
+                                continue
+                            prediction_rows_for_slug = team_history_predictions_by_slug.setdefault(
+                                team_slug, []
+                            )
+                            if not any(
+                                row.get("prediction_id") == prediction.get("prediction_id")
+                                for row in prediction_rows_for_slug
+                            ):
+                                prediction_rows_for_slug.append(prediction)
+
                 team_history_query_candidates = [
                     {"team_slug": slug}
                     for slug in sorted(team_history_predictions_by_slug)
