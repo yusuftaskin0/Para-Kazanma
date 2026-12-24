@@ -89,3 +89,5 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 2026-12-24 final live run after 416-test suite: validate expanded 140 exact-team searches for all observed MBS=1 events, expanded 60-per-sport rotating settlement feed/detail budgets, 43 league-scoped aliases, live official iddaa.com market joins, unchanged gates, current calibration state and gzip persistence.
 
 2026-12-24 current-head revalidation after audited English club aliases (Wolverhampton Wanderers, West Bromwich Albion, West Ham United, Charlton Athletic, Birmingham City, Brighton Hove Albion); verify no fuzzy joins and report updated MBS=1 odds coverage and candidate status.
+
+2026-12-24 late-session revalidation: apply exact-probe-backed team aliases for Indonesia, Belgium, English Isthmian and France Pro A; competition-label aliases for Liga Portugal 2, Australia A-League and ENG National League North. Re-run complete V8 live pipeline; compare 55 MBS=1 event denominator, exact identity matches, priced fixture count, candidate gates and settlement persistence. Do not alias Japanese B2/B.League One without stronger evidence.
