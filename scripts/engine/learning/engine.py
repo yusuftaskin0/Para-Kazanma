@@ -427,7 +427,8 @@ class LearningEngine:
                 "total_groups": len(grouped),
                 "stored_groups": len(retained_groups),
                 "suppressed_low_sample_groups": len(grouped) - len(retained_groups),
-                "note": "Beşten az pazar gözlemi bulunan lig/pazar grupları ayrıntılı arşive yazılmaz; toplamları ayrıca raporlanır. Ham tahmin ve sonuç kayıtları değişmeden kalır.",
+                "grouping_dimensions": ["sport", "competition", "market", "model_version"],
+                "note": "Lig/pazar metrikleri model_version bazında ayrı tutulur. Beşten az gözlem bulunan gruplar ayrıntılı arşive yazılmaz; ham tahmin ve sonuç kayıtları değişmez.",
             },
             "qualified_recommendation_performance": self.recommendation_performance(),
             "early_warning": {
