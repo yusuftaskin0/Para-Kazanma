@@ -814,6 +814,13 @@ class SettlementStore:
             "team_feed_deferred_queries": 0,
             "team_feed_failed_queries": 0,
             "team_feed_rows_seen": 0,
+            "team_history_query_candidates": 0,
+            "team_history_queries": 0,
+            "team_history_deferred_queries": 0,
+            "team_history_failed_queries": 0,
+            "team_history_rows_seen": 0,
+            "team_history_verified_results": 0,
+            "team_history_results_added": 0,
             "accepted_finished_feed_results": 0,
             "accepted_finished_detail_results": 0,
             "accepted_finished_results": 0,
@@ -889,6 +896,15 @@ class SettlementStore:
             detail_status_text_counts: dict[str, int] = {}
             detail_status_conflict_samples: list[dict[str, Any]] = []
             detail_lookup_samples: list[dict[str, Any]] = []
+            team_history_query_candidates: list[dict[str, Any]] = []
+            team_history_predictions_by_slug: dict[str, list[dict[str, Any]]] = {}
+            team_history_queries = 0
+            team_history_deferred = 0
+            team_history_failed = 0
+            team_history_rows_seen = 0
+            team_history_verified_results = 0
+            team_history_results_added = 0
+            team_history_error_samples: list[dict[str, str]] = []
             feed_identity_diagnostics = {
                 "exact_team_kickoff_matches": 0,
                 "same_teams_same_competition": 0,
@@ -1430,6 +1446,128 @@ class SettlementStore:
                         if detail_queue_exhausted:
                             break
 
+                # Last-resort recovery path: SportScore's team-history widget can
+                # expose a finished score even when the date feed/detail endpoint is
+                # stale. Query only immutable SportScore team slugs, then accept a row
+                # only if the complete saved fixture identity matches exactly.
+                team_history_supported = callable(
+                    getattr(client, "get_team_matches", None)
+                )
+                history_query_budget = (
+                    getattr(client, "MAX_TEAM_HISTORY_QUERIES_PER_SPORT", 30)
+                    if team_history_supported else 0
+                )
+                if (
+                    isinstance(history_query_budget, bool)
+                    or not isinstance(history_query_budget, int)
+                    or history_query_budget < 0
+                ):
+                    history_query_budget = 30 if team_history_supported else 0
+                history_query_budget = min(30, history_query_budget)
+                for prediction in sport_predictions:
+                    if not team_history_supported:
+                        break
+                    if str(prediction.get("provider") or "SportScore").strip().casefold() != "sportscore":
+                        continue
+                    if not isinstance(prediction.get("kickoff"), str):
+                        continue
+                    try:
+                        prediction_day = _aware_utc(
+                            datetime.fromisoformat(str(prediction["kickoff"])),
+                            "prediction.kickoff",
+                        ).date()
+                    except (KeyError, TypeError, ValueError, DataValidationError):
+                        continue
+                    if not result_window_start <= prediction_day <= result_window_end:
+                        continue
+                    if any(
+                        _prediction_matches_fixture(
+                            prediction, item.fixture,
+                            competition_aliases=competition_aliases,
+                        )
+                        for item in results
+                    ):
+                        continue
+                    event = prediction.get("provider_event")
+                    if not isinstance(event, dict):
+                        continue
+                    for side in ("home", "away"):
+                        raw_slug = event.get(f"{side}_slug")
+                        if not isinstance(raw_slug, str) or not raw_slug.strip():
+                            continue
+                        team_slug = raw_slug.strip().casefold()
+                        prediction_rows_for_slug = team_history_predictions_by_slug.setdefault(
+                            team_slug, []
+                        )
+                        if not any(
+                            row.get("prediction_id") == prediction.get("prediction_id")
+                            for row in prediction_rows_for_slug
+                        ):
+                            prediction_rows_for_slug.append(prediction)
+                team_history_query_candidates = [
+                    {"team_slug": slug}
+                    for slug in sorted(team_history_predictions_by_slug)
+                ]
+                history_rotation_slot = (
+                    reference_time.toordinal() * 4 + reference_time.hour // 6
+                )
+                selected_history_candidates = _bounded_detail_candidates(
+                    team_history_query_candidates,
+                    history_query_budget,
+                    history_rotation_slot * max(1, history_query_budget),
+                )
+                team_history_deferred = max(
+                    0, len(team_history_query_candidates) - len(selected_history_candidates)
+                )
+                team_history_service = service_type(client)
+                for history_candidate in selected_history_candidates:
+                    team_slug = history_candidate["team_slug"]
+                    try:
+                        history_rows = team_history_service.team_history(
+                            team_slug, limit=30
+                        )
+                        team_history_queries += 1
+                    except Exception as exc:
+                        team_history_failed += 1
+                        if len(team_history_error_samples) < 5:
+                            team_history_error_samples.append({
+                                "team_slug": team_slug,
+                                "error": f"{type(exc).__name__}: {str(exc)[:140]}",
+                            })
+                        continue
+                    if not isinstance(history_rows, list):
+                        team_history_failed += 1
+                        if len(team_history_error_samples) < 5:
+                            team_history_error_samples.append({
+                                "team_slug": team_slug,
+                                "error": "Team history response was not a list.",
+                            })
+                        continue
+                    team_history_rows_seen += len(history_rows)
+                    candidate_predictions = team_history_predictions_by_slug.get(
+                        team_slug, []
+                    )
+                    for raw_history_row in history_rows:
+                        history_result = _detail_result(
+                            service_type, {"match": raw_history_row}
+                        )
+                        if history_result is None:
+                            continue
+                        if not any(
+                            _prediction_matches_fixture(
+                                prediction, history_result.fixture,
+                                competition_aliases=competition_aliases,
+                            )
+                            for prediction in candidate_predictions
+                        ):
+                            continue
+                        if history_result.fixture.identity not in result_ids:
+                            team_history_verified_results += 1
+                            results.append(history_result)
+                            result_ids.add(history_result.fixture.identity)
+                            all_results.append(history_result)
+                            team_history_results_added += 1
+
                 candidate_ids = {
                     row.get("fixture_identity") for row in sport_predictions
                     if isinstance(row.get("fixture_identity"), str)
@@ -1546,6 +1684,14 @@ class SettlementStore:
                     "team_feed_failed_queries": team_feed_failed,
                     "team_feed_rows_seen": team_feed_rows_seen,
                     "team_feed_error_samples": team_feed_error_samples,
+                    "team_history_query_candidates": len(team_history_query_candidates),
+                    "team_history_queries": team_history_queries,
+                    "team_history_deferred_queries": team_history_deferred,
+                    "team_history_failed_queries": team_history_failed,
+                    "team_history_rows_seen": team_history_rows_seen,
+                    "team_history_verified_results": team_history_verified_results,
+                    "team_history_results_added": team_history_results_added,
+                    "team_history_error_samples": team_history_error_samples,
                     "accepted_finished_feed_results": feed_result_count,
                     "accepted_finished_detail_results": detail_results_added,
                     "accepted_finished_results": len(results),
@@ -1599,6 +1745,10 @@ class SettlementStore:
                     "team_feed_query_candidates", "team_feed_queries",
                     "team_feed_deferred_queries", "team_feed_failed_queries",
                     "team_feed_rows_seen",
+                    "team_history_query_candidates", "team_history_queries",
+                    "team_history_deferred_queries", "team_history_failed_queries",
+                    "team_history_rows_seen", "team_history_verified_results",
+                    "team_history_results_added",
                     "accepted_finished_feed_results", "accepted_finished_detail_results",
                     "accepted_finished_results", "duplicate_finished_result_event_records",
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
@@ -1632,6 +1782,14 @@ class SettlementStore:
                     "team_feed_failed_queries": team_feed_failed,
                     "team_feed_rows_seen": team_feed_rows_seen,
                     "team_feed_error_samples": team_feed_error_samples,
+                    "team_history_query_candidates": len(team_history_query_candidates),
+                    "team_history_queries": team_history_queries,
+                    "team_history_deferred_queries": team_history_deferred,
+                    "team_history_failed_queries": team_history_failed,
+                    "team_history_rows_seen": team_history_rows_seen,
+                    "team_history_verified_results": team_history_verified_results,
+                    "team_history_results_added": team_history_results_added,
+                    "team_history_error_samples": team_history_error_samples,
                     "feed_status": "ERROR",
                     "accepted_finished_feed_results": None,
                     "accepted_finished_detail_results": detail_results_added,
@@ -1659,6 +1817,13 @@ class SettlementStore:
                     ("team_feed_deferred_queries", team_feed_deferred),
                     ("team_feed_failed_queries", team_feed_failed),
                     ("team_feed_rows_seen", team_feed_rows_seen),
+                    ("team_history_query_candidates", len(team_history_query_candidates)),
+                    ("team_history_queries", team_history_queries),
+                    ("team_history_deferred_queries", team_history_deferred),
+                    ("team_history_failed_queries", team_history_failed),
+                    ("team_history_rows_seen", team_history_rows_seen),
+                    ("team_history_verified_results", team_history_verified_results),
+                    ("team_history_results_added", team_history_results_added),
                     ("detail_lookup_attempted", detail_attempted),
                     ("detail_lookup_candidate_count", len(detail_candidates) if callable(lookup_method) else 0),
                     ("detail_lookup_rows_attempted", detail_rows_attempted if callable(lookup_method) else 0),

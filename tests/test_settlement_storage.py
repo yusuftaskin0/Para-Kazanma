@@ -1075,6 +1075,127 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertTrue(stats["detail_lookup_queue_exhausted"])
         self.assertEqual(stats["detail_lookup_failed"], 0)
 
+    def test_team_history_backfill_settles_exact_finished_matches_for_both_sports(self):
+        for sport, home_score, away_score in (
+            ("football", 2, 1),
+            ("basketball", 108, 101),
+        ):
+            with self.subTest(sport=sport):
+                home = "History Home"
+                away = "History Away"
+                competition = "History League"
+                kickoff = self.now - timedelta(hours=3)
+                fixture, prediction_row = self.add_prediction(
+                    sport,
+                    source_payload={
+                        "home_slug": "history-home",
+                        "away_slug": "history-away",
+                        "competition_slug": "history-league",
+                    },
+                    kickoff=kickoff,
+                    recorded_at=kickoff - timedelta(hours=1),
+                    provider_match_id=f"upcoming-{sport}-id",
+                    home=home,
+                    away=away,
+                    competition=competition,
+                )
+                history_row = {
+                    "id": f"finished-{sport}-different-feed-id",
+                    "home": home,
+                    "away": away,
+                    "competition": competition,
+                    "kickoff": kickoff.isoformat(),
+                    "status": "finished",
+                    "home_score": home_score,
+                    "away_score": away_score,
+                }
+
+                class TeamHistoryClient:
+                    MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 10
+
+                    def __init__(self):
+                        self.calls = []
+
+                    def get_fixtures_range(self, **kwargs):
+                        return []
+
+                    def get_match_details(self, **kwargs):
+                        return {}
+
+                    def get_team_matches(self, requested_sport, slug, limit):
+                        self.calls.append((requested_sport, slug, limit))
+                        return {"matches": [history_row] if slug == "history-home" else []}
+
+                client = TeamHistoryClient()
+                settled_rows = self.store.reconcile_provider(
+                    client,
+                    (kickoff - timedelta(days=1)).date().isoformat(),
+                    self.now.date().isoformat(),
+                    settled_at=self.now,
+                )
+
+                self.assertEqual(len(settled_rows), 1)
+                self.assertEqual(settled_rows[0]["prediction_id"], prediction_row["prediction_id"])
+                self.assertEqual(settled_rows[0]["status"], "SETTLED")
+                self.assertEqual(
+                    (settled_rows[0]["home_score"], settled_rows[0]["away_score"]),
+                    (home_score, away_score),
+                )
+                stats = self.store.last_reconciliation_stats["by_sport"][sport]
+                self.assertEqual(stats["team_history_query_candidates"], 2)
+                self.assertEqual(stats["team_history_queries"], 2)
+                self.assertEqual(stats["team_history_verified_results"], 1)
+                self.assertEqual(stats["team_history_results_added"], 1)
+                self.assertEqual(len(client.calls), 2)
+
+    def test_team_history_backfill_rejects_non_finished_rows_even_when_scores_exist(self):
+        kickoff = self.now - timedelta(hours=3)
+        self.add_prediction(
+            "basketball",
+            source_payload={
+                "home_slug": "history-home",
+                "away_slug": "history-away",
+                "competition_slug": "history-league",
+            },
+            kickoff=kickoff,
+            recorded_at=kickoff - timedelta(hours=1),
+            provider_match_id="upcoming-basketball-id",
+            home="History Home",
+            away="History Away",
+            competition="History League",
+        )
+
+        class NotFinishedTeamHistoryClient:
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                return {}
+
+            def get_team_matches(self, requested_sport, slug, limit):
+                return {"matches": [{
+                    "id": "not-finished-id",
+                    "home": "History Home",
+                    "away": "History Away",
+                    "competition": "History League",
+                    "kickoff": kickoff.isoformat(),
+                    "status": "upcoming",
+                    "home_score": 108,
+                    "away_score": 101,
+                }]}
+
+        settled_rows = self.store.reconcile_provider(
+            NotFinishedTeamHistoryClient(),
+            (kickoff - timedelta(days=1)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["basketball"]
+        self.assertEqual(settled_rows, [])
+        self.assertEqual(stats["team_history_verified_results"], 0)
+        self.assertEqual(stats["team_history_results_added"], 0)
+        self.assertEqual(stats["unsettled_past_predictions"], 1)
+
     def test_no_matching_prediction_returns_empty(self):
         fixture = Fixture("football", "Home", "Away", "League", self.now + timedelta(hours=1), "SportScore", "no-prediction")
         result = FootballResult(fixture, 0, 0, "finished", fixture.kickoff + timedelta(hours=2))
