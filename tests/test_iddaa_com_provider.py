@@ -1011,3 +1011,67 @@ def test_live_verified_competition_aliases_allow_only_exact_team_and_kickoff_joi
         assert snapshot.lookup(fixture)["home_win"] == 1.8, sportscore_competition
         assert stats["fixtures_priced"] == 1, sportscore_competition
 
+def test_live_probe_verified_mbs_one_aliases_resolve_exact_teams_competition_and_prices():
+    cases = [
+        {
+            "sportscore_competition": "Belgian Pro League",
+            "iddaa_competition": "Belçika Pro Lig",
+            "fixture_home": "Anderlecht",
+            "fixture_away": "Sint-Truidense",
+            "iddaa_home": "Anderlecht",
+            "iddaa_away": "St. Truidense",
+        },
+        {
+            "sportscore_competition": "Indonesian Super League",
+            "iddaa_competition": "Endonezya 1. Lig",
+            "fixture_home": "Borneo FC",
+            "fixture_away": "Madura United",
+            "iddaa_home": "Pusamania Borneo",
+            "iddaa_away": "Madura Utd.",
+        },
+        {
+            "sportscore_competition": "Belgian Pro League",
+            "iddaa_competition": "Belçika Pro Lig",
+            "fixture_home": "Racing Genk",
+            "fixture_away": "KVSK Lommel",
+            "iddaa_home": "KRC Genk",
+            "iddaa_away": "Lommel SK",
+        },
+        {
+            "sportscore_competition": "Scottish Premiership",
+            "iddaa_competition": "İskoçya Premier Ligi",
+            "fixture_home": "Heart of Midlothian F.C.",
+            "fixture_away": "Hibernian F.C.",
+            "iddaa_home": "Hearts",
+            "iddaa_away": "Hibernian",
+        },
+    ]
+
+    for index, case in enumerate(cases, start=1):
+        event = football_event(
+            home=case["iddaa_home"],
+            away=case["iddaa_away"],
+        )
+        event["i"] = 9000 + index
+        client = FakeIddaaClient(
+            [{"i": 10, "n": case["iddaa_competition"], "si": "1"}],
+            football=[event],
+        )
+        fixture = Fixture(
+            "football",
+            case["fixture_home"],
+            case["fixture_away"],
+            case["sportscore_competition"],
+            NOW + timedelta(hours=2),
+            "SportScore",
+            f"live-alias-{index}",
+        )
+        snapshot, stats = IddaaComOddsProvider(
+            client, clock=lambda: NOW
+        ).fetch_for_fixtures([fixture], now=NOW)
+        prices = snapshot.lookup(fixture)
+        assert prices is not None, (case, stats)
+        assert prices["home_win"] == 1.8
+        assert stats["events_identity_matched"] == 1
+        assert stats["fixtures_priced"] == 1
+
