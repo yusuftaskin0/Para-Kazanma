@@ -37,6 +37,7 @@ jobs:
           if git ls-remote --exit-code --heads origin v8-runtime-state >/dev/null 2>&1; then
             git fetch origin v8-runtime-state
             git checkout FETCH_HEAD -- data
+            python scripts/merge_performance_history.py restore
           else
             echo "No V8 runtime state branch exists." >&2
             exit 1
@@ -66,11 +67,8 @@ jobs:
           cp -a /tmp/v8-settlement-snapshot/data/. data/
           mkdir -p reports
           cp -a /tmp/v8-settlement-snapshot/reports/. reports/
-          for file in data/settlements.jsonl data/performance_history.jsonl data/model_state.json; do
-            if [ -f "$file" ]; then
-              git add "$file"
-            fi
-          done
+          python scripts/merge_performance_history.py compress
+          git add -A -- data/settlements.jsonl data/performance_history.jsonl data/performance_history.jsonl.gz data/model_state.json
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
             git push origin HEAD:v8-runtime-state
