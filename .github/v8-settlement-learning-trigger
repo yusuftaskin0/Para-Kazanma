@@ -5,3 +5,5 @@ Post-merge settlement validation after PR #13: verify exact finished results, te
 Post-merge targeted-feed validation after PR #16: verify bounded team/date lookups, exact finished-result settlement, deferred-query rotation, and runtime-branch persistence.
 
 Post-PR #19-23 settlement validation: exercise current strict provider identity and bounded team/date reconciliation, then verify append-only settlement, calibration and compact performance checkpoints without settling delayed or ambiguous events.
+
+2026-12-24: verify compressed history restore/merge and archive after settlement checkpoint append.
