@@ -94,3 +94,5 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 
 
 2026-12-24 post-PR #38 live validation: verify market performance groups isolate model_version across Brier, log-loss, accuracy and calibration; full test suite and V8 production run; preserve all odds/MBS/probability/EV gates.
+
+Post-PR #39/#40 live validation: exercise strict team-history settlement backfill for both sports with per-sport query diagnostics; verify Gemini ACCOUNT_QUOTA reason persistence and exact cooldown retry timestamp. Preserve all prediction, MBS, odds, quality, probability, EV and simulation gates.
