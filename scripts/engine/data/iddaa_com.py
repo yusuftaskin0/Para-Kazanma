@@ -275,6 +275,14 @@ class IddaaComOddsProvider:
         ("Japonya İmparatorluk Kupası", "Kashiwa"): "Kashiwa Reysol",
         ("Japonya İmparatorluk Kupası", "Yokohama"): "Yokohama FC",
         ("Japonya İmparatorluk Kupası", "Yokohama Marinos"): "Yokohama F. Marinos",
+        # Turkish Cup aliases grounded in same-competition, same-kickoff
+        # SportScore candidates from the 2026-12-24 live matching probe.
+        ("Türkiye Kupası", "Ankara Keçiörengücü"): "Ankara Keciorengucu",
+        ("Türkiye Kupası", "Sebat Spor Kulübü"): "Sebat Genclikspor",
+        ("Türkiye Kupası", "Beşiktaş"): "Besiktas JK",
+        ("Türkiye Kupası", "Eskişehirspor"): "Eskisehirspor",
+        ("Türkiye Kupası", "Gaziantep FK"): "Gaziantep Futbol Kulübü",
+        ("Türkiye Kupası", "Çorum FK"): "Corum Belediyespor",
     }
 
     def __init__(
