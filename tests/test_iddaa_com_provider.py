@@ -104,10 +104,10 @@ def test_discover_supplemental_fixture_uses_only_explicit_team_aliases():
     assert stats["team_aliases_applied"] == 1
 
 
-def test_default_search_budget_covers_all_38_mbs_one_events():
+def test_default_search_budget_covers_all_58_live_mbs_one_events():
     events = []
     slugs = {}
-    for index in range(38):
+    for index in range(58):
         home, away = f"Home Club {index}", f"Away Club {index}"
         event = football_event(home=home, away=away)
         event["i"] = 2000 + index
@@ -123,10 +123,10 @@ def test_default_search_budget_covers_all_38_mbs_one_events():
         sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
     )
 
-    assert len(fixtures) == 38, stats
-    assert stats["search_requests"] == 76
+    assert len(fixtures) == 58, stats
+    assert stats["search_requests"] == 116
     assert stats["search_budget_exhausted"] == 0
-    assert stats["search_results_resolved"] == 76
+    assert stats["search_results_resolved"] == 116
     assert stats["search_results_unresolved"] == 0
 
 
