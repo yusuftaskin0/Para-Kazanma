@@ -79,3 +79,5 @@ Live V8 coverage attribution validation after PR #33: exact identity audit for M
 Post-PR #35 live verification: confirm NBA-only canonical team-history slug resolution for Houston and Utah; inspect zero-row team history counts, quality-gate effects, and full V8 live run without changing any betting thresholds.
 
 Post-PR #36 runtime-state archive validation: restore compressed performance_history.jsonl.gz, run current V8 analysis, compress the complete updated JSONL history before saving; verify byte-preserving gzip round-trip and that all predictions/settlements remain intact.
+
+2026-12-24: validate append-only gzip merge after settlement workflow fix; verify full V8 restore and save.
