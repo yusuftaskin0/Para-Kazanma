@@ -917,6 +917,80 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_attempted"], 20)
         self.assertEqual(stats["detail_lookup_deferred_predictions"], 25)
 
+
+    def test_reconciliation_honors_60_team_feed_query_budget(self):
+        for index in range(65):
+            self.add_prediction(
+                kickoff=self.now + timedelta(hours=1),
+                provider_match_id=f"team-budget-provider-{index}",
+                home=f"Team Home {index}",
+                away=f"Team Away {index}",
+                source_payload={
+                    "home_slug": f"home-slug-{index}",
+                    "away_slug": f"away-slug-{index}",
+                },
+            )
+
+        class TeamFeedBudgetClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 60
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 0
+
+            def __init__(self):
+                self.team_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                if kwargs.get("team"):
+                    self.team_calls.append(kwargs["team"])
+                return []
+
+        client = TeamFeedBudgetClient()
+        self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=self.now + timedelta(hours=3),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["team_feed_query_candidates"], 130)
+        self.assertEqual(stats["team_feed_queries"], 60)
+        self.assertEqual(stats["team_feed_deferred_queries"], 70)
+        self.assertEqual(len(client.team_calls), 60)
+
+    def test_reconciliation_honors_60_detail_lookup_budget(self):
+        for index in range(65):
+            self.add_prediction(
+                kickoff=self.now + timedelta(hours=1),
+                provider_match_id=f"detail-budget-provider-{index}",
+                home=f"Detail Home {index}",
+                away=f"Detail Away {index}",
+            )
+
+        class DetailBudgetClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 0
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 60
+
+            def __init__(self):
+                self.detail_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None,
+                                  max_retries=None, timeout=None, max_slot_wait=None):
+                self.detail_calls.append(match_id or slug)
+                return {}
+
+        client = DetailBudgetClient()
+        self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=self.now + timedelta(hours=3),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_budget"], 60)
+        self.assertEqual(stats["detail_lookup_candidate_count"], 30)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 30)
+        self.assertEqual(stats["detail_lookup_attempted"], 30)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 35)
+        self.assertEqual(len(client.detail_calls), 30)
+
     def test_iddaa_sourced_predictions_are_not_sent_to_sportscore_detail_endpoint(self):
         fixture, _ = self.add_prediction(provider="iddaa.com", provider_match_id="iddaa-event-123")
 
