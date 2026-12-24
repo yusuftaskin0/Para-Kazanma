@@ -208,6 +208,11 @@ class IddaaComOddsProvider:
         "Indonesian Super League": "Endonezya 1. Lig",
         "Belgian Pro League": "Belçika Pro Lig",
         "Scottish Premiership": "İskoçya Premier Ligi",
+        # Exact team-pair and kickoff matches observed in the 2026-12-24
+        # provider audit; only competition labels differ.
+        "Liga Portugal 2": "Portekiz 2. Lig",
+        "Australia A-League": "Avustralya A-Ligi",
+        "ENG National League North": "İngiltere Amatör Konferans Ligi Kuzey",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -304,6 +309,16 @@ class IddaaComOddsProvider:
         # Team-name pairs verified against exact MBS=1 event IDs and kickoff times.
         ("Endonezya 1. Lig", "Pusamania Borneo"): "Borneo FC",
         ("Endonezya 1. Lig", "Madura Utd."): "Madura United",
+        ("Endonezya 1. Lig", "Bali United FC"): "Bali United",
+        ("Endonezya 1. Lig", "Persebaya"): "Persebaya Surabaya",
+        ("Endonezya 1. Lig", "Persija Jakarta"): "Persatuan Sepakbola Indonesia Jakarta",
+        ("Endonezya 1. Lig", "Dewa United"): "Dewa United FC",
+        ("Endonezya 1. Lig", "Persijap Jepara"): "Persatuan Sepakbola Indonesia Jepara",
+        ("Endonezya 1. Lig", "PSM Makassar"): "Persatuan Sepakbola Makassar",
+        ("İngiltere Isthmian Ligi", "Albans City"): "St Albans City",
+        ("Belçika Pro Lig", "Charleroi"): "RC Sporting Charleroi",
+        ("Fransa Pro A", "Nanterre 92"): "Nanterre",
+        ("Fransa Pro A", "Dijon Basket"): "Dijon",
         ("Belçika Pro Lig", "St. Truidense"): "Sint-Truidense",
         ("Belçika Pro Lig", "KRC Genk"): "Racing Genk",
         ("Belçika Pro Lig", "Lommel SK"): "KVSK Lommel",
