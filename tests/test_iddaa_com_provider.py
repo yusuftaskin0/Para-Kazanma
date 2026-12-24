@@ -515,6 +515,28 @@ def test_default_team_aliases_are_scoped_to_the_verified_competition():
     assert provider._normalize_team("Braga", "Portekiz Premier Lig") == ("sporting braga", True)
     assert provider._normalize_team("Braga", "Başka Lig") == ("braga", False)
 
+def test_live_audited_english_club_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    championship = {
+        "Wolverhampton": "wolverhampton wanderers",
+        "West Bromwich": "west bromwich albion",
+        "West Ham": "west ham united",
+        "Charlton": "charlton athletic",
+        "Birmingham": "birmingham city",
+    }
+    for source, expected in championship.items():
+        assert provider._normalize_team(source, "İngiltere Championship") == (expected, True)
+        assert provider._normalize_team(source, "Başka Lig") == (source.casefold(), False)
+
+    assert provider._normalize_team("Brighton", "İngiltere Premier Lig") == (
+        "brighton hove albion", True
+    )
+    assert provider._normalize_team("Brighton", "İngiltere Championship") == (
+        "brighton", False
+    )
+
+
 def test_live_verified_nba_aliases_map_direct_basketball_markets():
     fixture = make_fixture(
         sport="basketball", competition="National Basketball Association",
