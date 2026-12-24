@@ -567,7 +567,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-24T20:21:07.606363+00:00",
+  "generated_at": "2026-12-24T20:56:01.286791+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -590,7 +590,7 @@
     "event_details_attempted": 41,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 2823,
+    "event_details_markets_used": 2821,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 41,
     "events_identity_matched": 41,
@@ -599,10 +599,10 @@
       "basketball": 101,
       "football": 279
     },
-    "events_mbs_not_one_identity_matched": 40,
+    "events_mbs_not_one_identity_matched": 41,
     "events_mbs_not_one_identity_matched_by_sport": {
       "basketball": 9,
-      "football": 31
+      "football": 32
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -741,6 +741,15 @@
         "sport": "football"
       },
       {
+        "away": "South Shields",
+        "competition": "ENG National League North",
+        "event_id": "3407078",
+        "home": "Hebburn Town",
+        "kickoff": "2026-12-26T12:30:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Workington",
         "competition": "English Northern Premier League",
         "event_id": "3407101",
@@ -775,15 +784,6 @@
         "kickoff": "2026-12-28T13:00:00+00:00",
         "mbc": 3,
         "sport": "football"
-      },
-      {
-        "away": "Whyteleafe",
-        "competition": "English Isthmian Premier League",
-        "event_id": "3411896",
-        "home": "Cray Wanderers",
-        "kickoff": "2026-12-28T15:00:00+00:00",
-        "mbc": 3,
-        "sport": "football"
       }
     ],
     "events_mbs_one": 55,
@@ -797,13 +797,13 @@
       "basketball": 107,
       "football": 328
     },
-    "events_without_competition_fixture_at_kickoff": 220,
+    "events_without_competition_fixture_at_kickoff": 218,
     "events_without_fixture_at_kickoff": 125,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 778,
+    "fixtures_considered": 795,
     "fixtures_considered_by_sport": {
-      "basketball": 176,
-      "football": 602
+      "basketball": 180,
+      "football": 615
     },
     "fixtures_priced": 41,
     "fixtures_priced_by_sport": {
@@ -827,7 +827,7 @@
         "3": 230
       }
     },
-    "prices_mapped": 636,
+    "prices_mapped": 634,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 79,
@@ -972,7 +972,7 @@
             "home": "GD Chaves"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Sukhothai",
@@ -1007,13 +1007,6 @@
             "away_name_exact": false,
             "competition": "Liga Portugal 2",
             "home": "GD Chaves",
-            "home_name_exact": false
-          },
-          {
-            "away": "Nagaworld FC",
-            "away_name_exact": false,
-            "competition": "Cambodian Premier League",
-            "home": "Life FC",
             "home_name_exact": false
           },
           {
@@ -1209,6 +1202,44 @@
         ]
       },
       {
+        "event_id": "3409881",
+        "iddaa_away": "Persik Kediri",
+        "iddaa_competition": "Endonezya 1. Lig",
+        "iddaa_home": "Bhayangkara",
+        "kickoff_utc": "2026-12-27T08:30:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Persatuan sepak bola Indonesia Kediri",
+            "competition": "Indonesian Super League",
+            "home": "Bhayangkara Presisi Indonesia FC"
+          }
+        ],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Persatuan sepak bola Indonesia Kediri",
+            "away_name_exact": false,
+            "competition": "Indonesian Super League",
+            "home": "Bhayangkara Presisi Indonesia FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Chheu Tom FC",
+            "away_name_exact": false,
+            "competition": "Cambodian League 2",
+            "home": "Phnom Penh City FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Phichit FC",
+            "away_name_exact": false,
+            "competition": "Thai League 3 Cup",
+            "home": "Royal Thai Navy FC",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
         "event_id": "3407115",
         "iddaa_away": "Farmel FC",
         "iddaa_competition": "Endonezya 1. Lig",
@@ -1330,7 +1361,7 @@
         ]
       }
     ],
-    "team_name_mismatches": 8,
+    "team_name_mismatches": 9,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "ALG U20",
@@ -1419,6 +1450,7 @@
       "Rwandan National League",
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
+      "Saudi Arabia Youth League",
       "Saudi Professional League",
       "Scottish Highland Football League",
       "Scottish Lowland Football League",
@@ -1458,7 +1490,7 @@
         "iddaa_home": "Chonburi FC",
         "kickoff_utc": "2026-12-27T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Sukhothai",
@@ -1493,13 +1525,6 @@
             "away_name_exact": false,
             "competition": "Liga Portugal 2",
             "home": "GD Chaves",
-            "home_name_exact": false
-          },
-          {
-            "away": "Nagaworld FC",
-            "away_name_exact": false,
-            "competition": "Cambodian Premier League",
-            "home": "Life FC",
             "home_name_exact": false
           },
           {
@@ -3668,7 +3693,7 @@
             "home": "GD Chaves"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Sukhothai",
@@ -3703,13 +3728,6 @@
             "away_name_exact": false,
             "competition": "Liga Portugal 2",
             "home": "GD Chaves",
-            "home_name_exact": false
-          },
-          {
-            "away": "Nagaworld FC",
-            "away_name_exact": false,
-            "competition": "Cambodian Premier League",
-            "home": "Life FC",
             "home_name_exact": false
           },
           {
