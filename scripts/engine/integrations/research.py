@@ -673,6 +673,7 @@ class GeminiSearchResearcher:
         queue_state_path = store.with_name(f"{store.stem}_queue_state.json")
         queue_cursor: str | None = None
         queue_retry_after: datetime | None = None
+        queue_cooldown_reason: str | None = None
         queue_state_malformed = False
         if queue_state_path.exists():
             try:
@@ -697,6 +698,11 @@ class GeminiSearchResearcher:
                 if raw_retry_after:
                     parsed_retry_after = datetime.fromisoformat(str(raw_retry_after).replace("Z", "+00:00"))
                     queue_retry_after = _utc(parsed_retry_after)
+                raw_cooldown_reason = queue_state.get("cooldown_reason")
+                if raw_cooldown_reason in {"ACCOUNT_QUOTA", "DAILY_QUOTA", "RATE_LIMIT"}:
+                    queue_cooldown_reason = raw_cooldown_reason
+                if queue_retry_after is None or reference >= queue_retry_after:
+                    queue_cooldown_reason = None
             except (OSError, ValueError, TypeError, json.JSONDecodeError):
                 queue_state_malformed = True
 
@@ -728,6 +734,10 @@ class GeminiSearchResearcher:
             "provider_error_codes": {},
             "provider_error_detail": None,
             "provider_retry_after_utc": None,
+            "provider_cooldown_reason": (
+                queue_cooldown_reason
+                if queue_retry_after and reference < queue_retry_after else None
+            ),
             "malformed_cache_rows": malformed,
             "max_requests_per_run": self.max_requests,
             "batch_size": self.batch_size,
@@ -788,8 +798,12 @@ class GeminiSearchResearcher:
                             # Provider explicitly says the project/account quota is exhausted.
                             # Stop scheduled jobs from hammering it; user billing/plan action
                             # or provider quota reset is required before retrying.
+                            queue_cooldown_reason = self.last_error_detail["quota_class"]
+                            stats["provider_cooldown_reason"] = queue_cooldown_reason
                             retry_seconds = max(retry_seconds or 0.0, 86400.0)
                         elif error == "HTTP_429" and retry_seconds is None and self.last_error_detail.get("message"):
+                            queue_cooldown_reason = "RATE_LIMIT"
+                            stats["provider_cooldown_reason"] = queue_cooldown_reason
                             retry_seconds = 60.0
                         if retry_seconds is not None:
                             retry_until = reference + timedelta(seconds=retry_seconds)
@@ -817,6 +831,8 @@ class GeminiSearchResearcher:
                     continue
                 last_attempted_ref = batch[-1][0]
                 last_error_code = None
+                queue_cooldown_reason = None
+                stats["provider_cooldown_reason"] = None
                 consecutive_failures = 0
                 batch_records, batch_stats = self._parse_batch(
                     response, batch, researched_at=reference, batch_id=batch_id
@@ -836,6 +852,7 @@ class GeminiSearchResearcher:
                     "last_attempted_fixture_ref": last_attempted_ref,
                     "last_error_code": last_error_code,
                     "last_error_detail": stats.get("provider_error_detail"),
+                    "cooldown_reason": stats.get("provider_cooldown_reason"),
                     "retry_after_utc": (
                         stats.get("provider_retry_after_utc")
                         or (queue_retry_after.isoformat() if queue_retry_after and reference < queue_retry_after else None)
