@@ -628,6 +628,11 @@ def test_account_quota_message_persists_24_hour_cooldown(tmp_path):
         reports_dir=tmp_path / "reports",
     )
     assert first_stats["provider_retry_after_utc"] == (NOW + timedelta(days=1)).isoformat()
+    assert first_stats["provider_cooldown_reason"] == "ACCOUNT_QUOTA"
+    queue_state = json.loads(
+        (tmp_path / "data" / "research_queue_state.json").read_text(encoding="utf-8")
+    )
+    assert queue_state["cooldown_reason"] == "ACCOUNT_QUOTA"
 
     second_session = FakeSession([])
     second = GeminiSearchResearcher(
@@ -641,6 +646,7 @@ def test_account_quota_message_persists_24_hour_cooldown(tmp_path):
     )
     assert second_stats["status"] == "COOLDOWN"
     assert second_stats["provider_cooldown_active"] is True
+    assert second_stats["provider_cooldown_reason"] == "ACCOUNT_QUOTA"
     assert second_session.calls == []
 
 
