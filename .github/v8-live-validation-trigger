@@ -98,3 +98,5 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 Post-PR #39/#40 live validation: exercise strict team-history settlement backfill for both sports with per-sport query diagnostics; verify Gemini ACCOUNT_QUOTA reason persistence and exact cooldown retry timestamp. Preserve all prediction, MBS, odds, quality, probability, EV and simulation gates.
 
 Post-PR #41 live validation: exact-name association for legacy SportScore predictions missing saved team slugs; verify team-history settlement counts, exact complete fixture identity checks, and no false settlements. Preserve all prediction, odds, MBS, confidence, quality, EV and simulation gates.
+
+Post-PR #42 live diagnostic: inspect SportScore team-history raw row status/shape, parseable finished-score count and exact identity mismatch samples. Retry Gemini once after persisted ACCOUNT_QUOTA cooldown expiry (2026-12-24T22:20:04Z); do not relax any settlement or betting gate.
