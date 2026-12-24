@@ -926,7 +926,7 @@ class SettlementStore:
                 or configured_team_feed_budget < 0
             ):
                 configured_team_feed_budget = 0
-            team_feed_query_budget = min(40, configured_team_feed_budget)
+            team_feed_query_budget = min(60, configured_team_feed_budget)
             team_feed_candidates: list[dict[str, str]] = []
             seen_team_feed_candidates: set[tuple[str, str]] = set()
             for prediction in sport_predictions:
@@ -1151,14 +1151,14 @@ class SettlementStore:
                     # events and capped per sport/run so reconciliation cannot wait
                     # indefinitely behind a long serial request queue.
                     configured_detail_budget = getattr(
-                        client, "MAX_DETAIL_LOOKUPS_PER_SPORT", 40
+                        client, "MAX_DETAIL_LOOKUPS_PER_SPORT", 60
                     )
                     if (
                         isinstance(configured_detail_budget, bool)
                         or not isinstance(configured_detail_budget, int)
                     ):
-                        configured_detail_budget = 40
-                    detail_lookup_budget = max(1, min(40, configured_detail_budget))
+                        configured_detail_budget = 60
+                    detail_lookup_budget = max(1, min(60, configured_detail_budget))
                     # Only SportScore-issued IDs/slugs may be sent to SportScore's
                     # detail endpoint. iddaa.com event IDs belong to a different
                     # namespace; those predictions can still settle via exact
