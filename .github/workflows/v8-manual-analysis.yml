@@ -48,10 +48,7 @@ jobs:
             git checkout FETCH_HEAD -- data reports 2>/dev/null || true
             # Runtime code reads the plain JSONL path; keep the committed
             # history compressed in Git to avoid repeatedly pushing a 60+ MB blob.
-            if [ -f data/performance_history.jsonl.gz ]; then
-              gzip -dc data/performance_history.jsonl.gz > data/performance_history.jsonl.tmp
-              mv data/performance_history.jsonl.tmp data/performance_history.jsonl
-            fi
+            python scripts/merge_performance_history.py restore
             echo "Restored persisted V8 runtime data."
           else
             echo "No prior V8 runtime state exists yet."
