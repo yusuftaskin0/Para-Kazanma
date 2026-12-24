@@ -204,6 +204,10 @@ class IddaaComOddsProvider:
         "English Isthmian Premier League": "İngiltere Isthmian Ligi",
         "Ligue Nationale de Basket Pro A": "Fransa Pro A",
         "Basketball Bundesliga": "Almanya Basketbol Ligi",
+        # Additional exact same-kickoff MBS=1 fixtures verified by the 2026-12-24 live probe.
+        "Indonesian Super League": "Endonezya 1. Lig",
+        "Belgian Pro League": "Belçika Pro Lig",
+        "Scottish Premiership": "İskoçya Premier Ligi",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -297,6 +301,14 @@ class IddaaComOddsProvider:
         ("Türkiye Kupası", "Balıkesirspor"): "Balikesirspor",
         ("Türkiye Kupası", "Göztepe"): "Goztepe",
         ("İngiltere Premier Lig", "Coventry"): "Coventry City",
+        # Team-name pairs verified against exact MBS=1 event IDs and kickoff times.
+        ("Endonezya 1. Lig", "Pusamania Borneo"): "Borneo FC",
+        ("Endonezya 1. Lig", "Madura Utd."): "Madura United",
+        ("Belçika Pro Lig", "St. Truidense"): "Sint-Truidense",
+        ("Belçika Pro Lig", "KRC Genk"): "Racing Genk",
+        ("Belçika Pro Lig", "Lommel SK"): "KVSK Lommel",
+        ("İskoçya Premier Ligi", "Hearts"): "Heart of Midlothian F.C.",
+        ("İskoçya Premier Ligi", "Hibernian"): "Hibernian F.C.",
     }
 
     def __init__(
