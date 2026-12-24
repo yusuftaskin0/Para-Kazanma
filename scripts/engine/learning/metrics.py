@@ -70,10 +70,16 @@ def calculate_metrics(observations: Iterable[dict[str, Any]], *, bins: int = 10)
 
 
 def grouped_metrics(observations: Iterable[dict[str, Any]]) -> dict[str, Any]:
-    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    """Calculate metrics without mixing forecasts from different model versions."""
+    groups: dict[tuple[str, str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in observations:
-        key = (str(row.get("sport", "unknown")), str(row.get("competition", "unknown")),
-               str(row.get("market", "unknown")))
+        model_version = str(row.get("model_version") or "unknown").strip() or "unknown"
+        key = (
+            str(row.get("sport", "unknown")),
+            str(row.get("competition", "unknown")),
+            str(row.get("market", "unknown")),
+            model_version,
+        )
         groups[key].append(row)
     return {
         "|".join(key): calculate_metrics(rows)
