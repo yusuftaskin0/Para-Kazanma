@@ -1075,3 +1075,81 @@ def test_live_probe_verified_mbs_one_aliases_resolve_exact_teams_competition_and
         assert stats["events_identity_matched"] == 1
         assert stats["fixtures_priced"] == 1
 
+def test_live_probe_verified_scoped_alias_registry_is_exact_and_league_bound():
+    provider = IddaaComOddsProvider(object())
+    aliases = {
+        "İngiltere Championship": {
+            "Bolton": "Bolton Wanderers",
+        },
+        "İtalya Serie B": {
+            "FC Sudtirol": "SudTirol",
+            "Carrarese Calcio 1908": "Carrarese",
+            "SS Arezzo": "Arezzo",
+            "LR Vicenza Virtus": "Vicenza",
+            "Mantova 1911": "Mantova",
+            "Virtus Entella": "ACD Virtus Entella",
+            "US Palermo": "Palermo",
+            "Modena FC": "Modena",
+            "US Catanzaro 1929": "Catanzaro",
+        },
+        "Irak Ligi": {
+            "AL Zawraa": "Al Zawraa SC",
+            "Karbalaa": "Karbala'a",
+            "Gas Alshimal": "Ghaz Al Shamal",
+            "AL Naft": "Al-Naft SC",
+            "AL Shorta Baghdad": "Al Shorta",
+        },
+        "İngiltere Ulusal Lig": {
+            "Aldershot": "Aldershot Town",
+        },
+        "İngiltere Isthmian Ligi": {
+            "Aveley FC": "Aveley",
+            "Cheshunt FC": "Cheshunt",
+            "Maldon & Tiptree FC": "Maldon Tiptree",
+            "AFC Whyteleafe": "Whyteleafe",
+            "Carshalton": "Carshalton Athletic FC",
+            "Welling Utd": "Welling United",
+            "Dulwich": "Dulwich Hamlet",
+            "Three Bridges": "Three Bridges FC",
+            "Burgess Hill": "Burgess Hill Town",
+            "Wingate&Finc": "Wingate  Finchley",
+        },
+        "Mısır 2. LİG": {
+            "Mega Sport Belqas": "Belqas",
+            "El Mansurah": "El Mansoura",
+            "El Daklyeh": "El Dakhlia SC",
+            "Dayrout": "Dayrot",
+            "EL Terasanah": "Tersana SC",
+            "Farco FC": "Pharco",
+        },
+        "Fransa Pro A": {
+            "Boulazac Dord": "Boulazac",
+            "Asvel Villeurbanne": "Lyon-Villeurbanne",
+            "Roanne Chorale": "Chorale Roanne",
+            "Elan Chalon": "Chalon/Saône",
+            "Gravelines": "Gravelines-Dunkerque",
+            "Pau Orthez": "ÉB Pau-Orthez",
+        },
+        "Almanya Basketbol Ligi": {
+            "Telekom Bonn": "Telekom Baskets Bonn",
+            "Mitteldeutscher": "Mitteldeutscher BC",
+            "Niners Chemnitz": "Chemcats Chemnitz",
+            "Bayern Münih": "Bayern Munchen",
+        },
+    }
+
+    for competition, teams in aliases.items():
+        for source, expected in teams.items():
+            normalized, applied = provider._normalize_team(source, competition)
+            assert normalized == provider._normalize(expected), (
+                competition, source, expected, normalized
+            )
+            assert applied is True
+            # The same short name must not be rewritten in an unrelated league.
+            if competition != "Irak Ligi":
+                unrelated, unrelated_applied = provider._normalize_team(
+                    source, "Unrelated Competition"
+                )
+                assert unrelated == provider._normalize(source)
+                assert unrelated_applied is False
+
