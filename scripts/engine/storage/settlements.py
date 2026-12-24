@@ -1931,7 +1931,16 @@ class SettlementStore:
                     ("detail_status_conflicts", detail_status_conflicts),
                     ("detail_lookup_failed", detail_failed),
                 ):
-                    self.last_reconciliation_stats[key] += value
+                    if isinstance(value, dict):
+                        aggregate = self.last_reconciliation_stats.setdefault(key, {})
+                        if isinstance(aggregate, dict):
+                            aggregate.update(value)
+                    elif isinstance(value, list):
+                        aggregate = self.last_reconciliation_stats.setdefault(key, [])
+                        if isinstance(aggregate, list):
+                            aggregate.extend(value[:max(0, 8 - len(aggregate))])
+                    else:
+                        self.last_reconciliation_stats[key] += value
                 print(f"V8 settlement reconciliation warning: {message}")
 
         settled: list[dict[str, Any]] = []
