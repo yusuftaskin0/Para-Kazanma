@@ -1142,11 +1142,89 @@ class SettlementStoreTests(unittest.TestCase):
                     (home_score, away_score),
                 )
                 stats = self.store.last_reconciliation_stats["by_sport"][sport]
-                self.assertEqual(stats["team_history_query_candidates"], 2)
-                self.assertEqual(stats["team_history_queries"], 2)
+                self.assertEqual(stats["team_history_query_candidates"], 1)
+                self.assertEqual(stats["team_history_queries"], 1)
                 self.assertEqual(stats["team_history_verified_results"], 1)
                 self.assertEqual(stats["team_history_results_added"], 1)
-                self.assertEqual(len(client.calls), 2)
+                self.assertEqual(len(client.calls), 1)
+
+    def test_team_history_backfill_matches_legacy_prediction_without_saved_slug_by_exact_team_name(self):
+        target_kickoff = self.now - timedelta(hours=3)
+        anchor_kickoff = target_kickoff - timedelta(days=1)
+        anchor_fixture, _ = self.add_prediction(
+            "football",
+            source_payload={
+                "home_slug": "history-home",
+                "away_slug": "anchor-opponent",
+                "competition_slug": "history-league",
+            },
+            kickoff=anchor_kickoff,
+            recorded_at=anchor_kickoff - timedelta(hours=1),
+            provider_match_id="anchor-fixture-id",
+            home="History Home",
+            away="Anchor Opponent",
+            competition="History League",
+        )
+        _, legacy_prediction = self.add_prediction(
+            "football",
+            source_payload={},
+            kickoff=target_kickoff,
+            recorded_at=target_kickoff - timedelta(hours=1),
+            provider_match_id="legacy-fixture-id",
+            home="History Home",
+            away="History Away",
+            competition="History League",
+        )
+        history_row = {
+            "id": "finished-legacy-fixture",
+            "home": "History Home",
+            "away": "History Away",
+            "competition": "History League",
+            "kickoff": target_kickoff.isoformat(),
+            "status": "finished",
+            "home_score": 2,
+            "away_score": 0,
+        }
+
+        class LegacyTeamHistoryClient:
+            MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 10
+
+            def __init__(self):
+                self.calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                return {}
+
+            def get_team_matches(self, requested_sport, slug, limit):
+                self.calls.append((requested_sport, slug, limit))
+                return {"matches": [history_row] if slug == "history-home" else []}
+
+        client = LegacyTeamHistoryClient()
+        rows = self.store.reconcile_provider(
+            client,
+            (target_kickoff - timedelta(days=1)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["prediction_id"], legacy_prediction["prediction_id"])
+        self.assertEqual(rows[0]["status"], "SETTLED")
+        self.assertEqual(
+            (rows[0]["home_score"], rows[0]["away_score"]),
+            (2, 0),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["team_history_query_candidates"], 1)
+        self.assertEqual(stats["team_history_queries"], 1)
+        self.assertEqual(stats["team_history_verified_results"], 1)
+        self.assertEqual(stats["team_history_results_added"], 1)
+        self.assertEqual(len(client.calls), 1)
+        # The slug-bearing anchor prediction remains pending: its teams and
+        # kickoff do not match the verified historical result.
+        self.assertEqual(stats["unsettled_past_predictions"], 1)
 
     def test_team_history_backfill_rejects_non_finished_rows_even_when_scores_exist(self):
         kickoff = self.now - timedelta(hours=3)
