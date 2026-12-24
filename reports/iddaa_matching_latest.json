@@ -567,7 +567,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-24T20:56:01.286791+00:00",
+  "generated_at": "2026-12-24T21:06:35.712420+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -590,7 +590,7 @@
     "event_details_attempted": 41,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 2821,
+    "event_details_markets_used": 2823,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 41,
     "events_identity_matched": 41,
@@ -599,10 +599,10 @@
       "basketball": 101,
       "football": 279
     },
-    "events_mbs_not_one_identity_matched": 41,
+    "events_mbs_not_one_identity_matched": 40,
     "events_mbs_not_one_identity_matched_by_sport": {
       "basketball": 9,
-      "football": 32
+      "football": 31
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -741,15 +741,6 @@
         "sport": "football"
       },
       {
-        "away": "South Shields",
-        "competition": "ENG National League North",
-        "event_id": "3407078",
-        "home": "Hebburn Town",
-        "kickoff": "2026-12-26T12:30:00+00:00",
-        "mbc": 3,
-        "sport": "football"
-      },
-      {
         "away": "Workington",
         "competition": "English Northern Premier League",
         "event_id": "3407101",
@@ -784,6 +775,15 @@
         "kickoff": "2026-12-28T13:00:00+00:00",
         "mbc": 3,
         "sport": "football"
+      },
+      {
+        "away": "Whyteleafe",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411896",
+        "home": "Cray Wanderers",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
       }
     ],
     "events_mbs_one": 55,
@@ -797,13 +797,13 @@
       "basketball": 107,
       "football": 328
     },
-    "events_without_competition_fixture_at_kickoff": 218,
+    "events_without_competition_fixture_at_kickoff": 219,
     "events_without_fixture_at_kickoff": 125,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 795,
+    "fixtures_considered": 802,
     "fixtures_considered_by_sport": {
-      "basketball": 180,
-      "football": 615
+      "basketball": 183,
+      "football": 619
     },
     "fixtures_priced": 41,
     "fixtures_priced_by_sport": {
@@ -827,7 +827,7 @@
         "3": 230
       }
     },
-    "prices_mapped": 634,
+    "prices_mapped": 636,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
     "team_aliases_applied": 79,
@@ -1262,7 +1262,7 @@
             "home": "PSS Sleman"
           }
         ],
-        "same_time_fixture_candidate_count": 11,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
           {
             "away": "Uthai Thani Forest",
@@ -1328,10 +1328,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Corum Belediyespor U19",
+            "away": "Maniema Union",
             "away_name_exact": false,
-            "competition": "Turkish U19 A2 League",
-            "home": "Goztepe U19",
+            "competition": "DR Congo Vodacom Ligue 1",
+            "home": "FC MK Etancheite",
             "home_name_exact": false
           }
         ]
@@ -2689,7 +2689,7 @@
         "iddaa_home": "Ebbsfleet United",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -2732,6 +2732,13 @@
             "competition": "English Southern Football League",
             "home": "Berkhamsted Town",
             "home_name_exact": false
+          },
+          {
+            "away": "Dagenham   Redbridge",
+            "away_name_exact": false,
+            "competition": "ENG National League South",
+            "home": "Ebbsfleet United",
+            "home_name_exact": true
           },
           {
             "away": "Dover Athletic",
@@ -3016,7 +3023,7 @@
         "iddaa_home": "Barry Town",
         "kickoff_utc": "2026-12-26T12:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 11,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
           {
             "away": "Uthai Thani Forest",
@@ -3082,10 +3089,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Corum Belediyespor U19",
+            "away": "Maniema Union",
             "away_name_exact": false,
-            "competition": "Turkish U19 A2 League",
-            "home": "Goztepe U19",
+            "competition": "DR Congo Vodacom Ligue 1",
+            "home": "FC MK Etancheite",
             "home_name_exact": false
           }
         ]
@@ -3613,7 +3620,7 @@
         "iddaa_home": "ES Hammam Sousse",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -3655,6 +3662,13 @@
             "away_name_exact": false,
             "competition": "English Southern Football League",
             "home": "Berkhamsted Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dagenham   Redbridge",
+            "away_name_exact": false,
+            "competition": "ENG National League South",
+            "home": "Ebbsfleet United",
             "home_name_exact": false
           },
           {
