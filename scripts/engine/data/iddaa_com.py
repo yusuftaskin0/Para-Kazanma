@@ -294,6 +294,9 @@ class IddaaComOddsProvider:
         ("Türkiye Kupası", "Eskişehirspor"): "Eskisehirspor",
         ("Türkiye Kupası", "Gaziantep FK"): "Gaziantep Futbol Kulübü",
         ("Türkiye Kupası", "Çorum FK"): "Corum Belediyespor",
+        ("Türkiye Kupası", "Balıkesirspor"): "Balikesirspor",
+        ("Türkiye Kupası", "Göztepe"): "Goztepe",
+        ("İngiltere Premier Lig", "Coventry"): "Coventry City",
     }
 
     def __init__(
