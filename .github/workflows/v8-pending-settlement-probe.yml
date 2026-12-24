@@ -70,7 +70,9 @@ jobs:
           cp -a /tmp/v8-settlement-snapshot/data/. data/
           mkdir -p reports
           cp -a /tmp/v8-settlement-snapshot/reports/. reports/
-          git add -A -- data/settlements.jsonl data/performance_history.jsonl data/performance_history.jsonl.gz data/model_state.json
+          # The archive helper leaves only the .gz file; stage the data tree
+          # so optional plain/archive paths never break persistence.
+          git add -A -- data/
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
             git push origin HEAD:v8-runtime-state
