@@ -647,7 +647,7 @@ class IddaaComOddsProvider:
         now: datetime,
         start_date: date | str,
         end_date: date | str,
-        max_searches: int = 100,
+        max_searches: int = 140,
         max_supplemental_fixtures: int = 100,
     ) -> tuple[list[Fixture], dict[str, Any]]:
         """Build exact iddaa-sourced MBS=1 fixtures when SportScore omits the event.
@@ -679,9 +679,9 @@ class IddaaComOddsProvider:
             raise DataValidationError("Supplemental fixture date range ters olamaz.")
         if (
             isinstance(max_searches, bool) or not isinstance(max_searches, int)
-            or not 1 <= max_searches <= 100
+            or not 1 <= max_searches <= 140
         ):
-            raise DataValidationError("max_searches 1-100 arasında olmalıdır.")
+            raise DataValidationError("max_searches 1-140 arasında olmalıdır.")
         if (
             isinstance(max_supplemental_fixtures, bool)
             or not isinstance(max_supplemental_fixtures, int)
