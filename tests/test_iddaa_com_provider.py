@@ -984,3 +984,28 @@ def test_live_verified_turkish_cup_aliases_resolve_exact_sportscore_slugs():
         assert fixtures[0].source_payload["home_slug"] == "canonical-home-slug"
         assert fixtures[0].source_payload["iddaa_home_name"] == raw_name
         assert stats["team_aliases_applied"] == 1
+
+def test_live_verified_competition_aliases_allow_only_exact_team_and_kickoff_join():
+    aliases = [
+        ("English Football League Championship", "İngiltere Championship"),
+        ("Italian Serie B", "İtalya Serie B"),
+        ("English National League", "İngiltere Ulusal Lig"),
+        ("Iraq Stars League", "Irak Ligi"),
+        ("Egyptian Division 2", "Mısır 2. LİG"),
+        ("English Northern Premier League", "Amatör İngiltere Kuzey Ligi"),
+        ("English Isthmian Premier League", "İngiltere Isthmian Ligi"),
+        ("Ligue Nationale de Basket Pro A", "Fransa Pro A"),
+        ("Basketball Bundesliga", "Almanya Basketbol Ligi"),
+    ]
+    for sportscore_competition, iddaa_competition in aliases:
+        fixture = make_fixture(competition=sportscore_competition)
+        client = FakeIddaaClient(
+            [{"i": 10, "n": iddaa_competition, "si": "1"}],
+            football=[football_event()],
+        )
+        snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+            [fixture], now=NOW,
+        )
+        assert snapshot.lookup(fixture)["home_win"] == 1.8, sportscore_competition
+        assert stats["fixtures_priced"] == 1, sportscore_competition
+
