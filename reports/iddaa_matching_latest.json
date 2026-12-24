@@ -105,17 +105,17 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 429,
-    "existing_fixture_matches": 9,
+    "events_seen": 430,
+    "existing_fixture_matches": 16,
     "mbs_one_events": 57,
-    "missing_away_slug": 16,
-    "missing_home_slug": 21,
+    "missing_away_slug": 13,
+    "missing_home_slug": 14,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 96,
-    "search_results_resolved": 59,
-    "search_results_unresolved": 37,
+    "search_requests": 82,
+    "search_results_resolved": 55,
+    "search_results_unresolved": 27,
     "skipped_samples": [
       {
         "away": "Westerlo",
@@ -147,14 +147,6 @@
         "event_id": "3407271",
         "home": "Lincoln City",
         "home_slug_found": true,
-        "sport": "football"
-      },
-      {
-        "away": "Burnley",
-        "away_slug_found": true,
-        "event_id": "3407265",
-        "home": "Bolton",
-        "home_slug_found": false,
         "sport": "football"
       },
       {
@@ -198,6 +190,14 @@
         "sport": "football"
       },
       {
+        "away": "Brighton",
+        "away_slug_found": false,
+        "event_id": "3407305",
+        "home": "Fulham",
+        "home_slug_found": true,
+        "sport": "football"
+      },
+      {
         "away": "C Mariners",
         "away_slug_found": false,
         "event_id": "3409854",
@@ -226,46 +226,6 @@
         "away_slug_found": false,
         "event_id": "3409902",
         "home": "AC Cesena",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Carrarese Calcio 1908",
-        "away_slug_found": false,
-        "event_id": "3409901",
-        "home": "FC Sudtirol",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "LR Vicenza Virtus",
-        "away_slug_found": false,
-        "event_id": "3409900",
-        "home": "SS Arezzo",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Padova",
-        "away_slug_found": true,
-        "event_id": "3409898",
-        "home": "Mantova 1911",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "US Palermo",
-        "away_slug_found": false,
-        "event_id": "3409895",
-        "home": "Modena FC",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
-        "away": "Benevento",
-        "away_slug_found": true,
-        "event_id": "3409894",
-        "home": "Virtus Entella",
         "home_slug_found": false,
         "sport": "football"
       },
@@ -302,14 +262,6 @@
         "sport": "football"
       },
       {
-        "away": "Empoli",
-        "away_slug_found": true,
-        "event_id": "3409897",
-        "home": "US Catanzaro 1929",
-        "home_slug_found": false,
-        "sport": "football"
-      },
-      {
         "away": "Cercle Brugge",
         "away_slug_found": true,
         "event_id": "3407042",
@@ -326,14 +278,6 @@
         "sport": "football"
       },
       {
-        "away": "Brighton",
-        "away_slug_found": false,
-        "event_id": "3407305",
-        "home": "Fulham",
-        "home_slug_found": true,
-        "sport": "football"
-      },
-      {
         "away": "Charleroi",
         "away_slug_found": false,
         "event_id": "3407043",
@@ -345,7 +289,7 @@
     "sports_failed": [],
     "status": "SUCCEEDED",
     "supplemental_fixtures_created": 20,
-    "team_aliases_applied": 18,
+    "team_aliases_applied": 28,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
@@ -435,28 +379,6 @@
           "West BromwichU19"
         ],
         "query": "West Bromwich",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Alset Bolton",
-          "Bolton City",
-          "Bolton Reserves",
-          "Bolton Wanderers",
-          "Bolton Wanderers (Youth)",
-          "Bolton Wanderers (w)",
-          "Bolton Wanderers U18",
-          "Bolton Wanderers U21"
-        ],
-        "query": "Bolton",
         "response_keys": [
           "competitions",
           "players",
@@ -563,6 +485,28 @@
       },
       {
         "ambiguous": false,
+        "candidate_names": [
+          "Brighton   Hove Albion XI",
+          "Brighton & Hove Albion Women",
+          "Brighton Bulldogs Fc",
+          "Brighton H.A (R)",
+          "Brighton Hove Albion",
+          "Brighton Hove Albion U18",
+          "Brighton SC",
+          "Brighton SC (w)"
+        ],
+        "query": "Brighton",
+        "response_keys": [
+          "competitions",
+          "players",
+          "query",
+          "sport",
+          "teams"
+        ],
+        "sport": "football"
+      },
+      {
+        "ambiguous": false,
         "candidate_names": [],
         "query": "Adelaide Utd",
         "response_keys": [
@@ -650,118 +594,6 @@
         "ambiguous": false,
         "candidate_names": [],
         "query": "AC Pisa",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "FC Sudtirol Youth"
-        ],
-        "query": "FC Sudtirol",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Carrarese Calcio 1908",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "SS Arezzo",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "LR Vicenza Virtus",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Mantova 1911",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Modena FC",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "CUS Palermo"
-        ],
-        "query": "US Palermo",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "ACD Virtus Entella",
-          "Virtus Entella Beach",
-          "Virtus Entella U20"
-        ],
-        "query": "Virtus Entella",
         "response_keys": [
           "competitions",
           "players",
@@ -891,19 +723,6 @@
       },
       {
         "ambiguous": false,
-        "candidate_names": [],
-        "query": "US Catanzaro 1929",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
         "candidate_names": [
           "KSV Kortrijk",
           "KV Kortrijk",
@@ -937,28 +756,6 @@
       {
         "ambiguous": false,
         "candidate_names": [
-          "Brighton   Hove Albion XI",
-          "Brighton & Hove Albion Women",
-          "Brighton Bulldogs Fc",
-          "Brighton H.A (R)",
-          "Brighton Hove Albion",
-          "Brighton Hove Albion U18",
-          "Brighton SC",
-          "Brighton SC (w)"
-        ],
-        "query": "Brighton",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
           "Charleroi B",
           "Charleroi R",
           "Charleroi U19",
@@ -980,7 +777,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-24T14:13:36.782498+00:00",
+  "generated_at": "2026-12-24T14:23:05.208384+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -999,6 +796,20 @@
         ]
       },
       {
+        "event_id": "3407078",
+        "iddaa_away": "South Shields",
+        "iddaa_competition": "İngiltere Amatör Konferans Ligi Kuzey",
+        "iddaa_home": "Hebburn Town",
+        "kickoff_utc": "2026-12-26T12:30:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "South Shields",
+            "competition": "ENG National League North",
+            "home": "Hebburn Town"
+          }
+        ]
+      },
+      {
         "event_id": "3407396",
         "iddaa_away": "Veltex Shizuoka",
         "iddaa_competition": "Japonya B2.Ligi",
@@ -1013,23 +824,23 @@
         ]
       }
     ],
-    "competition_mismatches": 2,
-    "event_details_attempted": 29,
+    "competition_mismatches": 3,
+    "event_details_attempted": 36,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 1599,
+    "event_details_markets_used": 2021,
     "event_details_mbs_mismatch": 0,
-    "event_details_succeeded": 29,
-    "events_identity_matched": 29,
-    "events_mbs_not_one": 372,
+    "event_details_succeeded": 36,
+    "events_identity_matched": 36,
+    "events_mbs_not_one": 373,
     "events_mbs_not_one_by_sport": {
-      "basketball": 80,
+      "basketball": 81,
       "football": 292
     },
-    "events_mbs_not_one_identity_matched": 11,
+    "events_mbs_not_one_identity_matched": 32,
     "events_mbs_not_one_identity_matched_by_sport": {
-      "basketball": 2,
-      "football": 9
+      "basketball": 7,
+      "football": 25
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -1060,6 +871,24 @@
         "sport": "football"
       },
       {
+        "away": "Al Karma",
+        "competition": "Iraq Stars League",
+        "event_id": "3478541",
+        "home": "Al Zawraa SC",
+        "kickoff": "2026-12-25T13:30:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Woking",
+        "competition": "English National League",
+        "event_id": "3407293",
+        "home": "Aldershot Town",
+        "kickoff": "2026-12-26T12:30:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Worthing",
         "competition": "English National League",
         "event_id": "3407300",
@@ -1087,6 +916,24 @@
         "sport": "football"
       },
       {
+        "away": "Al-Naft SC",
+        "competition": "Iraq Stars League",
+        "event_id": "3478548",
+        "home": "Ghaz Al Shamal",
+        "kickoff": "2026-12-25T12:30:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Al Quwa Al Jawiya",
+        "competition": "Iraq Stars League",
+        "event_id": "3478545",
+        "home": "Al Shorta",
+        "kickoff": "2026-12-25T11:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Workington",
         "competition": "English Northern Premier League",
         "event_id": "3407101",
@@ -1096,10 +943,64 @@
         "sport": "football"
       },
       {
+        "away": "Aveley",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411897",
+        "home": "Brentwood Town",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Enfield Town",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411895",
+        "home": "Cheshunt",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Maldon Tiptree",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411902",
+        "home": "Stanway Rovers",
+        "kickoff": "2026-12-28T13:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Whyteleafe",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411896",
+        "home": "Cray Wanderers",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Eastbourne Borough",
         "competition": "English Isthmian Premier League",
         "event_id": "3411900",
         "home": "Whitehawk",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Carshalton Athletic FC",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411894",
+        "home": "Leatherhead",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Welling United",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411898",
+        "home": "lewes",
         "kickoff": "2026-12-28T15:00:00+00:00",
         "mbc": 3,
         "sport": "football"
@@ -1114,22 +1015,13 @@
         "sport": "football"
       },
       {
-        "away": "Saint Quentin",
-        "competition": "Ligue Nationale de Basket Pro A",
-        "event_id": "3407371",
-        "home": "Paris",
-        "kickoff": "2026-12-26T17:30:00+00:00",
-        "mbc": 2,
-        "sport": "basketball"
-      },
-      {
-        "away": "Gladiators Trier",
-        "competition": "Basketball Bundesliga",
-        "event_id": "3407209",
-        "home": "Ratiopharm Ulm",
-        "kickoff": "2026-12-26T15:30:00+00:00",
-        "mbc": 2,
-        "sport": "basketball"
+        "away": "Dulwich Hamlet",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411901",
+        "home": "Dartford",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
       }
     ],
     "events_mbs_one": 57,
@@ -1138,34 +1030,34 @@
       "football": 51
     },
     "events_missing_id": 0,
-    "events_returned": 429,
+    "events_returned": 430,
     "events_returned_by_sport": {
-      "basketball": 86,
+      "basketball": 87,
       "football": 343
     },
     "events_without_competition_fixture_at_kickoff": 227,
-    "events_without_fixture_at_kickoff": 113,
+    "events_without_fixture_at_kickoff": 112,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 707,
+    "fixtures_considered": 756,
     "fixtures_considered_by_sport": {
-      "basketball": 151,
-      "football": 556
+      "basketball": 162,
+      "football": 594
     },
-    "fixtures_priced": 29,
+    "fixtures_priced": 36,
     "fixtures_priced_by_sport": {
       "basketball": 6,
-      "football": 23
+      "football": 30
     },
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.5087719298245614,
+    "mbs_one_identity_match_rate": 0.631578947368421,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.5087719298245614,
+    "mbs_one_priced_rate": 0.631578947368421,
     "mbs_value_counts_by_sport": {
       "basketball": {
         "1": 6,
         "2": 63,
-        "3": 17
+        "3": 18
       },
       "football": {
         "1": 51,
@@ -1173,10 +1065,10 @@
         "3": 242
       }
     },
-    "prices_mapped": 442,
+    "prices_mapped": 543,
     "source": "iddaa.com:sportsbookv2",
     "status": "SUCCEEDED",
-    "team_aliases_applied": 23,
+    "team_aliases_applied": 65,
     "team_name_mismatch_samples": [
       {
         "event_id": "3407276",
@@ -1396,98 +1288,6 @@
             "away_name_exact": false,
             "competition": "İngiltere Premier Lig",
             "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407265",
-        "iddaa_away": "Burnley",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Bolton",
-        "kickoff_utc": "2026-12-26T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Burnley",
-            "competition": "English Football League Championship",
-            "home": "Bolton Wanderers"
-          },
-          {
-            "away": "Middlesbrough",
-            "competition": "English Football League Championship",
-            "home": "Sheffield United"
-          }
-        ],
-        "same_time_fixture_candidate_count": 16,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Al-Rawdhah",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al-Arabi SC(KSA)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Jubbah",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al Liwaa",
-            "home_name_exact": false
-          },
-          {
-            "away": "Rayong FC",
-            "away_name_exact": false,
-            "competition": "Thai League 1",
-            "home": "Chiangrai United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Mahasarakham SBT FC",
-            "away_name_exact": false,
-            "competition": "Thai League 2",
-            "home": "Muang Loei United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Burnley",
-            "away_name_exact": true,
-            "competition": "English Football League Championship",
-            "home": "Bolton Wanderers",
-            "home_name_exact": false
-          },
-          {
-            "away": "Middlesbrough",
-            "away_name_exact": false,
-            "competition": "English Football League Championship",
-            "home": "Sheffield United",
-            "home_name_exact": false
-          },
-          {
-            "away": "RC Sporting Charleroi",
-            "away_name_exact": false,
-            "competition": "Belgian Pro League",
-            "home": "Club Brugge",
-            "home_name_exact": false
-          },
-          {
-            "away": "Woking",
-            "away_name_exact": false,
-            "competition": "English National League",
-            "home": "Aldershot Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Worthing",
-            "away_name_exact": false,
-            "competition": "English National League",
-            "home": "Eastleigh",
-            "home_name_exact": false
-          },
-          {
-            "away": "Leeds United",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Aston Villa",
             "home_name_exact": false
           }
         ]
@@ -1715,532 +1515,65 @@
         ]
       },
       {
-        "event_id": "3409901",
-        "iddaa_away": "Carrarese Calcio 1908",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "FC Sudtirol",
-        "kickoff_utc": "2026-12-27T14:00:00+00:00",
+        "event_id": "3407305",
+        "iddaa_away": "Brighton",
+        "iddaa_competition": "İngiltere Premier Lig",
+        "iddaa_home": "Fulham",
+        "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "same_competition_candidates": [
           {
-            "away": "Vicenza",
-            "competition": "Italian Serie B",
-            "home": "Arezzo"
+            "away": "sunderland",
+            "competition": "İngiltere Premier Lig",
+            "home": "everton"
           },
           {
-            "away": "Empoli",
-            "competition": "Italian Serie B",
-            "home": "Catanzaro"
-          },
-          {
-            "away": "Ascoli",
-            "competition": "Italian Serie B",
-            "home": "Cremonese"
-          },
-          {
-            "away": "Benevento",
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella"
-          },
-          {
-            "away": "Padova",
-            "competition": "Italian Serie B",
-            "home": "Mantova"
-          },
-          {
-            "away": "Carrarese",
-            "competition": "Italian Serie B",
-            "home": "SudTirol"
+            "away": "brentford",
+            "competition": "İngiltere Premier Lig",
+            "home": "ipswich town"
           }
         ],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
-            "away": "Vicenza",
+            "away": "bristol city",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Arezzo",
+            "competition": "İngiltere Championship",
+            "home": "queens park rangers",
             "home_name_exact": false
           },
           {
-            "away": "Empoli",
+            "away": "wrexham",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Catanzaro",
+            "competition": "İngiltere Championship",
+            "home": "stoke city",
             "home_name_exact": false
           },
           {
-            "away": "Ascoli",
+            "away": "watford",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Cremonese",
+            "competition": "İngiltere Championship",
+            "home": "portsmouth",
             "home_name_exact": false
           },
           {
-            "away": "Benevento",
+            "away": "millwall",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella",
+            "competition": "İngiltere Championship",
+            "home": "cardiff city",
             "home_name_exact": false
           },
           {
-            "away": "Padova",
+            "away": "sunderland",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Mantova",
+            "competition": "İngiltere Premier Lig",
+            "home": "everton",
             "home_name_exact": false
           },
           {
-            "away": "Carrarese",
+            "away": "brentford",
             "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "SudTirol",
-            "home_name_exact": false
-          },
-          {
-            "away": "Trey Thomas Drossel",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Sport in Caerphilly",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porto B",
-            "away_name_exact": false,
-            "competition": "Liga Portugal 2",
-            "home": "AVS Futebol SAD",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chelsea",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Coventry City",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Dauphins Noirs",
-            "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "New Jack",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3409900",
-        "iddaa_away": "LR Vicenza Virtus",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "SS Arezzo",
-        "kickoff_utc": "2026-12-27T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Vicenza",
-            "competition": "Italian Serie B",
-            "home": "Arezzo"
-          },
-          {
-            "away": "Empoli",
-            "competition": "Italian Serie B",
-            "home": "Catanzaro"
-          },
-          {
-            "away": "Ascoli",
-            "competition": "Italian Serie B",
-            "home": "Cremonese"
-          },
-          {
-            "away": "Benevento",
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella"
-          },
-          {
-            "away": "Padova",
-            "competition": "Italian Serie B",
-            "home": "Mantova"
-          },
-          {
-            "away": "Carrarese",
-            "competition": "Italian Serie B",
-            "home": "SudTirol"
-          }
-        ],
-        "same_time_fixture_candidate_count": 10,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Vicenza",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Arezzo",
-            "home_name_exact": false
-          },
-          {
-            "away": "Empoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Catanzaro",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ascoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Cremonese",
-            "home_name_exact": false
-          },
-          {
-            "away": "Benevento",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella",
-            "home_name_exact": false
-          },
-          {
-            "away": "Padova",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Mantova",
-            "home_name_exact": false
-          },
-          {
-            "away": "Carrarese",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "SudTirol",
-            "home_name_exact": false
-          },
-          {
-            "away": "Trey Thomas Drossel",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Sport in Caerphilly",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porto B",
-            "away_name_exact": false,
-            "competition": "Liga Portugal 2",
-            "home": "AVS Futebol SAD",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chelsea",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Coventry City",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Dauphins Noirs",
-            "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "New Jack",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3409898",
-        "iddaa_away": "Padova",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "Mantova 1911",
-        "kickoff_utc": "2026-12-27T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Vicenza",
-            "competition": "Italian Serie B",
-            "home": "Arezzo"
-          },
-          {
-            "away": "Empoli",
-            "competition": "Italian Serie B",
-            "home": "Catanzaro"
-          },
-          {
-            "away": "Ascoli",
-            "competition": "Italian Serie B",
-            "home": "Cremonese"
-          },
-          {
-            "away": "Benevento",
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella"
-          },
-          {
-            "away": "Padova",
-            "competition": "Italian Serie B",
-            "home": "Mantova"
-          },
-          {
-            "away": "Carrarese",
-            "competition": "Italian Serie B",
-            "home": "SudTirol"
-          }
-        ],
-        "same_time_fixture_candidate_count": 10,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Vicenza",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Arezzo",
-            "home_name_exact": false
-          },
-          {
-            "away": "Empoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Catanzaro",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ascoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Cremonese",
-            "home_name_exact": false
-          },
-          {
-            "away": "Benevento",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella",
-            "home_name_exact": false
-          },
-          {
-            "away": "Padova",
-            "away_name_exact": true,
-            "competition": "Italian Serie B",
-            "home": "Mantova",
-            "home_name_exact": false
-          },
-          {
-            "away": "Carrarese",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "SudTirol",
-            "home_name_exact": false
-          },
-          {
-            "away": "Trey Thomas Drossel",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Sport in Caerphilly",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porto B",
-            "away_name_exact": false,
-            "competition": "Liga Portugal 2",
-            "home": "AVS Futebol SAD",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chelsea",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Coventry City",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Dauphins Noirs",
-            "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "New Jack",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3409895",
-        "iddaa_away": "US Palermo",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "Modena FC",
-        "kickoff_utc": "2026-12-27T11:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Palermo",
-            "competition": "Italian Serie B",
-            "home": "Modena"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pattani",
-            "away_name_exact": false,
-            "competition": "Thai League 1",
-            "home": "Sisaket United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Palermo",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Modena",
-            "home_name_exact": false
-          },
-          {
-            "away": "Kasetsart FC",
-            "away_name_exact": false,
-            "competition": "Thai League 2",
-            "home": "Songkhla FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gaoxin Dianming Tech",
-            "away_name_exact": false,
-            "competition": "Chongqing City Football Super League",
-            "home": "Jiulong Panda",
-            "home_name_exact": false
-          },
-          {
-            "away": "Haikou Team",
-            "away_name_exact": false,
-            "competition": "Hainan Football City League",
-            "home": "Sansha Team",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3409894",
-        "iddaa_away": "Benevento",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "Virtus Entella",
-        "kickoff_utc": "2026-12-27T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Vicenza",
-            "competition": "Italian Serie B",
-            "home": "Arezzo"
-          },
-          {
-            "away": "Empoli",
-            "competition": "Italian Serie B",
-            "home": "Catanzaro"
-          },
-          {
-            "away": "Ascoli",
-            "competition": "Italian Serie B",
-            "home": "Cremonese"
-          },
-          {
-            "away": "Benevento",
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella"
-          },
-          {
-            "away": "Padova",
-            "competition": "Italian Serie B",
-            "home": "Mantova"
-          },
-          {
-            "away": "Carrarese",
-            "competition": "Italian Serie B",
-            "home": "SudTirol"
-          }
-        ],
-        "same_time_fixture_candidate_count": 10,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Vicenza",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Arezzo",
-            "home_name_exact": false
-          },
-          {
-            "away": "Empoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Catanzaro",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ascoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Cremonese",
-            "home_name_exact": false
-          },
-          {
-            "away": "Benevento",
-            "away_name_exact": true,
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella",
-            "home_name_exact": false
-          },
-          {
-            "away": "Padova",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Mantova",
-            "home_name_exact": false
-          },
-          {
-            "away": "Carrarese",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "SudTirol",
-            "home_name_exact": false
-          },
-          {
-            "away": "Trey Thomas Drossel",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Sport in Caerphilly",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porto B",
-            "away_name_exact": false,
-            "competition": "Liga Portugal 2",
-            "home": "AVS Futebol SAD",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chelsea",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Coventry City",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Dauphins Noirs",
-            "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "New Jack",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3478541",
-        "iddaa_away": "AL Karma",
-        "iddaa_competition": "Irak Ligi",
-        "iddaa_home": "AL Zawraa",
-        "kickoff_utc": "2026-12-25T13:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Al Karma",
-            "competition": "Iraq Stars League",
-            "home": "Al Zawraa SC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Al Karma",
-            "away_name_exact": true,
-            "competition": "Iraq Stars League",
-            "home": "Al Zawraa SC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gol Gohar FC",
-            "away_name_exact": false,
-            "competition": "Iran Pro League",
-            "home": "Foolad Khozestan",
+            "competition": "İngiltere Premier Lig",
+            "home": "ipswich town",
             "home_name_exact": false
           }
         ]
@@ -2263,7 +1596,7 @@
             "home": "Malut United"
           }
         ],
-        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Persebaya Surabaya",
@@ -2277,6 +1610,13 @@
             "away_name_exact": false,
             "competition": "Indonesian Super League",
             "home": "Malut United",
+            "home_name_exact": false
+          },
+          {
+            "away": "ISI Dangkor Senchey FC",
+            "away_name_exact": false,
+            "competition": "Cambodian Premier League",
+            "home": "Kirivong Sok Sen Chey",
             "home_name_exact": false
           },
           {
@@ -2431,7 +1771,7 @@
             "home": "Karbala'a"
           }
         ],
-        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Erbil SC",
@@ -2445,6 +1785,13 @@
             "away_name_exact": false,
             "competition": "Iraq Stars League",
             "home": "Karbala'a",
+            "home_name_exact": true
+          },
+          {
+            "away": "RC Kadiogo",
+            "away_name_exact": false,
+            "competition": "Burkina Faso Division 1",
+            "home": "US Comoe",
             "home_name_exact": false
           },
           {
@@ -2542,93 +1889,32 @@
         ]
       },
       {
-        "event_id": "3407293",
-        "iddaa_away": "Woking",
-        "iddaa_competition": "İngiltere Ulusal Lig",
-        "iddaa_home": "Aldershot",
-        "kickoff_utc": "2026-12-26T12:30:00+00:00",
+        "event_id": "3409881",
+        "iddaa_away": "Persik Kediri",
+        "iddaa_competition": "Endonezya 1. Lig",
+        "iddaa_home": "Bhayangkara",
+        "kickoff_utc": "2026-12-27T08:30:00+00:00",
         "same_competition_candidates": [
           {
-            "away": "Woking",
-            "competition": "English National League",
-            "home": "Aldershot Town"
-          },
-          {
-            "away": "Worthing",
-            "competition": "English National League",
-            "home": "Eastleigh"
+            "away": "Persatuan sepak bola Indonesia Kediri",
+            "competition": "Indonesian Super League",
+            "home": "Bhayangkara Presisi Indonesia FC"
           }
         ],
-        "same_time_fixture_candidate_count": 16,
+        "same_time_fixture_candidate_count": 2,
         "same_time_fixture_candidates": [
           {
-            "away": "Al-Rawdhah",
+            "away": "Persatuan sepak bola Indonesia Kediri",
             "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al-Arabi SC(KSA)",
+            "competition": "Indonesian Super League",
+            "home": "Bhayangkara Presisi Indonesia FC",
             "home_name_exact": false
           },
           {
-            "away": "Jubbah",
+            "away": "Phichit FC",
             "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al Liwaa",
-            "home_name_exact": false
-          },
-          {
-            "away": "Rayong FC",
-            "away_name_exact": false,
-            "competition": "Thai League 1",
-            "home": "Chiangrai United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Mahasarakham SBT FC",
-            "away_name_exact": false,
-            "competition": "Thai League 2",
-            "home": "Muang Loei United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Burnley",
-            "away_name_exact": false,
-            "competition": "English Football League Championship",
-            "home": "Bolton Wanderers",
-            "home_name_exact": false
-          },
-          {
-            "away": "Middlesbrough",
-            "away_name_exact": false,
-            "competition": "English Football League Championship",
-            "home": "Sheffield United",
-            "home_name_exact": false
-          },
-          {
-            "away": "RC Sporting Charleroi",
-            "away_name_exact": false,
-            "competition": "Belgian Pro League",
-            "home": "Club Brugge",
-            "home_name_exact": false
-          },
-          {
-            "away": "Woking",
-            "away_name_exact": true,
-            "competition": "English National League",
-            "home": "Aldershot Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Worthing",
-            "away_name_exact": false,
-            "competition": "English National League",
-            "home": "Eastleigh",
-            "home_name_exact": false
-          },
-          {
-            "away": "Leeds United",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Aston Villa",
+            "competition": "Thai League 3 Cup",
+            "home": "Royal Thai Navy FC",
             "home_name_exact": false
           }
         ]
@@ -2731,110 +2017,6 @@
         ]
       },
       {
-        "event_id": "3478548",
-        "iddaa_away": "AL Naft",
-        "iddaa_competition": "Irak Ligi",
-        "iddaa_home": "Gas Alshimal",
-        "kickoff_utc": "2026-12-25T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Al-Naft SC",
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pharco",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Naft SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Mansoura",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Belqas",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tersana SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Dakhlia SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3478545",
-        "iddaa_away": "AL Quwa AL Jawiya",
-        "iddaa_competition": "Irak Ligi",
-        "iddaa_home": "AL Shorta Baghdad",
-        "kickoff_utc": "2026-12-25T11:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Al Quwa Al Jawiya",
-            "competition": "Iraq Stars League",
-            "home": "Al Shorta"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Al Quwa Al Jawiya",
-            "away_name_exact": true,
-            "competition": "Iraq Stars League",
-            "home": "Al Shorta",
-            "home_name_exact": false
-          },
-          {
-            "away": "Hapoel Ironi Karmiel",
-            "away_name_exact": false,
-            "competition": "Israel B League",
-            "home": "Maccabi Nujeidat Ahmed",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tianjin U18",
-            "away_name_exact": false,
-            "competition": "National Youth Men's Football Games",
-            "home": "Shaanxi U18",
-            "home_name_exact": false
-          },
-          {
-            "away": "Zhejiang U18",
-            "away_name_exact": false,
-            "competition": "National Youth Men's Football Games",
-            "home": "Sichuan U18",
-            "home_name_exact": false
-          },
-          {
-            "away": "Beitar Haifa Yakov",
-            "away_name_exact": false,
-            "competition": "Israel C League",
-            "home": "Hapoel Ironi Or Akiva",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407114",
         "iddaa_away": "Dewa United",
         "iddaa_competition": "Endonezya 1. Lig",
@@ -2852,7 +2034,7 @@
             "home": "Malut United"
           }
         ],
-        "same_time_fixture_candidate_count": 7,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Persebaya Surabaya",
@@ -2867,6 +2049,13 @@
             "competition": "Indonesian Super League",
             "home": "Malut United",
             "home_name_exact": true
+          },
+          {
+            "away": "ISI Dangkor Senchey FC",
+            "away_name_exact": false,
+            "competition": "Cambodian Premier League",
+            "home": "Kirivong Sok Sen Chey",
+            "home_name_exact": false
           },
           {
             "away": "Abahani Limited Dhaka",
@@ -3003,1383 +2192,6 @@
         ]
       },
       {
-        "event_id": "3411897",
-        "iddaa_away": "Aveley FC",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Brentwood Town",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": true
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411895",
-        "iddaa_away": "Enfield Town",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Cheshunt FC",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": true,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411902",
-        "iddaa_away": "Maldon & Tiptree FC",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Stanway Rovers",
-        "kickoff_utc": "2026-12-28T13:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Maldon Tiptree",
-            "competition": "English Isthmian Premier League",
-            "home": "Stanway Rovers"
-          }
-        ],
-        "same_time_fixture_candidate_count": 8,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Maldon Tiptree",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Stanway Rovers",
-            "home_name_exact": true
-          },
-          {
-            "away": "Bugesera",
-            "away_name_exact": false,
-            "competition": "Rwandan National League",
-            "home": "Musanze FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Lusail City FC",
-            "away_name_exact": false,
-            "competition": "Qatari Stars Cup",
-            "home": "Al-Arabi Sports Club",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tishreen SC",
-            "away_name_exact": false,
-            "competition": "Syrian Premier League",
-            "home": "Al-Jaish Damascus",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Shorta Damascus",
-            "away_name_exact": false,
-            "competition": "Syrian Premier League",
-            "home": "Hutteen FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Damascus Al-Ahli",
-            "away_name_exact": false,
-            "competition": "Syrian Premier League",
-            "home": "Al-Taliya",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Fotuwa SC",
-            "away_name_exact": false,
-            "competition": "Syrian Premier League",
-            "home": "Al Hilal SYR",
-            "home_name_exact": false
-          },
-          {
-            "away": "Vipers",
-            "away_name_exact": false,
-            "competition": "Uganda Premier League",
-            "home": "NEC FC Bugolobi",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411896",
-        "iddaa_away": "AFC Whyteleafe",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Cray Wanderers",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411894",
-        "iddaa_away": "Carshalton",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Leatherhead",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411898",
-        "iddaa_away": "Welling Utd",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Lewes",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": true
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411901",
-        "iddaa_away": "Dulwich",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Dartford",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": true
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3411903",
-        "iddaa_away": "Burgess Hill",
-        "iddaa_competition": "İngiltere Isthmian Ligi",
-        "iddaa_home": "Three Bridges",
-        "kickoff_utc": "2026-12-28T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Aveley",
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town"
-          },
-          {
-            "away": "Enfield Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt"
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford"
-          },
-          {
-            "away": "Welling United",
-            "competition": "English Isthmian Premier League",
-            "home": "lewes"
-          },
-          {
-            "away": "Chatham Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate"
-          },
-          {
-            "away": "Eastbourne Borough",
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk"
-          },
-          {
-            "away": "St Albans City",
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley"
-          },
-          {
-            "away": "Whyteleafe",
-            "competition": "English Isthmian Premier League",
-            "home": "Cray Wanderers"
-          },
-          {
-            "away": "Carshalton Athletic FC",
-            "competition": "English Isthmian Premier League",
-            "home": "Leatherhead"
-          },
-          {
-            "away": "Burgess Hill Town",
-            "competition": "English Isthmian Premier League",
-            "home": "Three Bridges FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 43,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Aveley",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Brentwood Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Enfield Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Cheshunt",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dulwich Hamlet",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Dartford",
-            "home_name_exact": false
-          },
-          {
-            "away": "Welling United",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "lewes",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chatham Town",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Ramsgate",
-            "home_name_exact": false
-          },
-          {
-            "away": "Eastbourne Borough",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Whitehawk",
-            "home_name_exact": false
-          },
-          {
-            "away": "St Albans City",
-            "away_name_exact": false,
-            "competition": "English Isthmian Premier League",
-            "home": "Wingate  Finchley",
-            "home_name_exact": false
-          },
-          {
-            "away": "Halesowen Town",
-            "away_name_exact": false,
-            "competition": "English Southern League Central Division",
-            "home": "Worcester City",
-            "home_name_exact": false
-          },
-          {
-            "away": "Inverurie Loco Works",
-            "away_name_exact": false,
-            "competition": "Scottish Highland Football League",
-            "home": "Nairn County",
-            "home_name_exact": false
-          },
-          {
-            "away": "Gosport Borough",
-            "away_name_exact": false,
-            "competition": "English Southern Football League",
-            "home": "Chichester City",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3409897",
-        "iddaa_away": "Empoli",
-        "iddaa_competition": "İtalya Serie B",
-        "iddaa_home": "US Catanzaro 1929",
-        "kickoff_utc": "2026-12-27T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Vicenza",
-            "competition": "Italian Serie B",
-            "home": "Arezzo"
-          },
-          {
-            "away": "Empoli",
-            "competition": "Italian Serie B",
-            "home": "Catanzaro"
-          },
-          {
-            "away": "Ascoli",
-            "competition": "Italian Serie B",
-            "home": "Cremonese"
-          },
-          {
-            "away": "Benevento",
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella"
-          },
-          {
-            "away": "Padova",
-            "competition": "Italian Serie B",
-            "home": "Mantova"
-          },
-          {
-            "away": "Carrarese",
-            "competition": "Italian Serie B",
-            "home": "SudTirol"
-          }
-        ],
-        "same_time_fixture_candidate_count": 10,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Vicenza",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Arezzo",
-            "home_name_exact": false
-          },
-          {
-            "away": "Empoli",
-            "away_name_exact": true,
-            "competition": "Italian Serie B",
-            "home": "Catanzaro",
-            "home_name_exact": false
-          },
-          {
-            "away": "Ascoli",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Cremonese",
-            "home_name_exact": false
-          },
-          {
-            "away": "Benevento",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "ACD Virtus Entella",
-            "home_name_exact": false
-          },
-          {
-            "away": "Padova",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "Mantova",
-            "home_name_exact": false
-          },
-          {
-            "away": "Carrarese",
-            "away_name_exact": false,
-            "competition": "Italian Serie B",
-            "home": "SudTirol",
-            "home_name_exact": false
-          },
-          {
-            "away": "Trey Thomas Drossel",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Sport in Caerphilly",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porto B",
-            "away_name_exact": false,
-            "competition": "Liga Portugal 2",
-            "home": "AVS Futebol SAD",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chelsea",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Coventry City",
-            "home_name_exact": false
-          },
-          {
-            "away": "AS Dauphins Noirs",
-            "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "New Jack",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407049",
-        "iddaa_away": "El Mansurah",
-        "iddaa_competition": "Mısır 2. LİG",
-        "iddaa_home": "Mega Sport Belqas",
-        "kickoff_utc": "2026-12-25T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Pharco",
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid"
-          },
-          {
-            "away": "El Mansoura",
-            "competition": "Egyptian Division 2",
-            "home": "Belqas"
-          },
-          {
-            "away": "Tersana SC",
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot"
-          },
-          {
-            "away": "El Dakhlia SC",
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pharco",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Naft SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Mansoura",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Belqas",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tersana SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Dakhlia SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407051",
-        "iddaa_away": "El Daklyeh",
-        "iddaa_competition": "Mısır 2. LİG",
-        "iddaa_home": "Proxy SC",
-        "kickoff_utc": "2026-12-25T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Pharco",
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid"
-          },
-          {
-            "away": "El Mansoura",
-            "competition": "Egyptian Division 2",
-            "home": "Belqas"
-          },
-          {
-            "away": "Tersana SC",
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot"
-          },
-          {
-            "away": "El Dakhlia SC",
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pharco",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Naft SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Mansoura",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Belqas",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tersana SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Dakhlia SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC",
-            "home_name_exact": true
-          }
-        ]
-      },
-      {
-        "event_id": "3407047",
-        "iddaa_away": "EL Terasanah",
-        "iddaa_competition": "Mısır 2. LİG",
-        "iddaa_home": "Dayrout",
-        "kickoff_utc": "2026-12-25T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Pharco",
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid"
-          },
-          {
-            "away": "El Mansoura",
-            "competition": "Egyptian Division 2",
-            "home": "Belqas"
-          },
-          {
-            "away": "Tersana SC",
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot"
-          },
-          {
-            "away": "El Dakhlia SC",
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pharco",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al-Naft SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Mansoura",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Belqas",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tersana SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Dakhlia SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3407048",
-        "iddaa_away": "Farco FC",
-        "iddaa_competition": "Mısır 2. LİG",
-        "iddaa_home": "El Sekka El Hadid",
-        "kickoff_utc": "2026-12-25T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Pharco",
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid"
-          },
-          {
-            "away": "El Mansoura",
-            "competition": "Egyptian Division 2",
-            "home": "Belqas"
-          },
-          {
-            "away": "Tersana SC",
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot"
-          },
-          {
-            "away": "El Dakhlia SC",
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 5,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Pharco",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "El Sekka El Hadid",
-            "home_name_exact": true
-          },
-          {
-            "away": "Al-Naft SC",
-            "away_name_exact": false,
-            "competition": "Iraq Stars League",
-            "home": "Ghaz Al Shamal",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Mansoura",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Belqas",
-            "home_name_exact": false
-          },
-          {
-            "away": "Tersana SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Dayrot",
-            "home_name_exact": false
-          },
-          {
-            "away": "El Dakhlia SC",
-            "away_name_exact": false,
-            "competition": "Egyptian Division 2",
-            "home": "Proxy SC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3411904",
         "iddaa_away": "Albans City",
         "iddaa_competition": "İngiltere Isthmian Ligi",
@@ -4437,7 +2249,7 @@
             "home": "Three Bridges FC"
           }
         ],
-        "same_time_fixture_candidate_count": 43,
+        "same_time_fixture_candidate_count": 48,
         "same_time_fixture_candidates": [
           {
             "away": "Aveley",
@@ -4486,7 +2298,7 @@
             "away_name_exact": false,
             "competition": "English Isthmian Premier League",
             "home": "Wingate  Finchley",
-            "home_name_exact": false
+            "home_name_exact": true
           },
           {
             "away": "Halesowen Town",
@@ -4512,70 +2324,6 @@
         ]
       },
       {
-        "event_id": "3407305",
-        "iddaa_away": "Brighton",
-        "iddaa_competition": "İngiltere Premier Lig",
-        "iddaa_home": "Fulham",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "sunderland",
-            "competition": "İngiltere Premier Lig",
-            "home": "everton"
-          },
-          {
-            "away": "brentford",
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town"
-          }
-        ],
-        "same_time_fixture_candidate_count": 6,
-        "same_time_fixture_candidates": [
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "sunderland",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "everton",
-            "home_name_exact": false
-          },
-          {
-            "away": "brentford",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "ipswich town",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407043",
         "iddaa_away": "Charleroi",
         "iddaa_competition": "Belçika Pro Lig",
@@ -4588,7 +2336,7 @@
             "home": "Club Brugge"
           }
         ],
-        "same_time_fixture_candidate_count": 16,
+        "same_time_fixture_candidate_count": 17,
         "same_time_fixture_candidates": [
           {
             "away": "Al-Rawdhah",
@@ -4654,10 +2402,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Leeds United",
+            "away": "South Shields",
             "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Aston Villa",
+            "competition": "ENG National League North",
+            "home": "Hebburn Town",
             "home_name_exact": false
           }
         ]
@@ -4694,7 +2442,7 @@
             "away_name_exact": false,
             "competition": "Ligue Nationale de Basket Pro A",
             "home": "Boulazac",
-            "home_name_exact": false
+            "home_name_exact": true
           },
           {
             "away": "ÉB Pau-Orthez",
@@ -4704,15 +2452,92 @@
             "home_name_exact": false
           }
         ]
+      },
+      {
+        "event_id": "3407211",
+        "iddaa_away": "Braunschweig",
+        "iddaa_competition": "Almanya Basketbol Ligi",
+        "iddaa_home": "Rostock Seawolves",
+        "kickoff_utc": "2026-12-26T14:00:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Bayern Munchen",
+            "competition": "Basketball Bundesliga",
+            "home": "Phoenix Hagen"
+          }
+        ],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Bayern Munchen",
+            "away_name_exact": false,
+            "competition": "Basketball Bundesliga",
+            "home": "Phoenix Hagen",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3410045",
+        "iddaa_away": "Dijon Basket",
+        "iddaa_competition": "Fransa Pro A",
+        "iddaa_home": "Asvel Villeurbanne",
+        "kickoff_utc": "2026-12-26T19:30:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Dijon",
+            "competition": "Ligue Nationale de Basket Pro A",
+            "home": "Lyon-Villeurbanne"
+          }
+        ],
+        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Eiffeltowers Den Bosch",
+            "away_name_exact": false,
+            "competition": "BNXT",
+            "home": "Telindus Oostende",
+            "home_name_exact": false
+          },
+          {
+            "away": "Port of Antwerp Giants",
+            "away_name_exact": false,
+            "competition": "BNXT",
+            "home": "Generali Okapi Aalstar",
+            "home_name_exact": false
+          },
+          {
+            "away": "Belfius Mons",
+            "away_name_exact": false,
+            "competition": "BNXT",
+            "home": "Belgacom Liege Basket",
+            "home_name_exact": false
+          },
+          {
+            "away": "Bristol Academy Flyers",
+            "away_name_exact": false,
+            "competition": "British Super League Basketball",
+            "home": "Sheffield Sharks",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dijon",
+            "away_name_exact": false,
+            "competition": "Ligue Nationale de Basket Pro A",
+            "home": "Lyon-Villeurbanne",
+            "home_name_exact": true
+          }
+        ]
       }
     ],
-    "team_name_mismatches": 47,
+    "team_name_mismatches": 20,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "ALG U20",
       "Adriatic Basketball D2",
       "Albanian Division 1",
       "Albanian Super league",
+      "Algeria Women's League",
       "Algerian Ligue Professionnelle 1",
       "Algerian Ligue Professionnelle 2",
       "Australia A-League",
@@ -4755,6 +2580,7 @@
       "Greek U19",
       "HK U22L",
       "Hainan Football City League",
+      "IRQ U21",
       "Iceland Basketball Premier League",
       "Indian Mumbai elite League",
       "Indian Women's League",
@@ -4794,7 +2620,6 @@
       "Portuguese Cup",
       "Qatari Stars Cup",
       "Rwandan National League",
-      "SEN U20 Cup",
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
       "Saudi Professional League",
@@ -4804,6 +2629,7 @@
       "Serbia Basketball League",
       "Sichuan City Football League",
       "Spain Primera FEB",
+      "Spanish Catalonia Cup",
       "Spanish Futsal Division De Honor",
       "Sudanese Premier League",
       "Syrian Premier League",
@@ -5486,98 +3312,6 @@
         ]
       },
       {
-        "event_id": "3407265",
-        "iddaa_away": "Burnley",
-        "iddaa_competition": "İngiltere Championship",
-        "iddaa_home": "Bolton",
-        "kickoff_utc": "2026-12-26T12:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Burnley",
-            "competition": "English Football League Championship",
-            "home": "Bolton Wanderers"
-          },
-          {
-            "away": "Middlesbrough",
-            "competition": "English Football League Championship",
-            "home": "Sheffield United"
-          }
-        ],
-        "same_time_fixture_candidate_count": 16,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Al-Rawdhah",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al-Arabi SC(KSA)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Jubbah",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al Liwaa",
-            "home_name_exact": false
-          },
-          {
-            "away": "Rayong FC",
-            "away_name_exact": false,
-            "competition": "Thai League 1",
-            "home": "Chiangrai United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Mahasarakham SBT FC",
-            "away_name_exact": false,
-            "competition": "Thai League 2",
-            "home": "Muang Loei United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Burnley",
-            "away_name_exact": true,
-            "competition": "English Football League Championship",
-            "home": "Bolton Wanderers",
-            "home_name_exact": false
-          },
-          {
-            "away": "Middlesbrough",
-            "away_name_exact": false,
-            "competition": "English Football League Championship",
-            "home": "Sheffield United",
-            "home_name_exact": false
-          },
-          {
-            "away": "RC Sporting Charleroi",
-            "away_name_exact": false,
-            "competition": "Belgian Pro League",
-            "home": "Club Brugge",
-            "home_name_exact": false
-          },
-          {
-            "away": "Woking",
-            "away_name_exact": false,
-            "competition": "English National League",
-            "home": "Aldershot Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Worthing",
-            "away_name_exact": false,
-            "competition": "English National League",
-            "home": "Eastleigh",
-            "home_name_exact": false
-          },
-          {
-            "away": "Leeds United",
-            "away_name_exact": false,
-            "competition": "English Premier League",
-            "home": "Aston Villa",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407044",
         "iddaa_away": "SK Beveren",
         "iddaa_competition": "Belçika Pro Lig",
@@ -6058,7 +3792,7 @@
         "iddaa_home": "Ebbsfleet United",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -6103,10 +3837,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Billericay Town",
+            "away": "Dover Athletic",
             "away_name_exact": false,
             "competition": "ENG National League South",
-            "home": "Maidstone United",
+            "home": "Folkestone",
+            "home_name_exact": false
+          },
+          {
+            "away": "Oxford City",
+            "away_name_exact": false,
+            "competition": "ENG National League North",
+            "home": "Brackley Town",
             "home_name_exact": false
           },
           {
@@ -6121,13 +3862,6 @@
             "away_name_exact": false,
             "competition": "Tunisian Professional League 1",
             "home": "Hamam-Sousse",
-            "home_name_exact": false
-          },
-          {
-            "away": "APR FC",
-            "away_name_exact": false,
-            "competition": "Rwandan National League",
-            "home": "Mukura Victory Sports",
             "home_name_exact": false
           }
         ]
@@ -6737,7 +4471,7 @@
         "iddaa_home": "ES Hammam Sousse",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -6782,10 +4516,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Billericay Town",
+            "away": "Dover Athletic",
             "away_name_exact": false,
             "competition": "ENG National League South",
-            "home": "Maidstone United",
+            "home": "Folkestone",
+            "home_name_exact": false
+          },
+          {
+            "away": "Oxford City",
+            "away_name_exact": false,
+            "competition": "ENG National League North",
+            "home": "Brackley Town",
             "home_name_exact": false
           },
           {
@@ -6801,18 +4542,64 @@
             "competition": "Tunisian Professional League 1",
             "home": "Hamam-Sousse",
             "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3409927",
+        "iddaa_away": "Torreense",
+        "iddaa_competition": "Portekiz 2. Lig",
+        "iddaa_home": "Chaves",
+        "kickoff_utc": "2026-12-27T11:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 6,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Sukhothai",
+            "away_name_exact": false,
+            "competition": "Thai League 1",
+            "home": "Chonburi FC",
+            "home_name_exact": false
           },
           {
-            "away": "APR FC",
+            "away": "Rasisalai United",
             "away_name_exact": false,
-            "competition": "Rwandan National League",
-            "home": "Mukura Victory Sports",
+            "competition": "Thai League 1",
+            "home": "Ratchaburi FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "TPF Uttaradit",
+            "away_name_exact": false,
+            "competition": "Thai League 2",
+            "home": "Khonkaen United",
+            "home_name_exact": false
+          },
+          {
+            "away": "PT Satun FC",
+            "away_name_exact": false,
+            "competition": "Thai League 2",
+            "home": "Nakhon Ratchasima Mazda FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "SCU Torreense",
+            "away_name_exact": false,
+            "competition": "Liga Portugal 2",
+            "home": "GD Chaves",
+            "home_name_exact": false
+          },
+          {
+            "away": "Thonburi United FC",
+            "away_name_exact": false,
+            "competition": "Thai League 3 Cup",
+            "home": "Muang Trang United",
             "home_name_exact": false
           }
         ]
       }
     ],
-    "upcoming_events": 429
+    "upcoming_events": 430
   },
   "source": "iddaa.com:sportsbookv2"
 }
