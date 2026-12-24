@@ -213,12 +213,20 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("detail_lookup_failed", "Detay isteği hatası"),
                 ("detail_lookup_queue_exhausted", "İstek kuyruğu dolduğu için detay araması durduruldu"),
                 ("detail_lookup_skipped_non_sportscore_predictions", "SportScore dışı kaynak kimliği nedeniyle detay sorgusu atlandı"),
+                ("team_history_query_candidates", "Takım geçmişi sorgu adayı"),
+                ("team_history_queries", "Takım geçmişi sorgusu"),
+                ("team_history_deferred_queries", "Sonraki uzlaştırma turuna bırakılan takım geçmişi sorgusu"),
+                ("team_history_failed_queries", "Takım geçmişi sorgu hatası"),
+                ("team_history_rows_seen", "Takım geçmişinde görülen maç kaydı"),
+                ("team_history_verified_results", "Takım geçmişinden kesin kimlikle doğrulanan sonuç"),
+                ("team_history_results_added", "Sonuç havuzuna eklenen takım geçmişi sonucu"),
             )
             for key, label in labels:
                 value = stats.get(key)
                 if value is not None:
                     lines.append(f"- {label}: {value}")
             for key, label in (
+                ("team_history_error_samples", "Takım geçmişi sorgu hatası örneği"),
                 ("detail_lookup_samples", "Detay araması örneği"),
                 ("pending_prediction_samples", "Bekleyen tahmin örneği"),
                 ("unmatched_result_samples", "Eşleşmeyen sonuç örneği"),
