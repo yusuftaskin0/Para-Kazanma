@@ -956,3 +956,31 @@ def test_empty_iddaa_event_detail_markets_fall_back_to_matched_list_markets():
     assert snapshot.lookup(fixture)["home_win"] == 1.8
     assert stats["event_details_succeeded"] == 0
     assert stats["event_details_failed"] == 0
+
+
+def test_live_verified_turkish_cup_aliases_resolve_exact_sportscore_slugs():
+    aliases = [
+        ("Ankara Keçiörengücü", "Ankara Keciorengucu"),
+        ("Sebat Spor Kulübü", "Sebat Genclikspor"),
+        ("Beşiktaş", "Besiktas JK"),
+        ("Eskişehirspor", "Eskisehirspor"),
+        ("Gaziantep FK", "Gaziantep Futbol Kulübü"),
+        ("Çorum FK", "Corum Belediyespor"),
+    ]
+    for raw_name, canonical_name in aliases:
+        event = football_event(home=raw_name, away="Kocaelispor")
+        client = FakeIddaaClient(
+            [{"i": 10, "n": "Türkiye Kupası", "si": "1"}],
+            football=[event],
+        )
+        search = FakeSportScoreSearch({
+            canonical_name: "canonical-home-slug",
+            "Kocaelispor": "kocaelispor",
+        })
+        fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+            search, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+        )
+        assert len(fixtures) == 1, (raw_name, stats)
+        assert fixtures[0].source_payload["home_slug"] == "canonical-home-slug"
+        assert fixtures[0].source_payload["iddaa_home_name"] == raw_name
+        assert stats["team_aliases_applied"] == 1
