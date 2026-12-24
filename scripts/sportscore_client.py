@@ -35,9 +35,9 @@ class SportScoreClient:
     MAX_BACKOFF = 30
     DEFAULT_MIN_REQUEST_INTERVAL = 1.0
     MAX_REQUEST_SLOT_WAIT = 60.0
-    MAX_DETAIL_LOOKUPS_PER_SPORT = 40
+    MAX_DETAIL_LOOKUPS_PER_SPORT = 60
     # Additional targeted finished-feed requests, spread over six-hour cycles.
-    MAX_TEAM_FEED_QUERIES_PER_SPORT = 40
+    MAX_TEAM_FEED_QUERIES_PER_SPORT = 60
 
     def __init__(
         self,
