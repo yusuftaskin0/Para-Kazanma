@@ -83,3 +83,5 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 2026-12-24: validate append-only gzip merge after settlement workflow fix; verify full V8 restore and save.
 
 2026-12-24 current-head full live validation: verify four probe-backed Belgian/Indonesian/Scottish MBS=1 alias families, current 58-event feed identity coverage, exact odds parity, quality/probability/simulation gates, fresh report, Telegram delivery, and gzip restore/save after settlement persistence correction.
+
+2026-12-24 final identity-audit pass: include expanded exact MBS=1 aliases from football and basketball same-competition/same-kickoff mismatch diagnostics (Italy Serie B, Iraq, English National League/Isthmian, Egypt Division 2, France Pro A, Germany BBL); verify 414+18 CI, refreshed odds joins, supplemental fixtures, and unchanged MBS/quality/probability/EV/simulation/freshness gates. Verify run report and gzip restore/save.
