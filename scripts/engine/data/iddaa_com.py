@@ -309,6 +309,15 @@ class IddaaComOddsProvider:
         ("Belçika Pro Lig", "Lommel SK"): "KVSK Lommel",
         ("İskoçya Premier Ligi", "Hearts"): "Heart of Midlothian F.C.",
         ("İskoçya Premier Ligi", "Hibernian"): "Hibernian F.C.",
+        # Exact SportScore team-search candidates observed in the 2026-12-24
+        # iddaa MBS=1 matching audit. Competition-scoped to avoid cross-league
+        # collisions; unresolved clubs remain intentionally unmatched.
+        ("İngiltere Championship", "Wolverhampton"): "Wolverhampton Wanderers",
+        ("İngiltere Championship", "West Bromwich"): "West Bromwich Albion",
+        ("İngiltere Championship", "West Ham"): "West Ham United",
+        ("İngiltere Championship", "Charlton"): "Charlton Athletic",
+        ("İngiltere Championship", "Birmingham"): "Birmingham City",
+        ("İngiltere Premier Lig", "Brighton"): "Brighton Hove Albion",
         # Further one-to-one MBS=1 pairs confirmed by exact league and kickoff in the 2026-12-24 probe.
         ("İngiltere Championship", "Bolton"): "Bolton Wanderers",
         ("İtalya Serie B", "FC Sudtirol"): "SudTirol",
