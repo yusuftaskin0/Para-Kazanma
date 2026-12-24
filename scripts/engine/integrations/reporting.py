@@ -218,6 +218,9 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                 ("team_history_deferred_queries", "Sonraki uzlaştırma turuna bırakılan takım geçmişi sorgusu"),
                 ("team_history_failed_queries", "Takım geçmişi sorgu hatası"),
                 ("team_history_rows_seen", "Takım geçmişinde görülen maç kaydı"),
+                ("team_history_parseable_finished_rows", "Takım geçmişinde tamamlanmış skor olarak ayrıştırılan kayıt"),
+                ("team_history_identity_mismatch_rows", "Tamamlanmış olsa da tahmin kimliğiyle uyuşmayan takım geçmişi kaydı"),
+                ("team_history_row_status_counts", "Takım geçmişi durum dağılımı"),
                 ("team_history_verified_results", "Takım geçmişinden kesin kimlikle doğrulanan sonuç"),
                 ("team_history_results_added", "Sonuç havuzuna eklenen takım geçmişi sonucu"),
             )
@@ -227,6 +230,8 @@ def build_daily_report(*, engine_version: str, generated_at: str,
                     lines.append(f"- {label}: {value}")
             for key, label in (
                 ("team_history_error_samples", "Takım geçmişi sorgu hatası örneği"),
+                ("team_history_row_samples", "Takım geçmişinden ham kayıt örneği"),
+                ("team_history_identity_mismatch_samples", "Takım geçmişi kimlik uyuşmazlığı örneği"),
                 ("detail_lookup_samples", "Detay araması örneği"),
                 ("pending_prediction_samples", "Bekleyen tahmin örneği"),
                 ("unmatched_result_samples", "Eşleşmeyen sonuç örneği"),
