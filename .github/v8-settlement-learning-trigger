@@ -7,3 +7,5 @@ Post-merge targeted-feed validation after PR #16: verify bounded team/date looku
 Post-PR #19-23 settlement validation: exercise current strict provider identity and bounded team/date reconciliation, then verify append-only settlement, calibration and compact performance checkpoints without settling delayed or ambiguous events.
 
 2026-12-24: verify compressed history restore/merge and archive after settlement checkpoint append.
+
+Post-fix rerun: verify restore and append-only settlement persistence with archive helper executed before switching to runtime-state branch.
