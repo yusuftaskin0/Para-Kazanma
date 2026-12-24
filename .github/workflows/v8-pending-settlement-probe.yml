@@ -58,6 +58,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/v8-settlement-snapshot
+          # Run the archive helper while still on main: the runtime-state branch
+          # intentionally stores only data/reports and does not contain scripts/.
+          python scripts/merge_performance_history.py compress
           cp -a data /tmp/v8-settlement-snapshot/data
           cp -a reports /tmp/v8-settlement-snapshot/reports
           git config user.name "quantitative-risk-engine"
@@ -67,7 +70,6 @@ jobs:
           cp -a /tmp/v8-settlement-snapshot/data/. data/
           mkdir -p reports
           cp -a /tmp/v8-settlement-snapshot/reports/. reports/
-          python scripts/merge_performance_history.py compress
           git add -A -- data/settlements.jsonl data/performance_history.jsonl data/performance_history.jsonl.gz data/model_state.json
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
