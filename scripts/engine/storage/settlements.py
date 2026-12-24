@@ -819,6 +819,11 @@ class SettlementStore:
             "team_history_deferred_queries": 0,
             "team_history_failed_queries": 0,
             "team_history_rows_seen": 0,
+            "team_history_parseable_finished_rows": 0,
+            "team_history_identity_mismatch_rows": 0,
+            "team_history_row_status_counts": {},
+            "team_history_row_samples": [],
+            "team_history_identity_mismatch_samples": [],
             "team_history_verified_results": 0,
             "team_history_results_added": 0,
             "accepted_finished_feed_results": 0,
@@ -902,6 +907,11 @@ class SettlementStore:
             team_history_deferred = 0
             team_history_failed = 0
             team_history_rows_seen = 0
+            team_history_parseable_finished_rows = 0
+            team_history_identity_mismatch_rows = 0
+            team_history_row_status_counts: dict[str, int] = {}
+            team_history_row_samples: list[dict[str, Any]] = []
+            team_history_identity_mismatch_samples: list[dict[str, Any]] = []
             team_history_verified_results = 0
             team_history_results_added = 0
             team_history_error_samples: list[dict[str, str]] = []
@@ -1588,18 +1598,59 @@ class SettlementStore:
                         team_slug, []
                     )
                     for raw_history_row in history_rows:
+                        if isinstance(raw_history_row, dict):
+                            raw_status = raw_history_row.get(
+                                "status",
+                                raw_history_row.get("match_status", raw_history_row.get("matchStatus")),
+                            )
+                            status_label = (
+                                str(raw_status.get("name") or raw_status.get("short") or raw_status.get("type") or "unknown")
+                                if isinstance(raw_status, dict) else str(raw_status or "missing")
+                            )
+                            team_history_row_status_counts[status_label] = (
+                                team_history_row_status_counts.get(status_label, 0) + 1
+                            )
+                            if len(team_history_row_samples) < 8:
+                                team_history_row_samples.append({
+                                    "status": status_label,
+                                    "keys": sorted(raw_history_row.keys())[:40],
+                                    "home": raw_history_row.get("home"),
+                                    "away": raw_history_row.get("away"),
+                                    "competition": raw_history_row.get("competition"),
+                                    "kickoff": raw_history_row.get("kickoff", raw_history_row.get("time")),
+                                    "home_score": raw_history_row.get("home_score"),
+                                    "away_score": raw_history_row.get("away_score"),
+                                    "score": raw_history_row.get("score"),
+                                })
                         history_result = _detail_result(
                             service_type, {"match": raw_history_row}
                         )
                         if history_result is None:
                             continue
-                        if not any(
-                            _prediction_matches_fixture(
+                        team_history_parseable_finished_rows += 1
+                        matching_predictions = [
+                            prediction for prediction in candidate_predictions
+                            if _prediction_matches_fixture(
                                 prediction, history_result.fixture,
                                 competition_aliases=competition_aliases,
                             )
-                            for prediction in candidate_predictions
-                        ):
+                        ]
+                        if not matching_predictions:
+                            team_history_identity_mismatch_rows += 1
+                            if len(team_history_identity_mismatch_samples) < 8:
+                                team_history_identity_mismatch_samples.append({
+                                    "history_fixture": _fixture_sample(history_result.fixture),
+                                    "candidate_predictions": [
+                                        {
+                                            "home": row.get("home_name"),
+                                            "away": row.get("away_name"),
+                                            "competition": row.get("competition"),
+                                            "kickoff": row.get("kickoff"),
+                                            "provider_match_id": row.get("provider_match_id"),
+                                        }
+                                        for row in candidate_predictions[:4]
+                                    ],
+                                })
                             continue
                         if history_result.fixture.identity not in result_ids:
                             team_history_verified_results += 1
@@ -1862,6 +1913,11 @@ class SettlementStore:
                     ("team_history_deferred_queries", team_history_deferred),
                     ("team_history_failed_queries", team_history_failed),
                     ("team_history_rows_seen", team_history_rows_seen),
+                    ("team_history_parseable_finished_rows", team_history_parseable_finished_rows),
+                    ("team_history_identity_mismatch_rows", team_history_identity_mismatch_rows),
+                    ("team_history_row_status_counts", team_history_row_status_counts),
+                    ("team_history_row_samples", team_history_row_samples),
+                    ("team_history_identity_mismatch_samples", team_history_identity_mismatch_samples),
                     ("team_history_verified_results", team_history_verified_results),
                     ("team_history_results_added", team_history_results_added),
                     ("detail_lookup_attempted", detail_attempted),
