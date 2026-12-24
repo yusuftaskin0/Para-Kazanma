@@ -24,9 +24,23 @@ class LearningMetricsTests(unittest.TestCase):
         with self.assertRaises(DataValidationError):
             calculate_metrics([{"probability": 1.2, "outcome": 1}])
 
-    def test_grouped_by_sport_league_and_market(self):
-        rows = [{"sport": "football", "competition": "League A", "market": "home_win", "probability": .7, "outcome": 1}]
-        self.assertIn("football|League A|home_win", grouped_metrics(rows))
+    def test_grouped_by_sport_league_market_and_model_version(self):
+        rows = [
+            {"sport": "football", "competition": "League A", "market": "home_win",
+             "model_version": "model-v1", "probability": .7, "outcome": 1},
+            {"sport": "football", "competition": "League A", "market": "home_win",
+             "model_version": "model-v2", "probability": .8, "outcome": 1},
+            {"sport": "football", "competition": "League A", "market": "home_win",
+             "model_version": "model-v2", "probability": .6, "outcome": 0},
+        ]
+        grouped = grouped_metrics(rows)
+        self.assertEqual(set(grouped), {
+            "football|League A|home_win|model-v1",
+            "football|League A|home_win|model-v2",
+        })
+        self.assertEqual(grouped["football|League A|home_win|model-v1"]["count"], 1)
+        self.assertEqual(grouped["football|League A|home_win|model-v2"]["count"], 2)
+        self.assertAlmostEqual(grouped["football|League A|home_win|model-v2"]["brier"], .20)
 
     def test_winner_metrics_count_one_complete_distribution_per_fixture(self):
         rows = [
