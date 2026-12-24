@@ -193,6 +193,17 @@ class IddaaComOddsProvider:
         "FIBA Europe Cup": "Europe Kupası",
         "Turkish Cup": "Türkiye Kupası",
         "Basketball Champions League": "Şampiyonlar Ligi",
+        # Competition labels verified as exact same-team/same-kickoff pairs
+        # in the 2026-12-24 iddaa.com live matching probe.
+        "English Football League Championship": "İngiltere Championship",
+        "Italian Serie B": "İtalya Serie B",
+        "English National League": "İngiltere Ulusal Lig",
+        "Iraq Stars League": "Irak Ligi",
+        "Egyptian Division 2": "Mısır 2. LİG",
+        "English Northern Premier League": "Amatör İngiltere Kuzey Ligi",
+        "English Isthmian Premier League": "İngiltere Isthmian Ligi",
+        "Ligue Nationale de Basket Pro A": "Fransa Pro A",
+        "Basketball Bundesliga": "Almanya Basketbol Ligi",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
