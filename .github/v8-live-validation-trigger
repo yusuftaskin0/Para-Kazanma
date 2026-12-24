@@ -87,3 +87,5 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 2026-12-24 final identity-audit pass: include expanded exact MBS=1 aliases from football and basketball same-competition/same-kickoff mismatch diagnostics (Italy Serie B, Iraq, English National League/Isthmian, Egypt Division 2, France Pro A, Germany BBL); verify 414+18 CI, refreshed odds joins, supplemental fixtures, and unchanged MBS/quality/probability/EV/simulation/freshness gates. Verify run report and gzip restore/save.
 
 2026-12-24 final live run after 416-test suite: validate expanded 140 exact-team searches for all observed MBS=1 events, expanded 60-per-sport rotating settlement feed/detail budgets, 43 league-scoped aliases, live official iddaa.com market joins, unchanged gates, current calibration state and gzip persistence.
+
+2026-12-24 current-head revalidation after audited English club aliases (Wolverhampton Wanderers, West Bromwich Albion, West Ham United, Charlton Athletic, Birmingham City, Brighton Hove Albion); verify no fuzzy joins and report updated MBS=1 odds coverage and candidate status.
