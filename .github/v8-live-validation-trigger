@@ -91,3 +91,6 @@ Post-PR #36 runtime-state archive validation: restore compressed performance_his
 2026-12-24 current-head revalidation after audited English club aliases (Wolverhampton Wanderers, West Bromwich Albion, West Ham United, Charlton Athletic, Birmingham City, Brighton Hove Albion); verify no fuzzy joins and report updated MBS=1 odds coverage and candidate status.
 
 2026-12-24 late-session revalidation: apply exact-probe-backed team aliases for Indonesia, Belgium, English Isthmian and France Pro A; competition-label aliases for Liga Portugal 2, Australia A-League and ENG National League North. Re-run complete V8 live pipeline; compare 55 MBS=1 event denominator, exact identity matches, priced fixture count, candidate gates and settlement persistence. Do not alias Japanese B2/B.League One without stronger evidence.
+
+
+2026-12-24 post-PR #38 live validation: verify market performance groups isolate model_version across Brier, log-loss, accuracy and calibration; full test suite and V8 production run; preserve all odds/MBS/probability/EV gates.
