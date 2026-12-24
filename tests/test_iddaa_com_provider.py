@@ -966,6 +966,8 @@ def test_live_verified_turkish_cup_aliases_resolve_exact_sportscore_slugs():
         ("Eskişehirspor", "Eskisehirspor"),
         ("Gaziantep FK", "Gaziantep Futbol Kulübü"),
         ("Çorum FK", "Corum Belediyespor"),
+        ("Balıkesirspor", "Balikesirspor"),
+        ("Göztepe", "Goztepe"),
     ]
     for raw_name, canonical_name in aliases:
         event = football_event(home=raw_name, away="Kocaelispor")
