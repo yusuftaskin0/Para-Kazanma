@@ -1249,3 +1249,15 @@ def test_unknown_mbs_is_not_priced_even_when_fixture_identity_matches():
     assert snapshot.lookup(fixture) is None
     assert snapshot.mbs_for(fixture) is None
     assert stats["events_mbs_not_one_identity_matched"] == 1
+
+
+def test_supplemental_fixture_discovery_includes_mbs_two_and_preserves_value():
+    event = football_event(mbs=2)
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
+    sportscore = FakeSportScoreSearch({"Home": "home-canonical", "Away": "away-canonical"})
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+    assert len(fixtures) == 1
+    assert fixtures[0].source_payload["mbc"] == 2
+    assert stats["supplemental_fixtures_created"] == 1
