@@ -964,6 +964,8 @@ class IddaaComOddsProvider:
             "upcoming_events": 0, "events_mbs_not_one": 0, "events_mbs_one": 0,
             "events_mbs_two": 0, "events_mbs_supported": 0,
             "events_identity_matched": 0, "fixtures_priced": 0,
+            "events_mbs_one_identity_matched": 0, "events_mbs_two_identity_matched": 0,
+            "fixtures_mbs_one_priced": 0, "fixtures_mbs_two_priced": 0,
             "prices_mapped": 0, "team_name_mismatches": 0,
             "events_without_fixture_at_kickoff": 0,
             "events_without_competition_fixture_at_kickoff": 0,
@@ -1183,6 +1185,10 @@ class IddaaComOddsProvider:
                         })
                     continue
                 stats["events_identity_matched"] += 1
+                if mbs_is_one:
+                    stats["events_mbs_one_identity_matched"] += 1
+                elif mbs_is_two:
+                    stats["events_mbs_two_identity_matched"] += 1
                 matched.setdefault(fixture.identity, []).append((event, fixture))
 
         mapped: dict[tuple[str, str, str], dict[str, float]] = {}
@@ -1250,16 +1256,27 @@ class IddaaComOddsProvider:
             mapped[key] = prices
             mapped_mbs[key] = int(event.get("mbc"))
             stats["fixtures_priced"] += 1
+            if event.get("mbc") == 1:
+                stats["fixtures_mbs_one_priced"] += 1
+            elif event.get("mbc") == 2:
+                stats["fixtures_mbs_two_priced"] += 1
             stats["fixtures_priced_by_sport"][fixture.sport] += 1
             stats["prices_mapped"] += len(prices)
 
         stats["unmapped_competitions"] = sorted(set(stats["unmapped_competitions"]))
         eligible_events = int(stats["events_mbs_one"])
         stats["mbs_one_identity_match_rate"] = (
-            stats["events_identity_matched"] / eligible_events if eligible_events else 0.0
+            stats["events_mbs_one_identity_matched"] / eligible_events if eligible_events else 0.0
         )
         stats["mbs_one_priced_rate"] = (
-            stats["fixtures_priced"] / eligible_events if eligible_events else 0.0
+            stats["fixtures_mbs_one_priced"] / eligible_events if eligible_events else 0.0
+        )
+        mbs_two_events = int(stats["events_mbs_two"])
+        stats["mbs_two_identity_match_rate"] = (
+            stats["events_mbs_two_identity_matched"] / mbs_two_events if mbs_two_events else 0.0
+        )
+        stats["mbs_two_priced_rate"] = (
+            stats["fixtures_mbs_two_priced"] / mbs_two_events if mbs_two_events else 0.0
         )
         captured_at = self.clock()
         if not isinstance(captured_at, datetime) or captured_at.tzinfo is None or captured_at.utcoffset() is None:
