@@ -61,6 +61,22 @@ class FakeSportScoreSearch:
         return {"teams": [{"name": query, "slug": slug}]} if slug else {"teams": []}
 
 
+def test_live_verified_league_and_scoped_team_aliases_are_exact_and_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    assert provider._normalize_competition("B.League One") == provider._normalize("Japonya B2.Ligi")
+    assert provider._normalize_competition("Chinese Basketball Association") == provider._normalize("Çin CBA")
+    assert provider._normalize_competition("Thai League 1") == provider._normalize("Tayland 1.Lig")
+
+    assert provider._normalize_team("Chaves", "Portekiz 2. Lig") == ("gd chaves", True)
+    assert provider._normalize_team("Torreense", "Portekiz 2. Lig") == ("scu torreense", True)
+    assert provider._normalize_team("C Mariners", "Avustralya A-Ligi") == ("central coast mariners", True)
+    assert provider._normalize_team("C Mariners", "unrelated competition") == ("c mariners", False)
+    assert provider._normalize_team("AL Julan", "Irak Ligi") == ("al jolan sc", True)
+    assert provider._normalize_team("Sukhothai FC", "Tayland 1.Lig") == ("sukhothai", True)
+    assert provider._normalize_team("Al Najma", "Bahreyn Premier Lig") == ("najma manama", True)
+
+
 def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same_event():
     event = football_event()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
