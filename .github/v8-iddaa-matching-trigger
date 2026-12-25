@@ -3,3 +3,5 @@ Independent one-shot trigger for the read-only iddaa.com exact-match probe on v8
 Read-only event-type coverage probe after PR #37: compare iddaa sportsbook event type 0-4 for football and basketball; record MBS distribution; never price or qualify non-default feeds.
 
 2026-12-25: rerun live iddaa.com MBS=1 matching after adding only same-team/same-kickoff competition-scoped aliases verified by the latest audit.
+
+2026-12-25T23:56+03:00: retry after prior queued run was cancelled before job creation; no runtime logic changed.
