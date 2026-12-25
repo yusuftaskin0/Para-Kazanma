@@ -1043,7 +1043,13 @@ class V8DailyRunner:
                     and report_reference is not None
                     and fixture.kickoff.astimezone(timezone.utc) > report_reference
                 )
-                mbs_verified = item.get("odds_mbs_verified") is True and item.get("odds_mbs") in {1, 2}
+                raw_verified_mbs = item.get("odds_mbs")
+                # Legacy records explicitly verified as MBS=1 remain valid; absent MBS never defaults.
+                verified_mbs_for_report = (
+                    raw_verified_mbs if item.get("odds_mbs_verified") is True and raw_verified_mbs in {1, 2}
+                    else 1 if item.get("odds_mbs_one_verified") is True else None
+                )
+                mbs_verified = verified_mbs_for_report in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
                     if not mbs_verified:
@@ -1164,7 +1170,7 @@ class V8DailyRunner:
 
                 if has_live_price and snapshot_block_reason is None:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
-                    lines.append("- MBS doğrulaması: 1 (DOĞRULANDI)")
+                    lines.append(f"- MBS doğrulaması: {verified_mbs_for_report} (DOĞRULANDI)")
                     lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
                     lines.append(
                         f"- Oran geçerlilik üst sınırı: "
@@ -1297,8 +1303,12 @@ class V8DailyRunner:
                     continue
 
             if status == "VALUE_CANDIDATE_REVIEW":
-                verified_mbs = item.get("odds_mbs")
-                if item.get("odds_mbs_verified") is not True or verified_mbs not in {1, 2}:
+                verified_mbs = (
+                    item.get("odds_mbs")
+                    if item.get("odds_mbs_verified") is True and item.get("odds_mbs") in {1, 2}
+                    else 1 if item.get("odds_mbs_one_verified") is True else None
+                )
+                if verified_mbs not in {1, 2}:
                     status_counts["MBS_NOT_VERIFIED"] = status_counts.get("MBS_NOT_VERIFIED", 0) + 1
                     continue
                 selected_market = assessment.get("market")
