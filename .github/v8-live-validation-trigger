@@ -100,3 +100,6 @@ Post-PR #39/#40 live validation: exercise strict team-history settlement backfil
 Post-PR #41 live validation: exact-name association for legacy SportScore predictions missing saved team slugs; verify team-history settlement counts, exact complete fixture identity checks, and no false settlements. Preserve all prediction, odds, MBS, confidence, quality, EV and simulation gates.
 
 Post-PR #42 live diagnostic: inspect SportScore team-history raw row status/shape, parseable finished-score count and exact identity mismatch samples. Retry Gemini once after persisted ACCOUNT_QUOTA cooldown expiry (2026-12-24T22:20:04Z); do not relax any settlement or betting gate.
+
+
+2026-12-26 current-head live run: recheck direct iddaa.com MBS=1 market joins after latest 713-fixture probe; verify fresh odds capture time, all-market parity, 75/100 quality, >=70% probability, per-fixture simulations, pending settlements, Gemini cooldown, reports and runtime-state persistence. Preserve all safety gates; do not force picks.
