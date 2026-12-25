@@ -1022,7 +1022,7 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
         "football", "Value Home", "Value Away", "League",
         now + timedelta(days=1), "SportScore", "higher-ev", {},
     )
-    def make_item(fixture, probability, expected_value):
+    def make_item(fixture, probability, expected_value, mbs=1):
         return {
             "fixture": fixture,
             "quality": 95,
@@ -1037,7 +1037,9 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
             },
             "odds_source": "iddaa.com:sportsbookv2",
             "odds_parity_verified": True,
-            "odds_mbs_one_verified": True,
+            "odds_mbs_one_verified": mbs == 1,
+            "odds_mbs_verified": True,
+            "odds_mbs": mbs,
             "odds_captured_at": now.isoformat(),
             "odds_quotes": {"home_win": 1.80},
             "monte_carlo": {"probabilities": {"home_win": probability - 0.01}},
@@ -1051,8 +1053,8 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
         }
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [
-            make_item(lower_probability_fixture, 0.74, 0.40),
-            make_item(high_probability_fixture, 0.82, 0.10),
+            make_item(lower_probability_fixture, 0.74, 0.40, mbs=2),
+            make_item(high_probability_fixture, 0.82, 0.10, mbs=1),
         ],
         0.70,
         80,
@@ -1061,6 +1063,9 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
     assert statuses == {"VALUE_CANDIDATE_REVIEW": 2}
     assert candidates[0]["home"] == "Safer Home"
     assert candidates[0]["probability"] == 0.82
+    mbs_two_candidate = next(candidate for candidate in candidates if candidate["mbs"] == 2)
+    assert mbs_two_candidate["coupon_minimum_matches"] == 2
+    assert mbs_two_candidate["single_match_eligible"] is False
 
 
 def test_value_candidate_without_any_price_snapshot_is_rejected_cleanly():

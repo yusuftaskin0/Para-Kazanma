@@ -20,6 +20,7 @@ class IddaaOddsSnapshot:
     source: str = "manual_iddaa_com"
     parity_verified: bool = True
     mbs_one_verified: bool = False
+    fixture_mbs: Mapping[tuple[str, str, str], int] | None = None
 
     MAX_AGE = timedelta(minutes=15)
 
@@ -37,6 +38,17 @@ class IddaaOddsSnapshot:
             return False
         age = reference.astimezone(timezone.utc) - self.captured_at.astimezone(timezone.utc)
         return timedelta(0) <= age <= self.MAX_AGE
+
+    def mbs_for(self, fixture: object) -> int | None:
+        """Return the verified iddaa.com MBS for this exact fixture identity."""
+        sport = getattr(fixture, "sport", None)
+        provider = getattr(fixture, "provider", None)
+        match_id = getattr(fixture, "provider_match_id", None)
+        if not all(isinstance(value, str) and value.strip() for value in (sport, provider, match_id)):
+            return None
+        key = (sport.strip().casefold(), provider.strip().casefold(), match_id.strip())
+        value = (self.fixture_mbs or {}).get(key)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value in {1, 2} else None
 
     def lookup(self, fixture: object) -> dict[str, float] | None:
         """Find odds only by exact sport/provider/provider-issued match ID."""
@@ -107,6 +119,7 @@ class IddaaOddsStore:
             raise DataValidationError("fixtures alanı 0-2000 kayıtlık bir liste olmalıdır.")
 
         parsed: dict[tuple[str, str, str], dict[str, float]] = {}
+        parsed_mbs: dict[tuple[str, str, str], int] = {}
         market_pattern = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
@@ -125,9 +138,9 @@ class IddaaOddsStore:
                 raise DataValidationError(f"iddaa.com snapshot içinde aynı sağlayıcı maç kimliği iki kez var: {match_id}.")
 
             raw_mbs = row.get("mbs")
-            if isinstance(raw_mbs, bool) or not isinstance(raw_mbs, int) or raw_mbs != 1:
+            if isinstance(raw_mbs, bool) or not isinstance(raw_mbs, int) or raw_mbs not in {1, 2}:
                 raise DataValidationError(
-                    f"iddaa.com fixtures[{index}].mbs tam olarak 1 olmalıdır; MBS doğrulanmadan fiyat kullanılamaz."
+                    f"iddaa.com fixtures[{index}].mbs yalnızca doğrulanmış 1 veya 2 olabilir."
                 )
 
             raw_markets = row.get("markets")
@@ -147,10 +160,12 @@ class IddaaOddsStore:
                     raise DataValidationError(f"iddaa.com fixtures[{index}] decimal oranı 1-10000 aralığında olmalıdır.")
                 clean_markets[market] = odds
             parsed[key] = clean_markets
+            parsed_mbs[key] = raw_mbs
 
         return IddaaOddsSnapshot(
             bookmaker="iddaa.com",
             captured_at=captured_at,
             fixtures=parsed,
-            mbs_one_verified=True,
+            mbs_one_verified=bool(parsed_mbs) and all(value == 1 for value in parsed_mbs.values()),
+            fixture_mbs=parsed_mbs,
         )

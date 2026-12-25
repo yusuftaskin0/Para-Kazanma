@@ -820,6 +820,14 @@ class V8DailyRunner:
                         if odds_snapshot is not None and matching_odds is not None
                         else False
                     ),
+                    "odds_mbs": (
+                        odds_snapshot.mbs_for(fixture)
+                        if odds_snapshot is not None and matching_odds is not None else None
+                    ),
+                    "odds_mbs_verified": (
+                        odds_snapshot.mbs_for(fixture) in {1, 2}
+                        if odds_snapshot is not None and matching_odds is not None else False
+                    ),
                     "warnings": list(prediction.warnings),
                 })
             except Exception as exc:
@@ -905,10 +913,11 @@ class V8DailyRunner:
                 f"- Dönen etkinlik: {stats.get('events_returned', 0)}",
                 f"- Dönen etkinlik (futbol/basketbol): {stats.get('events_returned_by_sport', {})}",
                 f"- MBS ham değer dağılımı (spor bazında): {stats.get('mbs_value_counts_by_sport', {})}",
-                f"- MBS=1 olmayan etkinlik: {stats.get('events_mbs_not_one', 0)}",
-                f"- MBS=1 olmayan ama tam fikstür kimliği bulunan (fiyat için yine yasak): {stats.get('events_mbs_not_one_identity_matched', 0)}",
+                f"- MBS=1 dışındaki etkinlikler (MBS=2 ve desteklenmeyen değerler): {stats.get('events_mbs_not_one', 0)}",
+                f"- MBS=1 dışı tam kimlik eşleşmesi: {stats.get('events_mbs_not_one_identity_matched', 0)}",
                 f"- MBS=1 dışı kesin eşleşme örnekleri: {stats.get('events_mbs_not_one_identity_samples', [])[:8]}",
                 f"- MBS=1 uygun etkinlik: {stats.get('events_mbs_one', 0)}",
+                f"- MBS=2 uygun etkinlik: {stats.get('events_mbs_two', 0)}",
                 f"- MBS=1 etkinlik (futbol/basketbol): {stats.get('events_mbs_one_by_sport', {})}",
                 f"- MBS=1 dışı etkinlik (futbol/basketbol): {stats.get('events_mbs_not_one_by_sport', {})}",
                 f"- MBS=1 dışı tam kimlik eşleşmesi (futbol/basketbol): {stats.get('events_mbs_not_one_identity_matched_by_sport', {})}",
@@ -1035,10 +1044,16 @@ class V8DailyRunner:
                     and report_reference is not None
                     and fixture.kickoff.astimezone(timezone.utc) > report_reference
                 )
-                mbs_one_verified = item.get("odds_mbs_one_verified") is True
+                raw_verified_mbs = item.get("odds_mbs")
+                # Legacy records explicitly verified as MBS=1 remain valid; absent MBS never defaults.
+                verified_mbs_for_report = (
+                    raw_verified_mbs if item.get("odds_mbs_verified") is True and raw_verified_mbs in {1, 2}
+                    else 1 if item.get("odds_mbs_one_verified") is True else None
+                )
+                mbs_verified = verified_mbs_for_report in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
-                    if not mbs_one_verified:
+                    if not mbs_verified:
                         snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
                         snapshot_block_reason = "KICKOFF_PASSED"
@@ -1156,7 +1171,7 @@ class V8DailyRunner:
 
                 if has_live_price and snapshot_block_reason is None:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
-                    lines.append("- MBS doğrulaması: 1 (DOĞRULANDI)")
+                    lines.append(f"- MBS doğrulaması: {verified_mbs_for_report} (DOĞRULANDI)")
                     lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
                     lines.append(
                         f"- Oran geçerlilik üst sınırı: "
@@ -1219,8 +1234,13 @@ class V8DailyRunner:
                 lines.extend(f"- {status}: {count}" for status, count in sorted(bet_status_counts.items()))
             if bet_candidates:
                 for candidate in bet_candidates:
+                    candidate_label = (
+                        "ADAY — TEK MAÇ UYGUN"
+                        if candidate.get("mbs") == 1
+                        else "ADAY — YALNIZCA EN AZ 2 FARKLI MAÇLIK KUPONDA"
+                    )
                     lines.append(
-                        f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
+                        f"- {candidate_label} (manuel kontrol): {candidate['home']} - {candidate['away']} | "
                         f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
                         f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
@@ -1289,7 +1309,12 @@ class V8DailyRunner:
                     continue
 
             if status == "VALUE_CANDIDATE_REVIEW":
-                if item.get("odds_mbs_one_verified") is not True:
+                verified_mbs = (
+                    item.get("odds_mbs")
+                    if item.get("odds_mbs_verified") is True and item.get("odds_mbs") in {1, 2}
+                    else 1 if item.get("odds_mbs_one_verified") is True else None
+                )
+                if verified_mbs not in {1, 2}:
                     status_counts["MBS_NOT_VERIFIED"] = status_counts.get("MBS_NOT_VERIFIED", 0) + 1
                     continue
                 selected_market = assessment.get("market")
@@ -1474,7 +1499,9 @@ class V8DailyRunner:
                     "competition": fixture.competition,
                     "kickoff": fixture.kickoff.isoformat(),
                     "market": candidate_market,
-                    "mbs": 1,
+                    "mbs": verified_mbs,
+                    "coupon_minimum_matches": verified_mbs,
+                    "single_match_eligible": verified_mbs == 1,
                     "probability": market_probability,
                     "decimal_odds": market_odds,
                     "edge": market_probability - (1.0 / market_odds),
