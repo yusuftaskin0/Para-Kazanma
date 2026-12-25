@@ -147,10 +147,6 @@ class IddaaOddsStoreTests(unittest.TestCase):
         with self.assertRaises(DataValidationError):
             IddaaOddsStore(self.path).load_optional(now=self.now)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_manual_snapshot_accepts_mbs_two_and_preserves_it_by_fixture(self):
         payload = self.payload()
         payload["fixtures"][0]["mbs"] = 2
@@ -159,3 +155,7 @@ if __name__ == "__main__":
         self.assertEqual(snapshot.lookup(self.fixture)["home_win"], 1.85)
         self.assertEqual(snapshot.mbs_for(self.fixture), 2)
         self.assertFalse(snapshot.mbs_one_verified)
+
+
+if __name__ == "__main__":
+    unittest.main()
