@@ -40,15 +40,15 @@ class IddaaOddsStoreTests(unittest.TestCase):
     def write(self, payload):
         self.path.write_text(json.dumps(payload), encoding="utf-8")
 
-    def test_manual_snapshot_requires_explicit_mbs_one(self):
+    def test_manual_snapshot_requires_explicit_supported_mbs(self):
         payload = self.payload()
         payload["fixtures"][0].pop("mbs")
         self.write(payload)
         with self.assertRaises(DataValidationError):
             IddaaOddsStore(self.path).load_optional(now=self.now)
 
-    def test_manual_snapshot_rejects_mbs_other_than_one(self):
-        for value in (0, 2, "1", True, 1.0):
+    def test_manual_snapshot_rejects_unsupported_or_malformed_mbs(self):
+        for value in (0, 3, "1", True, 1.0):
             payload = self.payload()
             payload["fixtures"][0]["mbs"] = value
             self.write(payload)
@@ -150,3 +150,12 @@ class IddaaOddsStoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_manual_snapshot_accepts_mbs_two_and_preserves_it_by_fixture(self):
+        payload = self.payload()
+        payload["fixtures"][0]["mbs"] = 2
+        self.write(payload)
+        snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
+        self.assertEqual(snapshot.lookup(self.fixture)["home_win"], 1.85)
+        self.assertEqual(snapshot.mbs_for(self.fixture), 2)
+        self.assertFalse(snapshot.mbs_one_verified)
