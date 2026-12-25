@@ -213,6 +213,14 @@ class IddaaComOddsProvider:
         "Liga Portugal 2": "Portekiz 2. Lig",
         "Australia A-League": "Avustralya A-Ligi",
         "ENG National League North": "İngiltere Amatör Konferans Ligi Kuzey",
+        # Exact same-team/same-kickoff competition pairs from the 2026-12-25
+        # iddaa.com audit. These aliases only normalize league labels; the
+        # full team pair and five-minute kickoff gate remains mandatory.
+        "Algerian Ligue Professionnelle 1": "Cezayir 1. Lig",
+        "B.League One": "Japonya B2.Ligi",
+        "Chinese Basketball Association": "Çin CBA",
+        "Thai League 1": "Tayland 1.Lig",
+        "Bahrain Premier League": "Bahreyn Premier Lig",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -344,6 +352,19 @@ class IddaaComOddsProvider:
         ("İtalya Serie B", "US Palermo"): "Palermo",
         ("İtalya Serie B", "Modena FC"): "Modena",
         ("İtalya Serie B", "US Catanzaro 1929"): "Catanzaro",
+        # Exact iddaa.com MBS=1 event pairs verified against the same
+        # SportScore competition and kickoff in the 2026-12-25 live audit.
+        ("Portekiz 2. Lig", "Chaves"): "GD Chaves",
+        ("Portekiz 2. Lig", "Torreense"): "SCU Torreense",
+        ("Avustralya A-Ligi", "Adelaide Utd"): "Adelaide United",
+        ("Avustralya A-Ligi", "C Mariners"): "Central Coast Mariners",
+        ("Avustralya A-Ligi", "Melbourne City FC"): "Melbourne City",
+        ("Avustralya A-Ligi", "Western Sydney Wanderers"): "Western Sydney Wanderers FC",
+        ("Avustralya A-Ligi", "Newcastle United Jets"): "Newcastle Jets",
+        ("Irak Ligi", "AL Minaa"): "Al-Mina'a SC",
+        ("Irak Ligi", "AL Julan"): "Al Jolan SC",
+        ("Tayland 1.Lig", "Sukhothai FC"): "Sukhothai",
+        ("Bahreyn Premier Lig", "Al Najma"): "Najma Manama",
         ("Irak Ligi", "AL Zawraa"): "Al Zawraa SC",
         ("Irak Ligi", "Karbalaa"): "Karbala'a",
         ("Irak Ligi", "Gas Alshimal"): "Ghaz Al Shamal",
