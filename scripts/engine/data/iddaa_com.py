@@ -957,6 +957,7 @@ class IddaaComOddsProvider:
             "status": "SUCCEEDED", "source": "iddaa.com:sportsbookv2",
             "fixtures_considered": len(upcoming), "events_returned": 0,
             "upcoming_events": 0, "events_mbs_not_one": 0, "events_mbs_one": 0,
+            "events_mbs_two": 0, "events_mbs_supported": 0,
             "events_identity_matched": 0, "fixtures_priced": 0,
             "prices_mapped": 0, "team_name_mismatches": 0,
             "events_without_fixture_at_kickoff": 0,
@@ -1063,7 +1064,11 @@ class IddaaComOddsProvider:
                 value_counts[mbs_key] = value_counts.get(mbs_key, 0) + 1
                 if mbs_is_one:
                     stats["events_mbs_one"] += 1
+                    stats["events_mbs_supported"] += 1
                     stats["events_mbs_one_by_sport"][sport] += 1
+                elif mbs_is_two:
+                    stats["events_mbs_two"] += 1
+                    stats["events_mbs_supported"] += 1
                 else:
                     stats["events_mbs_not_one"] += 1
                     stats["events_mbs_not_one_by_sport"][sport] += 1
