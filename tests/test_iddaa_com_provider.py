@@ -1227,3 +1227,25 @@ def test_live_probe_verified_scoped_alias_registry_is_exact_and_league_bound():
                 assert unrelated == provider._normalize(source)
                 assert unrelated_applied is False
 
+
+
+def test_direct_prices_support_verified_mbs_two_and_preserve_its_coupon_requirement():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event(mbs=2)])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert snapshot.mbs_for(fixture) == 2
+    assert snapshot.mbs_one_verified is False
+    assert stats["events_mbs_two"] == 1
+    assert stats["events_identity_matched"] == 1
+
+
+def test_unknown_mbs_is_not_priced_even_when_fixture_identity_matches():
+    fixture = make_fixture()
+    client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
+                             football=[football_event(mbs=3)])
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) is None
+    assert snapshot.mbs_for(fixture) is None
+    assert stats["events_mbs_not_one_identity_matched"] == 1
