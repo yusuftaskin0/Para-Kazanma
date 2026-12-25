@@ -319,6 +319,11 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["settled_predictions"], 2)
         self.assertEqual(stats["unmatched_finished_results"], 0)
         self.assertEqual(stats["past_predictions_without_result"], 0)
+        football_stats = stats["by_sport"]["football"]
+        self.assertEqual(football_stats["team_history_parseable_finished_rows"], 0)
+        self.assertEqual(football_stats["team_history_identity_mismatch_rows"], 0)
+        self.assertEqual(football_stats["team_history_row_status_counts"], {})
+        self.assertEqual(football_stats["team_history_row_samples"], [])
 
     def test_provider_reconciliation_keeps_football_when_basketball_feed_fails(self):
         fixture, _ = self.add_prediction("football")
