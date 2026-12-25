@@ -820,6 +820,14 @@ class V8DailyRunner:
                         if odds_snapshot is not None and matching_odds is not None
                         else False
                     ),
+                    "odds_mbs": (
+                        odds_snapshot.mbs_for(fixture)
+                        if odds_snapshot is not None and matching_odds is not None else None
+                    ),
+                    "odds_mbs_verified": (
+                        odds_snapshot.mbs_for(fixture) in {1, 2}
+                        if odds_snapshot is not None and matching_odds is not None else False
+                    ),
                     "warnings": list(prediction.warnings),
                 })
             except Exception as exc:
@@ -1035,10 +1043,10 @@ class V8DailyRunner:
                     and report_reference is not None
                     and fixture.kickoff.astimezone(timezone.utc) > report_reference
                 )
-                mbs_one_verified = item.get("odds_mbs_one_verified") is True
+                mbs_verified = item.get("odds_mbs_verified") is True and item.get("odds_mbs") in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
-                    if not mbs_one_verified:
+                    if not mbs_verified:
                         snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
                         snapshot_block_reason = "KICKOFF_PASSED"
@@ -1289,7 +1297,8 @@ class V8DailyRunner:
                     continue
 
             if status == "VALUE_CANDIDATE_REVIEW":
-                if item.get("odds_mbs_one_verified") is not True:
+                verified_mbs = item.get("odds_mbs")
+                if item.get("odds_mbs_verified") is not True or verified_mbs not in {1, 2}:
                     status_counts["MBS_NOT_VERIFIED"] = status_counts.get("MBS_NOT_VERIFIED", 0) + 1
                     continue
                 selected_market = assessment.get("market")
@@ -1474,7 +1483,9 @@ class V8DailyRunner:
                     "competition": fixture.competition,
                     "kickoff": fixture.kickoff.isoformat(),
                     "market": candidate_market,
-                    "mbs": 1,
+                    "mbs": verified_mbs,
+                    "coupon_minimum_matches": verified_mbs,
+                    "single_match_eligible": verified_mbs == 1,
                     "probability": market_probability,
                     "decimal_odds": market_odds,
                     "edge": market_probability - (1.0 / market_odds),
