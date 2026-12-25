@@ -105,17 +105,17 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 435,
+    "events_seen": 446,
     "existing_fixture_matches": 16,
-    "mbs_one_events": 55,
-    "missing_away_slug": 9,
-    "missing_home_slug": 11,
+    "mbs_one_events": 56,
+    "missing_away_slug": 10,
+    "missing_home_slug": 12,
     "search_budget_exhausted": 0,
     "search_cache_hits": 0,
     "search_errors": [],
-    "search_requests": 78,
+    "search_requests": 80,
     "search_results_resolved": 58,
-    "search_results_unresolved": 20,
+    "search_results_unresolved": 22,
     "skipped_samples": [
       {
         "away": "Westerlo",
@@ -228,6 +228,14 @@
         "home": "AS Avellino 1912",
         "home_slug_found": false,
         "sport": "football"
+      },
+      {
+        "away": "Trabzonspor",
+        "away_slug_found": false,
+        "event_id": "3407432",
+        "home": "Bahçeşehir Koleji",
+        "home_slug_found": false,
+        "sport": "basketball"
       }
     ],
     "sports_failed": [],
@@ -564,10 +572,38 @@
           "teams"
         ],
         "sport": "football"
+      },
+      {
+        "ambiguous": false,
+        "candidate_names": [],
+        "query": "Bahçeşehir Koleji",
+        "response_keys": [
+          "competitions",
+          "players",
+          "query",
+          "sport",
+          "teams"
+        ],
+        "sport": "basketball"
+      },
+      {
+        "ambiguous": false,
+        "candidate_names": [
+          "Medical Park Trabzonspor"
+        ],
+        "query": "Trabzonspor",
+        "response_keys": [
+          "competitions",
+          "players",
+          "query",
+          "sport",
+          "teams"
+        ],
+        "sport": "basketball"
       }
     ]
   },
-  "generated_at": "2026-12-24T22:24:08.589513+00:00",
+  "generated_at": "2026-12-25T06:59:39.418961+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -584,25 +620,39 @@
             "home": "Tachikawa Dice"
           }
         ]
+      },
+      {
+        "event_id": "3407555",
+        "iddaa_away": "Tianjin Pioneers",
+        "iddaa_competition": "Çin CBA",
+        "iddaa_home": "Liaoning Flying Leopards",
+        "kickoff_utc": "2026-12-25T12:00:00+00:00",
+        "sportscore_fixtures": [
+          {
+            "away": "Tianjin Pioneers",
+            "competition": "Chinese Basketball Association",
+            "home": "Liaoning Flying Leopards"
+          }
+        ]
       }
     ],
-    "competition_mismatches": 1,
+    "competition_mismatches": 2,
     "event_details_attempted": 41,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 2823,
+    "event_details_markets_used": 2830,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 41,
     "events_identity_matched": 41,
-    "events_mbs_not_one": 380,
+    "events_mbs_not_one": 390,
     "events_mbs_not_one_by_sport": {
-      "basketball": 101,
-      "football": 279
+      "basketball": 99,
+      "football": 291
     },
-    "events_mbs_not_one_identity_matched": 41,
+    "events_mbs_not_one_identity_matched": 40,
     "events_mbs_not_one_identity_matched_by_sport": {
       "basketball": 9,
-      "football": 32
+      "football": 31
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -648,6 +698,24 @@
         "home": "Kashiwa Reysol",
         "kickoff": "2026-12-27T04:10:00+00:00",
         "mbc": 2,
+        "sport": "football"
+      },
+      {
+        "away": "Al Quwa Al Jawiya",
+        "competition": "Iraq Stars League",
+        "event_id": "3478545",
+        "home": "Al Shorta",
+        "kickoff": "2026-12-25T11:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
+        "away": "Al-Naft SC",
+        "competition": "Iraq Stars League",
+        "event_id": "3478548",
+        "home": "Ghaz Al Shamal",
+        "kickoff": "2026-12-25T12:30:00+00:00",
+        "mbc": 3,
         "sport": "football"
       },
       {
@@ -705,24 +773,6 @@
         "sport": "football"
       },
       {
-        "away": "Al-Naft SC",
-        "competition": "Iraq Stars League",
-        "event_id": "3478548",
-        "home": "Ghaz Al Shamal",
-        "kickoff": "2026-12-25T12:30:00+00:00",
-        "mbc": 3,
-        "sport": "football"
-      },
-      {
-        "away": "Al Quwa Al Jawiya",
-        "competition": "Iraq Stars League",
-        "event_id": "3478545",
-        "home": "Al Shorta",
-        "kickoff": "2026-12-25T11:00:00+00:00",
-        "mbc": 3,
-        "sport": "football"
-      },
-      {
         "away": "Dewa United FC",
         "competition": "Indonesian Super League",
         "event_id": "3407114",
@@ -732,20 +782,20 @@
         "sport": "football"
       },
       {
+        "away": "Chatham Town",
+        "competition": "English Isthmian Premier League",
+        "event_id": "3411899",
+        "home": "Ramsgate",
+        "kickoff": "2026-12-28T15:00:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Persatuan Sepakbola Makassar",
         "competition": "Indonesian Super League",
         "event_id": "3407111",
         "home": "Persatuan Sepakbola Indonesia Jepara",
         "kickoff": "2026-12-26T12:00:00+00:00",
-        "mbc": 3,
-        "sport": "football"
-      },
-      {
-        "away": "South Shields",
-        "competition": "ENG National League North",
-        "event_id": "3407078",
-        "home": "Hebburn Town",
-        "kickoff": "2026-12-26T12:30:00+00:00",
         "mbc": 3,
         "sport": "football"
       },
@@ -786,24 +836,24 @@
         "sport": "football"
       }
     ],
-    "events_mbs_one": 55,
+    "events_mbs_one": 56,
     "events_mbs_one_by_sport": {
-      "basketball": 6,
+      "basketball": 7,
       "football": 49
     },
     "events_missing_id": 0,
-    "events_returned": 435,
+    "events_returned": 446,
     "events_returned_by_sport": {
-      "basketball": 107,
-      "football": 328
+      "basketball": 106,
+      "football": 340
     },
-    "events_without_competition_fixture_at_kickoff": 218,
-    "events_without_fixture_at_kickoff": 125,
+    "events_without_competition_fixture_at_kickoff": 226,
+    "events_without_fixture_at_kickoff": 129,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 810,
+    "fixtures_considered": 812,
     "fixtures_considered_by_sport": {
-      "basketball": 189,
-      "football": 621
+      "basketball": 195,
+      "football": 617
     },
     "fixtures_priced": 41,
     "fixtures_priced_by_sport": {
@@ -812,19 +862,19 @@
     },
     "kickoff_mismatches": 0,
     "market_timestamp_available": false,
-    "mbs_one_identity_match_rate": 0.7454545454545455,
+    "mbs_one_identity_match_rate": 0.7321428571428571,
     "mbs_one_only": true,
-    "mbs_one_priced_rate": 0.7454545454545455,
+    "mbs_one_priced_rate": 0.7321428571428571,
     "mbs_value_counts_by_sport": {
       "basketball": {
-        "1": 6,
-        "2": 70,
+        "1": 7,
+        "2": 68,
         "3": 31
       },
       "football": {
         "1": 49,
-        "2": 49,
-        "3": 230
+        "2": 52,
+        "3": 239
       }
     },
     "prices_mapped": 636,
@@ -1202,44 +1252,6 @@
         ]
       },
       {
-        "event_id": "3409881",
-        "iddaa_away": "Persik Kediri",
-        "iddaa_competition": "Endonezya 1. Lig",
-        "iddaa_home": "Bhayangkara",
-        "kickoff_utc": "2026-12-27T08:30:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Persatuan sepak bola Indonesia Kediri",
-            "competition": "Indonesian Super League",
-            "home": "Bhayangkara Presisi Indonesia FC"
-          }
-        ],
-        "same_time_fixture_candidate_count": 3,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Persatuan sepak bola Indonesia Kediri",
-            "away_name_exact": false,
-            "competition": "Indonesian Super League",
-            "home": "Bhayangkara Presisi Indonesia FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Chheu Tom FC",
-            "away_name_exact": false,
-            "competition": "Cambodian League 2",
-            "home": "Phnom Penh City FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Phichit FC",
-            "away_name_exact": false,
-            "competition": "Thai League 3 Cup",
-            "home": "Royal Thai Navy FC",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3407115",
         "iddaa_away": "Farmel FC",
         "iddaa_competition": "Endonezya 1. Lig",
@@ -1262,7 +1274,7 @@
             "home": "PSS Sleman"
           }
         ],
-        "same_time_fixture_candidate_count": 12,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Uthai Thani Forest",
@@ -1321,17 +1333,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Maniema Union",
+            "away": "Corum Belediyespor U19",
             "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "FC MK Etancheite",
+            "competition": "Turkish U19 A2 League",
+            "home": "Goztepe U19",
             "home_name_exact": false
           },
           {
-            "away": "Maniema Union",
+            "away": "WAC Casablanca Women",
             "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "FC MK Etancheite",
+            "competition": "Division 1 Féminin",
+            "home": "FUS Rabat Women",
             "home_name_exact": false
           }
         ]
@@ -1361,7 +1373,7 @@
         ]
       }
     ],
-    "team_name_mismatches": 9,
+    "team_name_mismatches": 8,
     "unmapped_competitions": [
       "2.Basketball Bundesliga ProA",
       "ALG U20",
@@ -1388,7 +1400,6 @@
       "Chinese Taiwan Mulan Football League",
       "Chongqing City Football Super League",
       "Congo Premier League",
-      "Costa Rica Primera Division",
       "DR Congo Vodacom Ligue 1",
       "Division 1 Féminin",
       "ENG National League South",
@@ -1417,13 +1428,14 @@
       "Israel Basketball  League",
       "Israel C League",
       "Israel Cup",
+      "Israel Leumit League",
       "Israel Premier League",
       "Israel Women's First National",
       "Israel Youth League",
       "Ivory Coast Premier Division",
       "Jamaica Premier League",
-      "Japanese Women's University Championship",
       "Jordan Premier League",
+      "Korean Basketball League",
       "Libyan Premier League",
       "Liga Asociación de Clubs de Baloncesto",
       "Liga Femenina de Baloncesto",
@@ -1446,11 +1458,11 @@
       "Oman Sultan Cup",
       "Polska Liga Koszykowk",
       "Portuguese Cup",
+      "Qatar Amir Cup",
       "Qatari Stars Cup",
       "Rwandan National League",
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
-      "Saudi Arabia Youth League",
       "Saudi Professional League",
       "Scottish Highland Football League",
       "Scottish Lowland Football League",
@@ -1490,7 +1502,7 @@
         "iddaa_home": "Al Mokawloon",
         "kickoff_utc": "2026-12-28T15:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 55,
+        "same_time_fixture_candidate_count": 45,
         "same_time_fixture_candidates": [
           {
             "away": "Aveley",
@@ -1563,6 +1575,16 @@
             "home_name_exact": false
           }
         ]
+      },
+      {
+        "event_id": "3411876",
+        "iddaa_away": "Al Najma",
+        "iddaa_competition": "Bahreyn Premier Lig",
+        "iddaa_home": "Manama Club",
+        "kickoff_utc": "2026-12-25T15:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
       },
       {
         "event_id": "3409932",
@@ -2857,7 +2879,7 @@
         "iddaa_home": "Ebbsfleet United",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -2902,31 +2924,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Dagenham   Redbridge",
-            "away_name_exact": false,
-            "competition": "ENG National League South",
-            "home": "Ebbsfleet United",
-            "home_name_exact": true
-          },
-          {
             "away": "Dover Athletic",
             "away_name_exact": false,
             "competition": "ENG National League South",
             "home": "Folkestone",
-            "home_name_exact": false
-          },
-          {
-            "away": "Billericay Town",
-            "away_name_exact": false,
-            "competition": "ENG National League South",
-            "home": "Maidstone United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Esperance Sportive de Tunis",
-            "away_name_exact": false,
-            "competition": "Tunisian Professional League 1",
-            "home": "US Ben Guerdane",
             "home_name_exact": false
           }
         ]
@@ -3100,7 +3101,7 @@
         "iddaa_home": "Barry Town",
         "kickoff_utc": "2026-12-26T12:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 12,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Uthai Thani Forest",
@@ -3159,17 +3160,17 @@
             "home_name_exact": false
           },
           {
-            "away": "Maniema Union",
+            "away": "Corum Belediyespor U19",
             "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "FC MK Etancheite",
+            "competition": "Turkish U19 A2 League",
+            "home": "Goztepe U19",
             "home_name_exact": false
           },
           {
-            "away": "Maniema Union",
+            "away": "WAC Casablanca Women",
             "away_name_exact": false,
-            "competition": "DR Congo Vodacom Ligue 1",
-            "home": "FC MK Etancheite",
+            "competition": "Division 1 Féminin",
+            "home": "FUS Rabat Women",
             "home_name_exact": false
           }
         ]
@@ -3707,7 +3708,7 @@
         "iddaa_home": "ES Hammam Sousse",
         "kickoff_utc": "2026-12-26T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 7,
         "same_time_fixture_candidates": [
           {
             "away": "Leighton Town",
@@ -3752,31 +3753,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Dagenham   Redbridge",
-            "away_name_exact": false,
-            "competition": "ENG National League South",
-            "home": "Ebbsfleet United",
-            "home_name_exact": false
-          },
-          {
             "away": "Dover Athletic",
             "away_name_exact": false,
             "competition": "ENG National League South",
             "home": "Folkestone",
-            "home_name_exact": false
-          },
-          {
-            "away": "Billericay Town",
-            "away_name_exact": false,
-            "competition": "ENG National League South",
-            "home": "Maidstone United",
-            "home_name_exact": false
-          },
-          {
-            "away": "Esperance Sportive de Tunis",
-            "away_name_exact": false,
-            "competition": "Tunisian Professional League 1",
-            "home": "US Ben Guerdane",
             "home_name_exact": false
           }
         ]
@@ -3856,90 +3836,9 @@
         "same_competition_candidates": [],
         "same_time_fixture_candidate_count": 0,
         "same_time_fixture_candidates": []
-      },
-      {
-        "event_id": "3407321",
-        "iddaa_away": "Ballymena U",
-        "iddaa_competition": "Kuzey İrlanda Premiership",
-        "iddaa_home": "Coleraine FC",
-        "kickoff_utc": "2026-12-26T15:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 12,
-        "same_time_fixture_candidates": [
-          {
-            "away": "swansea city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "wolverhampton wanderers",
-            "home_name_exact": false
-          },
-          {
-            "away": "bristol city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "queens park rangers",
-            "home_name_exact": false
-          },
-          {
-            "away": "west bromwich albion",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "lincoln city",
-            "home_name_exact": false
-          },
-          {
-            "away": "norwich city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "west ham united",
-            "home_name_exact": false
-          },
-          {
-            "away": "wrexham",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "stoke city",
-            "home_name_exact": false
-          },
-          {
-            "away": "watford",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "portsmouth",
-            "home_name_exact": false
-          },
-          {
-            "away": "southampton",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "charlton athletic",
-            "home_name_exact": false
-          },
-          {
-            "away": "millwall",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "cardiff city",
-            "home_name_exact": false
-          },
-          {
-            "away": "birmingham city",
-            "away_name_exact": false,
-            "competition": "İngiltere Championship",
-            "home": "blackburn rovers",
-            "home_name_exact": false
-          },
-          {
-            "away": "brighton hove albion",
-            "away_name_exact": false,
-            "competition": "İngiltere Premier Lig",
-            "home": "fulham",
-            "home_name_exact": false
-          }
-        ]
       }
     ],
-    "upcoming_events": 435
+    "upcoming_events": 446
   },
   "source": "iddaa.com:sportsbookv2"
 }
