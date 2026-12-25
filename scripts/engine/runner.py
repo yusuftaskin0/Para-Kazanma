@@ -1233,8 +1233,13 @@ class V8DailyRunner:
                 lines.extend(f"- {status}: {count}" for status, count in sorted(bet_status_counts.items()))
             if bet_candidates:
                 for candidate in bet_candidates:
+                    candidate_label = (
+                        "ADAY — TEK MAÇ UYGUN"
+                        if candidate.get("mbs") == 1
+                        else "ADAY — YALNIZCA EN AZ 2 FARKLI MAÇLIK KUPONDA"
+                    )
                     lines.append(
-                        f"- ADAY (manuel kontrol): {candidate['home']} - {candidate['away']} | "
+                        f"- {candidate_label} (manuel kontrol): {candidate['home']} - {candidate['away']} | "
                         f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
                         f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
