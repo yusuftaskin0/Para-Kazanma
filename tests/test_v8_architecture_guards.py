@@ -88,7 +88,7 @@ def test_reconciliation_report_separates_feed_and_detail_counts():
     assert "Toplam sonuçlandırılmış tahmin" in reporting_source
 
 
-def test_v8_uses_direct_iddaa_com_feed_and_requires_mbs_one():
+def test_v8_uses_direct_iddaa_com_feed_and_supports_mbs_one_and_two():
     direct = read("scripts/engine/data/iddaa_com.py")
     runner = read("scripts/engine/runner.py")
     storage = read("scripts/engine/storage/predictions.py")
@@ -96,7 +96,7 @@ def test_v8_uses_direct_iddaa_com_feed_and_requires_mbs_one():
     workflow = read(".github/workflows/v8-manual-analysis.yml")
     assert 'https://sportsbookv2.iddaa.com/sportsbook' in direct
     assert 'source="iddaa.com:sportsbookv2"' in direct
-    assert 'mbs != 1' in direct
+    assert 'mbs not in {1, 2}' in direct
     assert 'parity_verified=True' in direct
     assert "IddaaComOddsProvider" in runner
     assert "DinoIddaaOddsProvider" not in runner
