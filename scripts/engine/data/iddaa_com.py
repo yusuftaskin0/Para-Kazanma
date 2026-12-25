@@ -736,6 +736,7 @@ class IddaaComOddsProvider:
 
         stats: dict[str, Any] = {
             "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,
+            "mbs_two_events": 0, "mbs_supported_events": 0,
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
             "search_requests": 0, "search_cache_hits": 0,
             "search_budget_exhausted": 0, "search_results_resolved": 0,
@@ -809,7 +810,11 @@ class IddaaComOddsProvider:
                     or not str(event_id).strip()
                 ):
                     continue
-                stats["mbs_one_events"] += 1
+                stats["mbs_supported_events"] += 1
+                if mbs == 1:
+                    stats["mbs_one_events"] += 1
+                else:
+                    stats["mbs_two_events"] += 1
                 event_key = (sport_id, str(event_id).strip())
                 if event_key in seen_event_ids:
                     stats["duplicate_event_ids_skipped"] += 1
