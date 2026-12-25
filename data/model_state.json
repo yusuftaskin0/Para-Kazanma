@@ -1,17 +1,17 @@
 {
   "active_calibrators": {
     "basketball-form-venue-2.0|home_margin_over_10_5": {
-      "baseline_holdout_log_loss": 0.49893095919429964,
-      "calibrated_holdout_log_loss": 0.4428677697862268,
-      "holdout_end": "2026-12-25T07:01:55.914554+00:00",
+      "baseline_holdout_log_loss": 0.49192294879303333,
+      "calibrated_holdout_log_loss": 0.42679462800707607,
+      "holdout_end": "2026-12-25T07:01:57.952518+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.05606318940807287,
-      "holdout_start": "2026-12-23T18:49:43.014072+00:00",
+      "holdout_improvement": 0.06512832078595726,
+      "holdout_start": "2026-12-23T18:49:46.996470+00:00",
       "market": "home_margin_over_10_5",
       "model_version": "basketball-form-venue-2.0",
-      "promoted_at": "2026-12-25T13:01:37.124261+00:00",
-      "temperature": 0.55,
-      "train_events": 30
+      "promoted_at": "2026-12-25T18:58:46.741533+00:00",
+      "temperature": 0.5,
+      "train_events": 32
     },
     "basketball-normal-1.0|home_margin_over_10_5": {
       "baseline_holdout_log_loss": 0.45071455778526526,
@@ -157,17 +157,17 @@
       "train_events": 569
     },
     "football-poisson-1.0|draw": {
-      "baseline_holdout_log_loss": 0.47051258131171436,
-      "calibrated_holdout_log_loss": 0.4639421928457739,
-      "holdout_end": "2026-12-24T18:36:58.503261+00:00",
+      "baseline_holdout_log_loss": 0.4371230677505311,
+      "calibrated_holdout_log_loss": 0.42979861879905984,
+      "holdout_end": "2026-12-24T20:56:06.856924+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.0065703884659404355,
-      "holdout_start": "2026-12-23T15:22:08.656492+00:00",
+      "holdout_improvement": 0.007324448951471274,
+      "holdout_start": "2026-12-24T14:23:12.783090+00:00",
       "market": "draw",
       "model_version": "football-poisson-1.0",
-      "promoted_at": "2026-12-24T21:12:31.867151+00:00",
+      "promoted_at": "2026-12-25T18:58:46.741533+00:00",
       "temperature": 0.9,
-      "train_events": 619
+      "train_events": 696
     },
     "football-poisson-1.0|over_1_5": {
       "baseline_holdout_log_loss": 0.6529364978102942,
@@ -211,7 +211,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-25T13:01:37.124261+00:00",
+  "last_calibration_evaluation_at": "2026-12-25T18:58:46.741533+00:00",
   "schema_version": 1,
   "versions": []
 }
