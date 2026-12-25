@@ -1239,6 +1239,9 @@ def test_direct_prices_support_verified_mbs_two_and_preserve_its_coupon_requirem
     assert snapshot.mbs_one_verified is False
     assert stats["events_mbs_two"] == 1
     assert stats["events_identity_matched"] == 1
+    assert stats["mbs_two_identity_match_rate"] == 1.0
+    assert stats["mbs_two_priced_rate"] == 1.0
+    assert stats["mbs_one_identity_match_rate"] == 0.0
 
 
 def test_unknown_mbs_is_not_priced_even_when_fixture_identity_matches():
