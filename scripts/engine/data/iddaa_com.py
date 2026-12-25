@@ -695,9 +695,9 @@ class IddaaComOddsProvider:
         max_searches: int = 140,
         max_supplemental_fixtures: int = 100,
     ) -> tuple[list[Fixture], dict[str, Any]]:
-        """Build exact iddaa-sourced MBS=1 fixtures when SportScore omits the event.
+        """Build exact iddaa-sourced MBS=1/2 fixtures when SportScore omits the event.
 
-        iddaa.com supplies the event ID, teams, competition, kickoff and MBS=1
+        iddaa.com supplies the event ID, teams, competition, kickoff and supported MBS value
         flag. SportScore is used only to resolve exact-name team slugs for
         historical-form retrieval. No fuzzy names or guessed aliases are used.
         """
@@ -784,7 +784,7 @@ class IddaaComOddsProvider:
                     continue
                 stats["events_seen"] += 1
                 mbs = event.get("mbc")
-                if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs != 1:
+                if isinstance(mbs, bool) or not isinstance(mbs, int) or mbs not in {1, 2}:
                     continue
                 kickoff = self._event_kickoff(event.get("d"))
                 if kickoff is None:
@@ -914,7 +914,7 @@ class IddaaComOddsProvider:
                     source_payload={
                         "source": "iddaa.com",
                         "iddaa_event_id": str(event_id).strip(),
-                        "mbc": 1,
+                        "mbc": mbs,
                         "competition": comp_name.strip(),
                         "iddaa_home_name": home.strip(),
                         "iddaa_away_name": away.strip(),
