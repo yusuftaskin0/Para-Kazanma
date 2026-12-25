@@ -53,6 +53,62 @@ jobs:
           set -euo pipefail
           mkdir -p reports
           python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
+      - name: Render current settlement diagnostics
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("reports/pending_settlement_probe.jsonl")
+          marker = "V8_PENDING_SETTLEMENT_PROBE "
+          payload = None
+          for line in path.read_text(encoding="utf-8-sig").splitlines():
+              if marker in line:
+                  payload = json.loads(line.split(marker, 1)[1])
+          if payload is None:
+              raise SystemExit("Settlement probe JSON payload not found")
+
+          lines = [
+              "# V8 latest settlement reconciliation",
+              "",
+              f"- Generated: {payload.get('generated_at')}",
+              f"- Status: {payload.get('status')}",
+              f"- Pending checked: {payload.get('pending_checked')}",
+              f"- Newly settled predictions: {payload.get('settled_count')}",
+              f"- Remaining pending: {payload.get('remaining_pending_after_apply')}",
+              f"- Verified finished but not yet settled: {payload.get('verified_finished_not_yet_settled')}",
+              "",
+              "## By sport",
+          ]
+          for sport, stats in sorted((payload.get("by_sport") or {}).items()):
+              lines.extend([
+                  "",
+                  f"### {sport.title()}",
+                  f"- Pending past kickoff: {stats.get('pending_past_kickoff_predictions')}",
+                  f"- Accepted finished results: {stats.get('accepted_finished_results')}",
+                  f"- Settled predictions: {stats.get('settled_predictions')}",
+                  f"- Still pending: {stats.get('unsettled_past_predictions')}",
+                  f"- Validation errors: {stats.get('settlement_validation_errors')}",
+                  f"- Detail lookups: {stats.get('detail_lookup_attempted')} attempted; {stats.get('detail_lookup_matched')} verified; {stats.get('detail_lookup_not_finished')} unfinished/invalid; {stats.get('detail_lookup_mismatch')} mismatched; {stats.get('detail_lookup_failed')} failed",
+                  f"- Team-history rows seen: {stats.get('team_history_rows_seen')}",
+                  f"- Team-history parseable finished rows: {stats.get('team_history_parseable_finished_rows')}",
+                  f"- Team-history exact identity mismatches: {stats.get('team_history_identity_mismatch_rows')}",
+                  f"- Team-history status counts: `{json.dumps(stats.get('team_history_row_status_counts') or {}, ensure_ascii=False, sort_keys=True)}`",
+              ])
+              for sample in (stats.get("team_history_row_samples") or [])[:5]:
+                  lines.append(f"- Team-history raw sample: `{json.dumps(sample, ensure_ascii=False, sort_keys=True)}`")
+              for sample in (stats.get("team_history_identity_mismatch_samples") or [])[:3]:
+                  lines.append(f"- Team-history mismatch sample: `{json.dumps(sample, ensure_ascii=False, sort_keys=True)}`")
+              for sample in (stats.get("team_history_error_samples") or [])[:3]:
+                  lines.append(f"- Team-history error: `{json.dumps(sample, ensure_ascii=False, sort_keys=True)}`")
+          lines.extend([
+              "",
+              "## Safety",
+              "Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.",
+          ])
+          Path("reports/v8_settlement_latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
       - name: Persist append-only verified settlements
         if: success()
         run: |
@@ -73,6 +129,7 @@ jobs:
           # The archive helper leaves only the .gz file; stage the data tree
           # so optional plain/archive paths never break persistence.
           git add -A -- data/
+          git add -- reports/pending_settlement_probe.jsonl reports/v8_settlement_latest.md
           if ! git diff --cached --quiet; then
             git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
             git push origin HEAD:v8-runtime-state
@@ -86,5 +143,6 @@ jobs:
           name: v8-verified-settlement-reconciliation
           path: |
             reports/pending_settlement_probe.jsonl
+            reports/v8_settlement_latest.md
           retention-days: 14
           if-no-files-found: warn
