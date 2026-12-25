@@ -1040,11 +1040,13 @@ class IddaaComOddsProvider:
                     continue
                 stats["upcoming_events"] += 1
                 mbs = event.get("mbc")
-                mbs_is_one = (
+                mbs_is_supported = (
                     not isinstance(mbs, bool)
                     and isinstance(mbs, int)
-                    and mbs == 1
+                    and mbs in {1, 2}
                 )
+                mbs_is_one = mbs_is_supported and mbs == 1
+                mbs_is_two = mbs_is_supported and mbs == 2
                 value_counts = stats["mbs_value_counts_by_sport"][sport]
                 if isinstance(mbs, bool):
                     mbs_key = "boolean_true" if mbs else "boolean_false"
@@ -1153,10 +1155,9 @@ class IddaaComOddsProvider:
                     stats["events_missing_id"] += 1
                     continue
                 fixture = candidates[0]
-                if not mbs_is_one:
-                    # Count exact identities before applying the safety gate so
-                    # reports can distinguish "not offered" from "offered but
-                    # excluded by MBS". Never fetch detail or map these prices.
+                if not mbs_is_supported:
+                    # Unknown, missing, malformed and unsupported MBS values fail closed.
+                    # They are counted for diagnostics but never priced.
                     stats["events_mbs_not_one_identity_matched"] += 1
                     stats["events_mbs_not_one_identity_matched_by_sport"][sport] += 1
                     if len(stats["events_mbs_not_one_identity_samples"]) < 20:
@@ -1174,6 +1175,7 @@ class IddaaComOddsProvider:
                 matched.setdefault(fixture.identity, []).append((event, fixture))
 
         mapped: dict[tuple[str, str, str], dict[str, float]] = {}
+        mapped_mbs: dict[tuple[str, str, str], int] = {}
         for identity, rows in matched.items():
             if len(rows) != 1:
                 stats["ambiguous_events_skipped"] += 1
@@ -1187,7 +1189,7 @@ class IddaaComOddsProvider:
                 if isinstance(fixture.source_payload, dict):
                     fixture.source_payload["iddaa_com"] = {
                         "event_id": str(event_id).strip(),
-                        "mbs": 1,
+                        "mbs": int(event.get("mbc")),
                         "competition": str(comp_by_id.get(str(event.get("ci")), {}).get("n", "")),
                         "home": str(event.get("hn", "")),
                         "away": str(event.get("an", "")),
@@ -1210,7 +1212,8 @@ class IddaaComOddsProvider:
                         continue
                     detail_mbs = detail.get("mbc") if isinstance(detail, Mapping) else None
                     if detail_mbs is not None and (
-                        isinstance(detail_mbs, bool) or not isinstance(detail_mbs, int) or detail_mbs != 1
+                        isinstance(detail_mbs, bool) or not isinstance(detail_mbs, int)
+                        or detail_mbs != event.get("mbc")
                     ):
                         stats["event_details_mbs_mismatch"] += 1
                         continue
@@ -1234,6 +1237,7 @@ class IddaaComOddsProvider:
                 mapped.pop(key, None)
                 continue
             mapped[key] = prices
+            mapped_mbs[key] = int(event.get("mbc"))
             stats["fixtures_priced"] += 1
             stats["fixtures_priced_by_sport"][fixture.sport] += 1
             stats["prices_mapped"] += len(prices)
@@ -1253,6 +1257,7 @@ class IddaaComOddsProvider:
         snapshot = IddaaOddsSnapshot(
             bookmaker="iddaa.com", captured_at=captured_at, fixtures=mapped,
             source="iddaa.com:sportsbookv2", parity_verified=True,
-            mbs_one_verified=True,
+            mbs_one_verified=bool(mapped_mbs) and all(value == 1 for value in mapped_mbs.values()),
+            fixture_mbs=mapped_mbs,
         )
         return snapshot, stats
