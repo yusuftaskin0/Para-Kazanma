@@ -11,3 +11,5 @@ Post-PR #19-23 settlement validation: exercise current strict provider identity 
 Post-fix rerun: verify restore and append-only settlement persistence with archive helper executed before switching to runtime-state branch.
 
 Persistence retry after stage-all fix: confirm the 25 provider-verified settlements are saved once, archived history is retained, and subsequent restore remains intact.
+
+2026-12-25: validate post-merge team-history diagnostic visibility, latest settlement report rendering, and runtime-state report persistence.
