@@ -183,17 +183,17 @@
       "train_events": 569
     },
     "football-poisson-1.0|draw": {
-      "baseline_holdout_log_loss": 0.41905413989581436,
-      "calibrated_holdout_log_loss": 0.40989731242842053,
-      "holdout_end": "2026-12-26T07:52:44.163563+00:00",
+      "baseline_holdout_log_loss": 0.40411141008111623,
+      "calibrated_holdout_log_loss": 0.39391183819238135,
+      "holdout_end": "2026-12-26T07:52:56.131475+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.009156827467393824,
-      "holdout_start": "2026-12-24T18:37:12.494226+00:00",
+      "holdout_improvement": 0.010199571888734882,
+      "holdout_start": "2026-12-24T19:57:47.752788+00:00",
       "market": "draw",
       "model_version": "football-poisson-1.0",
-      "promoted_at": "2026-12-26T12:59:37.057486+00:00",
+      "promoted_at": "2026-12-26T18:54:07.117902+00:00",
       "temperature": 0.9,
-      "train_events": 775
+      "train_events": 828
     },
     "football-poisson-1.0|over_1_5": {
       "baseline_holdout_log_loss": 0.6529364978102942,
@@ -237,7 +237,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-26T12:59:37.057486+00:00",
+  "last_calibration_evaluation_at": "2026-12-26T18:54:07.117902+00:00",
   "schema_version": 1,
   "versions": []
 }
