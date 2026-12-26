@@ -145,6 +145,10 @@ jobs:
           # Stage only the authoritative runtime snapshot and the two current
           # reconciliation outputs; never stage unrelated analysis artifacts.
           git -C "$state_dir" add -A -- data/
+          # The runtime-state branch may still carry the legacy JSONL ignore rule.
+          if [ -f "$state_dir/data/iddaa_event_links.jsonl" ]; then
+            git -C "$state_dir" add -f -- data/iddaa_event_links.jsonl
+          fi
           git -C "$state_dir" add -- reports/pending_settlement_probe.jsonl reports/v8_settlement_latest.md
           if ! git -C "$state_dir" diff --cached --quiet; then
             git -C "$state_dir" commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
