@@ -637,7 +637,7 @@ class IddaaComOddsProvider:
                         mapped[target] = names[source]
             elif fixture.sport == "football" and (market_type, subtype) == (2, 4):
                 for name, price in names.items():
-                    match = re.fullmatch(r"(\\d+)\\s*-\\s*(\\d+)\\s+gol", name.casefold())
+                    match = re.fullmatch(r"(\d+)\s*-\s*(\d+)\s+gol", name.casefold())
                     if match:
                         low, high = int(match.group(1)), int(match.group(2))
                         if (low, high) in {(0, 1), (2, 3), (4, 5)}:
