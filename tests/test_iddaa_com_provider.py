@@ -67,6 +67,7 @@ def test_live_verified_league_and_scoped_team_aliases_are_exact_and_competition_
     assert provider._normalize_competition("B.League One") == provider._normalize("Japonya B2.Ligi")
     assert provider._normalize_competition("Chinese Basketball Association") == provider._normalize("Çin CBA")
     assert provider._normalize_competition("Thai League 1") == provider._normalize("Tayland 1.Lig")
+    assert provider._normalize_competition("Thai League 2") == provider._normalize("Tayland 2.Lig")
 
     assert provider._normalize_team("Chaves", "Portekiz 2. Lig") == ("gd chaves", True)
     assert provider._normalize_team("Torreense", "Portekiz 2. Lig") == ("scu torreense", True)
@@ -1230,12 +1231,32 @@ def test_live_probe_verified_scoped_alias_registry_is_exact_and_league_bound():
             "Elan Chalon": "Chalon/Saône",
             "Gravelines": "Gravelines-Dunkerque",
             "Pau Orthez": "ÉB Pau-Orthez",
+            "Sluc Nancy Basket": "Nancy",
         },
         "Almanya Basketbol Ligi": {
             "Telekom Bonn": "Telekom Baskets Bonn",
             "Mitteldeutscher": "Mitteldeutscher BC",
             "Niners Chemnitz": "Chemcats Chemnitz",
             "Bayern Münih": "Bayern Munchen",
+            "Braunschweig": "Basketball Braunschweig",
+        },
+        "Tayland 1.Lig": {
+            "Chiangrai Ut": "Chiangrai United",
+            "Prachuap FC": "PT Prachuap FC",
+            "Ayutthaya Ut": "Ayutthaya United",
+            "Uthai Thani FC": "Uthai Thani Forest",
+            "BG Pathum United FC": "BG Pathum United",
+            "Lamphun Warrior": "Lamphun Warriors",
+            "Sisaket United FC": "Sisaket United",
+            "Pattani FC": "Pattani",
+            "Ratchaburi": "Ratchaburi FC",
+        },
+        "Çin CBA": {
+            "Shanxi Loongs": "Shanxi Loongs Fenjiu",
+        },
+        "Endonezya 1. Lig": {
+            "Garuda Yaksa": "Garudayaksa FC",
+            "Farmel FC": "Adhyaksa FC Banten",
         },
     }
 
@@ -1254,6 +1275,67 @@ def test_live_probe_verified_scoped_alias_registry_is_exact_and_league_bound():
                 assert unrelated == provider._normalize(source)
                 assert unrelated_applied is False
 
+
+
+
+
+def test_live_verified_december_26_alias_pairs_price_only_exact_football_fixtures():
+    cases = [
+        {
+            "sportscore_competition": "Thai League 1",
+            "iddaa_competition": "Tayland 1.Lig",
+            "fixture_home": "Chiangrai United",
+            "fixture_away": "Rayong FC",
+            "iddaa_home": "Chiangrai Ut",
+            "iddaa_away": "Rayong FC",
+            "mbs": 2,
+        },
+        {
+            "sportscore_competition": "Indonesian Super League",
+            "iddaa_competition": "Endonezya 1. Lig",
+            "fixture_home": "Garudayaksa FC",
+            "fixture_away": "Adhyaksa FC Banten",
+            "iddaa_home": "Garuda Yaksa",
+            "iddaa_away": "Farmel FC",
+            "mbs": 1,
+        },
+        {
+            "sportscore_competition": "Thai League 2",
+            "iddaa_competition": "Tayland 2.Lig",
+            "fixture_home": "Songkhla FC",
+            "fixture_away": "Kasetsart FC",
+            "iddaa_home": "Songkhla FC",
+            "iddaa_away": "Kasetsart FC",
+            "mbs": 1,
+        },
+    ]
+    for index, case in enumerate(cases, start=1):
+        event = football_event(
+            mbs=case["mbs"],
+            home=case["iddaa_home"],
+            away=case["iddaa_away"],
+        )
+        event["i"] = 12000 + index
+        client = FakeIddaaClient(
+            [{"i": 10, "n": case["iddaa_competition"], "si": "1"}],
+            football=[event],
+        )
+        fixture = Fixture(
+            "football",
+            case["fixture_home"],
+            case["fixture_away"],
+            case["sportscore_competition"],
+            NOW + timedelta(hours=2),
+            "SportScore",
+            f"dec26-live-alias-{index}",
+        )
+        snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+            [fixture], now=NOW
+        )
+        assert snapshot.lookup(fixture) is not None, (case, stats)
+        assert snapshot.mbs_for(fixture) == case["mbs"]
+        assert stats["events_identity_matched"] == 1
+        assert stats["fixtures_priced"] == 1
 
 
 def test_direct_prices_support_verified_mbs_two_and_preserve_its_coupon_requirement():

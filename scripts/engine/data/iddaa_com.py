@@ -220,6 +220,8 @@ class IddaaComOddsProvider:
         "B.League One": "Japonya B2.Ligi",
         "Chinese Basketball Association": "Çin CBA",
         "Thai League 1": "Tayland 1.Lig",
+        # Exact same-team/same-kickoff IDDAA/SportScore pair in the 2026-12-26 live audit.
+        "Thai League 2": "Tayland 2.Lig",
         "Bahrain Premier League": "Bahreyn Premier Lig",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
@@ -365,6 +367,22 @@ class IddaaComOddsProvider:
         ("Irak Ligi", "AL Julan"): "Al Jolan SC",
         ("Tayland 1.Lig", "Sukhothai FC"): "Sukhothai",
         ("Bahreyn Premier Lig", "Al Najma"): "Najma Manama",
+        # Exact team-pair, competition and kickoff aliases from the 2026-12-26
+        # direct iddaa.com audit. Each mapping is scoped to its source competition.
+        ("Tayland 1.Lig", "Chiangrai Ut"): "Chiangrai United",
+        ("Tayland 1.Lig", "Prachuap FC"): "PT Prachuap FC",
+        ("Tayland 1.Lig", "Ayutthaya Ut"): "Ayutthaya United",
+        ("Tayland 1.Lig", "Uthai Thani FC"): "Uthai Thani Forest",
+        ("Tayland 1.Lig", "BG Pathum United FC"): "BG Pathum United",
+        ("Tayland 1.Lig", "Lamphun Warrior"): "Lamphun Warriors",
+        ("Tayland 1.Lig", "Sisaket United FC"): "Sisaket United",
+        ("Tayland 1.Lig", "Pattani FC"): "Pattani",
+        ("Tayland 1.Lig", "Ratchaburi"): "Ratchaburi FC",
+        ("Çin CBA", "Shanxi Loongs"): "Shanxi Loongs Fenjiu",
+        ("Fransa Pro A", "Sluc Nancy Basket"): "Nancy",
+        ("Almanya Basketbol Ligi", "Braunschweig"): "Basketball Braunschweig",
+        ("Endonezya 1. Lig", "Garuda Yaksa"): "Garudayaksa FC",
+        ("Endonezya 1. Lig", "Farmel FC"): "Adhyaksa FC Banten",
         ("Irak Ligi", "AL Zawraa"): "Al Zawraa SC",
         ("Irak Ligi", "Karbalaa"): "Karbala'a",
         ("Irak Ligi", "Gas Alshimal"): "Ghaz Al Shamal",
