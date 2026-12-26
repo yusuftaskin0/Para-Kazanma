@@ -118,7 +118,8 @@ class IddaaEventLinkStore:
                 "exact_links_appended": 0,
                 "already_linked": 0,
                 "conflicts_quarantined": 0,
-                "invalid_predictions_skipped": len(predictions),
+                "missing_exact_fixture_links": len(predictions),
+                "invalid_predictions_skipped": 0,
             }
         reference = linked_at or datetime.now(timezone.utc)
         if not isinstance(reference, datetime) or reference.tzinfo is None or reference.utcoffset() is None:
@@ -127,6 +128,7 @@ class IddaaEventLinkStore:
 
         candidates: list[dict[str, Any]] = []
         invalid = 0
+        missing_link = 0
         for prediction in predictions:
             identity = _row_identity(prediction)
             prediction_id = prediction.get("prediction_id")
@@ -137,6 +139,7 @@ class IddaaEventLinkStore:
             key = (sport, provider, provider_match_id)
             event_id = _event_id(event_ids.get(key))
             if event_id is None:
+                missing_link += 1
                 continue
             metadata = prediction.get("provider_event")
             existing_event_id = (
@@ -214,6 +217,7 @@ class IddaaEventLinkStore:
             "exact_links_appended": appended,
             "already_linked": already,
             "conflicts_quarantined": conflicts,
+            "missing_exact_fixture_links": missing_link,
             "invalid_predictions_skipped": invalid,
         }
 
