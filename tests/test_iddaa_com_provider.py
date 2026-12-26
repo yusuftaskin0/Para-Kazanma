@@ -1427,3 +1427,48 @@ def test_boolean_market_codes_are_not_treated_as_integer_contract_codes():
 
     assert IddaaComOddsProvider._market_prices(fixture, event) == {}
 
+
+
+
+def test_maps_only_catalog_verified_full_match_goal_bands_team_totals_and_parity():
+    event = football_event()
+    event["m"].extend([
+        {
+            "t": 2, "st": 4,
+            "o": [
+                {"n": "0-1 gol", "odd": 2.1},
+                {"n": "2-3 gol", "odd": 1.8},
+                {"n": "4-5 gol", "odd": 4.2},
+            ],
+        },
+        {
+            "t": 2, "st": 603, "sov": "0.5",
+            "o": [{"n": "Alt", "odd": 1.9}, {"n": "Üst", "odd": 1.8}],
+        },
+        {
+            "t": 2, "st": 604, "sov": "1.5",
+            "o": [{"n": "Alt", "odd": 1.7}, {"n": "Üst", "odd": 2.0}],
+        },
+        {
+            "t": 2, "st": 91,
+            "o": [{"n": "Tek", "odd": 1.9}, {"n": "Çift", "odd": 1.9}],
+        },
+        # 1st-half totals are intentionally unsupported by the full-match model.
+        {
+            "t": 2, "st": 60, "sov": "0.5",
+            "o": [{"n": "Alt", "odd": 1.9}, {"n": "Üst", "odd": 1.8}],
+        },
+    ])
+
+    prices = IddaaComOddsProvider._market_prices(make_fixture(), event)
+
+    assert prices["total_goals_range_0_1"] == 2.1
+    assert prices["total_goals_range_2_3"] == 1.8
+    assert prices["total_goals_range_4_5"] == 4.2
+    assert prices["home_goals_under_0_5"] == 1.9
+    assert prices["home_goals_over_0_5"] == 1.8
+    assert prices["away_goals_under_1_5"] == 1.7
+    assert prices["away_goals_over_1_5"] == 2.0
+    assert prices["total_goals_odd"] == 1.9
+    assert prices["total_goals_even"] == 1.9
+    assert "under_0_5" not in prices
