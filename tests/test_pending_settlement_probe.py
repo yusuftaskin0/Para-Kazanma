@@ -173,3 +173,70 @@ def test_probe_keeps_all_unresolved_samples_for_audit():
     assert len(report["unresolved_samples"]) == 25
     assert report["by_sport"]["football"]["provider_status_counts"] == {"upcoming": 25}
     assert report["by_sport"]["football"]["provider_status_text_counts"] == {"Upcoming": 25}
+
+
+
+def test_apply_reconciliation_uses_official_iddaa_results_for_linked_pending_predictions():
+    row = make_prediction("9001")
+    row["provider_event"] = {"iddaa_event_id": "9001"}
+
+    class FakeBulkSettlementStore:
+        def __init__(self):
+            self.last_reconciliation_errors = []
+            self.last_reconciliation_stats = {
+                "accepted_finished_results": 0,
+                "by_sport": {
+                    "football": {
+                        "pending_past_kickoff_predictions": 1,
+                        "accepted_finished_results": 0,
+                        "unsettled_past_predictions": 1,
+                        "pending_prediction_samples": [],
+                    },
+                    "basketball": {
+                        "pending_past_kickoff_predictions": 0,
+                        "unsettled_past_predictions": 0,
+                    },
+                },
+            }
+            self.iddaa_reconciled = []
+
+        def list_records(self):
+            return []
+
+        def reconcile_provider(self, client, start_date, end_date, *, settled_at):
+            return []
+
+        def reconcile(self, results, *, settled_at):
+            self.iddaa_reconciled.extend(results)
+            return [{"status": "SETTLED", "prediction_id": row["prediction_id"]}]
+
+    class FakeIddaaResultsClient:
+        def __init__(self):
+            self.calls = []
+
+        def get_live_results(self, sport_id, day):
+            self.calls.append((sport_id, day.isoformat()))
+            return {
+                "9001": {
+                    "s": 6,
+                    "ht": {"c": 2},
+                    "at": {"c": 1},
+                }
+            }
+
+    store = FakeBulkSettlementStore()
+    iddaa_client = FakeIddaaResultsClient()
+    report = reconcile_pending_results_from_feed(
+        [row], store, object(), now=NOW,
+        iddaa_results_client=iddaa_client,
+    )
+
+    assert len(store.iddaa_reconciled) == 1
+    assert store.iddaa_reconciled[0].fixture.provider == "iddaa.com"
+    assert store.iddaa_reconciled[0].fixture.provider_match_id == "9001"
+    assert (store.iddaa_reconciled[0].home_score, store.iddaa_reconciled[0].away_score) == (2, 1)
+    assert report["settled_count"] == 1
+    assert report["verified_finished"] == 1
+    assert report["secondary_providers"]["iddaa.com"]["accepted_finished_results"] == 1
+    assert report["secondary_providers"]["iddaa.com"]["settled_predictions"] == 1
+    assert iddaa_client.calls
