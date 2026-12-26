@@ -1,5 +1,6 @@
 # V8 runtime data is persisted separately on the v8-runtime-state branch.
 /data/*.jsonl
+!/data/iddaa_event_links.jsonl
 /data/*.jsonl.lock
 /data/model_state.json
 /data/model_state.json.lock
