@@ -14,3 +14,4 @@ Persistence retry after stage-all fix: confirm the 25 provider-verified settleme
 
 2026-12-25: validate post-merge team-history diagnostic visibility, latest settlement report rendering, and runtime-state report persistence.
 2026-12-26: validate isolated worktree persistence after PR #46 merge; no settlement identity rules changed.
+2026-12-26: rerun strict settlement reconciliation after ID-less SportScore team-history resolver PR #47; verify append-only persistence and zero ambiguous auto-settlements.
