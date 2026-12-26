@@ -12,6 +12,8 @@ if str(ROOT) not in sys.path:
 from scripts.engine.config import (MODEL_STATE_FILE, PERFORMANCE_HISTORY_FILE, PREDICTIONS_FILE, SETTLEMENTS_FILE)
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
+from scripts.engine.data.iddaa_com import IddaaComClient
+from scripts.engine.data.iddaa_results import IddaaComResultsProvider
 from scripts.engine.learning.engine import LearningEngine
 from scripts.engine.storage.predictions import PredictionStore
 from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates, _detail_fixture, _detail_result, _prediction_matches_fixture
@@ -164,7 +166,21 @@ def probe_pending_results(predictions, settlements, client, *, now=None, settlem
 
 
 
-def reconcile_pending_results_from_feed(predictions, settlement_store, client, *, now=None):
+def _is_past_kickoff(raw_value: Any, reference: datetime) -> bool:
+    try:
+        kickoff = datetime.fromisoformat(str(raw_value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    return (
+        kickoff.tzinfo is not None
+        and kickoff.utcoffset() is not None
+        and kickoff.astimezone(timezone.utc) <= reference.astimezone(timezone.utc)
+    )
+
+
+def reconcile_pending_results_from_feed(
+    predictions, settlement_store, client, *, now=None, iddaa_results_client=None
+):
     """Use SportScore finished feeds first, then strict ID/slug detail fallback."""
     reference = now or datetime.now(timezone.utc)
     if reference.tzinfo is None or reference.utcoffset() is None:
@@ -215,6 +231,52 @@ def reconcile_pending_results_from_feed(predictions, settlement_store, client, *
         for row in by_sport.values() if isinstance(row, Mapping)
     )
     verified_finished = int(stats.get("accepted_finished_results", 0) or 0)
+    secondary_providers: dict[str, Any] = {}
+    if iddaa_results_client is not None:
+        try:
+            # SportScore is reconciled first. Refresh append-only IDs so the
+            # official iddaa results feed never re-processes rows settled above.
+            current_settled_ids = {
+                row.get("prediction_id")
+                for row in settlement_store.list_records()
+                if isinstance(row, Mapping)
+                and isinstance(row.get("prediction_id"), str)
+            }
+            iddaa_results, iddaa_stats = IddaaComResultsProvider(
+                iddaa_results_client,
+                max_dates_per_sport=14,
+                recent_dates_per_sport=7,
+            ).fetch_for_predictions(
+                predictions,
+                start_date=start_date.isoformat(),
+                end_date=end_date.isoformat(),
+                now=reference,
+                settled_prediction_ids=current_settled_ids,
+            )
+            iddaa_created = settlement_store.reconcile(
+                iddaa_results, settled_at=reference
+            )
+            created.extend(iddaa_created)
+            iddaa_stats["settled_predictions"] = len(iddaa_created)
+            iddaa_stats["verified_finished_not_yet_settled"] = max(
+                0,
+                int(iddaa_stats.get("accepted_finished_results", 0) or 0)
+                - len(iddaa_created),
+            )
+            secondary_providers["iddaa.com"] = iddaa_stats
+            verified_finished += int(
+                iddaa_stats.get("accepted_finished_results", 0) or 0
+            )
+        except Exception as exc:
+            secondary_providers["iddaa.com"] = {
+                "status": "FAILED",
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:240],
+                "settled_predictions": 0,
+            }
+            errors.append(
+                f"iddaa.com sonuç akışı: {type(exc).__name__}: {str(exc)[:180]}"
+            )
     unresolved_samples = []
     for sport, sport_stats in by_sport.items():
         if not isinstance(sport_stats, Mapping):
@@ -231,6 +293,7 @@ def reconcile_pending_results_from_feed(predictions, settlement_store, client, *
         "feed_window": {"start": start_date.isoformat(), "end": end_date.isoformat(),
                         "truncated_to_90_days": feed_window_truncated},
         "by_sport": by_sport, "reconciliation_stats": stats,
+        "secondary_providers": secondary_providers,
         "errors": errors, "unresolved_samples": unresolved_samples[:20],
     }
 
@@ -243,21 +306,38 @@ def main():
     settlements = settlement_store.list_records()
     from scripts.sportscore_client import SportScoreClient
     client = SportScoreClient(timeout=15, max_retries=1, min_request_interval=1.25)
+    iddaa_client = IddaaComClient(timeout=15, max_retries=1) if args.apply else None
     try:
         if args.apply:
             report = reconcile_pending_results_from_feed(
-                predictions, settlement_store, client
+                predictions, settlement_store, client,
+                iddaa_results_client=iddaa_client,
             )
             # Use the reconciliation counters directly; a second detail scan
             # duplicates provider traffic and cannot change settlement evidence.
             by_sport = report.get("by_sport", {})
+            now_utc = datetime.now(timezone.utc)
+            resolved_ids = {
+                row.get("prediction_id")
+                for row in settlement_store.list_records()
+                if isinstance(row, Mapping)
+                and isinstance(row.get("prediction_id"), str)
+            }
             report["remaining_pending_after_apply"] = sum(
-                int(item.get("unsettled_past_predictions", 0) or 0)
-                for item in by_sport.values() if isinstance(item, Mapping)
+                1
+                for row in predictions
+                if isinstance(row, Mapping)
+                and row.get("sport") in {"football", "basketball"}
+                and row.get("prediction_id") not in resolved_ids
+                and _is_past_kickoff(row.get("kickoff"), now_utc)
             )
             report["verified_finished_not_yet_settled"] = sum(
                 int(item.get("matched_but_not_settled", 0) or 0)
                 for item in by_sport.values() if isinstance(item, Mapping)
+            ) + sum(
+                int(item.get("verified_finished_not_yet_settled", 0) or 0)
+                for item in (report.get("secondary_providers") or {}).values()
+                if isinstance(item, Mapping)
             )
             try:
                 learning = LearningEngine(
@@ -281,6 +361,8 @@ def main():
         print("V8_PENDING_SETTLEMENT_PROBE " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:
         client.close()
+        if iddaa_client is not None:
+            iddaa_client.close()
 
 
 if __name__ == "__main__":
