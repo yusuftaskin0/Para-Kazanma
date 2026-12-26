@@ -692,7 +692,7 @@ class IddaaComOddsProvider:
         now: datetime,
         start_date: date | str,
         end_date: date | str,
-        max_searches: int = 140,
+        max_searches: int = 350,
         max_supplemental_fixtures: int = 100,
     ) -> tuple[list[Fixture], dict[str, Any]]:
         """Build exact iddaa-sourced MBS=1/2 fixtures when SportScore omits the event.
@@ -724,9 +724,9 @@ class IddaaComOddsProvider:
             raise DataValidationError("Supplemental fixture date range ters olamaz.")
         if (
             isinstance(max_searches, bool) or not isinstance(max_searches, int)
-            or not 1 <= max_searches <= 140
+            or not 1 <= max_searches <= 350
         ):
-            raise DataValidationError("max_searches 1-140 arasında olmalıdır.")
+            raise DataValidationError("max_searches 1-350 arasında olmalıdır.")
         if (
             isinstance(max_supplemental_fixtures, bool)
             or not isinstance(max_supplemental_fixtures, int)
@@ -738,6 +738,8 @@ class IddaaComOddsProvider:
             "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,
             "mbs_two_events": 0, "mbs_supported_events": 0,
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
+            "search_budget_limit": max_searches,
+            "supplemental_fixture_budget": max_supplemental_fixtures,
             "search_requests": 0, "search_cache_hits": 0,
             "search_budget_exhausted": 0, "search_results_resolved": 0,
             "search_results_unresolved": 0,

@@ -146,6 +146,33 @@ def test_default_search_budget_covers_all_58_live_mbs_one_events():
     assert stats["search_results_unresolved"] == 0
 
 
+def test_search_budget_supports_more_than_legacy_140_exact_team_lookups():
+    events = []
+    slugs = {}
+    for index in range(75):
+        home, away = f"Budget Home {index}", f"Budget Away {index}"
+        event = football_event(home=home, away=away)
+        event["i"] = 5000 + index
+        events.append(event)
+        slugs[home] = f"budget-home-{index}"
+        slugs[away] = f"budget-away-{index}"
+
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=events
+    )
+    sportscore = FakeSportScoreSearch(slugs)
+    fixtures, stats = IddaaComOddsProvider(client, clock=lambda: NOW).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+        max_searches=150,
+    )
+
+    assert len(fixtures) == 75, stats
+    assert stats["search_budget_limit"] == 150
+    assert stats["supplemental_fixture_budget"] == 100
+    assert stats["search_requests"] == 150
+    assert stats["search_budget_exhausted"] == 0
+
+
 def test_search_budget_exhaustion_is_reported_separately_from_not_found():
     event = football_event()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}], football=[event])
