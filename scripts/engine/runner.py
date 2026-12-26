@@ -729,6 +729,11 @@ class V8DailyRunner:
                     and odds_snapshot.is_fresh(now=assessment_now)
                     else None
                 )
+                matching_mbs = (
+                    odds_snapshot.mbs_for(fixture)
+                    if odds_snapshot is not None and matching_odds is not None
+                    else None
+                )
                 saved_record: dict[str, Any] | None = None
                 if is_existing_prediction:
                     # Recalculate with today's team history/model and the current
@@ -764,6 +769,8 @@ class V8DailyRunner:
                                 odds_snapshot.parity_verified
                                 if odds_snapshot is not None else False
                             ),
+                            odds_mbs=matching_mbs,
+                            odds_mbs_verified=matching_mbs in {1, 2},
                             minimum_pick_probability=self.config.min_pick_probability,
                             profile=prediction_profile, recorded_at=assessment_now,
                             calibration_source_probabilities=calibration_source_probabilities,
