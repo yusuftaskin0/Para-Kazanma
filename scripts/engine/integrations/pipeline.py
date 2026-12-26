@@ -239,14 +239,29 @@ class DailyIntegrationPipeline:
         secondary_settlement_stats: dict[str, Any] = {}
         secondary_provider_errors: list[str] = []
         if iddaa_results_client is not None:
+            event_id_links: dict[str, str] = {}
             try:
                 event_id_links = IddaaEventLinkStore(
                     self.iddaa_event_links_path
                 ).mapping_for(prediction_rows)
                 secondary_settlement_stats["event_link_ledger"] = {
+                    "status": "SUCCEEDED",
                     "verified_links_available": len(event_id_links),
                     **dict(iddaa_event_link_stats or {}),
                 }
+            except Exception as exc:
+                secondary_settlement_stats["event_link_ledger"] = {
+                    "status": "FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:180]}",
+                    "verified_links_available": 0,
+                }
+                secondary_provider_errors.append(
+                    "iddaa event link ledger: "
+                    + secondary_settlement_stats["event_link_ledger"]["error"]
+                )
+            try:
+                # A broken sidecar must not block inline-linked iddaa predictions.
+                # The result provider still validates all inline IDs and scores.
                 # SportScore may have settled predictions moments ago; refresh the
                 # append-only settlement IDs before querying the secondary feed.
                 existing_settled_ids = {
@@ -288,11 +303,6 @@ class DailyIntegrationPipeline:
                     "settled_predictions": 0,
                 }
                 secondary_settlement_stats["iddaa.com"] = failure
-                if "event_link_ledger" not in secondary_settlement_stats:
-                    secondary_settlement_stats["event_link_ledger"] = {
-                        "status": "UNAVAILABLE",
-                        "error": failure["error"],
-                    }
                 secondary_provider_errors.append(
                     f"iddaa.com sonuç sağlayıcısı: {failure['error']}"
                 )
