@@ -101,7 +101,10 @@ class IddaaComResultsProvider:
         self.recent_dates_per_sport = min(recent_dates_per_sport, max_dates_per_sport)
 
     @staticmethod
-    def _event_id(prediction: Mapping[str, Any]) -> str | None:
+    def _event_id(
+        prediction: Mapping[str, Any],
+        event_id_links: Mapping[str, str] | None = None,
+    ) -> str | None:
         metadata = prediction.get("provider_event")
         if isinstance(metadata, Mapping):
             raw = metadata.get("iddaa_event_id")
@@ -116,8 +119,24 @@ class IddaaComResultsProvider:
             raw = prediction.get("provider_match_id")
             if isinstance(raw, (str, int)) and not isinstance(raw, bool):
                 value = str(raw).strip()
-                if value and len(value) <= 80:
+                if value and len(value) <= 80 and all(
+                    char.isascii() and (char.isalnum() or char in "-_")
+                    for char in value
+                ):
                     return value
+        prediction_id = prediction.get("prediction_id")
+        raw_link = (
+            event_id_links.get(prediction_id)
+            if isinstance(event_id_links, Mapping) and isinstance(prediction_id, str)
+            else None
+        )
+        if isinstance(raw_link, str):
+            value = raw_link.strip()
+            if value and len(value) <= 80 and all(
+                char.isascii() and (char.isalnum() or char in "-_")
+                for char in value
+            ):
+                return value
         return None
 
     @staticmethod
@@ -145,6 +164,7 @@ class IddaaComResultsProvider:
         end_date: date | str,
         now: datetime | None = None,
         settled_prediction_ids: set[str] | None = None,
+        event_id_links: Mapping[str, str] | None = None,
     ) -> tuple[list[FootballResult | BasketballResult], dict[str, Any]]:
         if not isinstance(predictions, list) or any(not isinstance(row, dict) for row in predictions):
             raise DataValidationError("iddaa sonuçları için tahmin kayıt listesi geçersiz.")
@@ -167,6 +187,7 @@ class IddaaComResultsProvider:
         stats: dict[str, Any] = {
             "status": "SUCCEEDED",
             "eligible_linked_predictions": 0,
+            "sidecar_linked_predictions": 0,
             "unlinked_pending_predictions": 0,
             "pending_predictions_outside_requested_window": 0,
             "result_requests": 0,
@@ -196,10 +217,13 @@ class IddaaComResultsProvider:
             if not start_day <= local_day <= end_day:
                 stats["pending_predictions_outside_requested_window"] += 1
                 continue
-            event_id = self._event_id(row)
+            inline_event_id = self._event_id(row)
+            event_id = self._event_id(row, event_id_links)
             if event_id is None:
                 stats["unlinked_pending_predictions"] += 1
                 continue
+            if inline_event_id is None:
+                stats["sidecar_linked_predictions"] += 1
             sport = row.get("sport")
             if sport not in SPORT_IDS:
                 continue
@@ -298,6 +322,10 @@ class IddaaComResultsProvider:
                         source_payload={
                             "source": "iddaa.com:statisticsv2",
                             "iddaa_event_id": event_id,
+                            "iddaa_event_link_source": (
+                                "prediction_provider_event"
+                                if inline_event_id is not None else "append_only_exact_identity_ledger"
+                            ),
                             "result_status_code": 6,
                         },
                     )
