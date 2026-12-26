@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.engine.config import (MODEL_STATE_FILE, PERFORMANCE_HISTORY_FILE, PREDICTIONS_FILE, SETTLEMENTS_FILE)
+from scripts.engine.config import (IDDAA_EVENT_LINKS_FILE, MODEL_STATE_FILE, PERFORMANCE_HISTORY_FILE, PREDICTIONS_FILE, SETTLEMENTS_FILE)
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.iddaa_com import IddaaComClient
@@ -17,6 +17,7 @@ from scripts.engine.data.iddaa_results import IddaaComResultsProvider
 from scripts.engine.learning.engine import LearningEngine
 from scripts.engine.storage.predictions import PredictionStore
 from scripts.engine.storage.settlements import SettlementStore, _bounded_detail_candidates, _detail_fixture, _detail_result, _prediction_matches_fixture
+from scripts.engine.storage.iddaa_event_links import IddaaEventLinkStore
 
 
 def _status(payload: Any) -> str | None:
@@ -179,7 +180,8 @@ def _is_past_kickoff(raw_value: Any, reference: datetime) -> bool:
 
 
 def reconcile_pending_results_from_feed(
-    predictions, settlement_store, client, *, now=None, iddaa_results_client=None
+    predictions, settlement_store, client, *, now=None, iddaa_results_client=None,
+    event_id_links=None, event_link_ledger_diagnostics=None,
 ):
     """Use SportScore finished feeds first, then strict ID/slug detail fallback."""
     reference = now or datetime.now(timezone.utc)
@@ -252,12 +254,16 @@ def reconcile_pending_results_from_feed(
                 end_date=end_date.isoformat(),
                 now=reference,
                 settled_prediction_ids=current_settled_ids,
+                event_id_links=event_id_links,
             )
             iddaa_created = settlement_store.reconcile(
                 iddaa_results, settled_at=reference
             )
             created.extend(iddaa_created)
             iddaa_stats["settled_predictions"] = len(iddaa_created)
+            iddaa_stats["event_ids_from_append_only_ledger"] = (
+                iddaa_stats.get("sidecar_linked_predictions", 0)
+            )
             iddaa_stats["verified_finished_not_yet_settled"] = max(
                 0,
                 int(iddaa_stats.get("accepted_finished_results", 0) or 0)
@@ -298,6 +304,7 @@ def reconcile_pending_results_from_feed(
                         "truncated_to_90_days": feed_window_truncated},
         "by_sport": by_sport, "reconciliation_stats": stats,
         "secondary_providers": secondary_providers,
+        "event_link_ledger": dict(event_link_ledger_diagnostics or {}),
         "errors": errors, "unresolved_samples": unresolved_samples[:20],
     }
 
@@ -313,10 +320,34 @@ def main():
     iddaa_client = IddaaComClient(timeout=15, max_retries=1) if args.apply else None
     try:
         if args.apply:
+            event_id_links: dict[str, str] = {}
+            event_link_diagnostics: dict[str, Any] = {}
+            try:
+                event_id_links = IddaaEventLinkStore(
+                    IDDAA_EVENT_LINKS_FILE
+                ).mapping_for(predictions)
+                event_link_diagnostics = {
+                    "status": "SUCCEEDED",
+                    "verified_links_available": len(event_id_links),
+                }
+            except Exception as exc:
+                event_link_diagnostics = {
+                    "status": "FAILED",
+                    "error_type": type(exc).__name__,
+                    "error": str(exc)[:200],
+                }
             report = reconcile_pending_results_from_feed(
                 predictions, settlement_store, client,
                 iddaa_results_client=iddaa_client,
+                event_id_links=event_id_links,
+                event_link_ledger_diagnostics=event_link_diagnostics,
             )
+            if event_link_diagnostics.get("status") == "FAILED":
+                report.setdefault("errors", []).append(
+                    "iddaa event link ledger unavailable: "
+                    + str(event_link_diagnostics.get("error", "unknown error"))
+                )
+                report["status"] = "SUCCEEDED_WITH_WARNINGS"
             # Use the reconciliation counters directly; a second detail scan
             # duplicates provider traffic and cannot change settlement evidence.
             by_sport = report.get("by_sport", {})

@@ -329,3 +329,30 @@ def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_b
     assert stats["result_dates_deferred_by_sport"]["football"] == 16
     assert expected_recent_days.issubset(set(client.calls))
     assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14
+
+
+def test_result_provider_uses_exact_persisted_event_link_without_mutating_prediction():
+    event = _prediction("9001")
+    event["provider_event"] = {}
+    original_event_metadata = dict(event["provider_event"])
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}
+        }
+    })
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event],
+        start_date="2026-12-23",
+        end_date="2026-12-23",
+        now=NOW,
+        event_id_links={event["prediction_id"]: "9001"},
+    )
+
+    assert len(results) == 1
+    assert results[0].fixture.provider_match_id == "9001"
+    assert results[0].fixture.source_payload["iddaa_event_link_source"] == (
+        "append_only_exact_identity_ledger"
+    )
+    assert stats["sidecar_linked_predictions"] == 1
+    assert event["provider_event"] == original_event_metadata

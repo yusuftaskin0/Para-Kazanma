@@ -1255,6 +1255,7 @@ class IddaaComOddsProvider:
 
         mapped: dict[tuple[str, str, str], dict[str, float]] = {}
         mapped_mbs: dict[tuple[str, str, str], int] = {}
+        mapped_iddaa_event_ids: dict[tuple[str, str, str], str] = {}
         for identity, rows in matched.items():
             if len(rows) != 1:
                 stats["ambiguous_events_skipped"] += 1
@@ -1306,6 +1307,14 @@ class IddaaComOddsProvider:
                         event_for_prices["m"] = detail_markets
                         stats["event_details_succeeded"] += 1
                         stats["event_details_markets_used"] += len(detail_markets)
+            snapshot_key = (
+                fixture.sport.casefold(),
+                fixture.provider.casefold(),
+                fixture.provider_match_id,
+            )
+            # This ID is linkable only after exact teams, competition, kickoff,
+            # MBS and optional event-detail identity validation have all passed.
+            mapped_iddaa_event_ids[snapshot_key] = str(event_id).strip()
             raw_market_blocks = event_for_prices.get("m")
             if isinstance(raw_market_blocks, list):
                 supported_types = self.SUPPORTED_MARKET_TYPES.get(fixture.sport, frozenset())
@@ -1342,6 +1351,8 @@ class IddaaComOddsProvider:
             if key in mapped:
                 stats["ambiguous_events_skipped"] += 1
                 mapped.pop(key, None)
+                mapped_mbs.pop(key, None)
+                mapped_iddaa_event_ids.pop(key, None)
                 continue
             mapped[key] = prices
             mapped_mbs[key] = int(event.get("mbc"))
@@ -1377,5 +1388,6 @@ class IddaaComOddsProvider:
             source="iddaa.com:sportsbookv2", parity_verified=True,
             mbs_one_verified=bool(mapped_mbs) and all(value == 1 for value in mapped_mbs.values()),
             fixture_mbs=mapped_mbs,
+            fixture_iddaa_event_ids=mapped_iddaa_event_ids,
         )
         return snapshot, stats

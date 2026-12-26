@@ -100,6 +100,7 @@ def test_discover_mbs_one_iddaa_fixtures_uses_exact_search_slugs_and_prices_same
 
     snapshot, stats = provider.fetch_for_fixtures(fixtures, now=NOW)
     assert snapshot.lookup(fixture)["home_win"] == 1.8
+    assert snapshot.iddaa_event_id_for(fixture) == "123"
     assert stats["fixtures_priced"] == 1
     assert stats["events_identity_matched"] == 1
 

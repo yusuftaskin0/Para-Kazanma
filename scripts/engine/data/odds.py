@@ -21,6 +21,7 @@ class IddaaOddsSnapshot:
     parity_verified: bool = True
     mbs_one_verified: bool = False
     fixture_mbs: Mapping[tuple[str, str, str], int] | None = None
+    fixture_iddaa_event_ids: Mapping[tuple[str, str, str], str] | None = None
 
     MAX_AGE = timedelta(minutes=15)
 
@@ -49,6 +50,22 @@ class IddaaOddsSnapshot:
         key = (sport.strip().casefold(), provider.strip().casefold(), match_id.strip())
         value = (self.fixture_mbs or {}).get(key)
         return value if isinstance(value, int) and not isinstance(value, bool) and value in {1, 2} else None
+
+    def iddaa_event_id_for(self, fixture: object) -> str | None:
+        """Return the official event ID only for this exact provider fixture identity."""
+        sport = getattr(fixture, "sport", None)
+        provider = getattr(fixture, "provider", None)
+        match_id = getattr(fixture, "provider_match_id", None)
+        if not all(isinstance(value, str) and value.strip() for value in (sport, provider, match_id)):
+            return None
+        key = (sport.strip().casefold(), provider.strip().casefold(), match_id.strip())
+        value = (self.fixture_iddaa_event_ids or {}).get(key)
+        if not isinstance(value, str):
+            return None
+        candidate = value.strip()
+        return candidate if candidate and len(candidate) <= 80 and all(
+            char.isascii() and (char.isalnum() or char in "-_") for char in candidate
+        ) else None
 
     def lookup(self, fixture: object) -> dict[str, float] | None:
         """Find odds only by exact sport/provider/provider-issued match ID."""

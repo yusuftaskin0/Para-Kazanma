@@ -11,7 +11,7 @@ from statistics import mean, stdev
 import time
 from typing import Any, Callable, Mapping
 
-from .config import DATA_DIR, REPORTS_DIR, EngineConfig, IDDAA_ODDS_FILE, MODEL_STATE_FILE, PREDICTIONS_FILE, ensure_runtime_directories
+from .config import DATA_DIR, REPORTS_DIR, EngineConfig, IDDAA_EVENT_LINKS_FILE, IDDAA_ODDS_FILE, MODEL_STATE_FILE, PREDICTIONS_FILE, ensure_runtime_directories
 from .data.basketball import BasketballDataService
 from .data.football import FootballDataService
 from .data.quality import TeamHistoryQuality, assess_data_quality
@@ -27,6 +27,7 @@ from .schemas import Fixture
 from .simulation.basketball import BasketballSimulationEngine
 from .simulation.football import FootballSimulationEngine
 from .storage.predictions import PredictionStore, _bet_assessment
+from .storage.iddaa_event_links import IddaaEventLinkStore
 
 
 def _progress(stage: str, **fields: Any) -> None:
@@ -1618,6 +1619,8 @@ class V8DailyRunner:
             source_errors.append(self.calibration_state_warning)
         odds_warning: str | None = None
         odds_snapshot: IddaaOddsSnapshot | None = None
+        direct_snapshot: IddaaOddsSnapshot | None = None
+        iddaa_event_link_stats: dict[str, int] = {}
         odds_provider_stats: dict[str, Any] | None = None
         iddaa_results_client: IddaaComClient | None = None
 
@@ -2011,6 +2014,35 @@ class V8DailyRunner:
 
             report_time = datetime.now(timezone.utc)
             generated_at = report_time.isoformat()
+            if direct_snapshot is not None:
+                try:
+                    current_prediction_rows = self.predictions.list_records()
+                    iddaa_event_link_stats = IddaaEventLinkStore(
+                        IDDAA_EVENT_LINKS_FILE
+                    ).append_for_predictions(
+                        current_prediction_rows,
+                        direct_snapshot,
+                        linked_at=report_time,
+                    )
+                    _progress("iddaa_event_links_persisted", **iddaa_event_link_stats)
+                    if iddaa_event_link_stats.get("conflicts_quarantined", 0):
+                        source_errors.append(
+                            "iddaa.com exact event link conflict quarantined: "
+                            f"{iddaa_event_link_stats['conflicts_quarantined']}"
+                        )
+                except Exception as exc:
+                    iddaa_event_link_stats = {
+                        "predictions_checked": 0,
+                        "exact_links_appended": 0,
+                        "already_linked": 0,
+                        "conflicts_quarantined": 0,
+                        "invalid_predictions_skipped": 0,
+                    }
+                    source_errors.append(
+                        f"iddaa.com event link ledger: {type(exc).__name__}: {str(exc)[:180]}"
+                    )
+                    _progress("iddaa_event_link_persistence_failed",
+                              error=f"{type(exc).__name__}: {str(exc)[:160]}")
             bet_status_counts, bet_candidates = self._build_bet_opportunity_summary(
                 football + basketball,
                 self.config.min_pick_probability,
@@ -2077,6 +2109,7 @@ class V8DailyRunner:
                     ),
                 },
                 source_errors=source_errors + ([odds_warning] if odds_warning else []),
+                iddaa_event_link_stats=iddaa_event_link_stats,
                 minimum_data_quality=self.config.min_data_quality,
                 minimum_pick_probability=self.config.min_pick_probability,
                 odds_snapshot_captured_at=(
