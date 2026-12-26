@@ -52,3 +52,35 @@ def test_football_rejects_missing_sample():
         FootballPredictionModel().predict(
             fixture(), TeamHistoryQuality(2, None, 1.0, 1.0), history(1.2, 1.4), DataQuality(95, True)
         )
+
+
+
+def test_football_model_derives_full_match_goal_bands_team_totals_and_parity():
+    result = FootballPredictionModel().predict(
+        fixture(), history(1.8, 0.9), history(1.2, 1.4), DataQuality(95, True)
+    )
+    markets = result.probabilities
+
+    expected = {
+        "total_goals_range_0_1",
+        "total_goals_range_2_3",
+        "total_goals_range_4_5",
+        "home_goals_over_0_5",
+        "home_goals_under_0_5",
+        "away_goals_over_1_5",
+        "away_goals_under_1_5",
+        "total_goals_odd",
+        "total_goals_even",
+        "over_4_5",
+        "under_4_5",
+    }
+    assert expected.issubset(markets)
+    assert abs(markets["total_goals_odd"] + markets["total_goals_even"] - 1.0) < 1e-12
+    assert abs(markets["home_goals_over_0_5"] + markets["home_goals_under_0_5"] - 1.0) < 1e-12
+    assert abs(markets["away_goals_over_1_5"] + markets["away_goals_under_1_5"] - 1.0) < 1e-12
+    assert sum(markets[key] for key in (
+        "total_goals_range_0_1",
+        "total_goals_range_2_3",
+        "total_goals_range_4_5",
+    )) <= 1.0
+    assert all(0.0 <= markets[key] <= 1.0 for key in expected)
