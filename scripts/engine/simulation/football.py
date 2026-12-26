@@ -26,6 +26,34 @@ def _total_market_line(market: str) -> tuple[str, float] | None:
     return parts[0], float(f"{parts[1]}.{parts[2]}")
 
 
+
+
+def _team_total_market_line(market: str) -> tuple[str, str, float] | None:
+    parts = market.split("_")
+    if (
+        len(parts) != 5
+        or parts[0] not in {"home", "away"}
+        or parts[1] != "goals"
+        or parts[2] not in {"over", "under"}
+        or not parts[3].isdigit()
+        or parts[4] not in {"0", "5"}
+    ):
+        return None
+    return parts[0], parts[2], float(f"{parts[3]}.{parts[4]}")
+
+
+def _total_goal_range(market: str) -> tuple[int, int] | None:
+    parts = market.split("_")
+    if (
+        len(parts) != 5
+        or parts[:3] != ["total", "goals", "range"]
+        or not parts[3].isdigit()
+        or not parts[4].isdigit()
+    ):
+        return None
+    low, high = int(parts[3]), int(parts[4])
+    return (low, high) if 0 <= low <= high <= 24 else None
+
 def _football_market_probabilities(
     home: np.ndarray, away: np.ndarray, market_keys: Iterable[str]
 ) -> dict[str, float]:
@@ -42,6 +70,8 @@ def _football_market_probabilities(
         "double_chance_12": float(np.mean(home_win | away_win)),
         "btts_yes": float(np.mean(btts)),
         "btts_no": float(np.mean(~btts)),
+        "total_goals_odd": float(np.mean(total % 2 == 1)),
+        "total_goals_even": float(np.mean(total % 2 == 0)),
     }
     for market in market_keys:
         if market in derived:
@@ -54,6 +84,20 @@ def _football_market_probabilities(
                 float(np.mean(total > line))
                 if direction == "over" else float(np.mean(total < line))
             )
+            continue
+        team_total = _team_total_market_line(market) if isinstance(market, str) else None
+        if team_total is not None:
+            team, direction, line = team_total
+            scores = home if team == "home" else away
+            outcomes[market] = (
+                float(np.mean(scores > line))
+                if direction == "over" else float(np.mean(scores < line))
+            )
+            continue
+        goal_range = _total_goal_range(market) if isinstance(market, str) else None
+        if goal_range is not None:
+            low, high = goal_range
+            outcomes[market] = float(np.mean((total >= low) & (total <= high)))
     return outcomes
 
 
@@ -173,6 +217,12 @@ class FootballSimulationEngine:
         home_pmf_b = _poisson_pmf_matrix(home_rate_b, 12)
         away_pmf_b = _poisson_pmf_matrix(away_rate_b, 12)
         away_cdf_b = np.cumsum(away_pmf_b, axis=1)
+        total_pmf_b = np.zeros((n, 25), dtype=float)
+        for home_goals in range(13):
+            for away_goals in range(13):
+                total_pmf_b[:, home_goals + away_goals] += (
+                    home_pmf_b[:, home_goals] * away_pmf_b[:, away_goals]
+                )
         home_win_b = np.zeros(n, dtype=float)
         draw_b = np.zeros(n, dtype=float)
         for goals in range(13):
@@ -200,7 +250,24 @@ class FootballSimulationEngine:
                 boot_samples[market] = btts_b
             elif market == "btts_no":
                 boot_samples[market] = 1.0 - btts_b
+            elif market == "total_goals_odd":
+                boot_samples[market] = total_pmf_b[:, 1::2].sum(axis=1)
+            elif market == "total_goals_even":
+                boot_samples[market] = total_pmf_b[:, 0::2].sum(axis=1)
             else:
+                team_total = _team_total_market_line(market) if isinstance(market, str) else None
+                if team_total is not None:
+                    team, direction, line = team_total
+                    pmf = home_pmf_b if team == "home" else away_pmf_b
+                    score_values = np.arange(13)
+                    selected = score_values > line if direction == "over" else score_values < line
+                    boot_samples[market] = pmf[:, selected].sum(axis=1)
+                    continue
+                goal_range = _total_goal_range(market) if isinstance(market, str) else None
+                if goal_range is not None:
+                    low, high = goal_range
+                    boot_samples[market] = total_pmf_b[:, low:high + 1].sum(axis=1)
+                    continue
                 parsed = _total_market_line(market) if isinstance(market, str) else None
                 if parsed is None:
                     continue
@@ -213,9 +280,7 @@ class FootballSimulationEngine:
                             home_pmf_b[:, home_goals]
                             * away_cdf_b[:, min(max_away_goals, 12)]
                         )
-                boot_samples[market] = (
-                    under_b if direction == "under" else 1.0 - under_b
-                )
+                boot_samples[market] = under_b if direction == "under" else 1.0 - under_b
         boot_probs = {key: float(np.mean(values)) for key, values in boot_samples.items()}
         bootstrap = SimulationResult(
             "nonparametric_history_bootstrap_predictive", bootstrap_runs,
