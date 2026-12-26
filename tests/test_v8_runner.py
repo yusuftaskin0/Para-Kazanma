@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from scripts.engine.config import EngineConfig
 from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug, fixture_simulation_seed
+from scripts.engine.models.football import FootballPredictionModel
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.odds import IddaaOddsSnapshot
@@ -202,14 +203,14 @@ class _ExistingPredictionStore:
 
     def existing_prediction_keys(self, competition_aliases=None):
         identity = (
-            {(self.fixture.identity, "default", "football-poisson-1.0")}
+            {(self.fixture.identity, "default", FootballPredictionModel.VERSION)}
             if self.identity_match else set()
         )
         event = (
             (self.fixture.sport, self.fixture.home_name.casefold(),
              self.fixture.away_name.casefold(), self.fixture.competition.casefold(),
              self.fixture.kickoff.astimezone(timezone.utc).isoformat(),
-             "default", "football-poisson-1.0")
+             "default", FootballPredictionModel.VERSION)
         )
         return identity, ({event} if not self.identity_match else set())
 
@@ -268,7 +269,7 @@ def _run_saved_fixture_with_forecast():
         "prediction_id": "saved-forecast-1",
         "fixture_identity": fixture.identity,
         "profile": "default",
-        "model_version": "football-poisson-1.0",
+        "model_version": FootballPredictionModel.VERSION,
         "sport": "football",
         "home_name": "Home",
         "away_name": "Away",
@@ -1229,11 +1230,11 @@ def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
     assert candidates[0]["probability"] == 0.82
 
 def test_fixture_simulation_seed_is_stable_but_independent_per_match():
-    first = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-1.0")
-    repeated = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-1.0")
-    second = fixture_simulation_seed(731, "sportscore:football:match-b", "football-poisson-1.0")
+    first = fixture_simulation_seed(731, "sportscore:football:match-a", FootballPredictionModel.VERSION)
+    repeated = fixture_simulation_seed(731, "sportscore:football:match-a", FootballPredictionModel.VERSION)
+    second = fixture_simulation_seed(731, "sportscore:football:match-b", FootballPredictionModel.VERSION)
     changed_model = fixture_simulation_seed(731, "sportscore:football:match-a", "football-poisson-2.0")
-    changed_base = fixture_simulation_seed(732, "sportscore:football:match-a", "football-poisson-1.0")
+    changed_base = fixture_simulation_seed(732, "sportscore:football:match-a", FootballPredictionModel.VERSION)
 
     assert first == repeated
     assert first != second

@@ -10,7 +10,7 @@ from .common import ModelPrediction, finite_nonnegative, require_sample, validat
 
 
 class FootballPredictionModel:
-    VERSION = "football-poisson-1.0"
+    VERSION = "football-poisson-1.1"
     GOAL_CAP = 12
 
     def __init__(self, *, home_advantage: float = 1.08) -> None:
@@ -77,8 +77,28 @@ class FootballPredictionModel:
             "double_chance_12": home_win + away_win,
             "btts_yes": btts,
             "btts_no": 1.0 - btts,
+            "total_goals_odd": sum(
+                probability for goals, probability in enumerate(totals) if goals % 2 == 1
+            ),
+            "total_goals_even": sum(
+                probability for goals, probability in enumerate(totals) if goals % 2 == 0
+            ),
         }
-        for line in (1.5, 2.5, 3.5):
+        # Full-match team totals and goal bands are derived directly from the
+        # same joint Poisson score matrix; no first-half or corner estimates.
+        for line in (0.5, 1.5, 2.5, 3.5):
+            key = str(line).replace(".", "_")
+            home_under = sum(prob for goals, prob in enumerate(home_p) if goals < line)
+            away_under = sum(prob for goals, prob in enumerate(away_p) if goals < line)
+            markets[f"home_goals_under_{key}"] = home_under
+            markets[f"home_goals_over_{key}"] = 1.0 - home_under
+            markets[f"away_goals_under_{key}"] = away_under
+            markets[f"away_goals_over_{key}"] = 1.0 - away_under
+        for low, high in ((0, 1), (2, 3), (4, 5)):
+            markets[f"total_goals_range_{low}_{high}"] = sum(
+                prob for goals, prob in enumerate(totals) if low <= goals <= high
+            )
+        for line in (1.5, 2.5, 3.5, 4.5):
             under = sum(prob for goals, prob in enumerate(totals) if goals < line)
             key = str(line).replace(".", "_")
             markets[f"under_{key}"] = under
@@ -95,6 +115,7 @@ class FootballPredictionModel:
             "Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.",
             "Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.",
             "Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.",
+            "Tam maç takım gol toplamı, gol aralığı ve tek/çift pazarları aynı bağımsız Poisson skor matrisinden türetilir.",
         )
         return ModelPrediction(
             sport="football",
