@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import json
 import math
+import re
 import time
 import unicodedata
 from typing import Any, Callable, Mapping
@@ -175,7 +176,10 @@ class IddaaComOddsProvider:
     MAX_SNAPSHOT_AGE = timedelta(minutes=15)
     SPORT_IDS = {"football": 1, "basketball": 2}
     SUPPORTED_MARKET_TYPES = {
-        "football": frozenset({(1, 1), (2, 101), (2, 89), (2, 92)}),
+        "football": frozenset({
+            (1, 1), (2, 101), (2, 89), (2, 92),
+            (2, 4), (2, 603), (2, 604), (2, 91),
+        }),
         "basketball": frozenset({(1, 2), (2, 113), (2, 114)}),
     }
     DEFAULT_LEAGUE_ALIASES = {
@@ -631,6 +635,28 @@ class IddaaComOddsProvider:
                 ):
                     if source in names:
                         mapped[target] = names[source]
+            elif fixture.sport == "football" and (market_type, subtype) == (2, 4):
+                for name, price in names.items():
+                    match = re.fullmatch(r"(\\d+)\\s*-\\s*(\\d+)\\s+gol", name.casefold())
+                    if match:
+                        low, high = int(match.group(1)), int(match.group(2))
+                        if (low, high) in {(0, 1), (2, 3), (4, 5)}:
+                            mapped[f"total_goals_range_{low}_{high}"] = price
+            elif fixture.sport == "football" and (market_type, subtype) in {(2, 603), (2, 604)}:
+                line = cls._line_key(market.get("sov"))
+                if line and "Alt" in names and "Üst" in names:
+                    team = "home" if subtype == 603 else "away"
+                    mapped = {
+                        f"{team}_goals_under_{line}": names["Alt"],
+                        f"{team}_goals_over_{line}": names["Üst"],
+                    }
+            elif fixture.sport == "football" and (market_type, subtype) == (2, 91):
+                normalized_names = {name.casefold(): price for name, price in names.items()}
+                if "tek" in normalized_names and "çift" in normalized_names:
+                    mapped = {
+                        "total_goals_odd": normalized_names["tek"],
+                        "total_goals_even": normalized_names["çift"],
+                    }
             elif fixture.sport == "basketball" and (market_type, subtype) == (1, 2):
                 if "1" in names and "2" in names:
                     mapped = {"home_win": names["1"], "away_win": names["2"]}
