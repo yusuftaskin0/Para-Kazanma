@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.engine.data.football import FootballResult
+from scripts.engine.data.football import FootballDataService, FootballResult
 from scripts.engine.data.basketball import BasketballResult
 from scripts.engine.errors import DataValidationError, PersistenceError
 from scripts.engine.models.common import ModelPrediction
@@ -16,6 +16,7 @@ from scripts.engine.storage.settlements import (
     SettlementStore,
     _bounded_detail_candidates,
     _bounded_date_candidates,
+    _team_history_result,
 )
 
 
@@ -1104,15 +1105,19 @@ class SettlementStoreTests(unittest.TestCase):
                     away=away,
                     competition=competition,
                 )
+                # Live SportScore team-history rows omit match IDs. The
+                # reconciler must reuse the ID from the one exact saved fixture.
                 history_row = {
-                    "id": f"finished-{sport}-different-feed-id",
                     "home": home,
                     "away": away,
+                    "home_slug": "history-home",
+                    "away_slug": "history-away",
                     "competition": competition,
-                    "kickoff": kickoff.isoformat(),
+                    "competition_slug": "history-league",
+                    "time": kickoff.isoformat(),
                     "status": "finished",
-                    "home_score": home_score,
-                    "away_score": away_score,
+                    "home_score": str(home_score),
+                    "away_score": str(away_score),
                 }
 
                 class TeamHistoryClient:
@@ -1152,6 +1157,41 @@ class SettlementStoreTests(unittest.TestCase):
                 self.assertEqual(stats["team_history_verified_results"], 1)
                 self.assertEqual(stats["team_history_results_added"], 1)
                 self.assertEqual(len(client.calls), 1)
+
+    def test_team_history_without_id_is_rejected_when_saved_fixture_identity_is_ambiguous(self):
+        kickoff = self.now - timedelta(hours=3)
+        source = {
+            "home_slug": "history-home",
+            "away_slug": "history-away",
+            "competition_slug": "history-league",
+        }
+        _, prediction_row = self.add_prediction(
+            "football", source_payload=source, kickoff=kickoff,
+            recorded_at=kickoff - timedelta(hours=1),
+            provider_match_id="saved-fixture-id-1",
+            home="History Home", away="History Away", competition="History League",
+        )
+        duplicate_identity = "sportscore:football:saved-fixture-id-2"
+        ambiguous_prediction = {
+            **prediction_row,
+            "provider_match_id": "saved-fixture-id-2",
+            "fixture_identity": duplicate_identity,
+        }
+        history_row = {
+            "home": "History Home", "away": "History Away",
+            "home_slug": "history-home", "away_slug": "history-away",
+            "competition": "History League", "competition_slug": "history-league",
+            "time": kickoff.isoformat(), "status": "finished",
+            "home_score": "2", "away_score": "1",
+        }
+
+        result = _team_history_result(
+            FootballDataService,
+            "football",
+            history_row,
+            [prediction_row, ambiguous_prediction],
+        )
+        self.assertIsNone(result)
 
     def test_team_history_backfill_matches_legacy_prediction_without_saved_slug_by_exact_team_name(self):
         target_kickoff = self.now - timedelta(hours=3)
