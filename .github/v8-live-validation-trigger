@@ -103,3 +103,4 @@ Post-PR #42 live diagnostic: inspect SportScore team-history raw row status/shap
 
 
 2026-12-26 current-head live run: recheck direct iddaa.com MBS=1 market joins after latest 713-fixture probe; verify fresh odds capture time, all-market parity, 75/100 quality, >=70% probability, per-fixture simulations, pending settlements, Gemini cooldown, reports and runtime-state persistence. Preserve all safety gates; do not force picks.
+2026-12-26: full live validation after PRs #46-#49; verify 350-call bounded SportScore exact-name discovery, MBS=1/2 direct iddaa pricing, separate MBS coverage report, simulation/data-quality gates, and append-only settlement state.
