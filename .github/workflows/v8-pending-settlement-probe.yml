@@ -88,7 +88,7 @@ jobs:
                   f"- Pending past kickoff: {stats.get('pending_past_kickoff_predictions')}",
                   f"- Accepted finished results: {stats.get('accepted_finished_results')}",
                   f"- Settled predictions: {stats.get('settled_predictions')}",
-                  f"- Still pending: {stats.get('unsettled_past_predictions')}",
+                  f"- Still pending (all result sources): {(payload.get('remaining_pending_by_sport') or {}).get(sport, stats.get('unsettled_past_predictions'))}",
                   f"- Validation errors: {stats.get('settlement_validation_errors')}",
                   f"- Detail lookups: {stats.get('detail_lookup_attempted')} attempted; {stats.get('detail_lookup_matched')} verified; {stats.get('detail_lookup_not_finished')} unfinished/invalid; {stats.get('detail_lookup_mismatch')} mismatched; {stats.get('detail_lookup_failed')} failed",
                   f"- Team-history rows seen: {stats.get('team_history_rows_seen')}",
