@@ -1104,15 +1104,19 @@ class SettlementStoreTests(unittest.TestCase):
                     away=away,
                     competition=competition,
                 )
+                # Live SportScore team-history rows omit match IDs. The
+                # reconciler must reuse the ID from the one exact saved fixture.
                 history_row = {
-                    "id": f"finished-{sport}-different-feed-id",
                     "home": home,
                     "away": away,
+                    "home_slug": "history-home",
+                    "away_slug": "history-away",
                     "competition": competition,
-                    "kickoff": kickoff.isoformat(),
+                    "competition_slug": "history-league",
+                    "time": kickoff.isoformat(),
                     "status": "finished",
-                    "home_score": home_score,
-                    "away_score": away_score,
+                    "home_score": str(home_score),
+                    "away_score": str(away_score),
                 }
 
                 class TeamHistoryClient:
@@ -1152,6 +1156,57 @@ class SettlementStoreTests(unittest.TestCase):
                 self.assertEqual(stats["team_history_verified_results"], 1)
                 self.assertEqual(stats["team_history_results_added"], 1)
                 self.assertEqual(len(client.calls), 1)
+
+    def test_team_history_without_id_is_rejected_when_saved_fixture_identity_is_ambiguous(self):
+        kickoff = self.now - timedelta(hours=3)
+        source = {
+            "home_slug": "history-home",
+            "away_slug": "history-away",
+            "competition_slug": "history-league",
+        }
+        self.add_prediction(
+            "football", source_payload=source, kickoff=kickoff,
+            recorded_at=kickoff - timedelta(hours=1),
+            provider_match_id="saved-fixture-id-1",
+            home="History Home", away="History Away", competition="History League",
+        )
+        self.add_prediction(
+            "football", source_payload=source, kickoff=kickoff,
+            recorded_at=kickoff - timedelta(hours=1),
+            provider_match_id="saved-fixture-id-2",
+            home="History Home", away="History Away", competition="History League",
+        )
+        history_row = {
+            "home": "History Home", "away": "History Away",
+            "home_slug": "history-home", "away_slug": "history-away",
+            "competition": "History League", "competition_slug": "history-league",
+            "time": kickoff.isoformat(), "status": "finished",
+            "home_score": "2", "away_score": "1",
+        }
+
+        class AmbiguousTeamHistoryClient:
+            MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 10
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                return {}
+
+            def get_team_matches(self, requested_sport, slug, limit):
+                return {"matches": [history_row] if slug == "history-home" else []}
+
+        rows = self.store.reconcile_provider(
+            AmbiguousTeamHistoryClient(),
+            (kickoff - timedelta(days=1)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(rows, [])
+        self.assertEqual(stats["team_history_parseable_finished_rows"], 0)
+        self.assertEqual(stats["team_history_results_added"], 0)
+        self.assertEqual(stats["unsettled_past_predictions"], 2)
 
     def test_team_history_backfill_matches_legacy_prediction_without_saved_slug_by_exact_team_name(self):
         target_kickoff = self.now - timedelta(hours=3)
