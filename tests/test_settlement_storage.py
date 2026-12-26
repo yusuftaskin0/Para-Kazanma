@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.engine.data.football import FootballResult
+from scripts.engine.data.football import FootballDataService, FootballResult
 from scripts.engine.data.basketball import BasketballResult
 from scripts.engine.errors import DataValidationError, PersistenceError
 from scripts.engine.models.common import ModelPrediction
@@ -16,6 +16,7 @@ from scripts.engine.storage.settlements import (
     SettlementStore,
     _bounded_detail_candidates,
     _bounded_date_candidates,
+    _team_history_result,
 )
 
 
@@ -1164,18 +1165,18 @@ class SettlementStoreTests(unittest.TestCase):
             "away_slug": "history-away",
             "competition_slug": "history-league",
         }
-        self.add_prediction(
+        _, prediction_row = self.add_prediction(
             "football", source_payload=source, kickoff=kickoff,
             recorded_at=kickoff - timedelta(hours=1),
             provider_match_id="saved-fixture-id-1",
             home="History Home", away="History Away", competition="History League",
         )
-        self.add_prediction(
-            "football", source_payload=source, kickoff=kickoff,
-            recorded_at=kickoff - timedelta(hours=1),
-            provider_match_id="saved-fixture-id-2",
-            home="History Home", away="History Away", competition="History League",
-        )
+        duplicate_identity = "sportscore:football:saved-fixture-id-2"
+        ambiguous_prediction = {
+            **prediction_row,
+            "provider_match_id": "saved-fixture-id-2",
+            "fixture_identity": duplicate_identity,
+        }
         history_row = {
             "home": "History Home", "away": "History Away",
             "home_slug": "history-home", "away_slug": "history-away",
@@ -1184,29 +1185,13 @@ class SettlementStoreTests(unittest.TestCase):
             "home_score": "2", "away_score": "1",
         }
 
-        class AmbiguousTeamHistoryClient:
-            MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 10
-
-            def get_fixtures_range(self, **kwargs):
-                return []
-
-            def get_match_details(self, **kwargs):
-                return {}
-
-            def get_team_matches(self, requested_sport, slug, limit):
-                return {"matches": [history_row] if slug == "history-home" else []}
-
-        rows = self.store.reconcile_provider(
-            AmbiguousTeamHistoryClient(),
-            (kickoff - timedelta(days=1)).date().isoformat(),
-            self.now.date().isoformat(),
-            settled_at=self.now,
+        result = _team_history_result(
+            FootballDataService,
+            "football",
+            history_row,
+            [prediction_row, ambiguous_prediction],
         )
-        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
-        self.assertEqual(rows, [])
-        self.assertEqual(stats["team_history_parseable_finished_rows"], 0)
-        self.assertEqual(stats["team_history_results_added"], 0)
-        self.assertEqual(stats["unsettled_past_predictions"], 2)
+        self.assertIsNone(result)
 
     def test_team_history_backfill_matches_legacy_prediction_without_saved_slug_by_exact_team_name(self):
         target_kickoff = self.now - timedelta(hours=3)
