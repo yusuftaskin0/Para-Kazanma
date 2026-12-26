@@ -5,3 +5,4 @@ Read-only event-type coverage probe after PR #37: compare iddaa sportsbook event
 2026-12-25: rerun live iddaa.com MBS=1 matching after adding only same-team/same-kickoff competition-scoped aliases verified by the latest audit.
 
 2026-12-25T23:56+03:00: retry after prior queued run was cancelled before job creation; no runtime logic changed.
+2026-12-26: validate direct iddaa MBS=1/2 matching, market mapping and official snapshot freshness after latest merged fixes.
