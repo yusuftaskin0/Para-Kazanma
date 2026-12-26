@@ -77,7 +77,7 @@ def test_event_link_mapping_revalidates_full_identity_and_quarantines_corruption
     record["iddaa_event_id"] = "9002"
     with store.path.open("a", encoding="utf-8") as handle:
         import json
-        handle.write(json.dumps(record) + "\\n")
+        handle.write(json.dumps(record) + "\n")
     assert store.mapping_for([row]) == {}
 
 
