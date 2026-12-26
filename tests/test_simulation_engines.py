@@ -201,6 +201,11 @@ def test_football_simulations_include_all_new_score_derived_markets():
     for block in (result.monte_carlo, result.stress_test, result.bootstrap):
         assert required.issubset(block.probabilities)
         assert all(0.0 <= block.probabilities[key] <= 1.0 for key in required)
+
+    # Monte Carlo and bootstrap estimate complementary event probabilities.
+    # Stress stores a separate worst-case lower bound for each market, so the
+    # weakest odd and weakest even scenarios need not be the same scenario.
+    for block in (result.monte_carlo, result.bootstrap):
         assert abs(
             block.probabilities["total_goals_odd"]
             + block.probabilities["total_goals_even"] - 1.0
