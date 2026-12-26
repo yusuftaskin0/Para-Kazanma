@@ -293,6 +293,57 @@ class PredictionStoreTests(unittest.TestCase):
             row["bet_assessment"]["status"], "BELOW_MINIMUM_CONFIDENCE"
         )
 
+
+
+    def test_persists_only_exact_verified_mbs_one_and_two(self):
+        for mbs in (1, 2):
+            with self.subTest(mbs=mbs):
+                isolated = PredictionStore(
+                    self.path.parent / f"predictions-mbs-{mbs}.jsonl"
+                )
+                row = isolated.save(
+                    self.fixture,
+                    self.quality,
+                    self.prediction,
+                    self.simulation,
+                    odds={"home_win": 1.8},
+                    odds_captured_at=self.now,
+                    odds_mbs=mbs,
+                    odds_mbs_verified=True,
+                    recorded_at=self.now,
+                )
+                self.assertEqual(row["odds_mbs"], mbs)
+                self.assertTrue(row["odds_mbs_verified"])
+                self.assertEqual(row["odds_mbs_one_verified"], mbs == 1)
+                self.assertEqual(isolated.list_records()[0]["odds_mbs"], mbs)
+
+    def test_rejects_unverified_or_malformed_mbs_provenance(self):
+        for invalid_mbs in (0, 3, True, "1"):
+            with self.subTest(invalid_mbs=invalid_mbs):
+                with self.assertRaises(DataValidationError):
+                    self.save(
+                        odds={"home_win": 1.8},
+                        odds_mbs=invalid_mbs,
+                        odds_mbs_verified=True,
+                    )
+        with self.assertRaises(DataValidationError):
+            self.save(
+                odds={"home_win": 1.8},
+                odds_mbs=1,
+                odds_mbs_verified=False,
+            )
+        with self.assertRaises(DataValidationError):
+            self.save(
+                odds={"home_win": 1.8},
+                odds_mbs_verified=True,
+            )
+        with self.assertRaises(DataValidationError):
+            self.save(
+                odds=None,
+                odds_mbs=2,
+                odds_mbs_verified=True,
+            )
+
     def test_pick_threshold_cannot_be_lowered_below_70_percent(self):
         with self.assertRaises(DataValidationError):
             self.save(minimum_pick_probability=0.69)
