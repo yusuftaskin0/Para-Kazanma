@@ -240,3 +240,50 @@ def test_apply_reconciliation_uses_official_iddaa_results_for_linked_pending_pre
     assert report["secondary_providers"]["iddaa.com"]["accepted_finished_results"] == 1
     assert report["secondary_providers"]["iddaa.com"]["settled_predictions"] == 1
     assert iddaa_client.calls
+
+
+def test_iddaa_partial_result_feed_failure_is_reported_as_warning():
+    row = make_prediction("9001")
+    row["provider_event"] = {"iddaa_event_id": "9001"}
+
+    class FakeSettlementStore:
+        def __init__(self):
+            self.last_reconciliation_errors = []
+            self.last_reconciliation_stats = {
+                "accepted_finished_results": 0,
+                "by_sport": {
+                    "football": {
+                        "pending_past_kickoff_predictions": 1,
+                        "unsettled_past_predictions": 1,
+                        "pending_prediction_samples": [],
+                    },
+                    "basketball": {
+                        "pending_past_kickoff_predictions": 0,
+                        "unsettled_past_predictions": 0,
+                    },
+                },
+            }
+
+        def list_records(self):
+            return []
+
+        def reconcile_provider(self, client, start_date, end_date, *, settled_at):
+            return []
+
+        def reconcile(self, results, *, settled_at):
+            return []
+
+    class FailingIddaaResultsClient:
+        def get_live_results(self, sport_id, day):
+            raise RuntimeError("temporary official result feed outage")
+
+    report = reconcile_pending_results_from_feed(
+        [row], FakeSettlementStore(), object(), now=NOW,
+        iddaa_results_client=FailingIddaaResultsClient(),
+    )
+
+    assert report["status"] == "SUCCEEDED_WITH_WARNINGS"
+    provider = report["secondary_providers"]["iddaa.com"]
+    assert provider["status"] == "FAILED"
+    assert provider["result_request_errors"]
+    assert any("iddaa.com sonuç sorgusu" in error for error in report["errors"])
