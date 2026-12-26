@@ -264,6 +264,10 @@ def reconcile_pending_results_from_feed(
                 - len(iddaa_created),
             )
             secondary_providers["iddaa.com"] = iddaa_stats
+            for provider_error in iddaa_stats.get("result_request_errors", []):
+                errors.append(f"iddaa.com sonuç sorgusu: {str(provider_error)[:220]}")
+            if iddaa_stats.get("status") == "FAILED" and not iddaa_stats.get("result_request_errors"):
+                errors.append("iddaa.com sonuç sağlayıcısı FAILED döndürdü.")
             verified_finished += int(
                 iddaa_stats.get("accepted_finished_results", 0) or 0
             )
@@ -323,14 +327,17 @@ def main():
                 if isinstance(row, Mapping)
                 and isinstance(row.get("prediction_id"), str)
             }
-            report["remaining_pending_after_apply"] = sum(
-                1
-                for row in predictions
-                if isinstance(row, Mapping)
-                and row.get("sport") in {"football", "basketball"}
-                and row.get("prediction_id") not in resolved_ids
-                and _is_past_kickoff(row.get("kickoff"), now_utc)
-            )
+            remaining_by_sport = {"football": 0, "basketball": 0}
+            for row in predictions:
+                if (
+                    isinstance(row, Mapping)
+                    and row.get("sport") in remaining_by_sport
+                    and row.get("prediction_id") not in resolved_ids
+                    and _is_past_kickoff(row.get("kickoff"), now_utc)
+                ):
+                    remaining_by_sport[row["sport"]] += 1
+            report["remaining_pending_by_sport"] = remaining_by_sport
+            report["remaining_pending_after_apply"] = sum(remaining_by_sport.values())
             report["verified_finished_not_yet_settled"] = sum(
                 int(item.get("matched_but_not_settled", 0) or 0)
                 for item in by_sport.values() if isinstance(item, Mapping)
