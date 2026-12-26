@@ -7,10 +7,11 @@ from typing import Any, Mapping
 
 from ..config import (
     PREDICTIONS_FILE, SETTLEMENTS_FILE, PERFORMANCE_HISTORY_FILE,
-    MODEL_STATE_FILE, REPORTS_DIR,
+    MODEL_STATE_FILE, REPORTS_DIR, IDDAA_EVENT_LINKS_FILE,
 )
 from ..learning import LearningEngine
 from ..storage.settlements import SettlementStore
+from ..storage.iddaa_event_links import IddaaEventLinkStore
 from ..data.iddaa_results import IddaaComResultsProvider
 from .ai import AIReviewResult, AIReviewService, GeminiClient
 from .reporting import build_daily_report
@@ -239,6 +240,13 @@ class DailyIntegrationPipeline:
         secondary_provider_errors: list[str] = []
         if iddaa_results_client is not None:
             try:
+                event_id_links = IddaaEventLinkStore(
+                    self.iddaa_event_links_path
+                ).mapping_for(prediction_rows)
+                secondary_settlement_stats["event_link_ledger"] = {
+                    "verified_links_available": len(event_id_links),
+                    **dict(iddaa_event_link_stats or {}),
+                }
                 # SportScore may have settled predictions moments ago; refresh the
                 # append-only settlement IDs before querying the secondary feed.
                 existing_settled_ids = {
@@ -256,6 +264,7 @@ class DailyIntegrationPipeline:
                     end_date=result_end,
                     now=reference_time,
                     settled_prediction_ids=existing_settled_ids,
+                    event_id_links=event_id_links,
                 )
                 iddaa_settled = self.settlements.reconcile(
                     iddaa_results,
@@ -264,6 +273,9 @@ class DailyIntegrationPipeline:
                 )
                 settled.extend(iddaa_settled)
                 iddaa_stats["settled_predictions"] = len(iddaa_settled)
+                iddaa_stats["event_ids_from_append_only_ledger"] = (
+                    iddaa_stats.get("sidecar_linked_predictions", 0)
+                )
                 secondary_settlement_stats["iddaa.com"] = iddaa_stats
                 secondary_provider_errors.extend(
                     f"iddaa.com sonuç akışı: {item}"
@@ -276,6 +288,11 @@ class DailyIntegrationPipeline:
                     "settled_predictions": 0,
                 }
                 secondary_settlement_stats["iddaa.com"] = failure
+                if "event_link_ledger" not in secondary_settlement_stats:
+                    secondary_settlement_stats["event_link_ledger"] = {
+                        "status": "UNAVAILABLE",
+                        "error": failure["error"],
+                    }
                 secondary_provider_errors.append(
                     f"iddaa.com sonuç sağlayıcısı: {failure['error']}"
                 )
