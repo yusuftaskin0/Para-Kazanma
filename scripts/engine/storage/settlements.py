@@ -403,6 +403,68 @@ def _detail_result(service_type: Any, payload: Any) -> _Result | None:
         return None
 
 
+def _team_history_result(
+    service_type: Any,
+    sport: str,
+    raw: Any,
+    candidate_predictions: list[dict[str, Any]],
+    *,
+    competition_aliases: Mapping[str, str] | None = None,
+) -> _Result | None:
+    """Bind an ID-less team-history row to one unique, previously saved SportScore fixture.
+
+    Team-history widget rows may omit their own match ID. We therefore never
+    synthesize an ID: a saved provider-issued ID is reused only after exact
+    sport/team/competition/kickoff matching, optional exact slug matching, and
+    uniqueness checks against the pending prediction snapshot.
+    """
+    if not isinstance(raw, dict) or _raw_provider_id(raw) is not None:
+        return None
+    raw_event_key = _raw_event_key(sport, raw, competition_aliases)
+    if raw_event_key is None:
+        return None
+    raw_slug_key = _raw_slug_event_key(sport, raw)
+    matches: dict[tuple[str, str, str], _Result] = {}
+    for prediction in candidate_predictions:
+        if not isinstance(prediction, dict) or prediction.get("sport") != sport:
+            continue
+        provider = prediction.get("provider")
+        provider_id = prediction.get("provider_match_id")
+        fixture_identity = prediction.get("fixture_identity")
+        if (
+            not isinstance(provider, str)
+            or provider.strip().casefold() != "sportscore"
+            or isinstance(provider_id, bool)
+            or not isinstance(provider_id, (str, int))
+            or not str(provider_id).strip()
+            or not isinstance(fixture_identity, str)
+            or not fixture_identity.strip()
+        ):
+            continue
+        if _prediction_event_key(prediction, competition_aliases) != raw_event_key:
+            continue
+        if raw_slug_key is not None and _prediction_slug_key(prediction) != raw_slug_key:
+            continue
+
+        # Reuse only the immutable provider ID from this exact saved prediction.
+        # The event fields and score still pass the normal SportScore parser.
+        enriched = dict(raw)
+        enriched["id"] = str(provider_id).strip()
+        result = _detail_result(service_type, {"match": enriched})
+        if result is None:
+            continue
+        if (
+            result.fixture.identity != fixture_identity
+            or not _provider_identity_time_compatible(prediction, result.fixture)
+        ):
+            continue
+        key = (provider.strip().casefold(), str(provider_id).strip(), fixture_identity)
+        matches[key] = result
+    if len(matches) != 1:
+        return None
+    return next(iter(matches.values()))
+
+
 def _provider_identity_matches(prediction: dict[str, Any], fixture: Any) -> bool:
     """Check exact provider-issued identity, independent of mutable display metadata."""
     provider = prediction.get("provider")
@@ -1625,6 +1687,14 @@ class SettlementStore:
                         history_result = _detail_result(
                             service_type, {"match": raw_history_row}
                         )
+                        if history_result is None and _raw_provider_id(raw_history_row) is None:
+                            history_result = _team_history_result(
+                                service_type,
+                                sport,
+                                raw_history_row,
+                                candidate_predictions,
+                                competition_aliases=competition_aliases,
+                            )
                         if history_result is None:
                             continue
                         team_history_parseable_finished_rows += 1
