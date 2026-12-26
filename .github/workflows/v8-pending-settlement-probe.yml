@@ -122,17 +122,25 @@ jobs:
           git config user.name "quantitative-risk-engine"
           git config user.email "actions@github.com"
           git fetch origin v8-runtime-state
-          git checkout -B v8-runtime-state origin/v8-runtime-state
-          cp -a /tmp/v8-settlement-snapshot/data/. data/
-          mkdir -p reports
-          cp -a /tmp/v8-settlement-snapshot/reports/. reports/
-          # The archive helper leaves only the .gz file; stage the data tree
-          # so optional plain/archive paths never break persistence.
-          git add -A -- data/
-          git add -- reports/pending_settlement_probe.jsonl reports/v8_settlement_latest.md
-          if ! git diff --cached --quiet; then
-            git commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
-            git push origin HEAD:v8-runtime-state
+          # Persist runtime state in an isolated worktree. The analysis checkout
+          # contains newly generated, untracked reports; switching that checkout
+          # to v8-runtime-state would otherwise fail when the branch tracks the
+          # same report paths.
+          state_dir=/tmp/v8-runtime-state-worktree
+          git worktree add --detach "$state_dir" origin/v8-runtime-state
+          cp -a /tmp/v8-settlement-snapshot/data/. "$state_dir/data/"
+          mkdir -p "$state_dir/reports"
+          cp -a /tmp/v8-settlement-snapshot/reports/pending_settlement_probe.jsonl "$state_dir/reports/"
+          cp -a /tmp/v8-settlement-snapshot/reports/v8_settlement_latest.md "$state_dir/reports/"
+          git -C "$state_dir" config user.name "quantitative-risk-engine"
+          git -C "$state_dir" config user.email "actions@github.com"
+          # Stage only the authoritative runtime snapshot and the two current
+          # reconciliation outputs; never stage unrelated analysis artifacts.
+          git -C "$state_dir" add -A -- data/
+          git -C "$state_dir" add -- reports/pending_settlement_probe.jsonl reports/v8_settlement_latest.md
+          if ! git -C "$state_dir" diff --cached --quiet; then
+            git -C "$state_dir" commit -m "V8 verified settlements: run ${GITHUB_RUN_ID}"
+            git -C "$state_dir" push origin HEAD:v8-runtime-state
           else
             echo "No new settlement or learning-state records to persist."
           fi
