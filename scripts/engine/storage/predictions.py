@@ -392,6 +392,8 @@ class PredictionStore:
         odds_captured_at: datetime | None = None,
         odds_source: str = "manual_iddaa_com",
         odds_parity_verified: bool = True,
+        odds_mbs: int | None = None,
+        odds_mbs_verified: bool = False,
         minimum_pick_probability: float = 0.70,
         profile: str = "default",
         recorded_at: datetime | None = None,
@@ -430,6 +432,18 @@ class PredictionStore:
             raise DataValidationError("odds_parity_verified boolean olmalıdır.")
         if not isinstance(odds_source, str) or not odds_source.strip():
             raise DataValidationError("odds_source boş olmayan metin olmalıdır.")
+        if not isinstance(odds_mbs_verified, bool):
+            raise DataValidationError("odds_mbs_verified boolean olmalıdır.")
+        if odds_mbs is not None and (
+            isinstance(odds_mbs, bool)
+            or not isinstance(odds_mbs, int)
+            or odds_mbs not in {1, 2}
+        ):
+            raise DataValidationError("odds_mbs yalnızca doğrulanmış 1 veya 2 olabilir.")
+        if odds_mbs_verified and (odds_mbs not in {1, 2} or clean_odds is None):
+            raise DataValidationError("MBS doğrulaması için aynı fikstüre ait oran ve MBS=1/2 gereklidir.")
+        if odds_mbs is not None and not odds_mbs_verified:
+            raise DataValidationError("MBS değeri doğrulanmadan tahmin kaydına yazılamaz.")
         bet_assessment = _bet_assessment(
             probabilities, clean_odds, minimum_pick_probability,
             odds_parity_verified=odds_parity_verified,
@@ -467,6 +481,11 @@ class PredictionStore:
                 odds_parity_verified if clean_odds is not None else None
             ),
             "odds_captured_at": odds_time.isoformat() if odds_time else None,
+            # Historical rows written before this field existed remain unknown.
+            # Never infer MBS from a fixture's provider ID or another match.
+            "odds_mbs": odds_mbs if odds_mbs_verified else None,
+            "odds_mbs_verified": odds_mbs_verified,
+            "odds_mbs_one_verified": bool(odds_mbs_verified and odds_mbs == 1),
             "bet_assessment": bet_assessment,
             "simulations": {
                 "seed": simulation.seed,
