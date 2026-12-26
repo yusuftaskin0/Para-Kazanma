@@ -878,14 +878,32 @@ class V8DailyRunner:
         if odds_provider_stats is not None:
             priced = int(odds_provider_stats.get("fixtures_priced", 0) or 0)
             considered = int(odds_provider_stats.get("fixtures_considered", 0) or 0)
-            eligible_events = int(odds_provider_stats.get("events_mbs_one", 0) or 0)
             percent = priced / considered if considered else 0.0
-            eligible_percent = priced / eligible_events if eligible_events else 0.0
-            odds_note = (
-                f"Doğrudan iddaa.com akışı: {priced}/{eligible_events} MBS=1 etkinliğin "
-                f"fiyatı kesin fikstürle eşleşti ({eligible_percent:.1%}); "
-                f"SportScore kapsamındaki {considered} gelecek fikstürün {percent:.1%}'i fiyatlandı."
-            )
+            normalized_odds_source = str(odds_source or "").strip().casefold()
+            if normalized_odds_source == "iddaa.com:sportsbookv2":
+                mbs_one_priced = int(odds_provider_stats.get("fixtures_mbs_one_priced", 0) or 0)
+                mbs_one_events = int(odds_provider_stats.get("events_mbs_one", 0) or 0)
+                mbs_two_priced = int(odds_provider_stats.get("fixtures_mbs_two_priced", 0) or 0)
+                mbs_two_events = int(odds_provider_stats.get("events_mbs_two", 0) or 0)
+                mbs_one_percent = mbs_one_priced / mbs_one_events if mbs_one_events else 0.0
+                mbs_two_percent = mbs_two_priced / mbs_two_events if mbs_two_events else 0.0
+                odds_note = (
+                    f"Doğrudan iddaa.com akışı: MBS=1 {mbs_one_priced}/{mbs_one_events} "
+                    f"({mbs_one_percent:.1%}); MBS=2 {mbs_two_priced}/{mbs_two_events} "
+                    f"({mbs_two_percent:.1%}); toplam {priced}/{considered} SportScore fikstürü "
+                    f"({percent:.1%}) kesin kimlikle fiyatlandı."
+                )
+            elif normalized_odds_source == "dino.markets:iddaa_tr":
+                odds_note = (
+                    f"Dino iddaa_tr yalnızca gölge karşılaştırmasıdır: "
+                    f"{priced}/{considered} fikstür ({percent:.1%}) fiyat eşleştirmesi yaptı; "
+                    "bu kaynak EV/bahis oranı olarak kullanılmaz."
+                )
+            else:
+                odds_note = (
+                    f"Oran sağlayıcı teşhisi: {priced}/{considered} fikstür "
+                    f"({percent:.1%}) fiyatlandı; kaynak için özel MBS özeti yok."
+                )
         elif odds_available and odds_parity_verified is False:
             odds_note = "iddaa.com fiyat kaynağı doğrulanmadı; EV/value hesabı kapalı."
         elif odds_available:

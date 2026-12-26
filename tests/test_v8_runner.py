@@ -32,11 +32,33 @@ def test_statistical_report_includes_dino_match_diagnostics():
         },
     )
     assert "iddaa.com doğrudan market eşleştirme teşhisi" in report
+    assert "Dino iddaa_tr yalnızca gölge karşılaştırmasıdır" in report
+    assert "Doğrudan iddaa.com akışı:" not in report
     assert "Takım adı uyuşmazlığı: 8" in report
     assert "Başlama zamanı uyuşmazlığı: 3" in report
     assert "Kullanılabilir fiyatı eşleşen fikstür: 2" in report
     assert "football:Unknown League" in report
     assert "DOĞRULANMADI — EV/value kapalı" in report
+
+
+def test_statistical_report_separates_direct_iddaa_mbs_one_and_two_coverage():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-26T12:00:00+00:00",
+        odds_source="iddaa.com:sportsbookv2",
+        odds_parity_verified=True,
+        odds_provider_stats={
+            "fixtures_considered": 759,
+            "fixtures_priced": 52,
+            "events_mbs_one": 65,
+            "fixtures_mbs_one_priced": 36,
+            "events_mbs_two": 140,
+            "fixtures_mbs_two_priced": 16,
+        },
+    )
+    assert "MBS=1 36/65 (55.4%)" in report
+    assert "MBS=2 16/140 (11.4%)" in report
+    assert "toplam 52/759 SportScore fikstürü (6.9%)" in report
+    assert "52/65 MBS=1 etkinliğin" not in report
 
 
 def test_team_history_uses_finished_matches_and_correct_team_side():
