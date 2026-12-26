@@ -6,6 +6,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -16,6 +17,33 @@ from scripts.engine.data.basketball import BasketballDataService
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from scripts.sportscore_client import SportScoreClient
+
+
+
+
+def merge_exact_fixture_sets(*fixture_groups: list) -> list:
+    """Combine exact provider fixtures while quarantining identity collisions."""
+    merged: dict[str, Any] = {}
+    for group in fixture_groups:
+        for fixture in group:
+            identity = getattr(fixture, "identity", None)
+            if not isinstance(identity, str) or not identity.strip():
+                raise RuntimeError("Fixture diagnostic row has no stable provider identity.")
+            previous = merged.get(identity)
+            if previous is None:
+                merged[identity] = fixture
+                continue
+            fields = (
+                "sport", "home_name", "away_name", "competition",
+                "kickoff", "provider", "provider_match_id",
+            )
+            if any(getattr(previous, name, None) != getattr(fixture, name, None) for name in fields):
+                raise RuntimeError(
+                    f"Conflicting fixture payloads share provider identity {identity!r}."
+                )
+            # Repeated identical rows are safely counted once; the first source
+            # remains authoritative and is never replaced by a later duplicate.
+    return list(merged.values())
 
 
 def load_saved_prediction_rows(path: Path = PREDICTIONS_FILE) -> list[dict]:
@@ -497,14 +525,22 @@ def main() -> int:
         basketball = BasketballDataService(sportscore).upcoming(
             now.date(), end_date, limit_per_day=100
         )
-        fixtures_by_identity = {
-            fixture.identity: fixture for fixture in [*football, *basketball]
-        }
-        fixtures = list(fixtures_by_identity.values())
+        sportscore_fixtures = merge_exact_fixture_sets(football, basketball)
 
         aliases = IddaaComOddsProvider.parse_league_map(config.iddaa_com_league_map_json)
         team_aliases = IddaaComOddsProvider.parse_team_map(config.iddaa_com_team_map_json)
         provider = IddaaComOddsProvider(iddaa, league_map=aliases, team_map=team_aliases)
+        supplemental_fixtures, supplemental_stats = provider.discover_mbs_one_fixtures(
+            sportscore,
+            sportscore_fixtures,
+            now=now,
+            start_date=now.date(),
+            end_date=end_date,
+            max_searches=350,
+            max_supplemental_fixtures=100,
+        )
+        fixtures = merge_exact_fixture_sets(sportscore_fixtures, supplemental_fixtures)
+        fixtures_by_identity = {fixture.identity: fixture for fixture in fixtures}
         snapshot, stats = provider.fetch_for_fixtures(fixtures, now=now)
 
     finally:
@@ -537,6 +573,9 @@ def main() -> int:
         "ambiguous_saved_events_quarantined": ambiguous_saved_events,
         "football_fixtures": len(football),
         "basketball_fixtures": len(basketball),
+        "sportscore_fixtures": len(sportscore_fixtures),
+        "supplemental_iddaa_fixtures": len(supplemental_fixtures),
+        "supplemental_discovery": supplemental_stats,
         "upcoming_fixtures": len(fixtures),
         "fixtures_priced": len(snapshot.fixtures),
         "stats": stats,
