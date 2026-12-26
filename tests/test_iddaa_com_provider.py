@@ -1373,3 +1373,57 @@ def test_supplemental_fixture_discovery_includes_mbs_two_and_preserves_value():
     assert len(fixtures) == 1
     assert fixtures[0].source_payload["mbc"] == 2
     assert stats["supplemental_fixtures_created"] == 1
+
+
+def test_live_audit_reports_supported_and_unsupported_market_families():
+    event = football_event()
+    event["m"].append({
+        "t": 2,
+        "st": 999,
+        "sov": "1.5",
+        "o": [{"n": "1", "odd": 1.9}, {"n": "2", "odd": 1.9}],
+    })
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[event],
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [make_fixture()], now=NOW
+    )
+
+    assert snapshot.lookup(make_fixture()) is not None
+    assert stats["market_type_counts"]["football:1:1"] == 1
+    assert stats["market_type_counts"]["football:2:999"] == 1
+    assert stats["unsupported_market_type_counts"] == {"football:2:999": 1}
+    assert stats["supported_market_blocks_seen"] == 4
+    assert stats["mapped_market_key_counts"]["football:home_win"] == 1
+    assert stats["mapped_market_key_counts"]["football:double_chance_1x"] == 1
+
+
+def test_boolean_market_codes_are_not_treated_as_integer_contract_codes():
+    fixture = make_fixture()
+    event = {
+        "m": [
+            {
+                "t": True,
+                "st": 1,
+                "o": [
+                    {"n": "1", "odd": 1.8},
+                    {"n": "0", "odd": 3.4},
+                    {"n": "2", "odd": 4.2},
+                ],
+            },
+            {
+                "t": 1,
+                "st": True,
+                "o": [
+                    {"n": "1", "odd": 1.8},
+                    {"n": "0", "odd": 3.4},
+                    {"n": "2", "odd": 4.2},
+                ],
+            },
+        ]
+    }
+
+    assert IddaaComOddsProvider._market_prices(fixture, event) == {}
+
