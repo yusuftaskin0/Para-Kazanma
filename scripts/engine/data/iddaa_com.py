@@ -1,8 +1,9 @@
 """Direct read-only iddaa.com sportsbook odds adapter for V8.
 
 Matches are joined only by exact teams, exact competition (or an explicit
-operator-supplied alias), and a tight kickoff window. Only MBS=1 events are
-eligible. The adapter never places bets.
+operator-supplied alias), and a tight kickoff window. Exact MBS=1 and MBS=2
+events may be priced; downstream selection keeps MBS=2 coupon-only. The adapter
+never places bets.
 """
 from __future__ import annotations
 
@@ -999,8 +1000,8 @@ class IddaaComOddsProvider:
             "event_details_attempted": 0, "event_details_succeeded": 0,
             "event_details_failed": 0, "event_details_identity_mismatch": 0,
             "event_details_mbs_mismatch": 0, "event_details_markets_used": 0,
-            # Diagnostic-only identity checks for events excluded by the strict
-            # MBS=1 rule. These events are never allowed into the price map.
+            # Diagnostic-only identity checks for unsupported MBS values.
+            # Exact MBS=1 and MBS=2 events may enter the price map.
             "events_mbs_not_one_identity_matched": 0,
             "events_mbs_not_one_identity_matched_by_sport": {
                 "football": 0, "basketball": 0,
@@ -1221,7 +1222,7 @@ class IddaaComOddsProvider:
             event_for_prices: Mapping[str, Any] = event
             event_id = event.get("i")
             # Persist the cross-provider event ID only after the exact team,
-            # competition and kickoff join above has succeeded for an MBS=1 event.
+            # competition and kickoff join above has succeeded for a supported MBS event.
             if isinstance(event_id, (str, int)) and not isinstance(event_id, bool):
                 if isinstance(fixture.source_payload, dict):
                     fixture.source_payload["iddaa_com"] = {
