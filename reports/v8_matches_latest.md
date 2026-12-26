@@ -1,67 +1,45 @@
 # QUANTITATIVE RISK ENGINE V8.0
 
-- Zaman: 2026-12-26T06:52:02.016276+00:00
+- Zaman: 2026-12-26T07:56:52.314135+00:00
 - Minimum veri kalitesi eşiği: 75/100
 - Minimum model olasılığı eşiği: 70%
-- Oran durumu: Doğrudan iddaa.com akışı: 52/65 MBS=1 etkinliğin fiyatı kesin fikstürle eşleşti (80.0%); SportScore kapsamındaki 759 gelecek fikstürün 6.9%'i fiyatlandı.
+- Oran durumu: Doğrudan iddaa.com akışı: MBS=1 47/65 (72.3%); MBS=2 27/138 (19.6%); toplam 74/836 SportScore fikstürü (8.9%) kesin kimlikle fiyatlandı.
 - Oran verisi kaynağı: iddaa.com:sportsbookv2
 - iddaa.com fiyat paritesi: DOĞRULANDI
 
 ## iddaa.com doğrudan market eşleştirme teşhisi
-- Değerlendirilen gelecek fikstür: 759
+- Değerlendirilen gelecek fikstür: 836
 - Eşlenen lig grubu: 0
 - Eşleşmeyen lig: 0
 - Sorgulanan lig: 0
-- Dönen etkinlik: 471
-- Dönen etkinlik (futbol/basketbol): {'football': 321, 'basketball': 150}
-- MBS ham değer dağılımı (spor bazında): {'football': {'3': 219, '1': 52, '2': 50}, 'basketball': {'3': 47, '2': 90, '1': 13}}
+- Dönen etkinlik: 469
+- Dönen etkinlik (futbol/basketbol): {'football': 322, 'basketball': 147}
+- MBS ham değer dağılımı (spor bazında): {'football': {'3': 220, '1': 52, '2': 50}, 'basketball': {'3': 46, '2': 88, '1': 13}}
 - MBS=1 dışındaki etkinlikler (MBS=2 ve desteklenmeyen değerler): 266
-- MBS=1 dışı tam kimlik eşleşmesi: 24
-- MBS=1 dışı kesin eşleşme örnekleri: [{'event_id': '3407078', 'sport': 'football', 'mbc': 3, 'home': 'Hebburn Town', 'away': 'South Shields', 'competition': 'ENG National League North', 'kickoff': '2026-12-26T12:30:00+00:00'}, {'event_id': '3409932', 'sport': 'football', 'mbc': 3, 'home': 'Chonburi FC', 'away': 'Sukhothai', 'competition': 'Thai League 1', 'kickoff': '2026-12-27T11:00:00+00:00'}, {'event_id': '3409883', 'sport': 'football', 'mbc': 3, 'home': 'Borneo FC', 'away': 'Madura United', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-28T12:00:00+00:00'}, {'event_id': '3409882', 'sport': 'football', 'mbc': 3, 'home': 'Arema FC', 'away': 'Persita Tangerang', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-28T08:30:00+00:00'}, {'event_id': '3409927', 'sport': 'football', 'mbc': 3, 'home': 'GD Chaves', 'away': 'SCU Torreense', 'competition': 'Liga Portugal 2', 'kickoff': '2026-12-27T11:00:00+00:00'}, {'event_id': '3409921', 'sport': 'football', 'mbc': 3, 'home': 'AVS Futebol SAD', 'away': 'Porto B', 'competition': 'Liga Portugal 2', 'kickoff': '2026-12-27T14:00:00+00:00'}, {'event_id': '3407112', 'sport': 'football', 'mbc': 3, 'home': 'Bali United', 'away': 'Persebaya Surabaya', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-26T08:30:00+00:00'}, {'event_id': '3407113', 'sport': 'football', 'mbc': 3, 'home': 'PSS Sleman', 'away': 'Persatuan Sepakbola Indonesia Jakarta', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-26T12:00:00+00:00'}]
+- MBS=1 dışı tam kimlik eşleşmesi: 25
+- MBS=1 dışı kesin eşleşme örnekleri: [{'event_id': '3407078', 'sport': 'football', 'mbc': 3, 'home': 'Hebburn Town', 'away': 'South Shields', 'competition': 'ENG National League North', 'kickoff': '2026-12-26T12:30:00+00:00'}, {'event_id': '3409932', 'sport': 'football', 'mbc': 3, 'home': 'Chonburi FC', 'away': 'Sukhothai', 'competition': 'Thai League 1', 'kickoff': '2026-12-27T11:00:00+00:00'}, {'event_id': '3409883', 'sport': 'football', 'mbc': 3, 'home': 'Borneo FC', 'away': 'Madura United', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-28T12:00:00+00:00'}, {'event_id': '3409882', 'sport': 'football', 'mbc': 3, 'home': 'Arema FC', 'away': 'Persita Tangerang', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-28T08:30:00+00:00'}, {'event_id': '3409927', 'sport': 'football', 'mbc': 3, 'home': 'GD Chaves', 'away': 'SCU Torreense', 'competition': 'Liga Portugal 2', 'kickoff': '2026-12-27T11:00:00+00:00'}, {'event_id': '3409921', 'sport': 'football', 'mbc': 3, 'home': 'AVS Futebol SAD', 'away': 'Porto B', 'competition': 'Liga Portugal 2', 'kickoff': '2026-12-27T14:00:00+00:00'}, {'event_id': '3407101', 'sport': 'football', 'mbc': 3, 'home': 'Stockton Town', 'away': 'Workington', 'competition': 'English Northern Premier League', 'kickoff': '2026-12-26T13:00:00+00:00'}, {'event_id': '3407112', 'sport': 'football', 'mbc': 3, 'home': 'Bali United', 'away': 'Persebaya Surabaya', 'competition': 'Indonesian Super League', 'kickoff': '2026-12-26T08:30:00+00:00'}]
 - MBS=1 uygun etkinlik: 65
-- MBS=2 uygun etkinlik: 140
+- MBS=2 uygun etkinlik: 138
 - MBS=1 etkinlik (futbol/basketbol): {'football': 52, 'basketball': 13}
-- MBS=1 dışı etkinlik (futbol/basketbol): {'football': 219, 'basketball': 47}
-- MBS=1 dışı tam kimlik eşleşmesi (futbol/basketbol): {'football': 24, 'basketball': 0}
-- Fiyatlanan fikstür (futbol/basketbol): {'football': 41, 'basketball': 11}
-- MBS=1 etkinliklerinde tam kimlik eşleşme oranı: 55.4%
-- MBS=1 etkinliklerinde fiyatlanan oranı: 55.4%
-- Takım/lig/saat ile kimliği eşleşen etkinlik: 52
-- Kullanılabilir fiyatı eşleşen fikstür: 52
-- Kullanılabilir pazar fiyatı: 811
-- Takım adı uyuşmazlığı: 38
+- MBS=1 dışı etkinlik (futbol/basketbol): {'football': 220, 'basketball': 46}
+- MBS=1 dışı tam kimlik eşleşmesi (futbol/basketbol): {'football': 25, 'basketball': 0}
+- Fiyatlanan fikstür (futbol/basketbol): {'football': 45, 'basketball': 29}
+- MBS=1 etkinliklerinde tam kimlik eşleşme oranı: 72.3%
+- MBS=1 etkinliklerinde fiyatlanan oranı: 72.3%
+- Takım/lig/saat ile kimliği eşleşen etkinlik: 74
+- Kullanılabilir fiyatı eşleşen fikstür: 74
+- Kullanılabilir pazar fiyatı: 1201
+- Takım adı uyuşmazlığı: 35
 - Başlama zamanı uyuşmazlığı: 0
 - Güncellik nedeniyle atlanan market: 0
 - Eşleşen etkinlikte kullanılabilir market bulunamadı: 0
-- Eşleşmeyen lig adları (ilk 8): ['2.Basketball Bundesliga ProA', 'Albanian Division 1', 'Algeria U21 Cup', 'Algerian Ligue Professionnelle 2', 'Antigua Barbuda Premier Division', 'Australia W-League', 'B.League Premier', 'BNXT']
-- MBS=1 eşleşmeyen etkinlik örnekleri: [{'event_id': '3407160', 'iddaa_home': 'AL Arabi (SA)', 'iddaa_away': 'AL Rawdhah', 'iddaa_competition': 'Suudi Arabistan Second Division, Group B', 'kickoff_utc': '2026-12-26T12:25:00+00:00', 'same_time_fixture_candidate_count': 20, 'same_time_fixture_candidates': [{'home': 'Al-Washm', 'away': 'Al-Kawkab', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Arabi SC(KSA)', 'away': 'Al-Rawdhah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al Liwaa', 'away': 'Jubbah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Chiangrai United', 'away': 'Rayong FC', 'competition': 'Thai League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Muang Loei United', 'away': 'Mahasarakham SBT FC', 'competition': 'Thai League 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Bolton Wanderers', 'away': 'Burnley', 'competition': 'English Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Sheffield United', 'away': 'Middlesbrough', 'competition': 'English Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Club Brugge', 'away': 'RC Sporting Charleroi', 'competition': 'Belgian Pro League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Aldershot Town', 'away': 'Woking', 'competition': 'English National League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Eastleigh', 'away': 'Worthing', 'competition': 'English National League', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3407607', 'iddaa_home': "Connah's", 'iddaa_away': 'TNS', 'iddaa_competition': 'Galler Premier Lig', 'kickoff_utc': '2026-12-26T14:30:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3478547', 'iddaa_home': 'Newroz SC', 'iddaa_away': 'AL Karkh', 'iddaa_competition': 'Irak Ligi', 'kickoff_utc': '2026-12-26T15:30:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3407159', 'iddaa_home': 'Al-Jabil', 'iddaa_away': 'AL Shoulla FC', 'iddaa_competition': 'Suudi Arabistan Second Division, Group B', 'kickoff_utc': '2026-12-26T12:00:00+00:00', 'same_time_fixture_candidate_count': 11, 'same_time_fixture_candidates': [{'home': 'Port FC', 'away': 'Uthai Thani Forest', 'competition': 'Thai League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Muangthong United', 'away': 'Chanthaburi FC', 'competition': 'Thai League 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Barry Town United', 'away': 'Pen-y-Bont FC', 'competition': 'Welsh Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Garudayaksa FC', 'away': 'Adhyaksa FC Banten', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Persatuan Sepakbola Indonesia Jepara', 'away': 'Persatuan Sepakbola Makassar', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'PSS Sleman', 'away': 'Persatuan Sepakbola Indonesia Jakarta', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Jubail', 'away': 'Al-Shoalah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Sheger Ketema', 'away': 'Welwalo Adigrat', 'competition': 'Ethiopia Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'FC MK Etancheite', 'away': 'Maniema Union', 'competition': 'DR Congo Vodacom Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Goztepe U19', 'away': 'Corum Belediyespor U19', 'competition': 'Turkish U19 A2 League', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3410203', 'iddaa_home': 'Al-Merrikh SC (OMDURMAN)', 'iddaa_away': 'Kiyovu Sport', 'iddaa_competition': 'Ruanda Ulusal Lig', 'kickoff_utc': '2026-12-27T16:00:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3409870', 'iddaa_home': 'Enppi Club', 'iddaa_away': 'National Bank of Egypt SC', 'iddaa_competition': 'Mısır Premier Lig', 'kickoff_utc': '2026-12-27T15:00:00+00:00', 'same_time_fixture_candidate_count': 6, 'same_time_fixture_candidates': [{'home': 'Racing Genk', 'away': 'KVSK Lommel', 'competition': 'Belgian Pro League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Dundela', 'away': 'HW Welders', 'competition': 'Northern Ireland Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Association Sportive du Port Autonome de Cotonou FC', 'away': 'Damissa', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'USS Krake', 'away': 'Hodio', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Dynamo Abomey', 'away': 'Espoir FC Savalou', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Coton de Ouidah', 'away': "Association Sportive de la Vallée de l'Ouémé FC", 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3501395', 'iddaa_home': 'US Goree', 'iddaa_away': 'Guediawaye FC', 'iddaa_competition': 'Senegal Premier Lig', 'kickoff_utc': '2026-12-26T17:00:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3414322', 'iddaa_home': 'Alqana', 'iddaa_away': 'Petrojet Fc', 'iddaa_competition': 'Mısır Premier Lig', 'kickoff_utc': '2026-12-28T18:00:00+00:00', 'same_time_fixture_candidate_count': 1, 'same_time_fixture_candidates': [{'home': 'maritimo', 'away': 'sporting braga', 'competition': 'Portekiz Premier Lig', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}]
+- Eşleşmeyen lig adları (ilk 8): ['2.Basketball Bundesliga ProA', 'ALG U20', 'Adriatic Basketball Association League', 'Albanian Division 1', 'Algeria U21 Cup', 'Algerian Ligue Professionnelle 2', 'Antigua Barbuda Premier Division', 'Australia W-League']
+- MBS=1 eşleşmeyen etkinlik örnekleri: [{'event_id': '3407160', 'iddaa_home': 'AL Arabi (SA)', 'iddaa_away': 'AL Rawdhah', 'iddaa_competition': 'Suudi Arabistan Second Division, Group B', 'kickoff_utc': '2026-12-26T12:25:00+00:00', 'same_time_fixture_candidate_count': 21, 'same_time_fixture_candidates': [{'home': 'Al-Washm', 'away': 'Al-Kawkab', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Arabi SC(KSA)', 'away': 'Al-Rawdhah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al Liwaa', 'away': 'Jubbah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Chiangrai United', 'away': 'Rayong FC', 'competition': 'Thai League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Muang Loei United', 'away': 'Mahasarakham SBT FC', 'competition': 'Thai League 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Bolton Wanderers', 'away': 'Burnley', 'competition': 'English Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Sheffield United', 'away': 'Middlesbrough', 'competition': 'English Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Club Brugge', 'away': 'RC Sporting Charleroi', 'competition': 'Belgian Pro League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Aldershot Town', 'away': 'Woking', 'competition': 'English National League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Eastleigh', 'away': 'Worthing', 'competition': 'English National League', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3407607', 'iddaa_home': "Connah's", 'iddaa_away': 'TNS', 'iddaa_competition': 'Galler Premier Lig', 'kickoff_utc': '2026-12-26T14:30:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3491779', 'iddaa_home': 'Mutondo Stars', 'iddaa_away': 'Zesco United FC', 'iddaa_competition': 'Zambiya Süper Lig, Grup B', 'kickoff_utc': '2026-12-27T13:00:00+00:00', 'same_time_fixture_candidate_count': 17, 'same_time_fixture_candidates': [{'home': 'Club Africain', 'away': 'CS.Hammam-Lif', 'competition': 'Tunisian Professional League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'CS Sfaxien', 'away': 'Etoile Metlaoui', 'competition': 'Tunisian Professional League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'U.S.Monastir', 'away': 'Olympique de Beja', 'competition': 'Tunisian Professional League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Esperance Sportive Zarzis', 'away': 'Etoile Sahel', 'competition': 'Tunisian Professional League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Amagaju', 'away': 'Rayon Sports FC', 'competition': 'Rwandan National League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'AS Kigali', 'away': 'Police(RWA)', 'competition': 'Rwandan National League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Etoile de LEst', 'away': 'Gasogi Utd', 'competition': 'Rwandan National League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Al-Gharafa Sports Club', 'away': 'Al-Ahli Sports Club(Qatar)', 'competition': 'Qatari Stars Cup', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Blessing FC', 'away': 'TP Mazembe Englebert', 'competition': 'DR Congo Vodacom Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'juk', 'away': 'JS Talangai', 'competition': 'Congo Premier League', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3478547', 'iddaa_home': 'Newroz SC', 'iddaa_away': 'AL Karkh', 'iddaa_competition': 'Irak Ligi', 'kickoff_utc': '2026-12-26T15:30:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3407159', 'iddaa_home': 'Al-Jabil', 'iddaa_away': 'AL Shoulla FC', 'iddaa_competition': 'Suudi Arabistan Second Division, Group B', 'kickoff_utc': '2026-12-26T12:00:00+00:00', 'same_time_fixture_candidate_count': 11, 'same_time_fixture_candidates': [{'home': 'Port FC', 'away': 'Uthai Thani Forest', 'competition': 'Thai League 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Muangthong United', 'away': 'Chanthaburi FC', 'competition': 'Thai League 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Barry Town United', 'away': 'Pen-y-Bont FC', 'competition': 'Welsh Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Garudayaksa FC', 'away': 'Adhyaksa FC Banten', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Persatuan Sepakbola Indonesia Jepara', 'away': 'Persatuan Sepakbola Makassar', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'PSS Sleman', 'away': 'Persatuan Sepakbola Indonesia Jakarta', 'competition': 'Indonesian Super League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Jubail', 'away': 'Al-Shoalah', 'competition': 'Saudi Arabia Division 2', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Sheger Ketema', 'away': 'Welwalo Adigrat', 'competition': 'Ethiopia Premier League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'FC MK Etancheite', 'away': 'Maniema Union', 'competition': 'DR Congo Vodacom Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Goztepe U19', 'away': 'Corum Belediyespor U19', 'competition': 'Turkish U19 A2 League', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3410203', 'iddaa_home': 'Al-Merrikh SC (OMDURMAN)', 'iddaa_away': 'Kiyovu Sport', 'iddaa_competition': 'Ruanda Ulusal Lig', 'kickoff_utc': '2026-12-27T16:00:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}, {'event_id': '3409870', 'iddaa_home': 'Enppi Club', 'iddaa_away': 'National Bank of Egypt SC', 'iddaa_competition': 'Mısır Premier Lig', 'kickoff_utc': '2026-12-27T15:00:00+00:00', 'same_time_fixture_candidate_count': 6, 'same_time_fixture_candidates': [{'home': 'Racing Genk', 'away': 'KVSK Lommel', 'competition': 'Belgian Pro League', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Dundela', 'away': 'HW Welders', 'competition': 'Northern Ireland Football League Championship', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Association Sportive du Port Autonome de Cotonou FC', 'away': 'Damissa', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'USS Krake', 'away': 'Hodio', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Dynamo Abomey', 'away': 'Espoir FC Savalou', 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}, {'home': 'Coton de Ouidah', 'away': "Association Sportive de la Vallée de l'Ouémé FC", 'competition': 'Benin Ligue 1', 'home_name_exact': False, 'away_name_exact': False}], 'same_competition_candidates': []}, {'event_id': '3501395', 'iddaa_home': 'US Goree', 'iddaa_away': 'Guediawaye FC', 'iddaa_competition': 'Senegal Premier Lig', 'kickoff_utc': '2026-12-26T17:00:00+00:00', 'same_time_fixture_candidate_count': 0, 'same_time_fixture_candidates': [], 'same_competition_candidates': []}]
 
 ## MAÇ SONUCU TAHMİNLERİ (1X2 — bahis önerisi değildir)
-- Veri kalitesi ve 1X2 tahmini bulunan maç: 758
-- Model olasılığı en az 70% olan sonuç: 92
-- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 7
-- FUTBOL | Hualien Women - Kaohsiung Attackers Women: **Kaohsiung Attackers Women kazanır** | model=85.8% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=85.9%, stres=85.6%, bootstrap=84.4%, %95 alt sınır=74.2%
-- FUTBOL | Taichung Sakura (W) - Taipei Brao Women: **Taichung Sakura (W) kazanır** | model=57.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=57.4%, stres=57.2%, bootstrap=57.4%, %95 alt sınır=33.9%
-- FUTBOL | Lee Man - Kowloon City: **Lee Man kazanır** | model=61.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=61.2%, stres=60.9%, bootstrap=61.5%, %95 alt sınır=42.8%
-- FUTBOL | Zhanggong Team - Xingguo Team: **Xingguo Team kazanır** | model=63.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=63.4%, stres=63.3%, bootstrap=63.2%, %95 alt sınır=39.0%
-- FUTBOL | Nan'an - Fuling Yide: **Fuling Yide kazanır** | model=53.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=53.6%, stres=53.8%, bootstrap=54.2%, %95 alt sınır=29.1%
-- FUTBOL | Shaanxi U18 Women - Guangdong U18 Women: **Guangdong U18 Women kazanır** | model=44.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:57:51.865435+00:00
-  - Aynı sonuç için MC=44.7%, stres=32.9%, bootstrap=45.1%, %95 alt sınır=24.2%
-- FUTBOL | Chongqing U18 Women - Hubei U18 Women: **Chongqing U18 Women kazanır** | model=42.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T21:06:45.305596+00:00
-  - Aynı sonuç için MC=41.1%, stres=29.4%, bootstrap=41.3%, %95 alt sınır=25.9%
-- FUTBOL | Sichuan U18 Women - Liaoning U18 Women: **Sichuan U18 Women kazanır** | model=43.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:57:53.719217+00:00
-  - Aynı sonuç için MC=42.0%, stres=28.8%, bootstrap=42.3%, %95 alt sınır=21.5%
-- FUTBOL | Jiangxi U18 - Henan U18 Women: **Henan U18 Women kazanır** | model=42.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T20:21:31.199795+00:00
-  - Aynı sonuç için MC=43.6%, stres=32.4%, bootstrap=43.9%, %95 alt sınır=24.2%
-- FUTBOL | Hang Yuan FC Women - Taichung Blue Whale Women: **Hang Yuan FC Women kazanır** | model=52.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=52.2%, stres=52.1%, bootstrap=52.6%, %95 alt sınır=35.2%
-- FUTBOL | Yuzhong - Hechuan Diaoyu Fortress: **Yuzhong kazanır** | model=51.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=51.4%, stres=51.4%, bootstrap=51.9%, %95 alt sınır=33.6%
+- Veri kalitesi ve 1X2 tahmini bulunan maç: 828
+- Model olasılığı en az 70% olan sonuç: 101
+- Model + MC + stres + bootstrap %95 alt sınır kapısını geçen sonuç: 6
 - FUTBOL | Bali United - Persebaya Surabaya: **Bali United kazanır** | model=56.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
   - Aynı sonuç için MC=56.2%, stres=56.2%, bootstrap=56.7%, %95 alt sınır=40.3%
 - FUTBOL | Malut United - Dewa United FC: **Dewa United FC kazanır** | model=43.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
@@ -80,16 +58,20 @@
   - Aynı sonuç için MC=37.3%, stres=29.2%, bootstrap=37.1%, %95 alt sınır=13.2%
 - FUTBOL | Western Sydney Wanderers FC - Newcastle Jets: **Western Sydney Wanderers FC kazanır** | model=67.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=62.6%, stres=51.1%, bootstrap=62.3%, %95 alt sınır=45.6%
-- FUTBOL | Hapoel Kfar Saba U19 - Maccabi Petach Tikva U19: **Maccabi Petach Tikva U19 kazanır** | model=71.2% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | Hapoel Kfar Saba U19 - Maccabi Petach Tikva U19: **Maccabi Petach Tikva U19 kazanır** | model=71.2% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:25.802013+00:00
   - Aynı sonuç için MC=68.3%, stres=57.1%, bootstrap=67.9%, %95 alt sınır=53.1%
 - FUTBOL | Hapoel Beer Sheva U19 - Hapoel Raanana Roei U19: **Hapoel Beer Sheva U19 kazanır** | model=72.8% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:18:28.231732+00:00
   - Aynı sonuç için MC=67.5%, stres=56.6%, bootstrap=67.2%, %95 alt sınır=53.6%
+- FUTBOL | MO Constantine U20 - AS Khroub U20: **AS Khroub U20 kazanır** | model=39.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:22:39.761185+00:00
+  - Aynı sonuç için MC=40.8%, stres=29.3%, bootstrap=41.1%, %95 alt sınır=24.3%
 - FUTBOL | Maccabi Herzliya U19 - Hapoel Kiryat Shmona U19: **Hapoel Kiryat Shmona U19 kazanır** | model=47.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:18:30.269080+00:00
   - Aynı sonuç için MC=46.8%, stres=35.6%, bootstrap=47.1%, %95 alt sınır=27.9%
-- FUTBOL | Bnei Maghar - Hapoel Ihud Bnei Sumei: **Hapoel Ihud Bnei Sumei kazanır** | model=41.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Bnei Maghar - Hapoel Ihud Bnei Sumei: **Hapoel Ihud Bnei Sumei kazanır** | model=41.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:27.796960+00:00
   - Aynı sonuç için MC=41.6%, stres=31.6%, bootstrap=41.7%, %95 alt sınır=26.6%
 - FUTBOL | CA Batna U20 - USM Khenchela U20: **CA Batna U20 kazanır** | model=73.7% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:18:32.282676+00:00
   - Aynı sonuç için MC=68.8%, stres=59.6%, bootstrap=67.7%, %95 alt sınır=46.3%
+- FUTBOL | Hapoel Afula U19 - Football Club Nave Yosef U19: **Football Club Nave Yosef U19 kazanır** | model=54.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=52.6%, stres=40.6%, bootstrap=52.4%, %95 alt sınır=34.2%
 - FUTBOL | Beitar Jerusalem Oren U19 - Bnei Yehuda Tel Aviv U19: **Beitar Jerusalem Oren U19 kazanır** | model=53.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:18:34.216538+00:00
   - Aynı sonuç için MC=50.1%, stres=39.4%, bootstrap=50.0%, %95 alt sınır=28.7%
 - FUTBOL | Buriram United - True Bangkok United: **True Bangkok United kazanır** | model=40.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
@@ -98,8 +80,6 @@
   - Aynı sonuç için MC=46.5%, stres=46.4%, bootstrap=47.9%, %95 alt sınır=32.8%
 - FUTBOL | Caerau Ely - Cardiff Draconians FC: **Caerau Ely kazanır** | model=57.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=57.3%, stres=57.2%, bootstrap=57.6%, %95 alt sınır=39.8%
-- FUTBOL | Tiffy Army FC - Preah Khan Reach Svay Rieng FC: **Preah Khan Reach Svay Rieng FC kazanır** | model=77.7% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=77.7%, stres=77.6%, bootstrap=77.2%, %95 alt sınır=65.6%
 - FUTBOL | Maccabi Netanya U19 - Hapoel Hadera U19: **Maccabi Netanya U19 kazanır** | model=55.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:18:36.227071+00:00
   - Aynı sonuç için MC=51.2%, stres=40.5%, bootstrap=51.1%, %95 alt sınır=35.3%
 - FUTBOL | Jiangjin - Liangjiang: **Jiangjin kazanır** | model=38.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
@@ -110,6 +90,8 @@
   - Aynı sonuç için MC=50.9%, stres=50.8%, bootstrap=51.7%, %95 alt sınır=37.1%
 - FUTBOL | Shandong U18 Women - Zhejiang U18 Women: **Zhejiang U18 Women kazanır** | model=50.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:57:55.711250+00:00
   - Aynı sonuç için MC=50.7%, stres=38.4%, bootstrap=50.7%, %95 alt sınır=29.5%
+- FUTBOL | Kirkos FC Women - Wolaita Dicha W: **Kirkos FC Women kazanır** | model=76.6% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=71.6%, stres=62.6%, bootstrap=70.9%, %95 alt sınır=54.7%
 - FUTBOL | PT Prachuap FC - Ayutthaya United: **PT Prachuap FC kazanır** | model=56.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
   - Aynı sonuç için MC=56.3%, stres=56.1%, bootstrap=56.3%, %95 alt sınır=35.1%
 - FUTBOL | Kanchanaburi Power FC - Nongbua Pitchaya FC: **Kanchanaburi Power FC kazanır** | model=42.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
@@ -198,16 +180,38 @@
   - Aynı sonuç için MC=56.3%, stres=47.5%, bootstrap=56.1%, %95 alt sınır=39.1%
 - FUTBOL | Alexandria Petroleum - Talayie Alaistul: **Talayie Alaistul kazanır** | model=39.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:58:07.696152+00:00
   - Aynı sonuç için MC=40.9%, stres=32.2%, bootstrap=40.8%, %95 alt sınır=28.3%
+- FUTBOL | Samanod (EG) - MS Aga: **MS Aga kazanır** | model=45.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=44.7%, stres=35.6%, bootstrap=44.4%, %95 alt sınır=20.8%
 - FUTBOL | Jerash FC - Al-Sharq: **Al-Sharq kazanır** | model=48.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
   - Aynı sonuç için MC=48.2%, stres=48.3%, bootstrap=49.0%, %95 alt sınır=35.2%
 - FUTBOL | Trefelin BGC - Briton Ferry Llansawel AFC: **Briton Ferry Llansawel AFC kazanır** | model=43.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=43.2%, stres=43.3%, bootstrap=44.1%, %95 alt sınır=28.8%
 - FUTBOL | Al-Jazira Al-Hamra - FC Palm City: **FC Palm City kazanır** | model=46.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
   - Aynı sonuç için MC=46.2%, stres=46.1%, bootstrap=46.8%, %95 alt sınır=32.5%
+- FUTBOL | Al Thaid - Al Bataeh: **Al Thaid kazanır** | model=42.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=42.8%, stres=42.8%, bootstrap=43.7%, %95 alt sınır=30.7%
+- FUTBOL | Oman Club - Al Seeb SC: **Oman Club kazanır** | model=35.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=35.9%, stres=36.0%, bootstrap=37.3%, %95 alt sınır=23.0%
+- FUTBOL | Al Entesar - Qilwah: **Al Entesar kazanır** | model=46.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=46.8%, stres=46.7%, bootstrap=47.5%, %95 alt sınır=35.6%
+- FUTBOL | Al Wehda(UAE) U23 - Shabab Al Ahli Dubai U23: **Al Wehda(UAE) U23 kazanır** | model=46.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T11:55:21.638525+00:00
+  - Aynı sonuç için MC=46.3%, stres=35.1%, bootstrap=46.4%, %95 alt sınır=30.9%
+- FUTBOL | Al-Dhafra U23 - Al Jazira SC U23: **Al Jazira SC U23 kazanır** | model=53.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T20:23:21.352040+00:00
+  - Aynı sonuç için MC=53.6%, stres=40.8%, bootstrap=53.3%, %95 alt sınır=39.0%
+- FUTBOL | Bishop's Stortford - Leighton Town: **Bishop's Stortford kazanır** | model=42.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=42.9%, stres=42.9%, bootstrap=43.5%, %95 alt sınır=30.0%
+- FUTBOL | Needham Market - Leiston FC: **Needham Market kazanır** | model=53.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=53.5%, stres=53.3%, bootstrap=54.0%, %95 alt sınır=39.3%
+- FUTBOL | Stockton Town - Workington: **Stockton Town kazanır** | model=58.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
+  - Aynı sonuç için MC=58.3%, stres=58.3%, bootstrap=58.6%, %95 alt sınır=44.9%
+- FUTBOL | Denbigh Town - Ruthin Town FC: **Denbigh Town kazanır** | model=58.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=58.5%, stres=58.4%, bootstrap=58.8%, %95 alt sınır=42.2%
+- FUTBOL | Hanworth Villa - Hanwell Town: **Hanworth Villa kazanır** | model=46.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=46.2%, stres=46.0%, bootstrap=46.8%, %95 alt sınır=33.0%
+- FUTBOL | Berkhamsted Town - Bracknell Town: **Berkhamsted Town kazanır** | model=52.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T09:30:07.789712+00:00
+  - Aynı sonuç için MC=52.7%, stres=52.6%, bootstrap=53.2%, %95 alt sınır=41.4%
 - FUTBOL | Persija Jakarta (w) - Dewa United FC (W): **Dewa United FC (W) kazanır** | model=60.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:58:09.709360+00:00
   - Aynı sonuç için MC=59.7%, stres=49.3%, bootstrap=59.1%, %95 alt sınır=41.6%
-- FUTBOL | CS Cartagines - LD Alajuelense: **CS Cartagines kazanır** | model=39.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
-  - Aynı sonuç için MC=39.9%, stres=39.9%, bootstrap=40.9%, %95 alt sınır=26.5%
 - FUTBOL | Japan U20 - Uzbekistan U20: **Japan U20 kazanır** | model=46.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:23:42.777445+00:00
   - Aynı sonuç için MC=44.9%, stres=34.6%, bootstrap=44.9%, %95 alt sınır=29.0%
 - FUTBOL | Kashiwa Reysol - Gamba Osaka: **Kashiwa Reysol kazanır** | model=54.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
@@ -222,9 +226,11 @@
   - Aynı sonuç için MC=45.2%, stres=34.8%, bootstrap=45.2%, %95 alt sınır=32.4%
 - FUTBOL | Melbourne City - Auckland FC: **Melbourne City kazanır** | model=43.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=40.9%, stres=31.9%, bootstrap=41.0%, %95 alt sınır=27.7%
+- FUTBOL | Hubei U18 - Shanghai U18: **Hubei U18 kazanır** | model=43.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.9%, stres=32.8%, bootstrap=41.2%, %95 alt sınır=26.5%
 - FUTBOL | Ding an Team - Qiongzhong Team: **Qiongzhong Team kazanır** | model=51.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T17:07:15.761625+00:00
   - Aynı sonuç için MC=51.1%, stres=51.2%, bootstrap=52.3%, %95 alt sınır=30.5%
-- FUTBOL | Persikad Depok (W) - Bekasi City (W): **Persikad Depok (W) kazanır** | model=49.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Persikad Depok (W) - Bekasi City (W): **Persikad Depok (W) kazanır** | model=49.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:43.788233+00:00
   - Aynı sonuç için MC=45.8%, stres=35.3%, bootstrap=45.8%, %95 alt sınır=27.6%
 - FUTBOL | Phnom Penh City FC - Chheu Tom FC: **Phnom Penh City FC kazanır** | model=56.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:58:11.688047+00:00
   - Aynı sonuç için MC=54.0%, stres=44.2%, bootstrap=53.1%, %95 alt sınır=27.0%
@@ -234,7 +240,9 @@
   - Aynı sonuç için MC=49.8%, stres=38.4%, bootstrap=49.6%, %95 alt sınır=33.5%
 - FUTBOL | Samui United - Ayutthaya FC: **Samui United kazanır** | model=41.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:23:44.756533+00:00
   - Aynı sonuç için MC=40.2%, stres=29.1%, bootstrap=40.4%, %95 alt sınır=22.0%
-- FUTBOL | Shan Utd (W) - Ayeyawady Utd (W): **Ayeyawady Utd (W) kazanır** | model=71.9% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | ES Setif U20 - SA Setif U20: **ES Setif U20 kazanır** | model=76.0% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=70.6%, stres=59.5%, bootstrap=69.6%, %95 alt sınır=46.0%
+- FUTBOL | Shan Utd (W) - Ayeyawady Utd (W): **Ayeyawady Utd (W) kazanır** | model=71.9% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:47.796726+00:00
   - Aynı sonuç için MC=69.0%, stres=58.2%, bootstrap=68.3%, %95 alt sınır=45.9%
 - FUTBOL | Toko Customs United - Suranaree Black Cat: **Toko Customs United kazanır** | model=41.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:22:47.762796+00:00
   - Aynı sonuç için MC=40.0%, stres=30.5%, bootstrap=40.3%, %95 alt sınır=24.8%
@@ -248,9 +256,11 @@
   - Aynı sonuç için MC=41.2%, stres=41.3%, bootstrap=42.1%, %95 alt sınır=25.7%
 - FUTBOL | GD Chaves - SCU Torreense: **GD Chaves kazanır** | model=42.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=42.1%, stres=42.1%, bootstrap=42.9%, %95 alt sınır=29.5%
+- FUTBOL | Phnom Penh Crown FC - Angkor tiger FC: **Angkor tiger FC kazanır** | model=43.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
+  - Aynı sonuç için MC=43.3%, stres=43.4%, bootstrap=44.2%, %95 alt sınır=29.2%
 - FUTBOL | Muang Trang United - Thonburi United FC: **Muang Trang United kazanır** | model=39.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:14:12.304026+00:00
   - Aynı sonuç için MC=38.6%, stres=29.1%, bootstrap=38.9%, %95 alt sınır=24.8%
-- FUTBOL | Ethiopian Sports Academy (W) - Kedus Giorgis Women: **Ethiopian Sports Academy (W) kazanır** | model=58.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Ethiopian Sports Academy (W) - Kedus Giorgis Women: **Ethiopian Sports Academy (W) kazanır** | model=58.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:49.785730+00:00
   - Aynı sonuç için MC=54.6%, stres=46.1%, bootstrap=54.1%, %95 alt sınır=36.9%
 - FUTBOL | Sisaket United - Pattani: **Sisaket United kazanır** | model=61.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=61.1%, stres=60.9%, bootstrap=61.3%, %95 alt sınır=43.2%
@@ -318,7 +328,7 @@
   - Aynı sonuç için MC=57.7%, stres=57.7%, bootstrap=58.3%, %95 alt sınır=43.2%
 - FUTBOL | Al-Wahda Damascus - Al Nawair: **Al-Wahda Damascus kazanır** | model=43.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=43.2%, stres=43.2%, bootstrap=44.8%, %95 alt sınır=29.4%
-- FUTBOL | Sheger Ketema (w) - Ethio Electric FC Women: **Ethio Electric FC Women kazanır** | model=48.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Sheger Ketema (w) - Ethio Electric FC Women: **Ethio Electric FC Women kazanır** | model=48.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:48:57.799491+00:00
   - Aynı sonuç için MC=47.8%, stres=37.9%, bootstrap=47.6%, %95 alt sınır=31.1%
 - FUTBOL | Wydad Fes - Ittihad Zemmouri Khemisset: **Wydad Fes kazanır** | model=41.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:23:50.794694+00:00
   - Aynı sonuç için MC=40.2%, stres=30.9%, bootstrap=40.3%, %95 alt sınır=28.2%
@@ -356,6 +366,8 @@
   - Aynı sonuç için MC=41.0%, stres=41.0%, bootstrap=42.0%, %95 alt sınır=29.3%
 - FUTBOL | Union Abong-Mbang - Coton Sport: **Coton Sport kazanır** | model=63.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=63.0%, stres=62.8%, bootstrap=63.5%, %95 alt sınır=50.1%
+- FUTBOL | AS GNN - US Gendarmerie Nationale: **AS GNN kazanır** | model=42.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.1%, stres=31.2%, bootstrap=40.0%, %95 alt sınır=24.9%
 - FUTBOL | Racing Genk - KVSK Lommel: **Racing Genk kazanır** | model=46.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=43.6%, stres=33.8%, bootstrap=43.4%, %95 alt sınır=27.9%
 - FUTBOL | Dundela - HW Welders: **Dundela kazanır** | model=43.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
@@ -368,7 +380,7 @@
   - Aynı sonuç için MC=34.6%, stres=34.6%, bootstrap=36.3%, %95 alt sınır=20.8%
 - FUTBOL | Coton de Ouidah - Association Sportive de la Vallée de l'Ouémé FC: **Coton de Ouidah kazanır** | model=43.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-20T01:44:18.277685+00:00
   - Aynı sonuç için MC=43.5%, stres=43.3%, bootstrap=44.8%, %95 alt sınır=30.4%
-- FUTBOL | Garden Stars FC - Jennings Grenades: **Jennings Grenades kazanır** | model=49.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Garden Stars FC - Jennings Grenades: **Jennings Grenades kazanır** | model=49.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:15.821374+00:00
   - Aynı sonuç için MC=48.8%, stres=37.4%, bootstrap=48.8%, %95 alt sınır=29.5%
 - FUTBOL | National Defense Forces - Trinidad Tobago Police FC: **Trinidad Tobago Police FC kazanır** | model=46.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T17:07:15.761625+00:00
   - Aynı sonuç için MC=46.2%, stres=46.3%, bootstrap=47.2%, %95 alt sınır=27.2%
@@ -452,12 +464,14 @@
   - Aynı sonuç için MC=51.5%, stres=51.5%, bootstrap=52.0%, %95 alt sınır=37.2%
 - FUTBOL | Three Bridges FC - Burgess Hill Town: **Three Bridges FC kazanır** | model=40.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
   - Aynı sonuç için MC=40.0%, stres=39.9%, bootstrap=40.6%, %95 alt sınır=24.5%
-- FUTBOL | Braintree Town - Folkestone: **Braintree Town kazanır** | model=40.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
-  - Aynı sonuç için MC=40.9%, stres=40.8%, bootstrap=41.6%, %95 alt sınır=27.8%
-- FUTBOL | Farnham Town - Dorking: **Farnham Town kazanır** | model=48.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
-  - Aynı sonuç için MC=48.6%, stres=48.5%, bootstrap=48.9%, %95 alt sınır=33.1%
-- FUTBOL | Torquay United - Salisbury City: **Torquay United kazanır** | model=39.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
-  - Aynı sonuç için MC=39.0%, stres=39.1%, bootstrap=39.9%, %95 alt sınır=24.4%
+- FUTBOL | Billericay Town - Chelmsford City: **Billericay Town kazanır** | model=48.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
+  - Aynı sonuç için MC=48.9%, stres=48.7%, bootstrap=49.2%, %95 alt sınır=32.5%
+- FUTBOL | Dagenham   Redbridge - Maidstone United: **Dagenham   Redbridge kazanır** | model=42.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
+  - Aynı sonuç için MC=42.8%, stres=42.6%, bootstrap=43.5%, %95 alt sınır=25.3%
+- FUTBOL | Horsham - Tonbridge Angels: **Horsham kazanır** | model=37.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
+  - Aynı sonuç için MC=37.9%, stres=37.9%, bootstrap=38.8%, %95 alt sınır=25.2%
+- FUTBOL | Weston Super Mare - Truro City: **Truro City kazanır** | model=53.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
+  - Aynı sonuç için MC=53.7%, stres=53.6%, bootstrap=54.2%, %95 alt sınır=37.5%
 - FUTBOL | AFC Fylde - Gateshead: **AFC Fylde kazanır** | model=57.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
   - Aynı sonuç için MC=57.2%, stres=57.2%, bootstrap=57.6%, %95 alt sınır=42.7%
 - FUTBOL | Altrincham - Barrow: **Barrow kazanır** | model=46.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
@@ -480,8 +494,8 @@
   - Aynı sonuç için MC=50.5%, stres=50.4%, bootstrap=51.0%, %95 alt sınır=37.2%
 - FUTBOL | Scarborough - Worksop Town: **Worksop Town kazanır** | model=44.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
   - Aynı sonuç için MC=44.7%, stres=44.7%, bootstrap=45.3%, %95 alt sınır=30.3%
-- FUTBOL | Merthyr Town - Brackley Town: **Merthyr Town kazanır** | model=39.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
-  - Aynı sonuç için MC=39.3%, stres=39.4%, bootstrap=40.0%, %95 alt sınır=27.6%
+- FUTBOL | Spennymoor Town - Hebburn Town: **Spennymoor Town kazanır** | model=39.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
+  - Aynı sonuç için MC=39.2%, stres=39.2%, bootstrap=39.8%, %95 alt sınır=26.8%
 - FUTBOL | El Gounah - Ghazl El Mahallah: **Ghazl El Mahallah kazanır** | model=37.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
   - Aynı sonuç için MC=37.4%, stres=37.6%, bootstrap=38.7%, %95 alt sınır=27.4%
 - FUTBOL | El Mokawloon El Arab - Abou Qir Fertilizers SC: **El Mokawloon El Arab kazanır** | model=54.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-21T02:05:55.736464+00:00
@@ -592,6 +606,8 @@
   - Aynı sonuç için MC=40.6%, stres=40.7%, bootstrap=42.0%, %95 alt sınır=27.6%
 - FUTBOL | RC Kouba - GC Mascara: **RC Kouba kazanır** | model=42.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
   - Aynı sonuç için MC=42.8%, stres=42.6%, bootstrap=44.1%, %95 alt sınır=30.4%
+- FUTBOL | Tishreen SC - Al-Wahda Damascus: **Tishreen SC kazanır** | model=35.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-19T17:58:50.979099+00:00
+  - Aynı sonuç için MC=35.7%, stres=35.7%, bootstrap=37.2%, %95 alt sınır=21.6%
 - FUTBOL | Al Shorta Club Al Qadarif - Al Hilal ESC El Fasher: **Al Shorta Club Al Qadarif kazanır** | model=38.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
   - Aynı sonuç için MC=38.7%, stres=38.8%, bootstrap=39.9%, %95 alt sınır=23.1%
 - FUTBOL | Al-Shabab SC (Seeb) - Sohar SC: **Al-Shabab SC (Seeb) kazanır** | model=70.7% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
@@ -612,8 +628,6 @@
   - Aynı sonuç için MC=40.2%, stres=40.4%, bootstrap=41.3%, %95 alt sınır=27.7%
 - FUTBOL | Al-Ain FC - Ajman: **Al-Ain FC kazanır** | model=47.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
   - Aynı sonuç için MC=47.8%, stres=47.7%, bootstrap=48.4%, %95 alt sınır=32.9%
-- FUTBOL | Al Wehdat - Al-Jazeera: **Al Wehdat kazanır** | model=35.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
-  - Aynı sonuç için MC=35.9%, stres=36.0%, bootstrap=37.5%, %95 alt sınır=24.0%
 - FUTBOL | Greater Tomorrow FC - Fortune FC: **Fortune FC kazanır** | model=42.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
   - Aynı sonuç için MC=42.5%, stres=42.8%, bootstrap=44.0%, %95 alt sınır=27.8%
 - FUTBOL | Falcons FC - Real Banjul: **Real Banjul kazanır** | model=36.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
@@ -736,6 +750,8 @@
   - Aynı sonuç için MC=50.6%, stres=40.0%, bootstrap=50.3%, %95 alt sınır=33.2%
 - FUTBOL | Preah Khan Reach Svay Rieng FC - Phnom Penh Crown FC: **Preah Khan Reach Svay Rieng FC kazanır** | model=65.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:22:53.733660+00:00
   - Aynı sonuç için MC=62.5%, stres=52.6%, bootstrap=62.3%, %95 alt sınır=49.8%
+- FUTBOL | Chiangrai United - Port FC: **Chiangrai United kazanır** | model=45.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T11:55:29.478776+00:00
+  - Aynı sonuç için MC=45.5%, stres=34.4%, bootstrap=45.4%, %95 alt sınır=28.0%
 - FUTBOL | AC Rangers - Celeste: **Celeste kazanır** | model=46.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T17:08:36.360865+00:00
   - Aynı sonuç için MC=47.2%, stres=38.7%, bootstrap=47.3%, %95 alt sınır=20.9%
 - FUTBOL | Kuching City FC - Penang FC: **Kuching City FC kazanır** | model=60.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T06:54:47.181242+00:00
@@ -830,10 +846,10 @@
   - Aynı sonuç için MC=43.1%, stres=32.7%, bootstrap=43.2%, %95 alt sınır=31.2%
 - FUTBOL | Newcastle United - Nottingham Forest: **Newcastle United kazanır** | model=42.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T12:47:29.860727+00:00
   - Aynı sonuç için MC=42.8%, stres=33.2%, bootstrap=42.9%, %95 alt sınır=30.1%
-- FUTBOL | Peinsa F.S. Cartagena Futsal - Vaidepenas Futsal: **Vaidepenas Futsal kazanır** | model=41.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T06:55:05.229485+00:00
-  - Aynı sonuç için MC=42.0%, stres=28.2%, bootstrap=41.9%, %95 alt sınır=26.9%
-- FUTBOL | Manzanares FS Futsal - Xota Navarra Futsal: **Manzanares FS Futsal kazanır** | model=64.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T06:55:07.238915+00:00
-  - Aynı sonuç için MC=64.5%, stres=48.6%, bootstrap=64.2%, %95 alt sınır=48.8%
+- FUTBOL | CD El Ejido 2012 Futsal - Peniscola Futsal: **CD El Ejido 2012 Futsal kazanır** | model=54.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T16:42:56.756773+00:00
+  - Aynı sonuç için MC=51.3%, stres=36.2%, bootstrap=51.4%, %95 alt sınır=37.7%
+- FUTBOL | Inter Movistar Futsal - Cordoba Futsal: **Inter Movistar Futsal kazanır** | model=66.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T11:55:37.537673+00:00
+  - Aynı sonuç için MC=66.5%, stres=51.7%, bootstrap=66.3%, %95 alt sınır=52.4%
 - FUTBOL | St Johnstone F.C. - Heart of Midlothian F.C.: **Heart of Midlothian F.C. kazanır** | model=51.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T11:55:41.480846+00:00
   - Aynı sonuç için MC=51.8%, stres=40.1%, bootstrap=51.8%, %95 alt sınır=34.8%
 - FUTBOL | Aberdeen F.C. - Motherwell F.C.: **Aberdeen F.C. kazanır** | model=42.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T10:33:11.098619+00:00
@@ -890,10 +906,12 @@
   - Aynı sonuç için MC=90.3%, stres=84.1%, bootstrap=90.0%, %95 alt sınır=82.1%
 - FUTBOL | Polisi Tanzania FC - Simba Sports Club: **Simba Sports Club kazanır** | model=59.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T06:56:12.901251+00:00
   - Aynı sonuç için MC=58.2%, stres=48.3%, bootstrap=57.8%, %95 alt sınır=41.4%
-- FUTBOL | Zamalek SC - Enppi: **Zamalek SC kazanır** | model=44.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Zamalek SC - Enppi: **Zamalek SC kazanır** | model=44.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:19.814260+00:00
   - Aynı sonuç için MC=41.6%, stres=32.3%, bootstrap=41.4%, %95 alt sınır=28.3%
 - FUTBOL | Al Ettifaq - Al Fayha: **Al Ettifaq kazanır** | model=49.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:24:16.765249+00:00
   - Aynı sonuç için MC=47.1%, stres=36.8%, bootstrap=47.2%, %95 alt sınır=34.3%
+- FUTBOL | Al Gharraf - Al Karma: **Al Karma kazanır** | model=51.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=50.5%, stres=40.6%, bootstrap=50.5%, %95 alt sınır=31.2%
 - FUTBOL | Khaleej Sart - Al-Tahaddi: **Al-Tahaddi kazanır** | model=46.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:14.961305+00:00
   - Aynı sonuç için MC=46.1%, stres=36.3%, bootstrap=46.2%, %95 alt sınır=31.9%
 - FUTBOL | Duhok SC - Al-Kahraba Club: **Duhok SC kazanır** | model=49.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:22.442721+00:00
@@ -932,7 +950,7 @@
   - Aynı sonuç için MC=47.7%, stres=37.9%, bootstrap=47.6%, %95 alt sınır=29.2%
 - FUTBOL | CS Constantine - MC Alger: **MC Alger kazanır** | model=42.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:23:07.732815+00:00
   - Aynı sonuç için MC=43.2%, stres=34.7%, bootstrap=43.0%, %95 alt sınır=28.3%
-- FUTBOL | Ironi Beit Shemesh - Hapoel Marmorek lrony Rehovot: **Ironi Beit Shemesh kazanır** | model=53.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Ironi Beit Shemesh - Hapoel Marmorek lrony Rehovot: **Ironi Beit Shemesh kazanır** | model=53.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:21.812946+00:00
   - Aynı sonuç için MC=50.0%, stres=39.4%, bootstrap=50.1%, %95 alt sınır=35.6%
 - FUTBOL | Al Ittihad - Al Taawoun: **Al Ittihad kazanır** | model=42.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T06:56:26.907464+00:00
   - Aynı sonuç için MC=41.2%, stres=31.2%, bootstrap=41.3%, %95 alt sınır=29.2%
@@ -948,6 +966,8 @@
   - Aynı sonuç için MC=42.1%, stres=32.9%, bootstrap=42.4%, %95 alt sınır=27.9%
 - FUTBOL | Racing United - Molynes United: **Racing United kazanır** | model=51.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T06:56:30.910232+00:00
   - Aynı sonuç için MC=48.9%, stres=38.3%, bootstrap=48.6%, %95 alt sınır=28.6%
+- FUTBOL | Mynavi Sendai Ladies Women - Albirex Niigata Ladies Women: **Mynavi Sendai Ladies Women kazanır** | model=41.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=38.8%, stres=30.0%, bootstrap=38.9%, %95 alt sınır=24.2%
 - FUTBOL | Auckland FC - Adelaide United: **Auckland FC kazanır** | model=48.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:24.451859+00:00
   - Aynı sonuç için MC=45.8%, stres=34.8%, bootstrap=45.9%, %95 alt sınır=30.4%
 - FUTBOL | Newcastle Jets Women - Wellington Phoenix Women: **Wellington Phoenix Women kazanır** | model=48.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:18.922842+00:00
@@ -956,11 +976,13 @@
   - Aynı sonuç için MC=42.8%, stres=32.0%, bootstrap=42.9%, %95 alt sınır=26.6%
 - FUTBOL | Arambagh KS - PWD Sports Club: **PWD Sports Club kazanır** | model=46.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:20.922122+00:00
   - Aynı sonuç için MC=46.1%, stres=36.3%, bootstrap=46.0%, %95 alt sınır=31.9%
+- FUTBOL | Bangladesh Police Club - Bashundhara Kings: **Bashundhara Kings kazanır** | model=45.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=44.8%, stres=34.0%, bootstrap=45.1%, %95 alt sınır=26.5%
 - FUTBOL | Fakirerpool Young Mens Club - Chattogram City FC: **Chattogram City FC kazanır** | model=47.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:26.265134+00:00
   - Aynı sonuç için MC=47.0%, stres=35.5%, bootstrap=46.8%, %95 alt sınır=30.4%
 - FUTBOL | Mohammedan Dhaka - Brothers Union: **Mohammedan Dhaka kazanır** | model=78.0% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:22.954922+00:00
   - Aynı sonuç için MC=72.9%, stres=62.4%, bootstrap=72.1%, %95 alt sınır=55.3%
-- FUTBOL | Hapoel Azor - Agudat Sport Nordia Jerusalem: **Hapoel Azor kazanır** | model=70.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | Hapoel Azor - Agudat Sport Nordia Jerusalem: **Hapoel Azor kazanır** | model=70.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:23.826274+00:00
   - Aynı sonuç için MC=65.3%, stres=55.1%, bootstrap=65.0%, %95 alt sınır=48.8%
 - FUTBOL | Hapoel Hadera - Holon Yermiyahu: **Hapoel Hadera kazanır** | model=38.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:24.963202+00:00
   - Aynı sonuç için MC=36.7%, stres=27.1%, bootstrap=37.0%, %95 alt sınır=24.3%
@@ -972,12 +994,14 @@
   - Aynı sonuç için MC=41.9%, stres=32.9%, bootstrap=41.8%, %95 alt sınır=26.0%
 - FUTBOL | Zigong Team - Dazhou Team: **Zigong Team kazanır** | model=50.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:28.960648+00:00
   - Aynı sonuç için MC=47.0%, stres=37.1%, bootstrap=47.0%, %95 alt sınır=32.7%
-- FUTBOL | Leshan Team - Ziyang Team: **Leshan Team kazanır** | model=68.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Leshan Team - Ziyang Team: **Leshan Team kazanır** | model=68.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:25.798733+00:00
   - Aynı sonuç için MC=63.8%, stres=53.8%, bootstrap=63.5%, %95 alt sınır=47.4%
 - FUTBOL | Meishan Team - Neijiang Team: **Meishan Team kazanır** | model=50.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:30.958326+00:00
   - Aynı sonuç için MC=47.4%, stres=36.7%, bootstrap=47.6%, %95 alt sınır=28.8%
 - FUTBOL | Guangyuan Team - Deyang Team: **Guangyuan Team kazanır** | model=39.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:32.300996+00:00
   - Aynı sonuç için MC=36.9%, stres=29.0%, bootstrap=36.9%, %95 alt sınır=23.7%
+- FUTBOL | Yaan Team - Liangshan Team: **Liangshan Team kazanır** | model=44.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=44.5%, stres=35.1%, bootstrap=44.5%, %95 alt sınır=30.5%
 - FUTBOL | Al Safa - Al-Batin: **Al Safa kazanır** | model=48.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:32.922962+00:00
   - Aynı sonuç için MC=45.6%, stres=36.1%, bootstrap=45.7%, %95 alt sınır=31.2%
 - FUTBOL | Al Qwarah - Mudhar: **Al Qwarah kazanır** | model=42.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:34.256323+00:00
@@ -988,12 +1012,14 @@
   - Aynı sonuç için MC=48.6%, stres=38.4%, bootstrap=48.6%, %95 alt sınır=36.3%
 - FUTBOL | Afief - Al Taraji: **Al Taraji kazanır** | model=39.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:38.924242+00:00
   - Aynı sonuç için MC=40.5%, stres=31.1%, bootstrap=40.5%, %95 alt sınır=28.7%
-- FUTBOL | Abha - Al Fateh: **Abha kazanır** | model=42.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Abha - Al Fateh: **Abha kazanır** | model=42.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:29.833245+00:00
   - Aynı sonuç için MC=39.7%, stres=30.8%, bootstrap=39.8%, %95 alt sınır=27.1%
 - FUTBOL | Wajj - Hottain (KSA): **Wajj kazanır** | model=46.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:38.319782+00:00
   - Aynı sonuç için MC=43.8%, stres=34.4%, bootstrap=43.8%, %95 alt sınır=28.9%
 - FUTBOL | Kiryat Gat - Ironi Modiin: **Kiryat Gat kazanır** | model=59.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:40.927510+00:00
   - Aynı sonuç için MC=55.6%, stres=44.6%, bootstrap=55.2%, %95 alt sınır=40.4%
+- FUTBOL | Bnei Yehuda Tel Aviv - Hapoel Akko: **Bnei Yehuda Tel Aviv kazanır** | model=63.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=58.6%, stres=47.5%, bootstrap=58.3%, %95 alt sınır=42.4%
 - FUTBOL | Hapoel Kfar Saba - Maccabi Herzliya: **Hapoel Kfar Saba kazanır** | model=38.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:40.287052+00:00
   - Aynı sonuç için MC=36.2%, stres=27.3%, bootstrap=36.4%, %95 alt sınır=22.8%
 - FUTBOL | Hapoel Raanana - Hapoel Afula: **Hapoel Raanana kazanır** | model=50.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:42.928406+00:00
@@ -1004,15 +1030,17 @@
   - Aynı sonuç için MC=45.4%, stres=36.6%, bootstrap=45.4%, %95 alt sınır=31.1%
 - FUTBOL | Al Akhdar - Al Taawun: **Al Akhdar kazanır** | model=38.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:44.252248+00:00
   - Aynı sonuç için MC=36.0%, stres=28.2%, bootstrap=36.2%, %95 alt sınır=22.9%
-- FUTBOL | Al Ittihad SC - Al Watan: **Al Ittihad SC kazanır** | model=63.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T06:56:14.952059+00:00
-  - Aynı sonuç için MC=60.4%, stres=51.4%, bootstrap=60.1%, %95 alt sınır=44.8%
+- FUTBOL | HW Welders - Glenavon Lurgan: **Glenavon Lurgan kazanır** | model=68.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:54.988197+00:00
+  - Aynı sonuç için MC=65.3%, stres=53.6%, bootstrap=65.1%, %95 alt sınır=43.3%
 - FUTBOL | Ittihad Al Askari - Al Afreky Libya: **Ittihad Al Askari kazanır** | model=62.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:48.923956+00:00
   - Aynı sonuç için MC=57.8%, stres=48.0%, bootstrap=57.6%, %95 alt sınır=42.0%
 - FUTBOL | Briton Ferry Llansawel AFC - Haverfordwest County: **Briton Ferry Llansawel AFC kazanır** | model=38.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:46.262229+00:00
   - Aynı sonuç için MC=36.5%, stres=27.4%, bootstrap=36.8%, %95 alt sınır=23.6%
+- FUTBOL | Flint Town - Llandudno: **Flint Town kazanır** | model=44.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=42.2%, stres=32.1%, bootstrap=42.4%, %95 alt sınır=26.3%
 - FUTBOL | Pen-y-Bont FC - Cambrian Clydach: **Pen-y-Bont FC kazanır** | model=73.7% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:48.273897+00:00
   - Aynı sonuç için MC=68.4%, stres=56.3%, bootstrap=67.9%, %95 alt sınır=50.3%
-- FUTBOL | Annagh United - Dundela: **Annagh United kazanır** | model=62.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Annagh United - Dundela: **Annagh United kazanır** | model=62.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:31.818132+00:00
   - Aynı sonuç için MC=57.7%, stres=45.8%, bootstrap=57.7%, %95 alt sınır=43.3%
 - FUTBOL | Moyola Park - Institute FC: **Institute FC kazanır** | model=48.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:50.270835+00:00
   - Aynı sonuç için MC=47.4%, stres=36.8%, bootstrap=47.3%, %95 alt sınır=30.1%
@@ -1024,11 +1052,13 @@
   - Aynı sonuç için MC=40.6%, stres=30.9%, bootstrap=40.6%, %95 alt sınır=27.9%
 - FUTBOL | Middlesbrough - Preston North End: **Middlesbrough kazanır** | model=62.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:00:59.929459+00:00
   - Aynı sonuç için MC=57.8%, stres=47.7%, bootstrap=57.5%, %95 alt sınır=43.6%
+- FUTBOL | Norwich City - Lincoln City: **Norwich City kazanır** | model=65.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=60.6%, stres=49.8%, bootstrap=60.5%, %95 alt sınır=46.3%
 - FUTBOL | Watford - Queens Park Rangers: **Queens Park Rangers kazanır** | model=48.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:54.271537+00:00
   - Aynı sonuç için MC=47.9%, stres=37.3%, bootstrap=47.6%, %95 alt sınır=32.2%
 - FUTBOL | West Bromwich Albion - Stoke City: **West Bromwich Albion kazanır** | model=45.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:01.927050+00:00
   - Aynı sonuç için MC=42.3%, stres=33.0%, bootstrap=42.1%, %95 alt sınır=30.0%
-- FUTBOL | Southampton - Cardiff City: **Southampton kazanır** | model=44.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Southampton - Cardiff City: **Southampton kazanır** | model=44.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:33.824762+00:00
   - Aynı sonuç için MC=41.8%, stres=31.1%, bootstrap=42.1%, %95 alt sınır=28.5%
 - FUTBOL | Wrexham - Bolton Wanderers: **Wrexham kazanır** | model=49.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:02.930607+00:00
   - Aynı sonuç için MC=45.9%, stres=35.9%, bootstrap=45.8%, %95 alt sınır=32.5%
@@ -1038,10 +1068,12 @@
   - Aynı sonuç için MC=38.2%, stres=28.2%, bootstrap=38.2%, %95 alt sınır=20.3%
 - FUTBOL | Sheffield Wednesday - Huddersfield Town: **Huddersfield Town kazanır** | model=57.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:19:58.275552+00:00
   - Aynı sonuç için MC=55.4%, stres=45.1%, bootstrap=55.4%, %95 alt sınır=40.2%
-- FUTBOL | Wigan Athletic - Bradford City: **Bradford City kazanır** | model=43.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Wigan Athletic - Bradford City: **Bradford City kazanır** | model=43.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:35.838889+00:00
   - Aynı sonuç için MC=43.6%, stres=33.5%, bootstrap=43.7%, %95 alt sınır=28.0%
 - FUTBOL | Colchester United - Rotherham United: **Colchester United kazanır** | model=46.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:06.929923+00:00
   - Aynı sonuç için MC=43.4%, stres=33.9%, bootstrap=43.6%, %95 alt sınır=28.1%
+- FUTBOL | Port Vale - Fleetwood Town: **Port Vale kazanır** | model=52.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=48.8%, stres=37.7%, bootstrap=48.7%, %95 alt sınır=35.6%
 - FUTBOL | Rochdale - Chesterfield: **Chesterfield kazanır** | model=57.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:00.284729+00:00
   - Aynı sonuç için MC=55.4%, stres=43.2%, bootstrap=55.2%, %95 alt sınır=41.1%
 - FUTBOL | York City - Salford City: **York City kazanır** | model=41.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:08.929969+00:00
@@ -1050,12 +1082,14 @@
   - Aynı sonuç için MC=41.3%, stres=31.5%, bootstrap=41.2%, %95 alt sınır=26.4%
 - FUTBOL | Accrington Stanley - Shrewsbury Town: **Accrington Stanley kazanır** | model=54.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:10.932622+00:00
   - Aynı sonuç için MC=50.6%, stres=39.9%, bootstrap=50.5%, %95 alt sınır=36.1%
-- FUTBOL | Grimsby Town - Tranmere Rovers: **Grimsby Town kazanır** | model=40.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Grimsby Town - Tranmere Rovers: **Grimsby Town kazanır** | model=40.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:37.832516+00:00
   - Aynı sonuç için MC=38.2%, stres=28.8%, bootstrap=38.1%, %95 alt sınır=24.3%
 - FUTBOL | Swindon Town - Crawley Town: **Swindon Town kazanır** | model=37.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:12.930091+00:00
   - Aynı sonuç için MC=36.0%, stres=27.3%, bootstrap=35.9%, %95 alt sınır=23.3%
 - FUTBOL | Walsall - Cheltenham Town: **Walsall kazanır** | model=55.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:04.276952+00:00
   - Aynı sonuç için MC=51.3%, stres=40.1%, bootstrap=51.1%, %95 alt sınır=37.3%
+- FUTBOL | Newport County - Barnet: **Newport County kazanır** | model=42.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.5%, stres=30.5%, bootstrap=40.4%, %95 alt sınır=27.5%
 - FUTBOL | Nsuopun Fidelity FC - Pac Academy: **Nsuopun Fidelity FC kazanır** | model=48.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:14.990480+00:00
   - Aynı sonuç için MC=45.4%, stres=36.0%, bootstrap=45.4%, %95 alt sınır=31.2%
 - FUTBOL | Qatar U23 - Al-Gharafa B: **Qatar U23 kazanır** | model=64.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:06.259591+00:00
@@ -1064,62 +1098,108 @@
   - Aynı sonuç için MC=50.4%, stres=38.1%, bootstrap=50.5%, %95 alt sınır=32.0%
 - FUTBOL | Al Karma - Al-Kahraba Club: **Al Karma kazanır** | model=51.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:07.262218+00:00
   - Aynı sonuç için MC=47.9%, stres=39.1%, bootstrap=47.7%, %95 alt sınır=28.7%
-- FUTBOL | Al-Mina'a SC - Al Zawraa SC: **Al-Mina'a SC kazanır** | model=42.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Al-Mina'a SC - Al Zawraa SC: **Al-Mina'a SC kazanır** | model=42.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:39.815881+00:00
   - Aynı sonuç için MC=39.5%, stres=30.9%, bootstrap=39.6%, %95 alt sınır=19.1%
 - FUTBOL | Al-Naft SC - Mosul FC: **Al-Naft SC kazanır** | model=40.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:01:18.930935+00:00
   - Aynı sonuç için MC=38.8%, stres=29.5%, bootstrap=38.7%, %95 alt sınır=12.6%
+- FUTBOL | Al Talaba - Naft Missan: **Al Talaba kazanır** | model=44.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=42.0%, stres=33.2%, bootstrap=41.8%, %95 alt sınır=23.1%
 - FUTBOL | Diyala - Al Quwa Al Jawiya: **Al Quwa Al Jawiya kazanır** | model=37.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:09.339552+00:00
   - Aynı sonuç için MC=38.6%, stres=30.0%, bootstrap=38.9%, %95 alt sınır=19.5%
-- FUTBOL | Wellington Phoenix - Newcastle Jets: **Wellington Phoenix kazanır** | model=67.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Wellington Phoenix - Newcastle Jets: **Wellington Phoenix kazanır** | model=67.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:40.816048+00:00
   - Aynı sonuç için MC=63.0%, stres=51.7%, bootstrap=62.5%, %95 alt sınır=48.5%
-- FUTBOL | WS Wanderers Women - Adelaide United Women: **WS Wanderers Women kazanır** | model=45.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Canberra United Women - Melbourne Victory Women: **Canberra United Women kazanır** | model=36.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=34.5%, stres=26.8%, bootstrap=34.7%, %95 alt sınır=22.2%
+- FUTBOL | WS Wanderers Women - Adelaide United Women: **WS Wanderers Women kazanır** | model=45.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:42.818881+00:00
   - Aynı sonuç için MC=42.6%, stres=33.6%, bootstrap=42.5%, %95 alt sınır=28.9%
-- FUTBOL | Cagliari - Genoa: **Cagliari kazanır** | model=37.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Abahani Limited Dhaka - Fortis FC: **Fortis FC kazanır** | model=42.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=42.6%, stres=31.6%, bootstrap=42.8%, %95 alt sınır=27.3%
+- FUTBOL | Cagliari - Genoa: **Cagliari kazanır** | model=37.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:44.817397+00:00
   - Aynı sonuç için MC=35.1%, stres=26.6%, bootstrap=35.2%, %95 alt sınır=23.0%
-- FUTBOL | Nagaworld FC - Tiffy Army FC: **Nagaworld FC kazanır** | model=75.4% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | Qiongzhong Team - Ding an Team: **Qiongzhong Team kazanır** | model=60.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=56.4%, stres=46.1%, bootstrap=56.2%, %95 alt sınır=34.2%
+- FUTBOL | Nagaworld FC - Tiffy Army FC: **Nagaworld FC kazanır** | model=75.4% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:46.817335+00:00
   - Aynı sonuç için MC=70.1%, stres=58.6%, bootstrap=69.7%, %95 alt sınır=53.9%
-- FUTBOL | Melaka FC - Terengganu FC: **Terengganu FC kazanır** | model=42.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Al-Nojoom - Al-Arabi SC(KSA): **Al-Nojoom kazanır** | model=50.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=47.0%, stres=37.9%, bootstrap=46.9%, %95 alt sınır=31.9%
+- FUTBOL | Melaka FC - Terengganu FC: **Terengganu FC kazanır** | model=42.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:48.819544+00:00
   - Aynı sonuç için MC=42.3%, stres=31.8%, bootstrap=42.3%, %95 alt sınır=31.0%
-- FUTBOL | Digenis Morphou - Ermis Aradippou: **Digenis Morphou kazanır** | model=38.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Al-Sharq - Al Liwaa: **Al-Sharq kazanır** | model=53.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=50.1%, stres=39.6%, bootstrap=49.9%, %95 alt sınır=36.0%
+- FUTBOL | Digenis Morphou - Ermis Aradippou: **Digenis Morphou kazanır** | model=38.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:50.815565+00:00
   - Aynı sonuç için MC=36.7%, stres=28.0%, bootstrap=36.8%, %95 alt sınır=22.0%
-- FUTBOL | Halkanoras Idaliou - Akritas Chloraka: **Akritas Chloraka kazanır** | model=39.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Doxa Katokopias - PAEEK: **PAEEK kazanır** | model=43.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=43.2%, stres=32.2%, bootstrap=43.5%, %95 alt sınır=28.0%
+- FUTBOL | Halkanoras Idaliou - Akritas Chloraka: **Akritas Chloraka kazanır** | model=39.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:52.814476+00:00
   - Aynı sonuç için MC=39.8%, stres=30.5%, bootstrap=39.7%, %95 alt sınır=26.7%
-- FUTBOL | Mighty Wanderers - Civo United: **Mighty Wanderers kazanır** | model=35.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Enosis Neon Paralimniou - AEP Polemidion: **Enosis Neon Paralimniou kazanır** | model=61.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=56.8%, stres=48.0%, bootstrap=56.4%, %95 alt sınır=40.4%
+- FUTBOL | Mighty Wanderers - Civo United: **Mighty Wanderers kazanır** | model=35.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:54.821209+00:00
   - Aynı sonuç için MC=33.5%, stres=26.1%, bootstrap=33.7%, %95 alt sınır=22.1%
-- FUTBOL | Ethiopia Nigd Bank - Sheger Ketema: **Ethiopia Nigd Bank kazanır** | model=51.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Ethiopia Nigd Bank - Sheger Ketema: **Ethiopia Nigd Bank kazanır** | model=51.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:56.805961+00:00
   - Aynı sonuç için MC=48.2%, stres=39.1%, bootstrap=47.8%, %95 alt sınır=28.5%
-- FUTBOL | Dabba Al-Fujairah - City Club: **Dabba Al-Fujairah kazanır** | model=57.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Jubbah - Al Hada: **Al Hada kazanır** | model=41.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=42.2%, stres=31.7%, bootstrap=42.2%, %95 alt sınır=29.4%
+- FUTBOL | Dabba Al-Fujairah - City Club: **Dabba Al-Fujairah kazanır** | model=57.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:49:58.809388+00:00
   - Aynı sonuç için MC=53.1%, stres=42.5%, bootstrap=53.0%, %95 alt sınır=39.0%
-- FUTBOL | Selangor FC - Kelantan Red Warrior: **Selangor FC kazanır** | model=81.8% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | Emirates Club - Forte Virtus: **Emirates Club kazanır** | model=56.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=52.1%, stres=41.8%, bootstrap=52.0%, %95 alt sınır=38.1%
+- FUTBOL | Selangor FC - Kelantan Red Warrior: **Selangor FC kazanır** | model=81.8% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:00.818593+00:00
   - Aynı sonuç için MC=76.6%, stres=66.0%, bootstrap=76.1%, %95 alt sınır=62.9%
-- FUTBOL | Namungo FC - Singida Black Stars: **Namungo FC kazanır** | model=41.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-22T10:05:51.616679+00:00
-  - Aynı sonuç için MC=41.1%, stres=41.1%, bootstrap=42.1%, %95 alt sınır=24.9%
-- FUTBOL | Maestro United Zambia FC - Nchanga Rangers: **Maestro United Zambia FC kazanır** | model=46.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Biskra - Olympique Akbou: **Olympique Akbou kazanır** | model=53.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=52.3%, stres=43.9%, bootstrap=52.1%, %95 alt sınır=36.3%
+- FUTBOL | Eibar - Real Sociedad B: **Eibar kazanır** | model=51.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=48.2%, stres=38.0%, bootstrap=48.2%, %95 alt sınır=33.8%
+- FUTBOL | Maestro United Zambia FC - Nchanga Rangers: **Maestro United Zambia FC kazanır** | model=46.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:02.823070+00:00
   - Aynı sonuç için MC=43.6%, stres=35.9%, bootstrap=43.6%, %95 alt sınır=29.4%
-- FUTBOL | Nkana FC - Power Dynamos: **Nkana FC kazanır** | model=43.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Kabwe Warriors - Green Eagles: **Green Eagles kazanır** | model=41.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=41.7%, stres=32.7%, bootstrap=41.7%, %95 alt sınır=27.8%
+- FUTBOL | Nkana FC - Power Dynamos: **Nkana FC kazanır** | model=43.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:04.943427+00:00
   - Aynı sonuç için MC=40.8%, stres=33.1%, bootstrap=40.5%, %95 alt sınır=26.0%
-- FUTBOL | Beitar Nahariya - Maccabi Nujeidat Ahmed: **Beitar Nahariya kazanır** | model=46.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Konkola Blades - Makeni All Stars: **Konkola Blades kazanır** | model=72.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=67.4%, stres=57.7%, bootstrap=66.7%, %95 alt sınır=51.9%
+- FUTBOL | Beitar Nahariya - Maccabi Nujeidat Ahmed: **Beitar Nahariya kazanır** | model=46.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:06.826023+00:00
   - Aynı sonuç için MC=44.1%, stres=33.4%, bootstrap=44.1%, %95 alt sınır=28.8%
-- FUTBOL | Hapoel Ironi Karmiel - Hapoel Ironi Arraba: **Hapoel Ironi Karmiel kazanır** | model=80.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- FUTBOL | Tzeirey Um El Fahem - Hapoel Ihud Bnei Jatt: **Hapoel Ihud Bnei Jatt kazanır** | model=42.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=42.3%, stres=32.4%, bootstrap=41.2%, %95 alt sınır=13.5%
+- FUTBOL | Hapoel Ironi Karmiel - Hapoel Ironi Arraba: **Hapoel Ironi Karmiel kazanır** | model=80.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:08.819676+00:00
   - Aynı sonuç için MC=75.3%, stres=65.8%, bootstrap=74.7%, %95 alt sınır=58.1%
-- FUTBOL | Fasil Kenema - Ethio Electric FC: **Beraberlik** | model=37.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Hapoel Tirat Karmel - Hapoel Migdal HaEmek: **Hapoel Migdal HaEmek kazanır** | model=48.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=47.4%, stres=36.9%, bootstrap=47.4%, %95 alt sınır=31.2%
+- FUTBOL | Fasil Kenema - Ethio Electric FC: **Beraberlik** | model=37.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:10.799374+00:00
   - Aynı sonuç için MC=36.8%, stres=34.1%, bootstrap=36.8%, %95 alt sınır=30.5%
-- FUTBOL | Airtel Kitara FC - URA Kampala: **URA Kampala kazanır** | model=44.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Wolaita Dicha - Sidama Bunna: **Wolaita Dicha kazanır** | model=43.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=41.0%, stres=32.7%, bootstrap=40.7%, %95 alt sınır=19.4%
+- FUTBOL | Airtel Kitara FC - URA Kampala: **URA Kampala kazanır** | model=44.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:12.822907+00:00
   - Aynı sonuç için MC=43.9%, stres=34.2%, bootstrap=43.8%, %95 alt sınır=26.6%
-- FUTBOL | Forli - US Sambenedettese: **Forli kazanır** | model=46.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Al Faisaly - Al Riyadh: **Al Faisaly kazanır** | model=54.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=50.8%, stres=40.2%, bootstrap=50.5%, %95 alt sınır=33.5%
+- FUTBOL | Forli - US Sambenedettese: **Forli kazanır** | model=46.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:14.821856+00:00
   - Aynı sonuç için MC=43.5%, stres=33.7%, bootstrap=43.5%, %95 alt sınır=31.6%
-- FUTBOL | AS Sorrento Calcio - Salernitana: **Salernitana kazanır** | model=39.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Sassari Torres - Livorno: **Sassari Torres kazanır** | model=46.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=43.3%, stres=34.7%, bootstrap=43.3%, %95 alt sınır=29.9%
+- FUTBOL | AS Sorrento Calcio - Salernitana: **Salernitana kazanır** | model=39.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:16.813536+00:00
   - Aynı sonuç için MC=39.8%, stres=31.3%, bootstrap=40.0%, %95 alt sınır=29.4%
-- FUTBOL | Pontypridd Town - Treowen Stars: **Pontypridd Town kazanır** | model=52.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Pontardawe Town - Llanelli Town AFC: **Pontardawe Town kazanır** | model=68.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=63.2%, stres=51.1%, bootstrap=63.0%, %95 alt sınır=48.3%
+- FUTBOL | Pontypridd Town - Treowen Stars: **Pontypridd Town kazanır** | model=52.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:18.822006+00:00
   - Aynı sonuç için MC=49.3%, stres=37.1%, bootstrap=49.1%, %95 alt sınır=34.7%
-- FUTBOL | Bala Town F.C. - Porthmadog: **Bala Town F.C. kazanır** | model=47.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Ynyshir Albions - Caerau Ely: **Caerau Ely kazanır** | model=40.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=41.0%, stres=30.5%, bootstrap=41.3%, %95 alt sınır=27.4%
+- FUTBOL | Bala Town F.C. - Porthmadog: **Bala Town F.C. kazanır** | model=47.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:20.833618+00:00
   - Aynı sonuç için MC=44.8%, stres=34.4%, bootstrap=44.8%, %95 alt sınır=29.9%
-- FUTBOL | Guilsfield - Newtown A.F.C.: **Newtown A.F.C. kazanır** | model=44.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Guilsfield - Newtown A.F.C.: **Newtown A.F.C. kazanır** | model=44.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:23.007386+00:00
   - Aynı sonuç için MC=44.4%, stres=34.6%, bootstrap=44.5%, %95 alt sınır=28.5%
-- FUTBOL | Torino - Venezia: **Torino kazanır** | model=53.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Holyhead - Y Rhyl 1879: **Holyhead kazanır** | model=52.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=48.5%, stres=37.4%, bootstrap=48.6%, %95 alt sınır=35.1%
+- FUTBOL | Torino - Venezia: **Torino kazanır** | model=53.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:24.840751+00:00
   - Aynı sonuç için MC=49.7%, stres=39.3%, bootstrap=49.4%, %95 alt sınır=36.0%
-- FUTBOL | Atlantic FC de Kribi - Bamboutos de: **Bamboutos de kazanır** | model=44.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- FUTBOL | Fiorentina - Lazio: **Lazio kazanır** | model=57.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=55.5%, stres=43.9%, bootstrap=55.5%, %95 alt sınır=43.3%
+- FUTBOL | Atlantic FC de Kribi - Bamboutos de: **Bamboutos de kazanır** | model=44.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:50:26.811174+00:00
   - Aynı sonuç için MC=44.3%, stres=36.0%, bootstrap=43.9%, %95 alt sınır=27.5%
+- FUTBOL | newcastle united - manchester city: **manchester city kazanır** | model=40.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.9%, stres=30.5%, bootstrap=40.9%, %95 alt sınır=28.1%
 - FUTBOL | manchester united - nottingham forest: **nottingham forest kazanır** | model=47.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=47.1%, stres=36.3%, bootstrap=46.9%, %95 alt sınır=34.8%
 - FUTBOL | hull city - liverpool: **liverpool kazanır** | model=41.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
@@ -1158,27 +1238,37 @@
   - Aynı sonuç için MC=37.6%, stres=27.8%, bootstrap=37.7%, %95 alt sınır=25.2%
 - FUTBOL | salford city - grimsby town: **salford city kazanır** | model=44.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=42.3%, stres=32.0%, bootstrap=42.4%, %95 alt sınır=29.9%
-- FUTBOL | newcastle united - manchester city: **manchester city kazanır** | model=40.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
-  - Aynı sonuç için MC=40.9%, stres=30.5%, bootstrap=40.9%, %95 alt sınır=28.1%
-- BASKETBOL | Kyoto Hannaryz - Ryukyu Golden Kings: **Kyoto Hannaryz kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:13.034016+00:00
-  - Aynı sonuç için MC=59.6%, stres=21.6%, bootstrap=59.8%, %95 alt sınır=45.6%
+- FUTBOL | santa clara - cf estrela: **cf estrela kazanır** | model=41.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=41.8%, stres=32.7%, bootstrap=41.8%, %95 alt sınır=30.2%
+- FUTBOL | sampdoria - hellas verona: **hellas verona kazanır** | model=39.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.3%, stres=31.3%, bootstrap=40.4%, %95 alt sınır=28.8%
+- FUTBOL | bristol rovers - walsall: **walsall kazanır** | model=49.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=48.7%, stres=38.4%, bootstrap=48.7%, %95 alt sınır=34.9%
+- FUTBOL | west ham united - norwich city: **norwich city kazanır** | model=39.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=40.3%, stres=29.5%, bootstrap=40.2%, %95 alt sınır=26.8%
 - BASKETBOL | Tokyo Sunrockers - Ibaraki Robots: **Tokyo Sunrockers kazanır** | model=52.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:15.036251+00:00
   - Aynı sonuç için MC=52.8%, stres=17.8%, bootstrap=52.7%, %95 alt sınır=37.8%
-- BASKETBOL | Kawasaki Brave Thunders - Chiba Jets: **Chiba Jets kazanır** | model=59.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Kawasaki Brave Thunders - Chiba Jets: **Chiba Jets kazanır** | model=59.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:05.802356+00:00
   - Aynı sonuç için MC=59.1%, stres=20.1%, bootstrap=59.3%, %95 alt sınır=45.2%
+- BASKETBOL | Dynamo Vladivostok - Enisey: **Dynamo Vladivostok kazanır** | model=54.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=54.6%, stres=23.5%, bootstrap=54.7%, %95 alt sınır=40.3%
 - BASKETBOL | Jilin Northeast Tigers - Beijing Royal Fighters: **Beijing Royal Fighters kazanır** | model=62.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=62.1%, stres=22.3%, bootstrap=62.5%, %95 alt sınır=48.4%
-- BASKETBOL | Shanxi Loongs Fenjiu - Qingdao Eagles: **Shanxi Loongs Fenjiu kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Shanxi Loongs Fenjiu - Qingdao Eagles: **Shanxi Loongs Fenjiu kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:09.797883+00:00
   - Aynı sonuç için MC=59.4%, stres=17.5%, bootstrap=59.6%, %95 alt sınır=45.4%
 - BASKETBOL | Galatasaray MCT Technic - Turk Telekom: **Galatasaray MCT Technic kazanır** | model=64.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:18.994865+00:00
   - Aynı sonuç için MC=63.8%, stres=21.0%, bootstrap=64.1%, %95 alt sınır=50.7%
+- BASKETBOL | Rostock Seawolves - Basketball Braunschweig: **Rostock Seawolves kazanır** | model=70.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=70.1%, stres=31.2%, bootstrap=70.7%, %95 alt sınır=57.3%
 - BASKETBOL | Phoenix Hagen - Bayern Munchen: **Bayern Munchen kazanır** | model=56.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=56.1%, stres=21.1%, bootstrap=56.3%, %95 alt sınır=42.0%
-- BASKETBOL | Kouvot - Namika Lahti: **Kouvot kazanır** | model=53.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Kouvot - Namika Lahti: **Kouvot kazanır** | model=53.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:13.802635+00:00
   - Aynı sonuç için MC=53.1%, stres=20.1%, bootstrap=53.2%, %95 alt sınır=38.8%
 - BASKETBOL | Ratiopharm Ulm - Gladiators Trier: **Gladiators Trier kazanır** | model=60.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=60.8%, stres=22.5%, bootstrap=61.1%, %95 alt sınır=47.0%
-- BASKETBOL | Strasbourg - Nancy: **Nancy kazanır** | model=50.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Kapfenberg Bulls - BBC Nord: **Kapfenberg Bulls kazanır** | model=51.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=51.4%, stres=14.4%, bootstrap=51.5%, %95 alt sınır=37.4%
+- BASKETBOL | Strasbourg - Nancy: **Nancy kazanır** | model=50.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:17.795666+00:00
   - Aynı sonuç için MC=50.1%, stres=13.8%, bootstrap=50.0%, %95 alt sınır=35.6%
 - BASKETBOL | Cayirova Belediyesi - Anadolu Efes Istanbul: **Cayirova Belediyesi kazanır** | model=53.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:26.043610+00:00
   - Aynı sonuç için MC=53.1%, stres=14.4%, bootstrap=53.3%, %95 alt sınır=39.0%
@@ -1186,11 +1276,13 @@
   - Aynı sonuç için MC=74.2%, stres=35.0%, bootstrap=75.0%, %95 alt sınır=59.8%
 - BASKETBOL | Chorale Roanne - Chalon/SaÔne: **Chalon/SaÔne kazanır** | model=51.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
   - Aynı sonuç için MC=51.0%, stres=17.1%, bootstrap=51.2%, %95 alt sınır=36.7%
+- BASKETBOL | KK Buducnost - FMP Beograd: **KK Buducnost kazanır** | model=68.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=68.6%, stres=44.4%, bootstrap=70.5%, %95 alt sınır=54.5%
 - BASKETBOL | Antibes - Metropolitans Basketball Club: **Antibes kazanır** | model=64.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:31.040163+00:00
   - Aynı sonuç için MC=64.7%, stres=22.9%, bootstrap=65.0%, %95 alt sınır=50.5%
 - BASKETBOL | Paderborn Baskets - BG Gottingen: **Paderborn Baskets kazanır** | model=58.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:50:33.066113+00:00
   - Aynı sonuç için MC=58.2%, stres=22.2%, bootstrap=58.5%, %95 alt sınır=43.9%
-- BASKETBOL | Rahoveci - Ylli: **Ylli kazanır** | model=62.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Rahoveci - Ylli: **Ylli kazanır** | model=62.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:23.797847+00:00
   - Aynı sonuç için MC=62.4%, stres=26.3%, bootstrap=62.9%, %95 alt sınır=48.2%
 - BASKETBOL | Sloga - KK Dynamic: **Sloga kazanır** | model=60.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:25:04.742710+00:00
   - Aynı sonuç için MC=59.9%, stres=21.2%, bootstrap=60.4%, %95 alt sınır=46.1%
@@ -1276,6 +1368,8 @@
   - Aynı sonuç için MC=88.1%, stres=62.7%, bootstrap=88.9%, %95 alt sınır=80.1%
 - BASKETBOL | Washington Huskies - Cornell Big Red: **Washington Huskies kazanır** | model=61.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:51:45.034165+00:00
   - Aynı sonuç için MC=61.6%, stres=20.6%, bootstrap=61.9%, %95 alt sınır=45.6%
+- BASKETBOL | Paulistano Amil - Uniao Corinthians: **Paulistano Amil kazanır** | model=55.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:52:09.280836+00:00
+  - Aynı sonuç için MC=55.5%, stres=17.3%, bootstrap=55.6%, %95 alt sınır=41.5%
 - BASKETBOL | BC Polytechnica - BOTEV 2012: **BOTEV 2012 kazanır** | model=59.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:51:49.039707+00:00
   - Aynı sonuç için MC=59.8%, stres=37.9%, bootstrap=60.8%, %95 alt sınır=44.2%
 - BASKETBOL | Clemson Tigers - Virginia Cavaliers: **Virginia Cavaliers kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:51:51.048980+00:00
@@ -1320,6 +1414,8 @@
   - Aynı sonuç için MC=63.7%, stres=30.8%, bootstrap=64.1%, %95 alt sınır=48.9%
 - BASKETBOL | Maryland Terrapins - Radford Highlanders: **Maryland Terrapins kazanır** | model=74.2% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T19:59:31.693675+00:00
   - Aynı sonuç için MC=74.2%, stres=44.3%, bootstrap=74.8%, %95 alt sınır=63.1%
+- BASKETBOL | Indiana State Sycamores - Drake Bulldogs: **Drake Bulldogs kazanır** | model=51.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:51:47.273275+00:00
+  - Aynı sonuç için MC=51.6%, stres=18.1%, bootstrap=52.0%, %95 alt sınır=37.2%
 - BASKETBOL | Georgia Bulldogs - North Florida Ospreys: **Georgia Bulldogs kazanır** | model=76.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T20:23:39.308017+00:00
   - Aynı sonuç için MC=76.1%, stres=43.1%, bootstrap=76.7%, %95 alt sınır=64.0%
 - BASKETBOL | Baylor Bears - Mississippi Valley State Delta Devils: **Baylor Bears kazanır** | model=92.9% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:52:23.007583+00:00
@@ -1366,7 +1462,7 @@
   - Aynı sonuç için MC=76.8%, stres=42.7%, bootstrap=77.5%, %95 alt sınır=64.4%
 - BASKETBOL | Iowa State Cyclones - New Hampshire Wildcats: **Iowa State Cyclones kazanır** | model=80.0% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T18:52:59.008589+00:00
   - Aynı sonuç için MC=80.0%, stres=55.6%, bootstrap=80.6%, %95 alt sınır=69.8%
-- BASKETBOL | Vanderbilt Commodores - Alcorn State Braves: **Vanderbilt Commodores kazanır** | model=98.5% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI
+- BASKETBOL | Vanderbilt Commodores - Alcorn State Braves: **Vanderbilt Commodores kazanır** | model=98.5% | güven kontrolü=MODEL_VE_SIMULASYON_70_ESIGINI_GECTI | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:37.797870+00:00
   - Aynı sonuç için MC=98.5%, stres=89.2%, bootstrap=98.6%, %95 alt sınır=96.3%
 - BASKETBOL | Northwestern Wildcats - Chicago State Cougars: **Northwestern Wildcats kazanır** | model=71.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-23T21:05:13.876753+00:00
   - Aynı sonuç için MC=71.1%, stres=44.3%, bootstrap=71.7%, %95 alt sınır=58.1%
@@ -1440,7 +1536,7 @@
   - Aynı sonuç için MC=59.5%, stres=27.0%, bootstrap=59.7%, %95 alt sınır=44.5%
 - BASKETBOL | Georgia Tech Yellow Jackets - Duke Blue Devils: **Duke Blue Devils kazanır** | model=54.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:25:08.743640+00:00
   - Aynı sonuç için MC=54.8%, stres=22.4%, bootstrap=54.9%, %95 alt sınır=40.4%
-- BASKETBOL | St. Bonaventure Bonnies - VCU Rams: **St. Bonaventure Bonnies kazanır** | model=53.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | St. Bonaventure Bonnies - VCU Rams: **St. Bonaventure Bonnies kazanır** | model=53.4% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:39.805604+00:00
   - Aynı sonuç için MC=53.4%, stres=18.5%, bootstrap=53.7%, %95 alt sınır=38.6%
 - BASKETBOL | Tulsa Golden Hurricane - South Florida Bulls: **Tulsa Golden Hurricane kazanır** | model=63.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T06:56:40.887100+00:00
   - Aynı sonuç için MC=62.9%, stres=23.9%, bootstrap=63.1%, %95 alt sınır=48.6%
@@ -1494,7 +1590,7 @@
   - Aynı sonuç için MC=73.1%, stres=32.5%, bootstrap=73.6%, %95 alt sınır=60.0%
 - BASKETBOL | Weber State Wildcats - Northern Arizona Lumberjacks: **Weber State Wildcats kazanır** | model=56.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:23:53.713704+00:00
   - Aynı sonuç için MC=56.9%, stres=20.7%, bootstrap=57.1%, %95 alt sınır=40.4%
-- BASKETBOL | Abilene Christian Wildcats - North Florida Ospreys: **Abilene Christian Wildcats kazanır** | model=57.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Abilene Christian Wildcats - North Florida Ospreys: **Abilene Christian Wildcats kazanır** | model=57.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:41.806160+00:00
   - Aynı sonuç için MC=57.5%, stres=26.9%, bootstrap=57.7%, %95 alt sınır=41.0%
 - BASKETBOL | Utah Valley Wolverines - Cal State Bakersfield Roadrunners: **Utah Valley Wolverines kazanır** | model=51.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T18:38:57.471747+00:00
   - Aynı sonuç için MC=51.6%, stres=17.5%, bootstrap=51.6%, %95 alt sınır=34.1%
@@ -1516,6 +1612,8 @@
   - Aynı sonuç için MC=58.5%, stres=27.9%, bootstrap=58.8%, %95 alt sınır=43.9%
 - BASKETBOL | Eastern Washington Eagles - Southern Utah Thunderbirds: **Eastern Washington Eagles kazanır** | model=62.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T08:23:55.745181+00:00
   - Aynı sonuç için MC=62.8%, stres=28.6%, bootstrap=63.8%, %95 alt sınır=47.0%
+- BASKETBOL | Kennesaw State Owls - Western Kentucky Hilltoppers: **Kennesaw State Owls kazanır** | model=64.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=63.8%, stres=34.0%, bootstrap=64.5%, %95 alt sınır=47.8%
 - BASKETBOL | Florida Atlantic Owls - Charlotte 49ers: **Charlotte 49ers kazanır** | model=54.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T14:25:20.741132+00:00
   - Aynı sonuç için MC=54.7%, stres=17.9%, bootstrap=54.8%, %95 alt sınır=38.4%
 - BASKETBOL | Montana Grizzlies - Northern Colorado Bears: **Montana Grizzlies kazanır** | model=54.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-24T20:22:57.145621+00:00
@@ -1524,7 +1622,7 @@
   - Aynı sonuç için MC=65.4%, stres=34.0%, bootstrap=65.8%, %95 alt sınır=52.0%
 - BASKETBOL | Gonzaga Bulldogs - Cornell Big Red: **Gonzaga Bulldogs kazanır** | model=69.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:50.274576+00:00
   - Aynı sonuç için MC=69.7%, stres=32.5%, bootstrap=70.3%, %95 alt sınır=55.1%
-- BASKETBOL | Southern Indiana Screaming Eagles - Tennessee State Tigers: **Tennessee State Tigers kazanır** | model=54.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Southern Indiana Screaming Eagles - Tennessee State Tigers: **Tennessee State Tigers kazanır** | model=54.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:43.801315+00:00
   - Aynı sonuç için MC=54.6%, stres=23.7%, bootstrap=54.7%, %95 alt sınır=35.7%
 - BASKETBOL | Phoenix Suns - New York Knicks: **Phoenix Suns kazanır** | model=53.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:02:03.915936+00:00
   - Aynı sonuç için MC=53.1%, stres=5.8%, bootstrap=53.2%, %95 alt sınır=39.5%
@@ -1532,313 +1630,80 @@
   - Aynı sonuç için MC=56.5%, stres=27.6%, bootstrap=56.7%, %95 alt sınır=40.8%
 - BASKETBOL | Sacred Heart Pioneers - Niagara Purple Eagles: **Sacred Heart Pioneers kazanır** | model=57.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:54.246454+00:00
   - Aynı sonuç için MC=58.0%, stres=27.9%, bootstrap=58.0%, %95 alt sınır=42.3%
-- BASKETBOL | Marist Red Foxes - Canisius Golden Griffins: **Marist Red Foxes kazanır** | model=71.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- BASKETBOL | Marist Red Foxes - Canisius Golden Griffins: **Marist Red Foxes kazanır** | model=71.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:45.793600+00:00
   - Aynı sonuç için MC=71.4%, stres=42.0%, bootstrap=72.1%, %95 alt sınır=57.1%
 - BASKETBOL | Manhattan Jaspers - Merrimack Warriors: **Manhattan Jaspers kazanır** | model=56.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:02:05.945382+00:00
   - Aynı sonuç için MC=56.6%, stres=23.4%, bootstrap=57.0%, %95 alt sınır=41.6%
 - BASKETBOL | Siena Saints - Iona Gaels: **Siena Saints kazanır** | model=69.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T22:20:56.244366+00:00
   - Aynı sonuç için MC=70.0%, stres=37.1%, bootstrap=70.5%, %95 alt sınır=56.6%
+- BASKETBOL | Murray State Racers - Drake Bulldogs: **Murray State Racers kazanır** | model=83.8% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=83.8%, stres=49.1%, bootstrap=84.3%, %95 alt sınır=74.7%
 - BASKETBOL | Washington Wizards - San Antonio Spurs: **San Antonio Spurs kazanır** | model=55.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-25T07:02:07.917429+00:00
   - Aynı sonuç için MC=55.7%, stres=12.2%, bootstrap=56.0%, %95 alt sınır=41.6%
-- BASKETBOL | Rider Broncs - Fairfield Stags: **Fairfield Stags kazanır** | model=52.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Rider Broncs - Fairfield Stags: **Fairfield Stags kazanır** | model=52.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:47.814129+00:00
   - Aynı sonuç için MC=52.7%, stres=26.1%, bootstrap=52.9%, %95 alt sınır=36.7%
-- BASKETBOL | New Mexico State Aggies - Missouri State Bears: **New Mexico State Aggies kazanır** | model=65.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Stephen F. Austin Lumberjacks - SE Louisiana Lions: **Stephen F. Austin Lumberjacks kazanır** | model=77.5% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=77.4%, stres=40.9%, bootstrap=78.1%, %95 alt sınır=64.4%
+- BASKETBOL | New Mexico State Aggies - Missouri State Bears: **New Mexico State Aggies kazanır** | model=65.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:49.802266+00:00
   - Aynı sonuç için MC=65.6%, stres=31.7%, bootstrap=66.5%, %95 alt sınır=49.2%
-- BASKETBOL | The Citadel Bulldogs - Chattanooga Mocs: **Chattanooga Mocs kazanır** | model=61.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Lafayette Leopards - Colgate Raiders: **Lafayette Leopards kazanır** | model=63.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=62.9%, stres=33.3%, bootstrap=63.6%, %95 alt sınır=47.6%
+- BASKETBOL | The Citadel Bulldogs - Chattanooga Mocs: **Chattanooga Mocs kazanır** | model=61.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:51.794642+00:00
   - Aynı sonuç için MC=61.8%, stres=28.2%, bootstrap=62.3%, %95 alt sınır=46.0%
-- BASKETBOL | West Florida Argonauts - Austin Peay Governors: **West Florida Argonauts kazanır** | model=64.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | San José State Spartans - Hawai'i Rainbow Warriors: **San José State Spartans kazanır** | model=62.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=62.8%, stres=21.3%, bootstrap=62.9%, %95 alt sınır=47.3%
+- BASKETBOL | West Florida Argonauts - Austin Peay Governors: **West Florida Argonauts kazanır** | model=64.7% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:53.786165+00:00
   - Aynı sonuç için MC=64.6%, stres=23.3%, bootstrap=64.9%, %95 alt sınır=49.2%
-- BASKETBOL | Northwestern State Demons - New Orleans Privateers: **Northwestern State Demons kazanır** | model=75.6% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- BASKETBOL | Illinois State Redbirds - Indiana State Sycamores: **Illinois State Redbirds kazanır** | model=76.8% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=76.8%, stres=44.7%, bootstrap=77.5%, %95 alt sınır=63.7%
+- BASKETBOL | Northwestern State Demons - New Orleans Privateers: **Northwestern State Demons kazanır** | model=75.6% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:55.799858+00:00
   - Aynı sonuç için MC=75.6%, stres=42.6%, bootstrap=76.4%, %95 alt sınır=62.1%
-- BASKETBOL | Kennesaw State Owls - Middle Tennessee Blue Raiders: **Kennesaw State Owls kazanır** | model=70.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+- BASKETBOL | UTEP Miners - New Mexico Lobos: **UTEP Miners kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=59.5%, stres=24.5%, bootstrap=59.8%, %95 alt sınır=44.0%
+- BASKETBOL | Kennesaw State Owls - Middle Tennessee Blue Raiders: **Kennesaw State Owls kazanır** | model=70.1% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:57.790219+00:00
   - Aynı sonuç için MC=70.1%, stres=38.2%, bootstrap=71.0%, %95 alt sınır=54.1%
-- BASKETBOL | UAB Blazers - East Carolina Pirates: **UAB Blazers kazanır** | model=66.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | UAB Blazers - East Carolina Pirates: **UAB Blazers kazanır** | model=66.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:51:59.788379+00:00
   - Aynı sonuç için MC=66.5%, stres=30.2%, bootstrap=67.1%, %95 alt sınır=51.9%
-- BASKETBOL | Texas Southern Tigers - Southern Jaguars: **Texas Southern Tigers kazanır** | model=64.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+- BASKETBOL | Sam Houston Bearkats - Florida International Panthers: **Sam Houston Bearkats kazanır** | model=54.9% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=54.9%, stres=13.9%, bootstrap=55.3%, %95 alt sınır=39.1%
+- BASKETBOL | Texas Southern Tigers - Southern Jaguars: **Texas Southern Tigers kazanır** | model=64.2% | güven kontrolü=MODEL_70_ESIGI_ALTINDA | kaynak=KAYITLI_DEGISMEZ_TAHMIN | kayıt zamanı=2026-12-26T06:52:01.832955+00:00
   - Aynı sonuç için MC=64.3%, stres=29.7%, bootstrap=64.6%, %95 alt sınır=48.8%
+- BASKETBOL | Bellarmine Knights - West Georgia Wolves: **Bellarmine Knights kazanır** | model=68.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=68.8%, stres=39.2%, bootstrap=69.3%, %95 alt sınır=54.8%
+- BASKETBOL | washington wizards - portland trail blazers: **washington wizards kazanır** | model=53.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=53.5%, stres=8.8%, bootstrap=53.6%, %95 alt sınır=39.4%
+- BASKETBOL | brisbane bullets - cairns taipans: **brisbane bullets kazanır** | model=52.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=52.5%, stres=10.5%, bootstrap=52.4%, %95 alt sınır=38.1%
+- BASKETBOL | los angeles clippers - memphis grizzlies: **memphis grizzlies kazanır** | model=59.5% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=59.4%, stres=15.7%, bootstrap=59.6%, %95 alt sınır=45.4%
+- BASKETBOL | dallas mavericks - phoenix suns: **dallas mavericks kazanır** | model=66.3% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=66.5%, stres=12.3%, bootstrap=66.6%, %95 alt sınır=53.3%
+- BASKETBOL | barcelona - real madrid: **barcelona kazanır** | model=52.8% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=52.9%, stres=15.2%, bootstrap=52.9%, %95 alt sınır=38.4%
+- BASKETBOL | orlando magic - toronto raptors: **orlando magic kazanır** | model=66.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=66.0%, stres=16.3%, bootstrap=66.5%, %95 alt sınır=52.9%
+- BASKETBOL | le mans - cholet: **le mans kazanır** | model=74.6% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=74.6%, stres=33.7%, bootstrap=75.1%, %95 alt sınır=63.5%
+- BASKETBOL | olimpia milano - maxima roma: **olimpia milano kazanır** | model=70.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=70.3%, stres=25.2%, bootstrap=70.6%, %95 alt sınır=56.2%
+- BASKETBOL | ada blois basket 41 - hyeres toulon: **ada blois basket 41 kazanır** | model=50.1% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=50.1%, stres=14.0%, bootstrap=50.4%, %95 alt sınır=35.2%
+- BASKETBOL | virtus bologna - derthona basket: **virtus bologna kazanır** | model=70.6% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=70.5%, stres=22.0%, bootstrap=71.2%, %95 alt sınır=55.9%
+- BASKETBOL | atlanta hawks - charlotte hornets: **atlanta hawks kazanır** | model=58.6% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=58.6%, stres=11.9%, bootstrap=58.9%, %95 alt sınır=44.8%
+- BASKETBOL | brooklyn nets - new orleans: **brooklyn nets kazanır** | model=77.3% | güven kontrolü=SIMULASYON_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=77.3%, stres=38.8%, bootstrap=78.0%, %95 alt sınır=65.3%
+- BASKETBOL | kk krka - cibona zagreb: **kk krka kazanır** | model=55.0% | güven kontrolü=MODEL_70_ESIGI_ALTINDA
+  - Aynı sonuç için MC=55.1%, stres=31.9%, bootstrap=55.6%, %95 alt sınır=40.9%
 - Sonuç yönü, en yüksek model 1X2 olasılığıdır; gerçekleşmiş skor veya kazanç garantisi değildir.
 - %70 model ve simülasyon kapıları geçmeyen sonuçlar bilgi amaçlı tahmindir; oynanabilir seçim sayılmaz.
 
 ## FUTBOL
 
-### Hualien Women - Kaohsiung Attackers Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.8583
-- btts_no: 0.6462
-- btts_yes: 0.3538
-- double_chance_12: 0.8966
-- double_chance_1x: 0.1417
-- double_chance_x2: 0.9617
-- draw: 0.1034
-- home_win: 0.0383
-- over_1_5: 0.8441
-- over_2_5: 0.6450
-- over_3_5: 0.4245
-- under_1_5: 0.1559
-- under_2_5: 0.3550
-- under_3_5: 0.5755
-- MAÇ SONUCU TAHMİNİ: Kaohsiung Attackers Women kazanır (model 85.8%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_VE_SIMULASYON_70_ESIGINI_GECTI
-- Sonuç simülasyon kontrolü: MC=85.9% | stres=85.6% | bootstrap=84.4% | %95 alt sınır=74.2%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Taichung Sakura (W) - Taipei Brao Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.2128
-- btts_no: 0.4099
-- btts_yes: 0.5901
-- double_chance_12: 0.7857
-- double_chance_1x: 0.7872
-- double_chance_x2: 0.4271
-- draw: 0.2143
-- home_win: 0.5729
-- over_1_5: 0.8223
-- over_2_5: 0.6098
-- over_3_5: 0.3865
-- under_1_5: 0.1777
-- under_2_5: 0.3902
-- under_3_5: 0.6135
-- MAÇ SONUCU TAHMİNİ: Taichung Sakura (W) kazanır (model 57.3%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=57.4% | stres=57.2% | bootstrap=57.4% | %95 alt sınır=33.9%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Lee Man - Kowloon City
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.2038
-- btts_no: 0.3094
-- btts_yes: 0.6906
-- double_chance_12: 0.8157
-- double_chance_1x: 0.7962
-- double_chance_x2: 0.3882
-- draw: 0.1843
-- home_win: 0.6118
-- over_1_5: 0.8995
-- over_2_5: 0.7444
-- over_3_5: 0.5435
-- under_1_5: 0.1005
-- under_2_5: 0.2556
-- under_3_5: 0.4565
-- MAÇ SONUCU TAHMİNİ: Lee Man kazanır (model 61.2%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=61.2% | stres=60.9% | bootstrap=61.5% | %95 alt sınır=42.8%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Zhanggong Team - Xingguo Team
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.6333
-- btts_no: 0.2282
-- btts_yes: 0.7718
-- double_chance_12: 0.8356
-- double_chance_1x: 0.3667
-- double_chance_x2: 0.7977
-- draw: 0.1644
-- home_win: 0.2023
-- over_1_5: 0.9449
-- over_2_5: 0.8400
-- over_3_5: 0.6783
-- under_1_5: 0.0551
-- under_2_5: 0.1600
-- under_3_5: 0.3217
-- MAÇ SONUCU TAHMİNİ: Xingguo Team kazanır (model 63.3%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=63.4% | stres=63.3% | bootstrap=63.2% | %95 alt sınır=39.0%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Nan'an - Fuling Yide
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 89/100
-- away_win: 0.5374
-- btts_no: 0.4214
-- btts_yes: 0.5786
-- double_chance_12: 0.7733
-- double_chance_1x: 0.4626
-- double_chance_x2: 0.7641
-- draw: 0.2267
-- home_win: 0.2359
-- over_1_5: 0.8030
-- over_2_5: 0.5800
-- over_3_5: 0.3560
-- under_1_5: 0.1970
-- under_2_5: 0.4200
-- under_3_5: 0.6440
-- MAÇ SONUCU TAHMİNİ: Fuling Yide kazanır (model 53.7%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=53.6% | stres=53.8% | bootstrap=54.2% | %95 alt sınır=29.1%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Shaanxi U18 Women - Guangdong U18 Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.4403
-- btts_no: 0.3697
-- btts_yes: 0.6303
-- double_chance_12: 0.8057
-- double_chance_1x: 0.5597
-- double_chance_x2: 0.6346
-- draw: 0.1943
-- home_win: 0.3654
-- over_1_5: 0.9027
-- over_2_5: 0.7095
-- over_3_5: 0.6472
-- under_1_5: 0.0973
-- under_2_5: 0.2905
-- under_3_5: 0.3528
-- MAÇ SONUCU TAHMİNİ: Guangdong U18 Women kazanır (model 44.0%) (kayıt zamanı: 2026-12-24T19:57:51.865435+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=44.7% | stres=32.9% | bootstrap=45.1% | %95 alt sınır=24.2%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
-
-### Chongqing U18 Women - Hubei U18 Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.3721
-- btts_no: 0.3847
-- btts_yes: 0.6153
-- double_chance_12: 0.7946
-- double_chance_1x: 0.6279
-- double_chance_x2: 0.5775
-- draw: 0.2054
-- home_win: 0.4225
-- over_1_5: 0.8827
-- over_2_5: 0.6817
-- over_3_5: 0.6010
-- under_1_5: 0.1173
-- under_2_5: 0.3183
-- under_3_5: 0.3990
-- MAÇ SONUCU TAHMİNİ: Chongqing U18 Women kazanır (model 42.2%) (kayıt zamanı: 2026-12-24T21:06:45.305596+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=41.1% | stres=29.4% | bootstrap=41.3% | %95 alt sınır=25.9%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
-
-### Sichuan U18 Women - Liaoning U18 Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.3930
-- btts_no: 0.3168
-- btts_yes: 0.6832
-- double_chance_12: 0.8239
-- double_chance_1x: 0.6070
-- double_chance_x2: 0.5691
-- draw: 0.1761
-- home_win: 0.4309
-- over_1_5: 0.9517
-- over_2_5: 0.7954
-- over_3_5: 0.7832
-- under_1_5: 0.0483
-- under_2_5: 0.2046
-- under_3_5: 0.2168
-- MAÇ SONUCU TAHMİNİ: Sichuan U18 Women kazanır (model 43.1%) (kayıt zamanı: 2026-12-24T19:57:53.719217+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=42.0% | stres=28.8% | bootstrap=42.3% | %95 alt sınır=21.5%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
-
-### Jiangxi U18 - Henan U18 Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 87/100
-- away_win: 0.4264
-- btts_no: 0.4087
-- btts_yes: 0.5913
-- double_chance_12: 0.7860
-- double_chance_1x: 0.5736
-- double_chance_x2: 0.6404
-- draw: 0.2140
-- home_win: 0.3596
-- over_1_5: 0.8485
-- over_2_5: 0.6397
-- over_3_5: 0.5303
-- under_1_5: 0.1515
-- under_2_5: 0.3603
-- under_3_5: 0.4697
-- MAÇ SONUCU TAHMİNİ: Henan U18 Women kazanır (model 42.6%) (kayıt zamanı: 2026-12-24T20:21:31.199795+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=43.6% | stres=32.4% | bootstrap=43.9% | %95 alt sınır=24.2%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
-
-### Hang Yuan FC Women - Taichung Blue Whale Women
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.2760
-- btts_no: 0.2838
-- btts_yes: 0.7162
-- double_chance_12: 0.7983
-- double_chance_1x: 0.7240
-- double_chance_x2: 0.4777
-- draw: 0.2017
-- home_win: 0.5223
-- over_1_5: 0.8977
-- over_2_5: 0.7409
-- over_3_5: 0.5390
-- under_1_5: 0.1023
-- under_2_5: 0.2591
-- under_3_5: 0.4610
-- MAÇ SONUCU TAHMİNİ: Hang Yuan FC Women kazanır (model 52.2%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=52.2% | stres=52.1% | bootstrap=52.6% | %95 alt sınır=35.2%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Yuzhong - Hechuan Diaoyu Fortress
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 89/100
-- away_win: 0.2959
-- btts_no: 0.2157
-- btts_yes: 0.7843
-- double_chance_12: 0.8113
-- double_chance_1x: 0.7041
-- double_chance_x2: 0.4847
-- draw: 0.1887
-- home_win: 0.5153
-- over_1_5: 0.9357
-- over_2_5: 0.8192
-- over_3_5: 0.6469
-- under_1_5: 0.0643
-- under_2_5: 0.1808
-- under_3_5: 0.3531
-- MAÇ SONUCU TAHMİNİ: Yuzhong kazanır (model 51.5%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=51.4% | stres=51.4% | bootstrap=51.9% | %95 alt sınır=33.6%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+### JSM Tiaret U20 - AM Frouha U20
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 64/100
 
 ### Bali United - Persebaya Surabaya
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -2062,10 +1927,10 @@
 - MAÇ SONUCU TAHMİNİ: Western Sydney Wanderers FC kazanır (model 67.5%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=62.6% | stres=51.1% | bootstrap=62.3% | %95 alt sınır=45.6%
-- Kaynak oranları: {'over_2_5': 1.19, 'under_2_5': 3.05, 'over_5_5': 4.36, 'under_5_5': 1.06, 'home_win': 1.6, 'draw': 3.9, 'away_win': 3.46, 'over_3_5': 1.62, 'under_3_5': 1.81, 'double_chance_1x': 1.14, 'double_chance_x2': 1.8, 'double_chance_12': 1.1, 'btts_yes': 1.22, 'btts_no': 2.84, 'over_4_5': 2.54, 'under_4_5': 1.28}
+- Kaynak oranları: {'over_2_5': 1.19, 'under_2_5': 3.06, 'over_5_5': 4.35, 'under_5_5': 1.06, 'home_win': 1.59, 'draw': 3.98, 'away_win': 3.44, 'over_3_5': 1.62, 'under_3_5': 1.81, 'double_chance_1x': 1.14, 'double_chance_x2': 1.81, 'double_chance_12': 1.1, 'btts_yes': 1.22, 'btts_no': 2.83, 'over_4_5': 2.53, 'under_4_5': 1.28}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_1x | Olasılık=0.8468955091195058 | Oran=1.14 | EV=-0.034539119603763435
 - Simülasyon kontrolü (double_chance_1x): MC=80.7% | stres=72.0% | bootstrap=80.4% | bootstrap %95 aralığı=66.9%–90.5%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -2074,23 +1939,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Hapoel Kfar Saba U19 - Maccabi Petach Tikva U19
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.1497
-- draw: 0.1387
 - away_win: 0.7115
+- btts_no: 0.4378
+- btts_yes: 0.5622
+- double_chance_12: 0.8613
 - double_chance_1x: 0.2885
 - double_chance_x2: 0.8503
-- double_chance_12: 0.8613
-- btts_yes: 0.5622
-- btts_no: 0.4378
-- under_1_5: 0.1442
+- draw: 0.1387
+- home_win: 0.1497
 - over_1_5: 0.8558
-- under_2_5: 0.3518
 - over_2_5: 0.6482
-- under_3_5: 0.4554
 - over_3_5: 0.5446
-- MAÇ SONUCU TAHMİNİ: Maccabi Petach Tikva U19 kazanır (model 71.2%)
+- under_1_5: 0.1442
+- under_2_5: 0.3518
+- under_3_5: 0.4554
+- MAÇ SONUCU TAHMİNİ: Maccabi Petach Tikva U19 kazanır (model 71.2%) (kayıt zamanı: 2026-12-26T06:48:25.802013+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=68.3% | stres=57.1% | bootstrap=67.9% | %95 alt sınır=53.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2125,6 +1990,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
+### MO Constantine U20 - AS Khroub U20
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3948
+- btts_no: 0.3928
+- btts_yes: 0.6072
+- double_chance_12: 0.7865
+- double_chance_1x: 0.6052
+- double_chance_x2: 0.6083
+- draw: 0.2135
+- home_win: 0.3917
+- over_1_5: 0.8482
+- over_2_5: 0.6577
+- over_3_5: 0.5468
+- under_1_5: 0.1518
+- under_2_5: 0.3423
+- under_3_5: 0.4532
+- MAÇ SONUCU TAHMİNİ: AS Khroub U20 kazanır (model 39.5%) (kayıt zamanı: 2026-12-24T08:22:39.761185+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.8% | stres=29.3% | bootstrap=41.1% | %95 alt sınır=24.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
+
 ### Maccabi Herzliya U19 - Hapoel Kiryat Shmona U19
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -2152,23 +2043,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Bnei Maghar - Hapoel Ihud Bnei Sumei
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.3655
-- draw: 0.2212
 - away_win: 0.4133
+- btts_no: 0.4490
+- btts_yes: 0.5510
+- double_chance_12: 0.7788
 - double_chance_1x: 0.5867
 - double_chance_x2: 0.6345
-- double_chance_12: 0.7788
-- btts_yes: 0.5510
-- btts_no: 0.4490
-- under_1_5: 0.2234
+- draw: 0.2212
+- home_win: 0.3655
 - over_1_5: 0.7766
-- under_2_5: 0.4350
 - over_2_5: 0.5650
-- under_3_5: 0.5936
 - over_3_5: 0.4064
-- MAÇ SONUCU TAHMİNİ: Hapoel Ihud Bnei Sumei kazanır (model 41.3%)
+- under_1_5: 0.2234
+- under_2_5: 0.4350
+- under_3_5: 0.5936
+- MAÇ SONUCU TAHMİNİ: Hapoel Ihud Bnei Sumei kazanır (model 41.3%) (kayıt zamanı: 2026-12-26T06:48:27.796960+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=41.6% | stres=31.6% | bootstrap=41.7% | %95 alt sınır=26.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -2197,6 +2088,32 @@
 - MAÇ SONUCU TAHMİNİ: CA Batna U20 kazanır (model 73.7%) (kayıt zamanı: 2026-12-25T22:18:32.282676+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=68.8% | stres=59.6% | bootstrap=67.7% | %95 alt sınır=46.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Hapoel Afula U19 - Football Club Nave Yosef U19
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 84/100
+- home_win: 0.2716
+- draw: 0.1874
+- away_win: 0.5410
+- double_chance_1x: 0.4590
+- double_chance_x2: 0.7284
+- double_chance_12: 0.8126
+- btts_yes: 0.5724
+- btts_no: 0.4276
+- under_1_5: 0.1712
+- over_1_5: 0.8288
+- under_2_5: 0.3823
+- over_2_5: 0.6177
+- under_3_5: 0.5067
+- over_3_5: 0.4933
+- MAÇ SONUCU TAHMİNİ: Football Club Nave Yosef U19 kazanır (model 54.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=52.6% | stres=40.6% | bootstrap=52.4% | %95 alt sınır=34.2%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -2299,31 +2216,6 @@
 - MAÇ SONUCU TAHMİNİ: Caerau Ely kazanır (model 57.4%) (kayıt zamanı: 2026-12-20T01:44:18.277685+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=57.3% | stres=57.2% | bootstrap=57.6% | %95 alt sınır=39.8%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Tiffy Army FC - Preah Khan Reach Svay Rieng FC
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.7772
-- btts_no: 0.4281
-- btts_yes: 0.5719
-- double_chance_12: 0.8672
-- double_chance_1x: 0.2228
-- double_chance_x2: 0.9101
-- draw: 0.1328
-- home_win: 0.0899
-- over_1_5: 0.8960
-- over_2_5: 0.7375
-- over_3_5: 0.5347
-- under_1_5: 0.1040
-- under_2_5: 0.2625
-- under_3_5: 0.4653
-- MAÇ SONUCU TAHMİNİ: Preah Khan Reach Svay Rieng FC kazanır (model 77.7%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=77.7% | stres=77.6% | bootstrap=77.2% | %95 alt sınır=65.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -2455,6 +2347,32 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
+
+### Kirkos FC Women - Wolaita Dicha W
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7658
+- draw: 0.1661
+- away_win: 0.0682
+- double_chance_1x: 0.9318
+- double_chance_x2: 0.2342
+- double_chance_12: 0.8339
+- btts_yes: 0.4801
+- btts_no: 0.5199
+- under_1_5: 0.2621
+- over_1_5: 0.7379
+- under_2_5: 0.4704
+- over_2_5: 0.5296
+- under_3_5: 0.6497
+- over_3_5: 0.3503
+- MAÇ SONUCU TAHMİNİ: Kirkos FC Women kazanır (model 76.6%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=71.6% | stres=62.6% | bootstrap=70.9% | %95 alt sınır=54.7%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### PT Prachuap FC - Ayutthaya United
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3205,8 +3123,8 @@
 - Sonuç simülasyon kontrolü: MC=44.8% | stres=33.6% | bootstrap=44.8% | %95 alt sınır=30.8%
 - Kaynak oranları: {'double_chance_1x': 1.29, 'double_chance_x2': 1.42, 'double_chance_12': 1.16, 'home_win': 2.12, 'draw': 3.32, 'away_win': 2.52, 'over_2_5': 1.43, 'under_2_5': 2.14, 'over_3_5': 2.19, 'under_3_5': 1.4, 'btts_yes': 1.36, 'btts_no': 2.31, 'over_4_5': 3.93, 'under_4_5': 1.09, 'over_1_5': 1.06, 'under_1_5': 4.52}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7938173647229105 | Oran=1.16 | EV=-0.07917185692142381
 - Simülasyon kontrolü (double_chance_12): MC=78.3% | stres=76.2% | bootstrap=78.5% | bootstrap %95 aralığı=75.7%–81.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3236,8 +3154,8 @@
 - Sonuç simülasyon kontrolü: MC=39.1% | stres=29.3% | bootstrap=39.0% | %95 alt sınır=26.5%
 - Kaynak oranları: {'home_win': 2.97, 'draw': 3.13, 'away_win': 1.94, 'double_chance_1x': 1.5, 'double_chance_x2': 1.21, 'double_chance_12': 1.18, 'over_2_5': 1.72, 'under_2_5': 1.7, 'over_3_5': 2.95, 'under_3_5': 1.21, 'btts_yes': 1.58, 'btts_no': 1.87, 'over_1_5': 1.15, 'under_1_5': 3.29}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7615707309501812 | Oran=1.18 | EV=-0.10134653747878619
 - Simülasyon kontrolü (double_chance_12): MC=75.2% | stres=72.7% | bootstrap=75.2% | bootstrap %95 aralığı=72.0%–77.9%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3267,8 +3185,8 @@
 - Sonuç simülasyon kontrolü: MC=43.6% | stres=32.5% | bootstrap=43.6% | %95 alt sınır=29.8%
 - Kaynak oranları: {'over_2_5': 1.21, 'under_2_5': 2.9, 'double_chance_x2': 2.82, 'over_3_5': 1.7, 'under_3_5': 1.72, 'home_win': 1.2, 'draw': 5.24, 'away_win': 6.82, 'btts_yes': 1.44, 'btts_no': 2.1, 'over_4_5': 2.7, 'under_4_5': 1.25}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_2_5 | Olasılık=0.6297807434641417 | Oran=1.21 | EV=-0.2379653004083886
 - Simülasyon kontrolü (over_2_5): MC=72.2% | stres=61.7% | bootstrap=71.8% | bootstrap %95 aralığı=59.4%–81.9%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3371,10 +3289,10 @@
 - MAÇ SONUCU TAHMİNİ: Aston Villa kazanır (model 43.0%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=40.6% | stres=30.9% | bootstrap=40.5% | %95 alt sınır=24.0%
-- Kaynak oranları: {'over_2_5': 1.62, 'under_2_5': 1.8, 'over_3_5': 2.68, 'under_3_5': 1.25, 'btts_yes': 1.5, 'btts_no': 1.97, 'home_win': 1.94, 'draw': 3.15, 'away_win': 2.97, 'double_chance_1x': 1.2, 'double_chance_x2': 1.51, 'double_chance_12': 1.18, 'over_1_5': 1.12, 'under_1_5': 3.61}
+- Kaynak oranları: {'over_2_5': 1.61, 'under_2_5': 1.82, 'over_3_5': 2.66, 'under_3_5': 1.26, 'btts_yes': 1.5, 'btts_no': 1.98, 'home_win': 1.91, 'draw': 3.14, 'away_win': 3.04, 'double_chance_1x': 1.19, 'double_chance_x2': 1.53, 'double_chance_12': 1.18, 'over_1_5': 1.12, 'under_1_5': 3.64}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7693770512156914 | Oran=1.18 | EV=-0.09213507956548417
 - Simülasyon kontrolü (double_chance_12): MC=76.0% | stres=73.7% | bootstrap=76.3% | bootstrap %95 aralığı=72.0%–80.0%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3584,6 +3502,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
+### Samanod (EG) - MS Aga
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 85/100
+- home_win: 0.2976
+- draw: 0.2529
+- away_win: 0.4495
+- double_chance_1x: 0.5505
+- double_chance_x2: 0.7024
+- double_chance_12: 0.7471
+- btts_yes: 0.5001
+- btts_no: 0.4999
+- under_1_5: 0.3265
+- over_1_5: 0.6735
+- under_2_5: 0.5249
+- over_2_5: 0.4751
+- under_3_5: 0.7299
+- over_3_5: 0.2701
+- MAÇ SONUCU TAHMİNİ: MS Aga kazanır (model 45.0%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=44.7% | stres=35.6% | bootstrap=44.4% | %95 alt sınır=20.8%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Jerash FC - Al-Sharq
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -3659,6 +3603,282 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
+### Al Thaid - Al Bataeh
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3166
+- btts_no: 0.4533
+- btts_yes: 0.5467
+- double_chance_12: 0.7445
+- double_chance_1x: 0.6834
+- double_chance_x2: 0.5720
+- draw: 0.2555
+- home_win: 0.4280
+- over_1_5: 0.7530
+- over_2_5: 0.5087
+- over_3_5: 0.2880
+- under_1_5: 0.2470
+- under_2_5: 0.4913
+- under_3_5: 0.7120
+- MAÇ SONUCU TAHMİNİ: Al Thaid kazanır (model 42.8%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.8% | stres=42.8% | bootstrap=43.7% | %95 alt sınır=30.7%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Oman Club - Al Seeb SC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3510
+- btts_no: 0.5514
+- btts_yes: 0.4486
+- double_chance_12: 0.7100
+- double_chance_1x: 0.6490
+- double_chance_x2: 0.6410
+- draw: 0.2900
+- home_win: 0.3590
+- over_1_5: 0.6493
+- over_2_5: 0.3816
+- over_3_5: 0.1838
+- under_1_5: 0.3507
+- under_2_5: 0.6184
+- under_3_5: 0.8162
+- MAÇ SONUCU TAHMİNİ: Oman Club kazanır (model 35.9%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=35.9% | stres=36.0% | bootstrap=37.3% | %95 alt sınır=23.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Al Entesar - Qilwah
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.2986
+- btts_no: 0.3891
+- btts_yes: 0.6109
+- double_chance_12: 0.7659
+- double_chance_1x: 0.7014
+- double_chance_x2: 0.5327
+- draw: 0.2341
+- home_win: 0.4673
+- over_1_5: 0.8140
+- over_2_5: 0.5969
+- over_3_5: 0.3731
+- under_1_5: 0.1860
+- under_2_5: 0.4031
+- under_3_5: 0.6269
+- MAÇ SONUCU TAHMİNİ: Al Entesar kazanır (model 46.7%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=46.8% | stres=46.7% | bootstrap=47.5% | %95 alt sınır=35.6%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Al Wehda(UAE) U23 - Shabab Al Ahli Dubai U23
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 92/100
+- away_win: 0.3238
+- btts_no: 0.2942
+- btts_yes: 0.7058
+- double_chance_12: 0.7871
+- double_chance_1x: 0.6762
+- double_chance_x2: 0.5368
+- draw: 0.2129
+- home_win: 0.4632
+- over_1_5: 0.8840
+- over_2_5: 0.7150
+- over_3_5: 0.5064
+- under_1_5: 0.1160
+- under_2_5: 0.2850
+- under_3_5: 0.4936
+- MAÇ SONUCU TAHMİNİ: Al Wehda(UAE) U23 kazanır (model 46.3%) (kayıt zamanı: 2026-12-23T11:55:21.638525+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=46.3% | stres=35.1% | bootstrap=46.4% | %95 alt sınır=30.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Al-Dhafra U23 - Al Jazira SC U23
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.5379
+- btts_no: 0.2338
+- btts_yes: 0.7662
+- double_chance_12: 0.8123
+- double_chance_1x: 0.4621
+- double_chance_x2: 0.7256
+- draw: 0.1877
+- home_win: 0.2744
+- over_1_5: 0.8773
+- over_2_5: 0.6855
+- over_3_5: 0.6074
+- under_1_5: 0.1227
+- under_2_5: 0.3145
+- under_3_5: 0.3926
+- MAÇ SONUCU TAHMİNİ: Al Jazira SC U23 kazanır (model 53.8%) (kayıt zamanı: 2026-12-23T20:23:21.352040+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=53.6% | stres=40.8% | bootstrap=53.3% | %95 alt sınır=39.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, over_1_5, over_2_5, over_3_5.
+
+### Bishop's Stortford - Leighton Town
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3580
+- btts_no: 0.2805
+- btts_yes: 0.7195
+- double_chance_12: 0.7873
+- double_chance_1x: 0.6420
+- double_chance_x2: 0.5708
+- draw: 0.2127
+- home_win: 0.4292
+- over_1_5: 0.8909
+- over_2_5: 0.7279
+- over_3_5: 0.5224
+- under_1_5: 0.1091
+- under_2_5: 0.2721
+- under_3_5: 0.4776
+- MAÇ SONUCU TAHMİNİ: Bishop's Stortford kazanır (model 42.9%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.9% | stres=42.9% | bootstrap=43.5% | %95 alt sınır=30.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Needham Market - Leiston FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.2592
+- btts_no: 0.3194
+- btts_yes: 0.6806
+- double_chance_12: 0.7936
+- double_chance_1x: 0.7408
+- double_chance_x2: 0.4656
+- draw: 0.2064
+- home_win: 0.5344
+- over_1_5: 0.8769
+- over_2_5: 0.7019
+- over_3_5: 0.4904
+- under_1_5: 0.1231
+- under_2_5: 0.2981
+- under_3_5: 0.5096
+- MAÇ SONUCU TAHMİNİ: Needham Market kazanır (model 53.4%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=53.5% | stres=53.3% | bootstrap=54.0% | %95 alt sınır=39.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Stockton Town - Workington
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.2315
+- btts_no: 0.2676
+- btts_yes: 0.7324
+- double_chance_12: 0.8151
+- double_chance_1x: 0.7685
+- double_chance_x2: 0.4164
+- draw: 0.1849
+- home_win: 0.5836
+- over_1_5: 0.9171
+- over_2_5: 0.7795
+- over_3_5: 0.5903
+- under_1_5: 0.0829
+- under_2_5: 0.2205
+- under_3_5: 0.4097
+- MAÇ SONUCU TAHMİNİ: Stockton Town kazanır (model 58.4%) (kayıt zamanı: 2026-12-20T01:44:18.277685+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=58.3% | stres=58.3% | bootstrap=58.6% | %95 alt sınır=44.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Denbigh Town - Ruthin Town FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.2113
+- btts_no: 0.3730
+- btts_yes: 0.6270
+- double_chance_12: 0.7964
+- double_chance_1x: 0.7887
+- double_chance_x2: 0.4149
+- draw: 0.2036
+- home_win: 0.5851
+- over_1_5: 0.8524
+- over_2_5: 0.6590
+- over_3_5: 0.4402
+- under_1_5: 0.1476
+- under_2_5: 0.3410
+- under_3_5: 0.5598
+- MAÇ SONUCU TAHMİNİ: Denbigh Town kazanır (model 58.5%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=58.5% | stres=58.4% | bootstrap=58.8% | %95 alt sınır=42.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Hanworth Villa - Hanwell Town
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3194
+- btts_no: 0.3219
+- btts_yes: 0.6781
+- double_chance_12: 0.7806
+- double_chance_1x: 0.6806
+- double_chance_x2: 0.5388
+- draw: 0.2194
+- home_win: 0.4612
+- over_1_5: 0.8646
+- over_2_5: 0.6800
+- over_3_5: 0.4644
+- under_1_5: 0.1354
+- under_2_5: 0.3200
+- under_3_5: 0.5356
+- MAÇ SONUCU TAHMİNİ: Hanworth Villa kazanır (model 46.1%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=46.2% | stres=46.0% | bootstrap=46.8% | %95 alt sınır=33.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Berkhamsted Town - Bracknell Town
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.2582
+- btts_no: 0.3528
+- btts_yes: 0.6472
+- double_chance_12: 0.7851
+- double_chance_1x: 0.7418
+- double_chance_x2: 0.4731
+- draw: 0.2149
+- home_win: 0.5269
+- over_1_5: 0.8525
+- over_2_5: 0.6591
+- over_3_5: 0.4403
+- under_1_5: 0.1475
+- under_2_5: 0.3409
+- under_3_5: 0.5597
+- MAÇ SONUCU TAHMİNİ: Berkhamsted Town kazanır (model 52.7%) (kayıt zamanı: 2026-12-21T09:30:07.789712+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=52.7% | stres=52.6% | bootstrap=53.2% | %95 alt sınır=41.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Persija Jakarta (w) - Dewa United FC (W)
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -3684,31 +3904,6 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
-
-### CS Cartagines - LD Alajuelense
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.3499
-- btts_no: 0.4289
-- btts_yes: 0.5711
-- double_chance_12: 0.7488
-- double_chance_1x: 0.6501
-- double_chance_x2: 0.6011
-- draw: 0.2512
-- home_win: 0.3989
-- over_1_5: 0.7728
-- over_2_5: 0.5360
-- over_3_5: 0.3132
-- under_1_5: 0.2272
-- under_2_5: 0.4640
-- under_3_5: 0.6868
-- MAÇ SONUCU TAHMİNİ: CS Cartagines kazanır (model 39.9%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=39.9% | stres=39.9% | bootstrap=40.9% | %95 alt sınır=26.5%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Japan U20 - Uzbekistan U20
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -3758,8 +3953,8 @@
 - Sonuç simülasyon kontrolü: MC=50.3% | stres=40.5% | bootstrap=50.2% | %95 alt sınır=33.8%
 - Kaynak oranları: {'home_win': 1.84, 'draw': 3.13, 'away_win': 2.82, 'over_2_5': 1.53, 'under_2_5': 1.78, 'double_chance_1x': 1.16, 'double_chance_x2': 1.45, 'double_chance_12': 1.13, 'over_3_5': 2.46, 'under_3_5': 1.23, 'btts_yes': 1.44, 'btts_no': 1.91, 'over_1_5': 1.08, 'under_1_5': 3.4}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_1x | Olasılık=0.7796151522739987 | Oran=1.16 | EV=-0.09564642336216156
 - Simülasyon kontrolü (double_chance_1x): MC=74.7% | stres=66.2% | bootstrap=74.5% | bootstrap %95 aralığı=60.4%–85.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -3862,11 +4057,11 @@
 - MAÇ SONUCU TAHMİNİ: Kashima Antlers kazanır (model 48.3%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=45.2% | stres=34.8% | bootstrap=45.2% | %95 alt sınır=32.4%
-- Kaynak oranları: {'home_win': 1.42, 'draw': 3.58, 'away_win': 4.3, 'over_2_5': 1.43, 'under_2_5': 1.94, 'btts_yes': 1.48, 'btts_no': 1.85, 'over_3_5': 2.22, 'under_3_5': 1.31, 'double_chance_x2': 1.86, 'double_chance_12': 1.08}
+- Kaynak oranları: {'home_win': 1.4, 'draw': 3.62, 'away_win': 4.48, 'over_2_5': 1.43, 'under_2_5': 1.94, 'btts_yes': 1.5, 'btts_no': 1.83, 'over_3_5': 2.22, 'under_3_5': 1.31, 'double_chance_x2': 1.89, 'double_chance_12': 1.07}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
-- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7711539834578929 | Oran=1.08 | EV=-0.16715369786547563
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7711539834578929 | Oran=1.07 | EV=-0.17486523770005458
 - Simülasyon kontrolü (double_chance_12): MC=76.3% | stres=74.3% | bootstrap=76.5% | bootstrap %95 aralığı=73.4%–79.3%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -3895,10 +4090,36 @@
 - Sonuç simülasyon kontrolü: MC=40.9% | stres=31.9% | bootstrap=41.0% | %95 alt sınır=27.7%
 - Kaynak oranları: {'over_2_5': 1.64, 'under_2_5': 1.79, 'double_chance_1x': 1.15, 'double_chance_x2': 1.61, 'double_chance_12': 1.17, 'over_3_5': 2.75, 'under_3_5': 1.24, 'btts_yes': 1.55, 'btts_no': 1.91, 'home_win': 1.8, 'draw': 3.22, 'away_win': 3.3, 'over_1_5': 1.13, 'under_1_5': 3.53}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7459540806650965 | Oran=1.17 | EV=-0.1272337256218371
 - Simülasyon kontrolü (double_chance_12): MC=73.9% | stres=70.9% | bootstrap=74.1% | bootstrap %95 aralığı=70.2%–77.5%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Hubei U18 - Shanghai U18
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4372
+- draw: 0.2909
+- away_win: 0.2719
+- double_chance_1x: 0.7281
+- double_chance_x2: 0.5628
+- double_chance_12: 0.7091
+- btts_yes: 0.4737
+- btts_no: 0.5263
+- under_1_5: 0.3917
+- over_1_5: 0.6083
+- under_2_5: 0.5762
+- over_2_5: 0.4238
+- under_3_5: 0.7970
+- over_3_5: 0.2030
+- MAÇ SONUCU TAHMİNİ: Hubei U18 kazanır (model 43.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.9% | stres=32.8% | bootstrap=41.2% | %95 alt sınır=26.5%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
@@ -3930,23 +4151,23 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Persikad Depok (W) - Bekasi City (W)
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4902
-- draw: 0.2251
 - away_win: 0.2847
+- btts_no: 0.4544
+- btts_yes: 0.5456
+- double_chance_12: 0.7749
 - double_chance_1x: 0.7153
 - double_chance_x2: 0.5098
-- double_chance_12: 0.7749
-- btts_yes: 0.5456
-- btts_no: 0.4544
-- under_1_5: 0.2298
+- draw: 0.2251
+- home_win: 0.4902
 - over_1_5: 0.7702
-- under_2_5: 0.4410
 - over_2_5: 0.5590
-- under_3_5: 0.6034
 - over_3_5: 0.3966
-- MAÇ SONUCU TAHMİNİ: Persikad Depok (W) kazanır (model 49.0%)
+- under_1_5: 0.2298
+- under_2_5: 0.4410
+- under_3_5: 0.6034
+- MAÇ SONUCU TAHMİNİ: Persikad Depok (W) kazanır (model 49.0%) (kayıt zamanı: 2026-12-26T06:48:43.788233+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=45.8% | stres=35.3% | bootstrap=45.8% | %95 alt sınır=27.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -4029,8 +4250,8 @@
 - Sonuç simülasyon kontrolü: MC=49.8% | stres=38.4% | bootstrap=49.6% | %95 alt sınır=33.5%
 - Kaynak oranları: {'over_2_5': 1.29, 'under_2_5': 2.51, 'double_chance_1x': 1.13, 'double_chance_x2': 1.81, 'double_chance_12': 1.11, 'btts_yes': 1.32, 'btts_no': 2.42, 'home_win': 1.59, 'draw': 3.78, 'away_win': 3.62, 'over_3_5': 1.88, 'under_3_5': 1.57, 'over_4_5': 3.17, 'under_4_5': 1.17}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7991493351944288 | Oran=1.11 | EV=-0.11294423793418396
 - Simülasyon kontrolü (double_chance_12): MC=78.9% | stres=76.5% | bootstrap=79.1% | bootstrap %95 aralığı=75.5%–83.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -4064,24 +4285,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
-### Shan Utd (W) - Ayeyawady Utd (W)
+### ES Setif U20 - SA Setif U20
 - Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 88/100
+- home_win: 0.7595
+- draw: 0.1397
+- away_win: 0.1008
+- double_chance_1x: 0.8992
+- double_chance_x2: 0.2405
+- double_chance_12: 0.8603
+- btts_yes: 0.5689
+- btts_no: 0.4311
+- under_1_5: 0.1266
+- over_1_5: 0.8734
+- under_2_5: 0.3303
+- over_2_5: 0.6697
+- under_3_5: 0.4192
+- over_3_5: 0.5808
+- MAÇ SONUCU TAHMİNİ: ES Setif U20 kazanır (model 76.0%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=70.6% | stres=59.5% | bootstrap=69.6% | %95 alt sınır=46.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Shan Utd (W) - Ayeyawady Utd (W)
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.1431
-- draw: 0.1379
 - away_win: 0.7190
+- btts_no: 0.4443
+- btts_yes: 0.5557
+- double_chance_12: 0.8621
 - double_chance_1x: 0.2810
 - double_chance_x2: 0.8569
-- double_chance_12: 0.8621
-- btts_yes: 0.5557
-- btts_no: 0.4443
-- under_1_5: 0.1509
+- draw: 0.1379
+- home_win: 0.1431
 - over_1_5: 0.8491
-- under_2_5: 0.3596
 - over_2_5: 0.6404
-- under_3_5: 0.4687
 - over_3_5: 0.5313
-- MAÇ SONUCU TAHMİNİ: Ayeyawady Utd (W) kazanır (model 71.9%)
+- under_1_5: 0.1509
+- under_2_5: 0.3596
+- under_3_5: 0.4687
+- MAÇ SONUCU TAHMİNİ: Ayeyawady Utd (W) kazanır (model 71.9%) (kayıt zamanı: 2026-12-26T06:48:47.796726+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=69.0% | stres=58.2% | bootstrap=68.3% | %95 alt sınır=45.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -4241,6 +4488,31 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
+### Phnom Penh Crown FC - Angkor tiger FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.4336
+- btts_no: 0.3917
+- btts_yes: 0.6083
+- double_chance_12: 0.7610
+- double_chance_1x: 0.5664
+- double_chance_x2: 0.6726
+- draw: 0.2390
+- home_win: 0.3274
+- over_1_5: 0.8077
+- over_2_5: 0.5872
+- over_3_5: 0.3632
+- under_1_5: 0.1923
+- under_2_5: 0.4128
+- under_3_5: 0.6368
+- MAÇ SONUCU TAHMİNİ: Angkor tiger FC kazanır (model 43.4%) (kayıt zamanı: 2026-12-20T01:44:18.277685+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=43.3% | stres=43.4% | bootstrap=44.2% | %95 alt sınır=29.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Muang Trang United - Thonburi United FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -4268,23 +4540,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
 ### Ethiopian Sports Academy (W) - Kedus Giorgis Women
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5874
-- draw: 0.2764
 - away_win: 0.1362
+- btts_no: 0.5545
+- btts_yes: 0.4455
+- double_chance_12: 0.7236
 - double_chance_1x: 0.8638
 - double_chance_x2: 0.4126
-- double_chance_12: 0.7236
-- btts_yes: 0.4455
-- btts_no: 0.5545
-- under_1_5: 0.4167
+- draw: 0.2764
+- home_win: 0.5874
 - over_1_5: 0.5833
-- under_2_5: 0.5953
 - over_2_5: 0.4047
-- under_3_5: 0.8194
 - over_3_5: 0.1806
-- MAÇ SONUCU TAHMİNİ: Ethiopian Sports Academy (W) kazanır (model 58.7%)
+- under_1_5: 0.4167
+- under_2_5: 0.5953
+- under_3_5: 0.8194
+- MAÇ SONUCU TAHMİNİ: Ethiopian Sports Academy (W) kazanır (model 58.7%) (kayıt zamanı: 2026-12-26T06:48:49.785730+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=54.6% | stres=46.1% | bootstrap=54.1% | %95 alt sınır=36.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -4340,8 +4612,8 @@
 - Sonuç simülasyon kontrolü: MC=40.1% | stres=30.3% | bootstrap=40.1% | %95 alt sınır=29.2%
 - Kaynak oranları: {'double_chance_1x': 1.21, 'double_chance_x2': 1.47, 'double_chance_12': 1.21, 'home_win': 2.02, 'draw': 2.99, 'away_win': 2.92, 'over_2_5': 1.65, 'under_2_5': 1.77, 'btts_yes': 1.5, 'btts_no': 1.98, 'over_3_5': 2.74, 'under_3_5': 1.24, 'over_1_5': 1.13, 'under_1_5': 3.54}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7744395032809629 | Oran=1.21 | EV=-0.06292820103003494
 - Simülasyon kontrolü (double_chance_12): MC=76.3% | stres=74.2% | bootstrap=76.5% | bootstrap %95 aralığı=74.1%–78.6%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -4521,8 +4793,8 @@
 - Sonuç simülasyon kontrolü: MC=59.3% | stres=47.7% | bootstrap=59.1% | %95 alt sınır=43.4%
 - Kaynak oranları: {'over_2_5': 1.44, 'under_2_5': 2.09, 'home_win': 1.41, 'draw': 4.02, 'away_win': 4.7, 'double_chance_x2': 2.11, 'double_chance_12': 1.09, 'btts_yes': 1.53, 'btts_no': 1.94, 'over_3_5': 2.27, 'under_3_5': 1.37, 'over_1_5': 1.06, 'under_1_5': 4.32, 'over_4_5': 4.09, 'under_4_5': 1.08}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.8162706067156262 | Oran=1.09 | EV=-0.11026503867996729
 - Simülasyon kontrolü (double_chance_12): MC=80.6% | stres=78.5% | bootstrap=80.8% | bootstrap %95 aralığı=77.0%–85.6%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -4627,8 +4899,8 @@
 - Sonuç simülasyon kontrolü: MC=41.2% | stres=30.8% | bootstrap=41.2% | %95 alt sınır=28.1%
 - Kaynak oranları: {'over_2_5': 1.39, 'under_2_5': 2.23, 'btts_yes': 1.37, 'btts_no': 2.25, 'home_win': 1.68, 'draw': 3.58, 'away_win': 3.37, 'double_chance_1x': 1.14, 'double_chance_x2': 1.71, 'double_chance_12': 1.13, 'over_3_5': 2.1, 'under_3_5': 1.43, 'over_4_5': 3.7, 'under_4_5': 1.11}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7791359426328468 | Oran=1.13 | EV=-0.1195763848248832
 - Simülasyon kontrolü (double_chance_12): MC=76.8% | stres=74.7% | bootstrap=77.1% | bootstrap %95 aralığı=74.2%–79.5%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5136,24 +5408,28 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
+### Team l5ergph508jr8k0 - AS Cheminots
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 58/100
+
 ### Sheger Ketema (w) - Ethio Electric FC Women
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.2832
-- draw: 0.2306
 - away_win: 0.4862
+- btts_no: 0.4805
+- btts_yes: 0.5195
+- double_chance_12: 0.7694
 - double_chance_1x: 0.5138
 - double_chance_x2: 0.7168
-- double_chance_12: 0.7694
-- btts_yes: 0.5195
-- btts_no: 0.4805
-- under_1_5: 0.2794
+- draw: 0.2306
+- home_win: 0.2832
 - over_1_5: 0.7206
-- under_2_5: 0.4855
 - over_2_5: 0.5145
-- under_3_5: 0.6728
 - over_3_5: 0.3272
-- MAÇ SONUCU TAHMİNİ: Ethio Electric FC Women kazanır (model 48.6%)
+- under_1_5: 0.2794
+- under_2_5: 0.4855
+- under_3_5: 0.6728
+- MAÇ SONUCU TAHMİNİ: Ethio Electric FC Women kazanır (model 48.6%) (kayıt zamanı: 2026-12-26T06:48:57.799491+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=47.8% | stres=37.9% | bootstrap=47.6% | %95 alt sınır=31.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -5210,8 +5486,8 @@
 - Sonuç simülasyon kontrolü: MC=42.0% | stres=32.3% | bootstrap=41.9% | %95 alt sınır=30.2%
 - Kaynak oranları: {'over_2_5': 2.0, 'under_2_5': 1.5, 'double_chance_1x': 1.19, 'double_chance_x2': 1.47, 'double_chance_12': 1.22, 'over_3_5': 3.69, 'under_3_5': 1.11, 'home_win': 2.02, 'draw': 2.87, 'away_win': 3.06, 'btts_yes': 1.74, 'btts_no': 1.67, 'over_1_5': 1.24, 'under_1_5': 2.73}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7484640491503916 | Oran=1.22 | EV=-0.08687386003652231
 - Simülasyon kontrolü (double_chance_12): MC=74.2% | stres=71.8% | bootstrap=74.3% | bootstrap %95 aralığı=71.0%–77.1%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5241,8 +5517,8 @@
 - Sonuç simülasyon kontrolü: MC=50.0% | stres=39.4% | bootstrap=50.0% | %95 alt sınır=36.6%
 - Kaynak oranları: {'over_2_5': 1.54, 'under_2_5': 1.92, 'double_chance_1x': 1.11, 'double_chance_x2': 1.74, 'double_chance_12': 1.15, 'home_win': 1.65, 'draw': 3.33, 'away_win': 3.78, 'over_3_5': 2.47, 'under_3_5': 1.3, 'btts_yes': 1.5, 'btts_no': 1.99, 'over_1_5': 1.09, 'under_1_5': 3.92}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7826530219254992 | Oran=1.15 | EV=-0.09994902478567591
 - Simülasyon kontrolü (double_chance_12): MC=77.3% | stres=74.8% | bootstrap=77.6% | bootstrap %95 aralığı=74.5%–80.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5272,8 +5548,8 @@
 - Sonuç simülasyon kontrolü: MC=41.3% | stres=31.9% | bootstrap=41.4% | %95 alt sınır=26.9%
 - Kaynak oranları: {'over_2_5': 1.58, 'under_2_5': 1.87, 'over_3_5': 2.57, 'under_3_5': 1.28, 'home_win': 1.89, 'draw': 3.2, 'away_win': 3.04, 'double_chance_1x': 1.19, 'double_chance_x2': 1.54, 'double_chance_12': 1.17, 'btts_yes': 1.48, 'btts_no': 2.02, 'over_1_5': 1.1, 'under_1_5': 3.78}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7545413813586741 | Oran=1.17 | EV=-0.11718658381035141
 - Simülasyon kontrolü (double_chance_12): MC=74.7% | stres=72.3% | bootstrap=74.9% | bootstrap %95 aralığı=70.8%–78.4%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5303,8 +5579,8 @@
 - Sonuç simülasyon kontrolü: MC=49.5% | stres=39.4% | bootstrap=49.4% | %95 alt sınır=34.9%
 - Kaynak oranları: {'double_chance_1x': 1.49, 'double_chance_x2': 1.18, 'double_chance_12': 1.22, 'home_win': 3.12, 'draw': 2.88, 'away_win': 1.99, 'over_2_5': 1.94, 'under_2_5': 1.52, 'btts_yes': 1.71, 'btts_no': 1.71, 'over_3_5': 3.52, 'under_3_5': 1.13, 'over_1_5': 1.22, 'under_1_5': 2.82}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7711051508895572 | Oran=1.22 | EV=-0.05925171591474021
 - Simülasyon kontrolü (double_chance_12): MC=75.5% | stres=72.6% | bootstrap=75.6% | bootstrap %95 aralığı=71.4%–79.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5332,10 +5608,10 @@
 - MAÇ SONUCU TAHMİNİ: Mantova kazanır (model 53.1%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=49.5% | stres=40.0% | bootstrap=49.4% | %95 alt sınır=36.4%
-- Kaynak oranları: {'over_2_5': 1.49, 'under_2_5': 2.01, 'double_chance_x2': 2.24, 'double_chance_12': 1.09, 'btts_yes': 1.62, 'btts_no': 1.81, 'home_win': 1.36, 'draw': 4.06, 'away_win': 5.37, 'over_3_5': 2.38, 'under_3_5': 1.33, 'over_1_5': 1.08, 'under_1_5': 4.09, 'over_4_5': 4.37, 'under_4_5': 1.06}
+- Kaynak oranları: {'over_2_5': 1.49, 'under_2_5': 2.01, 'double_chance_x2': 2.23, 'double_chance_12': 1.09, 'btts_yes': 1.61, 'btts_no': 1.82, 'home_win': 1.36, 'draw': 4.02, 'away_win': 5.32, 'over_3_5': 2.38, 'under_3_5': 1.34, 'over_1_5': 1.08, 'under_1_5': 4.1, 'over_4_5': 4.37, 'under_4_5': 1.06}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7583427175704771 | Oran=1.09 | EV=-0.17340643784817988
 - Simülasyon kontrolü (double_chance_12): MC=75.2% | stres=72.6% | bootstrap=75.4% | bootstrap %95 aralığı=71.5%–79.1%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5365,8 +5641,8 @@
 - Sonuç simülasyon kontrolü: MC=40.7% | stres=31.6% | bootstrap=40.8% | %95 alt sınır=27.6%
 - Kaynak oranları: {'over_2_5': 2.02, 'under_2_5': 1.48, 'home_win': 2.57, 'draw': 2.73, 'away_win': 2.41, 'btts_yes': 1.72, 'btts_no': 1.71, 'over_3_5': 3.71, 'under_3_5': 1.11, 'double_chance_1x': 1.32, 'double_chance_x2': 1.28, 'double_chance_12': 1.25, 'over_1_5': 1.25, 'under_1_5': 2.71}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7354322961419446 | Oran=1.25 | EV=-0.08070962982256924
 - Simülasyon kontrolü (double_chance_12): MC=72.6% | stres=70.0% | bootstrap=72.7% | bootstrap %95 aralığı=68.4%–76.3%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5446,8 +5722,8 @@
 - Sonuç simülasyon kontrolü: MC=49.1% | stres=37.8% | bootstrap=49.0% | %95 alt sınır=33.1%
 - Kaynak oranları: {'over_2_5': 1.41, 'under_2_5': 2.17, 'double_chance_1x': 1.97, 'double_chance_x2': 1.07, 'double_chance_12': 1.11, 'home_win': 4.22, 'draw': 3.85, 'away_win': 1.49, 'btts_yes': 1.46, 'btts_no': 2.06, 'over_3_5': 2.17, 'under_3_5': 1.41, 'over_4_5': 3.86, 'under_4_5': 1.1}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.8065482785543279 | Oran=1.11 | EV=-0.10473141080469595
 - Simülasyon kontrolü (double_chance_12): MC=78.8% | stres=76.6% | bootstrap=79.0% | bootstrap %95 aralığı=75.7%–82.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5658,6 +5934,32 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
+### AS GNN - US Gendarmerie Nationale
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 87/100
+- home_win: 0.4258
+- draw: 0.2826
+- away_win: 0.2916
+- double_chance_1x: 0.7084
+- double_chance_x2: 0.5742
+- double_chance_12: 0.7174
+- btts_yes: 0.4828
+- btts_no: 0.5172
+- under_1_5: 0.3717
+- over_1_5: 0.6283
+- under_2_5: 0.5608
+- over_2_5: 0.4392
+- under_3_5: 0.7779
+- over_3_5: 0.2221
+- MAÇ SONUCU TAHMİNİ: AS GNN kazanır (model 42.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.1% | stres=31.2% | bootstrap=40.0% | %95 alt sınır=24.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Racing Genk - KVSK Lommel
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
@@ -5680,8 +5982,8 @@
 - Sonuç simülasyon kontrolü: MC=43.6% | stres=33.8% | bootstrap=43.4% | %95 alt sınır=27.9%
 - Kaynak oranları: {'over_2_5': 1.28, 'under_2_5': 2.59, 'btts_yes': 1.48, 'btts_no': 2.02, 'over_3_5': 1.85, 'under_3_5': 1.58, 'home_win': 1.24, 'draw': 4.88, 'away_win': 6.27, 'double_chance_x2': 2.63, 'over_4_5': 3.06, 'under_4_5': 1.19}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_3_5 | Olasılık=0.6316105997568016 | Oran=1.58 | EV=-0.0020552523842535253
 - Simülasyon kontrolü (under_3_5): MC=65.0% | stres=55.1% | bootstrap=65.0% | bootstrap %95 aralığı=49.7%–79.9%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -5815,23 +6117,23 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
 ### Garden Stars FC - Jennings Grenades
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.3104
-- draw: 0.1930
 - away_win: 0.4966
+- btts_no: 0.4208
+- btts_yes: 0.5792
+- double_chance_12: 0.8070
 - double_chance_1x: 0.5034
 - double_chance_x2: 0.6896
-- double_chance_12: 0.8070
-- btts_yes: 0.5792
-- btts_no: 0.4208
-- under_1_5: 0.1662
+- draw: 0.1930
+- home_win: 0.3104
 - over_1_5: 0.8338
-- under_2_5: 0.3768
 - over_2_5: 0.6232
-- under_3_5: 0.4975
 - over_3_5: 0.5025
-- MAÇ SONUCU TAHMİNİ: Jennings Grenades kazanır (model 49.7%)
+- under_1_5: 0.1662
+- under_2_5: 0.3768
+- under_3_5: 0.4975
+- MAÇ SONUCU TAHMİNİ: Jennings Grenades kazanır (model 49.7%) (kayıt zamanı: 2026-12-26T06:49:15.821374+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=48.8% | stres=37.4% | bootstrap=48.8% | %95 alt sınır=29.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -5912,8 +6214,8 @@
 - Sonuç simülasyon kontrolü: MC=42.3% | stres=32.7% | bootstrap=42.2% | %95 alt sınır=27.7%
 - Kaynak oranları: {'over_2_5': 1.56, 'under_2_5': 1.89, 'btts_yes': 1.5, 'btts_no': 1.97, 'double_chance_1x': 1.14, 'double_chance_x2': 1.7, 'double_chance_12': 1.15, 'over_3_5': 2.53, 'under_3_5': 1.28, 'home_win': 1.7, 'draw': 3.4, 'away_win': 3.49, 'over_1_5': 1.1, 'under_1_5': 3.82}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7568391350848203 | Oran=1.15 | EV=-0.12963499465245676
 - Simülasyon kontrolü (double_chance_12): MC=74.9% | stres=72.2% | bootstrap=75.1% | bootstrap %95 aralığı=71.2%–78.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -6871,76 +7173,101 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Braintree Town - Folkestone
+### Billericay Town - Chelmsford City
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.3576
-- btts_no: 0.3663
-- btts_yes: 0.6337
-- double_chance_12: 0.7655
-- double_chance_1x: 0.6424
-- double_chance_x2: 0.5921
-- draw: 0.2345
-- home_win: 0.4079
-- over_1_5: 0.8267
-- over_2_5: 0.6168
-- over_3_5: 0.3940
-- under_1_5: 0.1733
-- under_2_5: 0.3832
-- under_3_5: 0.6060
-- MAÇ SONUCU TAHMİNİ: Braintree Town kazanır (model 40.8%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
+- away_win: 0.3097
+- btts_no: 0.2599
+- btts_yes: 0.7401
+- double_chance_12: 0.7978
+- double_chance_1x: 0.6903
+- double_chance_x2: 0.5120
+- draw: 0.2022
+- home_win: 0.4880
+- over_1_5: 0.9083
+- over_2_5: 0.7617
+- over_3_5: 0.5663
+- under_1_5: 0.0917
+- under_2_5: 0.2383
+- under_3_5: 0.4337
+- MAÇ SONUCU TAHMİNİ: Billericay Town kazanır (model 48.8%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=40.9% | stres=40.8% | bootstrap=41.6% | %95 alt sınır=27.8%
+- Sonuç simülasyon kontrolü: MC=48.9% | stres=48.7% | bootstrap=49.2% | %95 alt sınır=32.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Farnham Town - Dorking
+### Dagenham   Redbridge - Maidstone United
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.3140
-- btts_no: 0.2479
-- btts_yes: 0.7521
-- double_chance_12: 0.8001
-- double_chance_1x: 0.6860
-- double_chance_x2: 0.5139
-- draw: 0.1999
-- home_win: 0.4861
-- over_1_5: 0.9153
-- over_2_5: 0.7758
-- over_3_5: 0.5853
-- under_1_5: 0.0847
-- under_2_5: 0.2242
-- under_3_5: 0.4147
-- MAÇ SONUCU TAHMİNİ: Farnham Town kazanır (model 48.6%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
+- away_win: 0.3431
+- btts_no: 0.3498
+- btts_yes: 0.6502
+- double_chance_12: 0.7708
+- double_chance_1x: 0.6569
+- double_chance_x2: 0.5723
+- draw: 0.2292
+- home_win: 0.4277
+- over_1_5: 0.8409
+- over_2_5: 0.6398
+- over_3_5: 0.4188
+- under_1_5: 0.1591
+- under_2_5: 0.3602
+- under_3_5: 0.5812
+- MAÇ SONUCU TAHMİNİ: Dagenham   Redbridge kazanır (model 42.8%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=48.6% | stres=48.5% | bootstrap=48.9% | %95 alt sınır=33.1%
+- Sonuç simülasyon kontrolü: MC=42.8% | stres=42.6% | bootstrap=43.5% | %95 alt sınır=25.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Torquay United - Salisbury City
+### Horsham - Tonbridge Angels
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.3666
-- btts_no: 0.3981
-- btts_yes: 0.6019
-- double_chance_12: 0.7567
-- double_chance_1x: 0.6334
-- double_chance_x2: 0.6099
-- draw: 0.2433
-- home_win: 0.3901
-- over_1_5: 0.7996
-- over_2_5: 0.5749
-- over_3_5: 0.3508
-- under_1_5: 0.2004
-- under_2_5: 0.4251
-- under_3_5: 0.6492
-- MAÇ SONUCU TAHMİNİ: Torquay United kazanır (model 39.0%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
+- away_win: 0.3751
+- btts_no: 0.4065
+- btts_yes: 0.5935
+- double_chance_12: 0.7543
+- double_chance_1x: 0.6249
+- double_chance_x2: 0.6208
+- draw: 0.2457
+- home_win: 0.3792
+- over_1_5: 0.7921
+- over_2_5: 0.5638
+- over_3_5: 0.3399
+- under_1_5: 0.2079
+- under_2_5: 0.4362
+- under_3_5: 0.6601
+- MAÇ SONUCU TAHMİNİ: Horsham kazanır (model 37.9%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=39.0% | stres=39.1% | bootstrap=39.9% | %95 alt sınır=24.4%
+- Sonuç simülasyon kontrolü: MC=37.9% | stres=37.9% | bootstrap=38.8% | %95 alt sınır=25.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
+### Weston Super Mare - Truro City
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.5371
+- btts_no: 0.3348
+- btts_yes: 0.6652
+- double_chance_12: 0.7911
+- double_chance_1x: 0.4629
+- double_chance_x2: 0.7460
+- draw: 0.2089
+- home_win: 0.2540
+- over_1_5: 0.8671
+- over_2_5: 0.6844
+- over_3_5: 0.4695
+- under_1_5: 0.1329
+- under_2_5: 0.3156
+- under_3_5: 0.5305
+- MAÇ SONUCU TAHMİNİ: Truro City kazanır (model 53.7%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=53.7% | stres=53.6% | bootstrap=54.2% | %95 alt sınır=37.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -7221,26 +7548,26 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Merthyr Town - Brackley Town
+### Spennymoor Town - Hebburn Town
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.3815
-- btts_no: 0.3279
-- btts_yes: 0.6721
-- double_chance_12: 0.7746
-- double_chance_1x: 0.6185
-- double_chance_x2: 0.6069
-- draw: 0.2254
-- home_win: 0.3931
-- over_1_5: 0.8563
-- over_2_5: 0.6656
-- over_3_5: 0.4478
-- under_1_5: 0.1437
-- under_2_5: 0.3344
-- under_3_5: 0.5522
-- MAÇ SONUCU TAHMİNİ: Merthyr Town kazanır (model 39.3%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
+- away_win: 0.3807
+- btts_no: 0.3382
+- btts_yes: 0.6618
+- double_chance_12: 0.7720
+- double_chance_1x: 0.6193
+- double_chance_x2: 0.6087
+- draw: 0.2280
+- home_win: 0.3913
+- over_1_5: 0.8484
+- over_2_5: 0.6522
+- over_3_5: 0.4326
+- under_1_5: 0.1516
+- under_2_5: 0.3478
+- under_3_5: 0.5674
+- MAÇ SONUCU TAHMİNİ: Spennymoor Town kazanır (model 39.1%) (kayıt zamanı: 2026-12-21T02:05:55.736464+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=39.3% | stres=39.4% | bootstrap=40.0% | %95 alt sınır=27.6%
+- Sonuç simülasyon kontrolü: MC=39.2% | stres=39.2% | bootstrap=39.8% | %95 alt sınır=26.8%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -8625,6 +8952,31 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
+### Tishreen SC - Al-Wahda Damascus
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3446
+- btts_no: 0.5747
+- btts_yes: 0.4253
+- double_chance_12: 0.7015
+- double_chance_1x: 0.6554
+- double_chance_x2: 0.6431
+- draw: 0.2985
+- home_win: 0.3569
+- over_1_5: 0.6235
+- over_2_5: 0.3536
+- over_3_5: 0.1636
+- under_1_5: 0.3765
+- under_2_5: 0.6464
+- under_3_5: 0.8364
+- MAÇ SONUCU TAHMİNİ: Tishreen SC kazanır (model 35.7%) (kayıt zamanı: 2026-12-19T17:58:50.979099+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=35.7% | stres=35.7% | bootstrap=37.2% | %95 alt sınır=21.6%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### Al Shorta Club Al Qadarif - Al Hilal ESC El Fasher
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -8870,31 +9222,6 @@
 - MAÇ SONUCU TAHMİNİ: Al-Ain FC kazanır (model 47.7%) (kayıt zamanı: 2026-12-22T10:05:51.616679+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=47.8% | stres=47.7% | bootstrap=48.4% | %95 alt sınır=32.9%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
-- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
-- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-
-### Al Wehdat - Al-Jazeera
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.3510
-- btts_no: 0.5514
-- btts_yes: 0.4486
-- double_chance_12: 0.7100
-- double_chance_1x: 0.6490
-- double_chance_x2: 0.6410
-- draw: 0.2900
-- home_win: 0.3590
-- over_1_5: 0.6493
-- over_2_5: 0.3816
-- over_3_5: 0.1838
-- under_1_5: 0.3507
-- under_2_5: 0.6184
-- under_3_5: 0.8162
-- MAÇ SONUCU TAHMİNİ: Al Wehdat kazanır (model 35.9%) (kayıt zamanı: 2026-12-22T10:05:51.616679+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=35.9% | stres=36.0% | bootstrap=37.5% | %95 alt sınır=24.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -10426,6 +10753,31 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
+### Chiangrai United - Port FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.3314
+- btts_no: 0.2928
+- btts_yes: 0.7072
+- double_chance_12: 0.7865
+- double_chance_1x: 0.6686
+- double_chance_x2: 0.5449
+- draw: 0.2135
+- home_win: 0.4551
+- over_1_5: 0.8843
+- over_2_5: 0.7156
+- over_3_5: 0.5071
+- under_1_5: 0.1157
+- under_2_5: 0.2844
+- under_3_5: 0.4929
+- MAÇ SONUCU TAHMİNİ: Chiangrai United kazanır (model 45.5%) (kayıt zamanı: 2026-12-23T11:55:29.478776+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=45.5% | stres=34.4% | bootstrap=45.4% | %95 alt sınır=28.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+
 ### AC Rangers - Celeste
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 85/100
@@ -11614,51 +11966,52 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 
-### Peinsa F.S. Cartagena Futsal - Vaidepenas Futsal
+### CD El Ejido 2012 Futsal - Peniscola Futsal
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.4187
-- btts_no: 0.0882
-- btts_yes: 0.9118
-- double_chance_12: 0.8361
-- double_chance_1x: 0.5813
-- double_chance_x2: 0.5826
-- draw: 0.1639
-- home_win: 0.4174
-- over_1_5: 0.9853
-- over_2_5: 0.9462
-- over_3_5: 0.8654
-- under_1_5: 0.0147
-- under_2_5: 0.0538
-- under_3_5: 0.1346
-- MAÇ SONUCU TAHMİNİ: Vaidepenas Futsal kazanır (model 41.9%) (kayıt zamanı: 2026-12-23T06:55:05.229485+00:00)
+- away_win: 0.2990
+- btts_no: 0.0685
+- btts_yes: 0.9315
+- double_chance_12: 0.8400
+- double_chance_1x: 0.7010
+- double_chance_x2: 0.4590
+- draw: 0.1600
+- home_win: 0.5410
+- over_1_5: 0.9746
+- over_2_5: 0.8588
+- over_3_5: 0.9076
+- under_1_5: 0.0254
+- under_2_5: 0.1412
+- under_3_5: 0.0924
+- MAÇ SONUCU TAHMİNİ: CD El Ejido 2012 Futsal kazanır (model 54.1%) (kayıt zamanı: 2026-12-23T16:42:56.756773+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=42.0% | stres=28.2% | bootstrap=41.9% | %95 alt sınır=26.9%
+- Sonuç simülasyon kontrolü: MC=51.3% | stres=36.2% | bootstrap=51.4% | %95 alt sınır=37.7%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, over_1_5, over_2_5.
 
-### Manzanares FS Futsal - Xota Navarra Futsal
+### Inter Movistar Futsal - Cordoba Futsal
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.2266
-- btts_no: 0.0600
-- btts_yes: 0.9400
-- double_chance_12: 0.8722
-- double_chance_1x: 0.7734
-- double_chance_x2: 0.3544
-- draw: 0.1278
-- home_win: 0.6456
-- over_1_5: 0.9954
-- over_2_5: 0.9803
-- over_3_5: 0.9422
-- under_1_5: 0.0046
-- under_2_5: 0.0197
-- under_3_5: 0.0578
-- MAÇ SONUCU TAHMİNİ: Manzanares FS Futsal kazanır (model 64.6%) (kayıt zamanı: 2026-12-23T06:55:07.238915+00:00)
+- away_win: 0.2028
+- btts_no: 0.0972
+- btts_yes: 0.9028
+- double_chance_12: 0.8678
+- double_chance_1x: 0.7972
+- double_chance_x2: 0.3350
+- draw: 0.1322
+- home_win: 0.6650
+- over_1_5: 0.9897
+- over_2_5: 0.9601
+- over_3_5: 0.8951
+- under_1_5: 0.0103
+- under_2_5: 0.0399
+- under_3_5: 0.1049
+- MAÇ SONUCU TAHMİNİ: Inter Movistar Futsal kazanır (model 66.5%) (kayıt zamanı: 2026-12-23T11:55:37.537673+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=64.5% | stres=48.6% | bootstrap=64.2% | %95 alt sınır=48.8%
+- Sonuç simülasyon kontrolü: MC=66.5% | stres=51.7% | bootstrap=66.3% | %95 alt sınır=52.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -12377,23 +12730,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
 ### Zamalek SC - Enppi
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4415
-- draw: 0.2607
 - away_win: 0.2978
+- btts_no: 0.4950
+- btts_yes: 0.5050
+- double_chance_12: 0.7393
 - double_chance_1x: 0.7022
 - double_chance_x2: 0.5585
-- double_chance_12: 0.7393
-- btts_yes: 0.5050
-- btts_no: 0.4950
-- under_1_5: 0.3198
+- draw: 0.2607
+- home_win: 0.4415
 - over_1_5: 0.6802
-- under_2_5: 0.5194
 - over_2_5: 0.4806
-- under_3_5: 0.7223
 - over_3_5: 0.2777
-- MAÇ SONUCU TAHMİNİ: Zamalek SC kazanır (model 44.1%)
+- under_1_5: 0.3198
+- under_2_5: 0.5194
+- under_3_5: 0.7223
+- MAÇ SONUCU TAHMİNİ: Zamalek SC kazanır (model 44.1%) (kayıt zamanı: 2026-12-26T06:49:19.814260+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=41.6% | stres=32.3% | bootstrap=41.4% | %95 alt sınır=28.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -12427,6 +12780,32 @@
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
+
+### Al Gharraf - Al Karma
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 92/100
+- home_win: 0.2479
+- draw: 0.2346
+- away_win: 0.5176
+- double_chance_1x: 0.4824
+- double_chance_x2: 0.7521
+- double_chance_12: 0.7654
+- btts_yes: 0.5021
+- btts_no: 0.4979
+- under_1_5: 0.3099
+- over_1_5: 0.6901
+- under_2_5: 0.5112
+- over_2_5: 0.4888
+- under_3_5: 0.7106
+- over_3_5: 0.2894
+- MAÇ SONUCU TAHMİNİ: Al Karma kazanır (model 51.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=50.5% | stres=40.6% | bootstrap=50.5% | %95 alt sınır=31.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Khaleej Sart - Al-Tahaddi
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -12923,23 +13302,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
 ### Ironi Beit Shemesh - Hapoel Marmorek lrony Rehovot
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5381
-- draw: 0.2173
 - away_win: 0.2446
+- btts_no: 0.4527
+- btts_yes: 0.5473
+- double_chance_12: 0.7827
 - double_chance_1x: 0.7554
 - double_chance_x2: 0.4619
-- double_chance_12: 0.7827
-- btts_yes: 0.5473
-- btts_no: 0.4527
-- under_1_5: 0.2200
+- draw: 0.2173
+- home_win: 0.5381
 - over_1_5: 0.7800
-- under_2_5: 0.4317
 - over_2_5: 0.5683
-- under_3_5: 0.5884
 - over_3_5: 0.4116
-- MAÇ SONUCU TAHMİNİ: Ironi Beit Shemesh kazanır (model 53.8%)
+- under_1_5: 0.2200
+- under_2_5: 0.4317
+- under_3_5: 0.5884
+- MAÇ SONUCU TAHMİNİ: Ironi Beit Shemesh kazanır (model 53.8%) (kayıt zamanı: 2026-12-26T06:49:21.812946+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=50.0% | stres=39.4% | bootstrap=50.1% | %95 alt sınır=35.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -13130,6 +13509,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
 
+### Mynavi Sendai Ladies Women - Albirex Niigata Ladies Women
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4114
+- draw: 0.2637
+- away_win: 0.3249
+- double_chance_1x: 0.6751
+- double_chance_x2: 0.5886
+- double_chance_12: 0.7363
+- btts_yes: 0.5029
+- btts_no: 0.4971
+- under_1_5: 0.3266
+- over_1_5: 0.6734
+- under_2_5: 0.5250
+- over_2_5: 0.4750
+- under_3_5: 0.7300
+- over_3_5: 0.2700
+- MAÇ SONUCU TAHMİNİ: Mynavi Sendai Ladies Women kazanır (model 41.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=38.8% | stres=30.0% | bootstrap=38.9% | %95 alt sınır=24.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Auckland FC - Adelaide United
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -13234,6 +13639,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
+### Bangladesh Police Club - Bashundhara Kings
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3427
+- draw: 0.2052
+- away_win: 0.4521
+- double_chance_1x: 0.5479
+- double_chance_x2: 0.6573
+- double_chance_12: 0.7948
+- btts_yes: 0.5694
+- btts_no: 0.4306
+- under_1_5: 0.1868
+- over_1_5: 0.8132
+- under_2_5: 0.3987
+- over_2_5: 0.6013
+- under_3_5: 0.5342
+- over_3_5: 0.4658
+- MAÇ SONUCU TAHMİNİ: Bashundhara Kings kazanır (model 45.2%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=44.8% | stres=34.0% | bootstrap=45.1% | %95 alt sınır=26.5%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Fakirerpool Young Mens Club - Chattogram City FC
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -13287,23 +13718,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Hapoel Azor - Agudat Sport Nordia Jerusalem
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.7034
-- draw: 0.1821
 - away_win: 0.1145
+- btts_no: 0.4808
+- btts_yes: 0.5192
+- double_chance_12: 0.8179
 - double_chance_1x: 0.8855
 - double_chance_x2: 0.2966
-- double_chance_12: 0.8179
-- btts_yes: 0.5192
-- btts_no: 0.4808
-- under_1_5: 0.2254
+- draw: 0.1821
+- home_win: 0.7034
 - over_1_5: 0.7746
-- under_2_5: 0.4369
 - over_2_5: 0.5631
-- under_3_5: 0.5968
 - over_3_5: 0.4032
-- MAÇ SONUCU TAHMİNİ: Hapoel Azor kazanır (model 70.3%)
+- under_1_5: 0.2254
+- under_2_5: 0.4369
+- under_3_5: 0.5968
+- MAÇ SONUCU TAHMİNİ: Hapoel Azor kazanır (model 70.3%) (kayıt zamanı: 2026-12-26T06:49:23.826274+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=65.3% | stres=55.1% | bootstrap=65.0% | %95 alt sınır=48.8%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -13443,23 +13874,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Leshan Team - Ziyang Team
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.6891
-- draw: 0.1911
 - away_win: 0.1198
+- btts_no: 0.4871
+- btts_yes: 0.5129
+- double_chance_12: 0.8089
 - double_chance_1x: 0.8802
 - double_chance_x2: 0.3109
-- double_chance_12: 0.8089
-- btts_yes: 0.5129
-- btts_no: 0.4871
-- under_1_5: 0.2426
+- draw: 0.1911
+- home_win: 0.6891
 - over_1_5: 0.7574
-- under_2_5: 0.4528
 - over_2_5: 0.5472
-- under_3_5: 0.6222
 - over_3_5: 0.3778
-- MAÇ SONUCU TAHMİNİ: Leshan Team kazanır (model 68.9%)
+- under_1_5: 0.2426
+- under_2_5: 0.4528
+- under_3_5: 0.6222
+- MAÇ SONUCU TAHMİNİ: Leshan Team kazanır (model 68.9%) (kayıt zamanı: 2026-12-26T06:49:25.798733+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=63.8% | stres=53.8% | bootstrap=63.5% | %95 alt sınır=47.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -13514,6 +13945,32 @@
 - MAÇ SONUCU TAHMİNİ: Guangyuan Team kazanır (model 39.1%) (kayıt zamanı: 2026-12-25T22:19:32.300996+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=36.9% | stres=29.0% | bootstrap=36.9% | %95 alt sınır=23.7%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Yaan Team - Liangshan Team
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3096
+- draw: 0.2434
+- away_win: 0.4470
+- double_chance_1x: 0.5530
+- double_chance_x2: 0.6904
+- double_chance_12: 0.7566
+- btts_yes: 0.5130
+- btts_no: 0.4870
+- under_1_5: 0.2988
+- over_1_5: 0.7012
+- under_2_5: 0.5020
+- over_2_5: 0.4980
+- under_3_5: 0.6973
+- over_3_5: 0.3027
+- MAÇ SONUCU TAHMİNİ: Liangshan Team kazanır (model 44.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=44.5% | stres=35.1% | bootstrap=44.5% | %95 alt sınır=30.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -13655,23 +14112,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Abha - Al Fateh
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4223
-- draw: 0.2612
 - away_win: 0.3165
+- btts_no: 0.4946
+- btts_yes: 0.5054
+- double_chance_12: 0.7388
 - double_chance_1x: 0.6835
 - double_chance_x2: 0.5777
-- double_chance_12: 0.7388
-- btts_yes: 0.5054
-- btts_no: 0.4946
-- under_1_5: 0.3203
+- draw: 0.2612
+- home_win: 0.4223
 - over_1_5: 0.6797
-- under_2_5: 0.5198
 - over_2_5: 0.4802
-- under_3_5: 0.7228
 - over_3_5: 0.2772
-- MAÇ SONUCU TAHMİNİ: Abha kazanır (model 42.2%)
+- under_1_5: 0.3203
+- under_2_5: 0.5198
+- under_3_5: 0.7228
+- MAÇ SONUCU TAHMİNİ: Abha kazanır (model 42.2%) (kayıt zamanı: 2026-12-26T06:49:29.833245+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=39.7% | stres=30.8% | bootstrap=39.8% | %95 alt sınır=27.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -13726,6 +14183,32 @@
 - MAÇ SONUCU TAHMİNİ: Kiryat Gat kazanır (model 59.9%) (kayıt zamanı: 2026-12-25T07:00:40.927510+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=55.6% | stres=44.6% | bootstrap=55.2% | %95 alt sınır=40.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Bnei Yehuda Tel Aviv - Hapoel Akko
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6314
+- draw: 0.1967
+- away_win: 0.1719
+- double_chance_1x: 0.8281
+- double_chance_x2: 0.3686
+- double_chance_12: 0.8033
+- btts_yes: 0.5442
+- btts_no: 0.4558
+- under_1_5: 0.2055
+- over_1_5: 0.7945
+- under_2_5: 0.4176
+- over_2_5: 0.5824
+- under_3_5: 0.5654
+- over_3_5: 0.4346
+- MAÇ SONUCU TAHMİNİ: Bnei Yehuda Tel Aviv kazanır (model 63.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=58.6% | stres=47.5% | bootstrap=58.3% | %95 alt sınır=42.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -13862,31 +14345,31 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Al Ittihad SC - Al Watan
+### HW Welders - Glenavon Lurgan
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- away_win: 0.1088
-- btts_no: 0.5463
-- btts_yes: 0.4537
-- double_chance_12: 0.7430
-- double_chance_1x: 0.8912
-- double_chance_x2: 0.3658
-- draw: 0.2570
-- home_win: 0.6342
-- over_1_5: 0.6297
-- over_2_5: 0.4409
-- over_3_5: 0.2285
-- under_1_5: 0.3703
-- under_2_5: 0.5591
-- under_3_5: 0.7715
-- MAÇ SONUCU TAHMİNİ: Al Ittihad SC kazanır (model 63.4%) (kayıt zamanı: 2026-12-24T06:56:14.952059+00:00)
+- away_win: 0.6797
+- btts_no: 0.4280
+- btts_yes: 0.5720
+- double_chance_12: 0.8529
+- double_chance_1x: 0.3203
+- double_chance_x2: 0.8269
+- draw: 0.1471
+- home_win: 0.1731
+- over_1_5: 0.8595
+- over_2_5: 0.6526
+- over_3_5: 0.5520
+- under_1_5: 0.1405
+- under_2_5: 0.3474
+- under_3_5: 0.4480
+- MAÇ SONUCU TAHMİNİ: Glenavon Lurgan kazanır (model 68.0%) (kayıt zamanı: 2026-12-25T07:00:54.988197+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=60.4% | stres=51.4% | bootstrap=60.1% | %95 alt sınır=44.8%
+- Sonuç simülasyon kontrolü: MC=65.3% | stres=53.6% | bootstrap=65.1% | %95 alt sınır=43.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
-- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, over_1_5, over_2_5, over_3_5.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Ittihad Al Askari - Al Afreky Libya
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -13940,6 +14423,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
+### Flint Town - Llandudno
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4490
+- draw: 0.2270
+- away_win: 0.3240
+- double_chance_1x: 0.6760
+- double_chance_x2: 0.5510
+- double_chance_12: 0.7730
+- btts_yes: 0.5470
+- btts_no: 0.4530
+- under_1_5: 0.2306
+- over_1_5: 0.7694
+- under_2_5: 0.4418
+- over_2_5: 0.5582
+- under_3_5: 0.6046
+- over_3_5: 0.3954
+- MAÇ SONUCU TAHMİNİ: Flint Town kazanır (model 44.9%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.2% | stres=32.1% | bootstrap=42.4% | %95 alt sınır=26.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Pen-y-Bont FC - Cambrian Clydach
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -13967,23 +14476,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Annagh United - Dundela
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.6233
-- draw: 0.1797
 - away_win: 0.1971
+- btts_no: 0.4159
+- btts_yes: 0.5841
+- double_chance_12: 0.8203
 - double_chance_1x: 0.8029
 - double_chance_x2: 0.3767
-- double_chance_12: 0.8203
-- btts_yes: 0.5841
-- btts_no: 0.4159
-- under_1_5: 0.1425
+- draw: 0.1797
+- home_win: 0.6233
 - over_1_5: 0.8575
-- under_2_5: 0.3498
 - over_2_5: 0.6502
-- under_3_5: 0.4521
 - over_3_5: 0.5479
-- MAÇ SONUCU TAHMİNİ: Annagh United kazanır (model 62.3%)
+- under_1_5: 0.1425
+- under_2_5: 0.3498
+- under_3_5: 0.4521
+- MAÇ SONUCU TAHMİNİ: Annagh United kazanır (model 62.3%) (kayıt zamanı: 2026-12-26T06:49:31.818132+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=57.7% | stres=45.8% | bootstrap=57.7% | %95 alt sınır=43.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14122,6 +14631,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
+### Norwich City - Lincoln City
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6550
+- draw: 0.1875
+- away_win: 0.1575
+- double_chance_1x: 0.8425
+- double_chance_x2: 0.3450
+- double_chance_12: 0.8125
+- btts_yes: 0.5476
+- btts_no: 0.4524
+- under_1_5: 0.1930
+- over_1_5: 0.8070
+- under_2_5: 0.4051
+- over_2_5: 0.5949
+- under_3_5: 0.5447
+- over_3_5: 0.4553
+- MAÇ SONUCU TAHMİNİ: Norwich City kazanır (model 65.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=60.6% | stres=49.8% | bootstrap=60.5% | %95 alt sınır=46.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Watford - Queens Park Rangers
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -14175,23 +14710,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Southampton - Cardiff City
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4431
-- draw: 0.2069
 - away_win: 0.3500
+- btts_no: 0.4222
+- btts_yes: 0.5778
+- double_chance_12: 0.7931
 - double_chance_1x: 0.6500
 - double_chance_x2: 0.5569
-- double_chance_12: 0.7931
-- btts_yes: 0.5778
-- btts_no: 0.4222
-- under_1_5: 0.1743
+- draw: 0.2069
+- home_win: 0.4431
 - over_1_5: 0.8257
-- under_2_5: 0.3856
 - over_2_5: 0.6144
-- under_3_5: 0.5122
 - over_3_5: 0.4878
-- MAÇ SONUCU TAHMİNİ: Southampton kazanır (model 44.3%)
+- under_1_5: 0.1743
+- under_2_5: 0.3856
+- under_3_5: 0.5122
+- MAÇ SONUCU TAHMİNİ: Southampton kazanır (model 44.3%) (kayıt zamanı: 2026-12-26T06:49:33.824762+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=41.8% | stres=31.1% | bootstrap=42.1% | %95 alt sınır=28.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14305,23 +14840,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Wigan Athletic - Bradford City
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.3406
-- draw: 0.2221
 - away_win: 0.4373
+- btts_no: 0.4547
+- btts_yes: 0.5453
+- double_chance_12: 0.7779
 - double_chance_1x: 0.5627
 - double_chance_x2: 0.6594
-- double_chance_12: 0.7779
-- btts_yes: 0.5453
-- btts_no: 0.4547
-- under_1_5: 0.2329
+- draw: 0.2221
+- home_win: 0.3406
 - over_1_5: 0.7671
-- under_2_5: 0.4439
 - over_2_5: 0.5561
-- under_3_5: 0.6080
 - over_3_5: 0.3920
-- MAÇ SONUCU TAHMİNİ: Bradford City kazanır (model 43.7%)
+- under_1_5: 0.2329
+- under_2_5: 0.4439
+- under_3_5: 0.6080
+- MAÇ SONUCU TAHMİNİ: Bradford City kazanır (model 43.7%) (kayıt zamanı: 2026-12-26T06:49:35.838889+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=43.6% | stres=33.5% | bootstrap=43.7% | %95 alt sınır=28.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14350,6 +14885,32 @@
 - MAÇ SONUCU TAHMİNİ: Colchester United kazanır (model 46.5%) (kayıt zamanı: 2026-12-25T07:01:06.929923+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=43.4% | stres=33.9% | bootstrap=43.6% | %95 alt sınır=28.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Port Vale - Fleetwood Town
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5242
+- draw: 0.2080
+- away_win: 0.2679
+- double_chance_1x: 0.7321
+- double_chance_x2: 0.4758
+- double_chance_12: 0.7920
+- btts_yes: 0.5663
+- btts_no: 0.4337
+- under_1_5: 0.1876
+- over_1_5: 0.8124
+- under_2_5: 0.3996
+- over_2_5: 0.6004
+- under_3_5: 0.5356
+- over_3_5: 0.4644
+- MAÇ SONUCU TAHMİNİ: Port Vale kazanır (model 52.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=48.8% | stres=37.7% | bootstrap=48.7% | %95 alt sınır=35.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -14461,23 +15022,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Grimsby Town - Tranmere Rovers
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4022
-- draw: 0.2319
 - away_win: 0.3659
+- btts_no: 0.4596
+- btts_yes: 0.5404
+- double_chance_12: 0.7681
 - double_chance_1x: 0.6341
 - double_chance_x2: 0.5978
-- double_chance_12: 0.7681
-- btts_yes: 0.5404
-- btts_no: 0.4596
-- under_1_5: 0.2456
+- draw: 0.2319
+- home_win: 0.4022
 - over_1_5: 0.7544
-- under_2_5: 0.4556
 - over_2_5: 0.5444
-- under_3_5: 0.6266
 - over_3_5: 0.3734
-- MAÇ SONUCU TAHMİNİ: Grimsby Town kazanır (model 40.2%)
+- under_1_5: 0.2456
+- under_2_5: 0.4556
+- under_3_5: 0.6266
+- MAÇ SONUCU TAHMİNİ: Grimsby Town kazanır (model 40.2%) (kayıt zamanı: 2026-12-26T06:49:37.832516+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=38.2% | stres=28.8% | bootstrap=38.1% | %95 alt sınır=24.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14532,6 +15093,32 @@
 - MAÇ SONUCU TAHMİNİ: Walsall kazanır (model 55.0%) (kayıt zamanı: 2026-12-25T22:20:04.276952+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=51.3% | stres=40.1% | bootstrap=51.1% | %95 alt sınır=37.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Newport County - Barnet
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4285
+- draw: 0.2258
+- away_win: 0.3456
+- double_chance_1x: 0.6544
+- double_chance_x2: 0.5715
+- double_chance_12: 0.7742
+- btts_yes: 0.5493
+- btts_no: 0.4507
+- under_1_5: 0.2272
+- over_1_5: 0.7728
+- under_2_5: 0.4385
+- over_2_5: 0.5615
+- under_3_5: 0.5994
+- over_3_5: 0.4006
+- MAÇ SONUCU TAHMİNİ: Newport County kazanır (model 42.9%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.5% | stres=30.5% | bootstrap=40.4% | %95 alt sınır=27.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
@@ -14643,23 +15230,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Al-Mina'a SC - Al Zawraa SC
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4214
-- draw: 0.2837
 - away_win: 0.2948
+- btts_no: 0.5181
+- btts_yes: 0.4819
+- double_chance_12: 0.7163
 - double_chance_1x: 0.7052
 - double_chance_x2: 0.5786
-- double_chance_12: 0.7163
-- btts_yes: 0.4819
-- btts_no: 0.5181
-- under_1_5: 0.3741
+- draw: 0.2837
+- home_win: 0.4214
 - over_1_5: 0.6259
-- under_2_5: 0.5627
 - over_2_5: 0.4373
-- under_3_5: 0.7802
 - over_3_5: 0.2198
-- MAÇ SONUCU TAHMİNİ: Al-Mina'a SC kazanır (model 42.1%)
+- under_1_5: 0.3741
+- under_2_5: 0.5627
+- under_3_5: 0.7802
+- MAÇ SONUCU TAHMİNİ: Al-Mina'a SC kazanır (model 42.1%) (kayıt zamanı: 2026-12-26T06:49:39.815881+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=39.5% | stres=30.9% | bootstrap=39.6% | %95 alt sınır=19.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14694,6 +15281,32 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
+### Al Talaba - Naft Missan
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4467
+- draw: 0.2647
+- away_win: 0.2886
+- double_chance_1x: 0.7114
+- double_chance_x2: 0.5533
+- double_chance_12: 0.7353
+- btts_yes: 0.5001
+- btts_no: 0.4999
+- under_1_5: 0.3303
+- over_1_5: 0.6697
+- under_2_5: 0.5280
+- over_2_5: 0.4720
+- under_3_5: 0.7342
+- over_3_5: 0.2658
+- MAÇ SONUCU TAHMİNİ: Al Talaba kazanır (model 44.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.0% | stres=33.2% | bootstrap=41.8% | %95 alt sınır=23.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
 ### Diyala - Al Quwa Al Jawiya
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -14721,23 +15334,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Wellington Phoenix - Newcastle Jets
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.6784
-- draw: 0.1823
 - away_win: 0.1393
+- btts_no: 0.4587
+- btts_yes: 0.5413
+- double_chance_12: 0.8177
 - double_chance_1x: 0.8607
 - double_chance_x2: 0.3216
-- double_chance_12: 0.8177
-- btts_yes: 0.5413
-- btts_no: 0.4587
-- under_1_5: 0.1964
+- draw: 0.1823
+- home_win: 0.6784
 - over_1_5: 0.8036
-- under_2_5: 0.4086
 - over_2_5: 0.5914
-- under_3_5: 0.5505
 - over_3_5: 0.4495
-- MAÇ SONUCU TAHMİNİ: Wellington Phoenix kazanır (model 67.8%)
+- under_1_5: 0.1964
+- under_2_5: 0.4086
+- under_3_5: 0.5505
+- MAÇ SONUCU TAHMİNİ: Wellington Phoenix kazanır (model 67.8%) (kayıt zamanı: 2026-12-26T06:49:40.816048+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=63.0% | stres=51.7% | bootstrap=62.5% | %95 alt sınır=48.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14746,24 +15359,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### WS Wanderers Women - Adelaide United Women
+### Canberra United Women - Melbourne Victory Women
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4544
-- draw: 0.2665
+- home_win: 0.3640
+- draw: 0.2946
+- away_win: 0.3413
+- double_chance_1x: 0.6587
+- double_chance_x2: 0.6360
+- double_chance_12: 0.7054
+- btts_yes: 0.4715
+- btts_no: 0.5285
+- under_1_5: 0.4008
+- over_1_5: 0.5992
+- under_2_5: 0.5832
+- over_2_5: 0.4168
+- under_3_5: 0.8054
+- over_3_5: 0.1946
+- MAÇ SONUCU TAHMİNİ: Canberra United Women kazanır (model 36.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=34.5% | stres=26.8% | bootstrap=34.7% | %95 alt sınır=22.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### WS Wanderers Women - Adelaide United Women
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2791
+- btts_no: 0.5026
+- btts_yes: 0.4974
+- double_chance_12: 0.7335
 - double_chance_1x: 0.7209
 - double_chance_x2: 0.5456
-- double_chance_12: 0.7335
-- btts_yes: 0.4974
-- btts_no: 0.5026
-- under_1_5: 0.3357
+- draw: 0.2665
+- home_win: 0.4544
 - over_1_5: 0.6643
-- under_2_5: 0.5323
 - over_2_5: 0.4677
-- under_3_5: 0.7402
 - over_3_5: 0.2598
-- MAÇ SONUCU TAHMİNİ: WS Wanderers Women kazanır (model 45.4%)
+- under_1_5: 0.3357
+- under_2_5: 0.5323
+- under_3_5: 0.7402
+- MAÇ SONUCU TAHMİNİ: WS Wanderers Women kazanır (model 45.4%) (kayıt zamanı: 2026-12-26T06:49:42.818881+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=42.6% | stres=33.6% | bootstrap=42.5% | %95 alt sınır=28.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14772,24 +15411,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Cagliari - Genoa
+### Abahani Limited Dhaka - Fortis FC
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3703
-- draw: 0.2677
+- home_win: 0.3778
+- draw: 0.1959
+- away_win: 0.4263
+- double_chance_1x: 0.5737
+- double_chance_x2: 0.6222
+- double_chance_12: 0.8041
+- btts_yes: 0.5913
+- btts_no: 0.4087
+- under_1_5: 0.1519
+- over_1_5: 0.8481
+- under_2_5: 0.3608
+- over_2_5: 0.6392
+- under_3_5: 0.4706
+- over_3_5: 0.5294
+- MAÇ SONUCU TAHMİNİ: Fortis FC kazanır (model 42.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.6% | stres=31.6% | bootstrap=42.8% | %95 alt sınır=27.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Cagliari - Genoa
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3620
+- btts_no: 0.5028
+- btts_yes: 0.4972
+- double_chance_12: 0.7323
 - double_chance_1x: 0.6380
 - double_chance_x2: 0.6297
-- double_chance_12: 0.7323
-- btts_yes: 0.4972
-- btts_no: 0.5028
-- under_1_5: 0.3400
+- draw: 0.2677
+- home_win: 0.3703
 - over_1_5: 0.6600
-- under_2_5: 0.5358
 - over_2_5: 0.4642
-- under_3_5: 0.7449
 - over_3_5: 0.2551
-- MAÇ SONUCU TAHMİNİ: Cagliari kazanır (model 37.0%)
+- under_1_5: 0.3400
+- under_2_5: 0.5358
+- under_3_5: 0.7449
+- MAÇ SONUCU TAHMİNİ: Cagliari kazanır (model 37.0%) (kayıt zamanı: 2026-12-26T06:49:44.817397+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=35.1% | stres=26.6% | bootstrap=35.2% | %95 alt sınır=23.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14798,24 +15463,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Nagaworld FC - Tiffy Army FC
+### Qiongzhong Team - Ding an Team
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.7539
-- draw: 0.1420
+- home_win: 0.6076
+- draw: 0.2191
+- away_win: 0.1733
+- double_chance_1x: 0.8267
+- double_chance_x2: 0.3924
+- double_chance_12: 0.7809
+- btts_yes: 0.5173
+- btts_no: 0.4827
+- under_1_5: 0.2624
+- over_1_5: 0.7376
+- under_2_5: 0.4707
+- over_2_5: 0.5293
+- under_3_5: 0.6501
+- over_3_5: 0.3499
+- MAÇ SONUCU TAHMİNİ: Qiongzhong Team kazanır (model 60.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=56.4% | stres=46.1% | bootstrap=56.2% | %95 alt sınır=34.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Nagaworld FC - Tiffy Army FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.1040
+- btts_no: 0.4311
+- btts_yes: 0.5689
+- double_chance_12: 0.8580
 - double_chance_1x: 0.8960
 - double_chance_x2: 0.2461
-- double_chance_12: 0.8580
-- btts_yes: 0.5689
-- btts_no: 0.4311
-- under_1_5: 0.1286
+- draw: 0.1420
+- home_win: 0.7539
 - over_1_5: 0.8714
-- under_2_5: 0.3328
 - over_2_5: 0.6672
-- under_3_5: 0.4234
 - over_3_5: 0.5766
-- MAÇ SONUCU TAHMİNİ: Nagaworld FC kazanır (model 75.4%)
+- under_1_5: 0.1286
+- under_2_5: 0.3328
+- under_3_5: 0.4234
+- MAÇ SONUCU TAHMİNİ: Nagaworld FC kazanır (model 75.4%) (kayıt zamanı: 2026-12-26T06:49:46.817335+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=70.1% | stres=58.6% | bootstrap=69.7% | %95 alt sınır=53.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14824,24 +15515,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Melaka FC - Terengganu FC
+### Al-Nojoom - Al-Arabi SC(KSA)
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3704
-- draw: 0.2075
+- home_win: 0.5051
+- draw: 0.2674
+- away_win: 0.2275
+- double_chance_1x: 0.7725
+- double_chance_x2: 0.4949
+- double_chance_12: 0.7326
+- btts_yes: 0.4877
+- btts_no: 0.5123
+- under_1_5: 0.3493
+- over_1_5: 0.6507
+- under_2_5: 0.5432
+- over_2_5: 0.4568
+- under_3_5: 0.7550
+- over_3_5: 0.2450
+- MAÇ SONUCU TAHMİNİ: Al-Nojoom kazanır (model 50.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=47.0% | stres=37.9% | bootstrap=46.9% | %95 alt sınır=31.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Melaka FC - Terengganu FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.4221
+- btts_no: 0.4285
+- btts_yes: 0.5715
+- double_chance_12: 0.7925
 - double_chance_1x: 0.5779
 - double_chance_x2: 0.6296
-- double_chance_12: 0.7925
-- btts_yes: 0.5715
-- btts_no: 0.4285
-- under_1_5: 0.1849
+- draw: 0.2075
+- home_win: 0.3704
 - over_1_5: 0.8151
-- under_2_5: 0.3968
 - over_2_5: 0.6032
-- under_3_5: 0.5310
 - over_3_5: 0.4690
-- MAÇ SONUCU TAHMİNİ: Terengganu FC kazanır (model 42.2%)
+- under_1_5: 0.1849
+- under_2_5: 0.3968
+- under_3_5: 0.5310
+- MAÇ SONUCU TAHMİNİ: Terengganu FC kazanır (model 42.2%) (kayıt zamanı: 2026-12-26T06:49:48.819544+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=42.3% | stres=31.8% | bootstrap=42.3% | %95 alt sınır=31.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14850,24 +15567,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Digenis Morphou - Ermis Aradippou
+### Al-Sharq - Al Liwaa
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3870
-- draw: 0.2575
+- home_win: 0.5381
+- draw: 0.2173
+- away_win: 0.2446
+- double_chance_1x: 0.7554
+- double_chance_x2: 0.4619
+- double_chance_12: 0.7827
+- btts_yes: 0.5473
+- btts_no: 0.4527
+- under_1_5: 0.2200
+- over_1_5: 0.7800
+- under_2_5: 0.4317
+- over_2_5: 0.5683
+- under_3_5: 0.5884
+- over_3_5: 0.4116
+- MAÇ SONUCU TAHMİNİ: Al-Sharq kazanır (model 53.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=50.1% | stres=39.6% | bootstrap=49.9% | %95 alt sınır=36.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Digenis Morphou - Ermis Aradippou
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3555
+- btts_no: 0.4909
+- btts_yes: 0.5091
+- double_chance_12: 0.7425
 - double_chance_1x: 0.6445
 - double_chance_x2: 0.6130
-- double_chance_12: 0.7425
-- btts_yes: 0.5091
-- btts_no: 0.4909
-- under_1_5: 0.3131
+- draw: 0.2575
+- home_win: 0.3870
 - over_1_5: 0.6869
-- under_2_5: 0.5139
 - over_2_5: 0.4861
-- under_3_5: 0.7145
 - over_3_5: 0.2855
-- MAÇ SONUCU TAHMİNİ: Digenis Morphou kazanır (model 38.7%)
+- under_1_5: 0.3131
+- under_2_5: 0.5139
+- under_3_5: 0.7145
+- MAÇ SONUCU TAHMİNİ: Digenis Morphou kazanır (model 38.7%) (kayıt zamanı: 2026-12-26T06:49:50.815565+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=36.7% | stres=28.0% | bootstrap=36.8% | %95 alt sınır=22.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14876,24 +15619,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Halkanoras Idaliou - Akritas Chloraka
+### Doxa Katokopias - PAEEK
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3698
-- draw: 0.2398
+- home_win: 0.3631
+- draw: 0.2034
+- away_win: 0.4336
+- double_chance_1x: 0.5664
+- double_chance_x2: 0.6369
+- double_chance_12: 0.7966
+- btts_yes: 0.5766
+- btts_no: 0.4234
+- under_1_5: 0.1757
+- over_1_5: 0.8243
+- under_2_5: 0.3870
+- over_2_5: 0.6130
+- under_3_5: 0.5147
+- over_3_5: 0.4853
+- MAÇ SONUCU TAHMİNİ: PAEEK kazanır (model 43.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=43.2% | stres=32.2% | bootstrap=43.5% | %95 alt sınır=28.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Halkanoras Idaliou - Akritas Chloraka
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3905
+- btts_no: 0.4721
+- btts_yes: 0.5279
+- double_chance_12: 0.7602
 - double_chance_1x: 0.6095
 - double_chance_x2: 0.6302
-- double_chance_12: 0.7602
-- btts_yes: 0.5279
-- btts_no: 0.4721
-- under_1_5: 0.2712
+- draw: 0.2398
+- home_win: 0.3698
 - over_1_5: 0.7288
-- under_2_5: 0.4784
 - over_2_5: 0.5216
-- under_3_5: 0.6620
 - over_3_5: 0.3380
-- MAÇ SONUCU TAHMİNİ: Akritas Chloraka kazanır (model 39.0%)
+- under_1_5: 0.2712
+- under_2_5: 0.4784
+- under_3_5: 0.6620
+- MAÇ SONUCU TAHMİNİ: Akritas Chloraka kazanır (model 39.0%) (kayıt zamanı: 2026-12-26T06:49:52.814476+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=39.8% | stres=30.5% | bootstrap=39.7% | %95 alt sınır=26.7%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14902,24 +15671,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Mighty Wanderers - Civo United
+### Enosis Neon Paralimniou - AEP Polemidion
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3527
-- draw: 0.3114
+- home_win: 0.6117
+- draw: 0.2514
+- away_win: 0.1369
+- double_chance_1x: 0.8631
+- double_chance_x2: 0.3883
+- double_chance_12: 0.7486
+- btts_yes: 0.4654
+- btts_no: 0.5346
+- under_1_5: 0.3664
+- over_1_5: 0.6336
+- under_2_5: 0.5566
+- over_2_5: 0.4434
+- under_3_5: 0.7725
+- over_3_5: 0.2275
+- MAÇ SONUCU TAHMİNİ: Enosis Neon Paralimniou kazanır (model 61.2%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=56.8% | stres=48.0% | bootstrap=56.4% | %95 alt sınır=40.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Mighty Wanderers - Civo United
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3359
+- btts_no: 0.5432
+- btts_yes: 0.4568
+- double_chance_12: 0.6886
 - double_chance_1x: 0.6641
 - double_chance_x2: 0.6473
-- double_chance_12: 0.6886
-- btts_yes: 0.4568
-- btts_no: 0.5432
-- under_1_5: 0.4362
+- draw: 0.3114
+- home_win: 0.3527
 - over_1_5: 0.5638
-- under_2_5: 0.6100
 - over_2_5: 0.3900
-- under_3_5: 0.8357
 - over_3_5: 0.1643
-- MAÇ SONUCU TAHMİNİ: Mighty Wanderers kazanır (model 35.3%)
+- under_1_5: 0.4362
+- under_2_5: 0.6100
+- under_3_5: 0.8357
+- MAÇ SONUCU TAHMİNİ: Mighty Wanderers kazanır (model 35.3%) (kayıt zamanı: 2026-12-26T06:49:54.821209+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=33.5% | stres=26.1% | bootstrap=33.7% | %95 alt sınır=22.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14929,23 +15724,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Ethiopia Nigd Bank - Sheger Ketema
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5172
-- draw: 0.2669
 - away_win: 0.2160
+- btts_no: 0.5148
+- btts_yes: 0.4852
+- double_chance_12: 0.7331
 - double_chance_1x: 0.7840
 - double_chance_x2: 0.4828
-- double_chance_12: 0.7331
-- btts_yes: 0.4852
-- btts_no: 0.5148
-- under_1_5: 0.3523
+- draw: 0.2669
+- home_win: 0.5172
 - over_1_5: 0.6477
-- under_2_5: 0.5456
 - over_2_5: 0.4544
-- under_3_5: 0.7581
 - over_3_5: 0.2419
-- MAÇ SONUCU TAHMİNİ: Ethiopia Nigd Bank kazanır (model 51.7%)
+- under_1_5: 0.3523
+- under_2_5: 0.5456
+- under_3_5: 0.7581
+- MAÇ SONUCU TAHMİNİ: Ethiopia Nigd Bank kazanır (model 51.7%) (kayıt zamanı: 2026-12-26T06:49:56.805961+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=48.2% | stres=39.1% | bootstrap=47.8% | %95 alt sınır=28.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14954,24 +15749,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Dabba Al-Fujairah - City Club
+### Jubbah - Al Hada
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5722
-- draw: 0.2152
+- home_win: 0.3571
+- draw: 0.2234
+- away_win: 0.4195
+- double_chance_1x: 0.5805
+- double_chance_x2: 0.6429
+- double_chance_12: 0.7766
+- btts_yes: 0.5467
+- btts_no: 0.4533
+- under_1_5: 0.2314
+- over_1_5: 0.7686
+- under_2_5: 0.4425
+- over_2_5: 0.5575
+- under_3_5: 0.6058
+- over_3_5: 0.3942
+- MAÇ SONUCU TAHMİNİ: Al Hada kazanır (model 41.9%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.2% | stres=31.7% | bootstrap=42.2% | %95 alt sınır=29.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Dabba Al-Fujairah - City Club
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2126
+- btts_no: 0.4604
+- btts_yes: 0.5396
+- double_chance_12: 0.7848
 - double_chance_1x: 0.7874
 - double_chance_x2: 0.4278
-- double_chance_12: 0.7848
-- btts_yes: 0.5396
-- btts_no: 0.4604
-- under_1_5: 0.2282
+- draw: 0.2152
+- home_win: 0.5722
 - over_1_5: 0.7718
-- under_2_5: 0.4395
 - over_2_5: 0.5605
-- under_3_5: 0.6010
 - over_3_5: 0.3990
-- MAÇ SONUCU TAHMİNİ: Dabba Al-Fujairah kazanır (model 57.2%)
+- under_1_5: 0.2282
+- under_2_5: 0.4395
+- under_3_5: 0.6010
+- MAÇ SONUCU TAHMİNİ: Dabba Al-Fujairah kazanır (model 57.2%) (kayıt zamanı: 2026-12-26T06:49:58.809388+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=53.1% | stres=42.5% | bootstrap=53.0% | %95 alt sınır=39.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -14980,24 +15801,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Selangor FC - Kelantan Red Warrior
+### Emirates Club - Forte Virtus
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.8176
-- draw: 0.1107
+- home_win: 0.5620
+- draw: 0.2245
+- away_win: 0.2135
+- double_chance_1x: 0.7865
+- double_chance_x2: 0.4380
+- double_chance_12: 0.7755
+- btts_yes: 0.5284
+- btts_no: 0.4716
+- under_1_5: 0.2519
+- over_1_5: 0.7481
+- under_2_5: 0.4613
+- over_2_5: 0.5387
+- under_3_5: 0.6356
+- over_3_5: 0.3644
+- MAÇ SONUCU TAHMİNİ: Emirates Club kazanır (model 56.2%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=52.1% | stres=41.8% | bootstrap=52.0% | %95 alt sınır=38.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Selangor FC - Kelantan Red Warrior
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.0717
+- btts_no: 0.4210
+- btts_yes: 0.5790
+- double_chance_12: 0.8893
 - double_chance_1x: 0.9283
 - double_chance_x2: 0.1824
-- double_chance_12: 0.8893
-- btts_yes: 0.5790
-- btts_no: 0.4210
-- under_1_5: 0.0928
+- draw: 0.1107
+- home_win: 0.8176
 - over_1_5: 0.9072
-- under_2_5: 0.2838
 - over_2_5: 0.7162
-- under_3_5: 0.3418
 - over_3_5: 0.6582
-- MAÇ SONUCU TAHMİNİ: Selangor FC kazanır (model 81.8%)
+- under_1_5: 0.0928
+- under_2_5: 0.2838
+- under_3_5: 0.3418
+- MAÇ SONUCU TAHMİNİ: Selangor FC kazanır (model 81.8%) (kayıt zamanı: 2026-12-26T06:50:00.818593+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=76.6% | stres=66.0% | bootstrap=76.1% | %95 alt sınır=62.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15006,49 +15853,76 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Namungo FC - Singida Black Stars
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+### Biskra - Olympique Akbou
+- Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- away_win: 0.3318
-- btts_no: 0.4519
-- btts_yes: 0.5481
-- double_chance_12: 0.7433
-- double_chance_1x: 0.6682
-- double_chance_x2: 0.5885
-- draw: 0.2567
-- home_win: 0.4115
-- over_1_5: 0.7525
-- over_2_5: 0.5080
-- over_3_5: 0.2874
-- under_1_5: 0.2475
-- under_2_5: 0.4920
-- under_3_5: 0.7126
-- MAÇ SONUCU TAHMİNİ: Namungo FC kazanır (model 41.2%) (kayıt zamanı: 2026-12-22T10:05:51.616679+00:00)
+- home_win: 0.1862
+- draw: 0.2773
+- away_win: 0.5365
+- double_chance_1x: 0.4635
+- double_chance_x2: 0.8138
+- double_chance_12: 0.7227
+- btts_yes: 0.4373
+- btts_no: 0.5627
+- under_1_5: 0.4433
+- over_1_5: 0.5567
+- under_2_5: 0.6152
+- over_2_5: 0.3848
+- under_3_5: 0.8413
+- over_3_5: 0.1587
+- MAÇ SONUCU TAHMİNİ: Olympique Akbou kazanır (model 53.6%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=41.1% | stres=41.1% | bootstrap=42.1% | %95 alt sınır=24.9%
+- Sonuç simülasyon kontrolü: MC=52.3% | stres=43.9% | bootstrap=52.1% | %95 alt sınır=36.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Maestro United Zambia FC - Nchanga Rangers
+### Eibar - Real Sociedad B
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4668
-- draw: 0.3448
+- home_win: 0.5175
+- draw: 0.2291
+- away_win: 0.2534
+- double_chance_1x: 0.7466
+- double_chance_x2: 0.4825
+- double_chance_12: 0.7709
+- btts_yes: 0.5345
+- btts_no: 0.4655
+- under_1_5: 0.2480
+- over_1_5: 0.7520
+- under_2_5: 0.4578
+- over_2_5: 0.5422
+- under_3_5: 0.6300
+- over_3_5: 0.3700
+- MAÇ SONUCU TAHMİNİ: Eibar kazanır (model 51.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=48.2% | stres=38.0% | bootstrap=48.2% | %95 alt sınır=33.8%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Maestro United Zambia FC - Nchanga Rangers
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.1884
+- btts_no: 0.5802
+- btts_yes: 0.4198
+- double_chance_12: 0.6552
 - double_chance_1x: 0.8116
 - double_chance_x2: 0.5332
-- double_chance_12: 0.6552
-- btts_yes: 0.4198
-- btts_no: 0.5802
-- under_1_5: 0.5093
+- draw: 0.3448
+- home_win: 0.4668
 - over_1_5: 0.4907
-- under_2_5: 0.6636
 - over_2_5: 0.3364
-- under_3_5: 0.8880
 - over_3_5: 0.1120
-- MAÇ SONUCU TAHMİNİ: Maestro United Zambia FC kazanır (model 46.7%)
+- under_1_5: 0.5093
+- under_2_5: 0.6636
+- under_3_5: 0.8880
+- MAÇ SONUCU TAHMİNİ: Maestro United Zambia FC kazanır (model 46.7%) (kayıt zamanı: 2026-12-26T06:50:02.823070+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=43.6% | stres=35.9% | bootstrap=43.6% | %95 alt sınır=29.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15057,24 +15931,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Nkana FC - Power Dynamos
+### Kabwe Warriors - Green Eagles
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4344
-- draw: 0.3448
+- home_win: 0.3158
+- draw: 0.2712
+- away_win: 0.4130
+- double_chance_1x: 0.5870
+- double_chance_x2: 0.6842
+- double_chance_12: 0.7288
+- btts_yes: 0.4866
+- btts_no: 0.5134
+- under_1_5: 0.3613
+- over_1_5: 0.6387
+- under_2_5: 0.5527
+- over_2_5: 0.4473
+- under_3_5: 0.7674
+- over_3_5: 0.2326
+- MAÇ SONUCU TAHMİNİ: Green Eagles kazanır (model 41.3%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=41.7% | stres=32.7% | bootstrap=41.7% | %95 alt sınır=27.8%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Nkana FC - Power Dynamos
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2207
+- btts_no: 0.5736
+- btts_yes: 0.4264
+- double_chance_12: 0.6552
 - double_chance_1x: 0.7793
 - double_chance_x2: 0.5656
-- double_chance_12: 0.6552
-- btts_yes: 0.4264
-- btts_no: 0.5736
-- under_1_5: 0.5016
+- draw: 0.3448
+- home_win: 0.4344
 - over_1_5: 0.4984
-- under_2_5: 0.6580
 - over_2_5: 0.3420
-- under_3_5: 0.8831
 - over_3_5: 0.1169
-- MAÇ SONUCU TAHMİNİ: Nkana FC kazanır (model 43.4%)
+- under_1_5: 0.5016
+- under_2_5: 0.6580
+- under_3_5: 0.8831
+- MAÇ SONUCU TAHMİNİ: Nkana FC kazanır (model 43.4%) (kayıt zamanı: 2026-12-26T06:50:04.943427+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=40.8% | stres=33.1% | bootstrap=40.5% | %95 alt sınır=26.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15083,24 +15983,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Beitar Nahariya - Maccabi Nujeidat Ahmed
+### Konkola Blades - Makeni All Stars
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4691
-- draw: 0.2263
+- home_win: 0.7214
+- draw: 0.1855
+- away_win: 0.0931
+- double_chance_1x: 0.9069
+- double_chance_x2: 0.2786
+- double_chance_12: 0.8145
+- btts_yes: 0.4920
+- btts_no: 0.5080
+- under_1_5: 0.2659
+- over_1_5: 0.7341
+- under_2_5: 0.4737
+- over_2_5: 0.5263
+- under_3_5: 0.6548
+- over_3_5: 0.3452
+- MAÇ SONUCU TAHMİNİ: Konkola Blades kazanır (model 72.1%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=67.4% | stres=57.7% | bootstrap=66.7% | %95 alt sınır=51.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Beitar Nahariya - Maccabi Nujeidat Ahmed
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3045
+- btts_no: 0.4535
+- btts_yes: 0.5465
+- double_chance_12: 0.7737
 - double_chance_1x: 0.6955
 - double_chance_x2: 0.5309
-- double_chance_12: 0.7737
-- btts_yes: 0.5465
-- btts_no: 0.4535
-- under_1_5: 0.2302
+- draw: 0.2263
+- home_win: 0.4691
 - over_1_5: 0.7698
-- under_2_5: 0.4414
 - over_2_5: 0.5586
-- under_3_5: 0.6040
 - over_3_5: 0.3960
-- MAÇ SONUCU TAHMİNİ: Beitar Nahariya kazanır (model 46.9%)
+- under_1_5: 0.2302
+- under_2_5: 0.4414
+- under_3_5: 0.6040
+- MAÇ SONUCU TAHMİNİ: Beitar Nahariya kazanır (model 46.9%) (kayıt zamanı: 2026-12-26T06:50:06.826023+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=44.1% | stres=33.4% | bootstrap=44.1% | %95 alt sınır=28.8%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15109,24 +16035,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Hapoel Ironi Karmiel - Hapoel Ironi Arraba
+### Tzeirey Um El Fahem - Hapoel Ihud Bnei Jatt
 - Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 85/100
+- home_win: 0.3508
+- draw: 0.2285
+- away_win: 0.4207
+- double_chance_1x: 0.5793
+- double_chance_x2: 0.6492
+- double_chance_12: 0.7715
+- btts_yes: 0.5390
+- btts_no: 0.4610
+- under_1_5: 0.2467
+- over_1_5: 0.7533
+- under_2_5: 0.4566
+- over_2_5: 0.5434
+- under_3_5: 0.6282
+- over_3_5: 0.3718
+- MAÇ SONUCU TAHMİNİ: Hapoel Ihud Bnei Jatt kazanır (model 42.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=42.3% | stres=32.4% | bootstrap=41.2% | %95 alt sınır=13.5%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Hapoel Ironi Karmiel - Hapoel Ironi Arraba
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.8030
-- draw: 0.1335
 - away_win: 0.0635
+- btts_no: 0.4834
+- btts_yes: 0.5166
+- double_chance_12: 0.8665
 - double_chance_1x: 0.9365
 - double_chance_x2: 0.1970
-- double_chance_12: 0.8665
-- btts_yes: 0.5166
-- btts_no: 0.4834
-- under_1_5: 0.1806
+- draw: 0.1335
+- home_win: 0.8030
 - over_1_5: 0.8194
-- under_2_5: 0.3923
 - over_2_5: 0.6077
-- under_3_5: 0.5234
 - over_3_5: 0.4766
-- MAÇ SONUCU TAHMİNİ: Hapoel Ironi Karmiel kazanır (model 80.3%)
+- under_1_5: 0.1806
+- under_2_5: 0.3923
+- under_3_5: 0.5234
+- MAÇ SONUCU TAHMİNİ: Hapoel Ironi Karmiel kazanır (model 80.3%) (kayıt zamanı: 2026-12-26T06:50:08.819676+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=75.3% | stres=65.8% | bootstrap=74.7% | %95 alt sınır=58.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15135,24 +16087,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Fasil Kenema - Ethio Electric FC
+### Hapoel Tirat Karmel - Hapoel Migdal HaEmek
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3155
-- draw: 0.3727
+- home_win: 0.3068
+- draw: 0.2118
+- away_win: 0.4814
+- double_chance_1x: 0.5186
+- double_chance_x2: 0.6932
+- double_chance_12: 0.7882
+- btts_yes: 0.5504
+- btts_no: 0.4496
+- under_1_5: 0.2186
+- over_1_5: 0.7814
+- under_2_5: 0.4304
+- over_2_5: 0.5696
+- under_3_5: 0.5863
+- over_3_5: 0.4137
+- MAÇ SONUCU TAHMİNİ: Hapoel Migdal HaEmek kazanır (model 48.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=47.4% | stres=36.9% | bootstrap=47.4% | %95 alt sınır=31.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Fasil Kenema - Ethio Electric FC
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3118
+- btts_no: 0.5893
+- btts_yes: 0.4107
+- double_chance_12: 0.6273
 - double_chance_1x: 0.6882
 - double_chance_x2: 0.6845
-- double_chance_12: 0.6273
-- btts_yes: 0.4107
-- btts_no: 0.5893
-- under_1_5: 0.5469
+- draw: 0.3727
+- home_win: 0.3155
 - over_1_5: 0.4531
-- under_2_5: 0.6907
 - over_2_5: 0.3093
-- under_3_5: 0.9100
 - over_3_5: 0.0900
-- MAÇ SONUCU TAHMİNİ: Beraberlik (model 37.3%)
+- under_1_5: 0.5469
+- under_2_5: 0.6907
+- under_3_5: 0.9100
+- MAÇ SONUCU TAHMİNİ: Beraberlik (model 37.3%) (kayıt zamanı: 2026-12-26T06:50:10.799374+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=36.8% | stres=34.1% | bootstrap=36.8% | %95 alt sınır=30.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15161,24 +16139,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Airtel Kitara FC - URA Kampala
+### Wolaita Dicha - Sidama Bunna
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3193
-- draw: 0.2410
+- home_win: 0.4382
+- draw: 0.2984
+- away_win: 0.2634
+- double_chance_1x: 0.7366
+- double_chance_x2: 0.5618
+- double_chance_12: 0.7016
+- btts_yes: 0.4664
+- btts_no: 0.5336
+- under_1_5: 0.4085
+- over_1_5: 0.5915
+- under_2_5: 0.5891
+- over_2_5: 0.4109
+- under_3_5: 0.8123
+- over_3_5: 0.1877
+- MAÇ SONUCU TAHMİNİ: Wolaita Dicha kazanır (model 43.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=41.0% | stres=32.7% | bootstrap=40.7% | %95 alt sınır=19.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Airtel Kitara FC - URA Kampala
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.4398
+- btts_no: 0.4821
+- btts_yes: 0.5179
+- double_chance_12: 0.7590
 - double_chance_1x: 0.5602
 - double_chance_x2: 0.6807
-- double_chance_12: 0.7590
-- btts_yes: 0.5179
-- btts_no: 0.4821
-- under_1_5: 0.2890
+- draw: 0.2410
+- home_win: 0.3193
 - over_1_5: 0.7110
-- under_2_5: 0.4937
 - over_2_5: 0.5063
-- under_3_5: 0.6851
 - over_3_5: 0.3149
-- MAÇ SONUCU TAHMİNİ: URA Kampala kazanır (model 44.0%)
+- under_1_5: 0.2890
+- under_2_5: 0.4937
+- under_3_5: 0.6851
+- MAÇ SONUCU TAHMİNİ: URA Kampala kazanır (model 44.0%) (kayıt zamanı: 2026-12-26T06:50:12.822907+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=43.9% | stres=34.2% | bootstrap=43.8% | %95 alt sınır=26.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15187,24 +16191,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Forli - US Sambenedettese
+### Al Faisaly - Al Riyadh
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4647
-- draw: 0.2506
+- home_win: 0.5457
+- draw: 0.2208
+- away_win: 0.2336
+- double_chance_1x: 0.7664
+- double_chance_x2: 0.4543
+- double_chance_12: 0.7792
+- btts_yes: 0.5396
+- btts_no: 0.4604
+- under_1_5: 0.2333
+- over_1_5: 0.7667
+- under_2_5: 0.4443
+- over_2_5: 0.5557
+- under_3_5: 0.6086
+- over_3_5: 0.3914
+- MAÇ SONUCU TAHMİNİ: Al Faisaly kazanır (model 54.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=50.8% | stres=40.2% | bootstrap=50.5% | %95 alt sınır=33.5%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Forli - US Sambenedettese
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2847
+- btts_no: 0.4852
+- btts_yes: 0.5148
+- double_chance_12: 0.7494
 - double_chance_1x: 0.7153
 - double_chance_x2: 0.5353
-- double_chance_12: 0.7494
-- btts_yes: 0.5148
-- btts_no: 0.4852
-- under_1_5: 0.2961
+- draw: 0.2506
+- home_win: 0.4647
 - over_1_5: 0.7039
-- under_2_5: 0.4997
 - over_2_5: 0.5003
-- under_3_5: 0.6939
 - over_3_5: 0.3061
-- MAÇ SONUCU TAHMİNİ: Forli kazanır (model 46.5%)
+- under_1_5: 0.2961
+- under_2_5: 0.4997
+- under_3_5: 0.6939
+- MAÇ SONUCU TAHMİNİ: Forli kazanır (model 46.5%) (kayıt zamanı: 2026-12-26T06:50:14.821856+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=43.5% | stres=33.7% | bootstrap=43.5% | %95 alt sınır=31.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15213,24 +16243,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### AS Sorrento Calcio - Salernitana
+### Sassari Torres - Livorno
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3439
-- draw: 0.2630
+- home_win: 0.4629
+- draw: 0.2773
+- away_win: 0.2598
+- double_chance_1x: 0.7402
+- double_chance_x2: 0.5371
+- double_chance_12: 0.7227
+- btts_yes: 0.4846
+- btts_no: 0.5154
+- under_1_5: 0.3635
+- over_1_5: 0.6365
+- under_2_5: 0.5544
+- over_2_5: 0.4456
+- under_3_5: 0.7697
+- over_3_5: 0.2303
+- MAÇ SONUCU TAHMİNİ: Sassari Torres kazanır (model 46.3%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=43.3% | stres=34.7% | bootstrap=43.3% | %95 alt sınır=29.9%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### AS Sorrento Calcio - Salernitana
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3930
+- btts_no: 0.5009
+- btts_yes: 0.4991
+- double_chance_12: 0.7370
 - double_chance_1x: 0.6070
 - double_chance_x2: 0.6561
-- double_chance_12: 0.7370
-- btts_yes: 0.4991
-- btts_no: 0.5009
-- under_1_5: 0.3344
+- draw: 0.2630
+- home_win: 0.3439
 - over_1_5: 0.6656
-- under_2_5: 0.5313
 - over_2_5: 0.4687
-- under_3_5: 0.7388
 - over_3_5: 0.2612
-- MAÇ SONUCU TAHMİNİ: Salernitana kazanır (model 39.3%)
+- under_1_5: 0.3344
+- under_2_5: 0.5313
+- under_3_5: 0.7388
+- MAÇ SONUCU TAHMİNİ: Salernitana kazanır (model 39.3%) (kayıt zamanı: 2026-12-26T06:50:16.813536+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=39.8% | stres=31.3% | bootstrap=40.0% | %95 alt sınır=29.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15239,24 +16295,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Pontypridd Town - Treowen Stars
+### Pontardawe Town - Llanelli Town AFC
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5260
-- draw: 0.1933
+- home_win: 0.6822
+- draw: 0.1620
+- away_win: 0.1558
+- double_chance_1x: 0.8442
+- double_chance_x2: 0.3178
+- double_chance_12: 0.8380
+- btts_yes: 0.5871
+- btts_no: 0.4129
+- under_1_5: 0.1253
+- over_1_5: 0.8747
+- under_2_5: 0.3287
+- over_2_5: 0.6713
+- under_3_5: 0.4165
+- over_3_5: 0.5835
+- MAÇ SONUCU TAHMİNİ: Pontardawe Town kazanır (model 68.2%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=63.2% | stres=51.1% | bootstrap=63.0% | %95 alt sınır=48.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Pontypridd Town - Treowen Stars
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2807
+- btts_no: 0.4077
+- btts_yes: 0.5923
+- double_chance_12: 0.8067
 - double_chance_1x: 0.7193
 - double_chance_x2: 0.4740
-- double_chance_12: 0.8067
-- btts_yes: 0.5923
-- btts_no: 0.4077
-- under_1_5: 0.1450
+- draw: 0.1933
+- home_win: 0.5260
 - over_1_5: 0.8550
-- under_2_5: 0.3528
 - over_2_5: 0.6472
-- under_3_5: 0.4571
 - over_3_5: 0.5429
-- MAÇ SONUCU TAHMİNİ: Pontypridd Town kazanır (model 52.6%)
+- under_1_5: 0.1450
+- under_2_5: 0.3528
+- under_3_5: 0.4571
+- MAÇ SONUCU TAHMİNİ: Pontypridd Town kazanır (model 52.6%) (kayıt zamanı: 2026-12-26T06:50:18.822006+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=49.3% | stres=37.1% | bootstrap=49.1% | %95 alt sınır=34.7%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15265,24 +16347,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Bala Town F.C. - Porthmadog
+### Ynyshir Albions - Caerau Ely
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4780
-- draw: 0.2272
+- home_win: 0.3841
+- draw: 0.2074
+- away_win: 0.4085
+- double_chance_1x: 0.5915
+- double_chance_x2: 0.6159
+- double_chance_12: 0.7926
+- btts_yes: 0.5736
+- btts_no: 0.4264
+- under_1_5: 0.1818
+- over_1_5: 0.8182
+- under_2_5: 0.3936
+- over_2_5: 0.6064
+- under_3_5: 0.5256
+- over_3_5: 0.4744
+- MAÇ SONUCU TAHMİNİ: Caerau Ely kazanır (model 40.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=41.0% | stres=30.5% | bootstrap=41.3% | %95 alt sınır=27.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Bala Town F.C. - Porthmadog
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2948
+- btts_no: 0.4557
+- btts_yes: 0.5443
+- double_chance_12: 0.7728
 - double_chance_1x: 0.7052
 - double_chance_x2: 0.5220
-- double_chance_12: 0.7728
-- btts_yes: 0.5443
-- btts_no: 0.4557
-- under_1_5: 0.2337
+- draw: 0.2272
+- home_win: 0.4780
 - over_1_5: 0.7663
-- under_2_5: 0.4446
 - over_2_5: 0.5554
-- under_3_5: 0.6091
 - over_3_5: 0.3909
-- MAÇ SONUCU TAHMİNİ: Bala Town F.C. kazanır (model 47.8%)
+- under_1_5: 0.2337
+- under_2_5: 0.4446
+- under_3_5: 0.6091
+- MAÇ SONUCU TAHMİNİ: Bala Town F.C. kazanır (model 47.8%) (kayıt zamanı: 2026-12-26T06:50:20.833618+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=44.8% | stres=34.4% | bootstrap=44.8% | %95 alt sınır=29.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15292,23 +16400,23 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### Guilsfield - Newtown A.F.C.
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.3184
-- draw: 0.2343
 - away_win: 0.4474
+- btts_no: 0.4747
+- btts_yes: 0.5253
+- double_chance_12: 0.7657
 - double_chance_1x: 0.5526
 - double_chance_x2: 0.6816
-- double_chance_12: 0.7657
-- btts_yes: 0.5253
-- btts_no: 0.4747
-- under_1_5: 0.2725
+- draw: 0.2343
+- home_win: 0.3184
 - over_1_5: 0.7275
-- under_2_5: 0.4795
 - over_2_5: 0.5205
-- under_3_5: 0.6636
 - over_3_5: 0.3364
-- MAÇ SONUCU TAHMİNİ: Newtown A.F.C. kazanır (model 44.7%)
+- under_1_5: 0.2725
+- under_2_5: 0.4795
+- under_3_5: 0.6636
+- MAÇ SONUCU TAHMİNİ: Newtown A.F.C. kazanır (model 44.7%) (kayıt zamanı: 2026-12-26T06:50:23.007386+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=44.4% | stres=34.6% | bootstrap=44.5% | %95 alt sınır=28.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15317,24 +16425,50 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Torino - Venezia
+### Holyhead - Y Rhyl 1879
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.5326
-- draw: 0.2377
+- home_win: 0.5195
+- draw: 0.1977
+- away_win: 0.2828
+- double_chance_1x: 0.7172
+- double_chance_x2: 0.4805
+- double_chance_12: 0.8023
+- btts_yes: 0.5855
+- btts_no: 0.4145
+- under_1_5: 0.1561
+- over_1_5: 0.8439
+- under_2_5: 0.3655
+- over_2_5: 0.6345
+- under_3_5: 0.4786
+- over_3_5: 0.5214
+- MAÇ SONUCU TAHMİNİ: Holyhead kazanır (model 52.0%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=48.5% | stres=37.4% | bootstrap=48.6% | %95 alt sınır=35.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Torino - Venezia
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2297
+- btts_no: 0.4816
+- btts_yes: 0.5184
+- double_chance_12: 0.7623
 - double_chance_1x: 0.7703
 - double_chance_x2: 0.4674
-- double_chance_12: 0.7623
-- btts_yes: 0.5184
-- btts_no: 0.4816
-- under_1_5: 0.2782
+- draw: 0.2377
+- home_win: 0.5326
 - over_1_5: 0.7218
-- under_2_5: 0.4844
 - over_2_5: 0.5156
-- under_3_5: 0.6711
 - over_3_5: 0.3289
-- MAÇ SONUCU TAHMİNİ: Torino kazanır (model 53.3%)
+- under_1_5: 0.2782
+- under_2_5: 0.4844
+- under_3_5: 0.6711
+- MAÇ SONUCU TAHMİNİ: Torino kazanır (model 53.3%) (kayıt zamanı: 2026-12-26T06:50:24.840751+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=49.7% | stres=39.3% | bootstrap=49.4% | %95 alt sınır=36.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -15343,27 +16477,84 @@
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### Atlantic FC de Kribi - Bamboutos de
+### Fiorentina - Lazio
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.2554
-- draw: 0.3020
+- home_win: 0.2459
+- draw: 0.1798
+- away_win: 0.5743
+- double_chance_1x: 0.4257
+- double_chance_x2: 0.7541
+- double_chance_12: 0.8202
+- btts_yes: 0.5712
+- btts_no: 0.4288
+- under_1_5: 0.1674
+- over_1_5: 0.8326
+- under_2_5: 0.3781
+- over_2_5: 0.6219
+- under_3_5: 0.4998
+- over_3_5: 0.5002
+- MAÇ SONUCU TAHMİNİ: Lazio kazanır (model 57.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=55.5% | stres=43.9% | bootstrap=55.5% | %95 alt sınır=43.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### Atlantic FC de Kribi - Bamboutos de
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.4426
+- btts_no: 0.5529
+- btts_yes: 0.4471
+- double_chance_12: 0.6980
 - double_chance_1x: 0.5574
 - double_chance_x2: 0.7446
-- double_chance_12: 0.6980
-- btts_yes: 0.4471
-- btts_no: 0.5529
-- under_1_5: 0.4471
+- draw: 0.3020
+- home_win: 0.2554
 - over_1_5: 0.5529
-- under_2_5: 0.6180
 - over_2_5: 0.3820
-- under_3_5: 0.8443
 - over_3_5: 0.1557
-- MAÇ SONUCU TAHMİNİ: Bamboutos de kazanır (model 44.3%)
+- under_1_5: 0.4471
+- under_2_5: 0.6180
+- under_3_5: 0.8443
+- MAÇ SONUCU TAHMİNİ: Bamboutos de kazanır (model 44.3%) (kayıt zamanı: 2026-12-26T06:50:26.811174+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=44.3% | stres=36.0% | bootstrap=43.9% | %95 alt sınır=27.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### newcastle united - manchester city
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3772
+- draw: 0.2173
+- away_win: 0.4054
+- double_chance_1x: 0.5946
+- double_chance_x2: 0.6228
+- double_chance_12: 0.7827
+- btts_yes: 0.5580
+- btts_no: 0.4420
+- under_1_5: 0.2103
+- over_1_5: 0.7897
+- under_2_5: 0.4223
+- over_2_5: 0.5777
+- under_3_5: 0.5731
+- over_3_5: 0.4269
+- MAÇ SONUCU TAHMİNİ: manchester city kazanır (model 40.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.9% | stres=30.5% | bootstrap=40.9% | %95 alt sınır=28.1%
+- Kaynak oranları: {'over_2_5': 1.39, 'under_2_5': 2.23, 'double_chance_1x': 1.65, 'double_chance_x2': 1.16, 'double_chance_12': 1.14, 'btts_yes': 1.36, 'btts_no': 2.29, 'over_3_5': 2.1, 'under_3_5': 1.44, 'home_win': 3.22, 'draw': 3.48, 'away_win': 1.74, 'over_4_5': 3.7, 'under_4_5': 1.11}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.782655870766388 | Oran=1.14 | EV=-0.10777230732631782
+- Simülasyon kontrolü (double_chance_12): MC=76.9% | stres=74.5% | bootstrap=77.1% | bootstrap %95 aralığı=74.3%–79.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
@@ -15391,8 +16582,8 @@
 - Sonuç simülasyon kontrolü: MC=47.1% | stres=36.3% | bootstrap=46.9% | %95 alt sınır=34.8%
 - Kaynak oranları: {'over_2_5': 1.44, 'under_2_5': 2.09, 'over_3_5': 2.24, 'under_3_5': 1.38, 'double_chance_1x': 1.2, 'double_chance_x2': 1.57, 'double_chance_12': 1.15, 'btts_yes': 1.39, 'btts_no': 2.21, 'home_win': 1.86, 'draw': 3.37, 'away_win': 2.99, 'over_1_5': 1.06, 'under_1_5': 4.4, 'over_4_5': 4.06, 'under_4_5': 1.08}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7870018202290099 | Oran=1.15 | EV=-0.09494790673663867
 - Simülasyon kontrolü (double_chance_12): MC=77.0% | stres=74.6% | bootstrap=77.2% | bootstrap %95 aralığı=74.5%–79.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15420,10 +16611,10 @@
 - MAÇ SONUCU TAHMİNİ: liverpool kazanır (model 41.0%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=41.3% | stres=31.8% | bootstrap=41.4% | %95 alt sınır=28.7%
-- Kaynak oranları: {'over_2_5': 1.27, 'under_2_5': 2.61, 'btts_yes': 1.37, 'btts_no': 2.25, 'over_3_5': 1.83, 'under_3_5': 1.6, 'double_chance_1x': 2.2, 'double_chance_12': 1.07, 'home_win': 4.73, 'draw': 4.33, 'away_win': 1.37, 'over_4_5': 3.03, 'under_4_5': 1.19}
+- Kaynak oranları: {'over_2_5': 1.28, 'under_2_5': 2.55, 'btts_yes': 1.39, 'btts_no': 2.21, 'over_3_5': 1.87, 'under_3_5': 1.58, 'double_chance_1x': 2.21, 'double_chance_12': 1.07, 'home_win': 4.79, 'draw': 4.32, 'away_win': 1.37, 'over_4_5': 3.11, 'under_4_5': 1.18}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7653949071136322 | Oran=1.07 | EV=-0.18102744938841342
 - Simülasyon kontrolü (double_chance_12): MC=75.2% | stres=72.8% | bootstrap=75.5% | bootstrap %95 aralığı=72.3%–78.1%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15453,8 +16644,8 @@
 - Sonuç simülasyon kontrolü: MC=48.3% | stres=37.0% | bootstrap=48.3% | %95 alt sınır=34.5%
 - Kaynak oranları: {'home_win': 1.85, 'draw': 3.56, 'away_win': 2.89, 'double_chance_1x': 1.21, 'double_chance_x2': 1.58, 'double_chance_12': 1.14, 'over_2_5': 1.28, 'under_2_5': 2.56, 'btts_yes': 1.27, 'btts_no': 2.61, 'over_3_5': 1.85, 'under_3_5': 1.59, 'over_4_5': 3.08, 'under_4_5': 1.18}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.795129807647308 | Oran=1.14 | EV=-0.09355201928206891
 - Simülasyon kontrolü (double_chance_12): MC=78.5% | stres=76.6% | bootstrap=78.7% | bootstrap %95 aralığı=75.8%–81.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15484,8 +16675,8 @@
 - Sonuç simülasyon kontrolü: MC=39.1% | stres=30.3% | bootstrap=39.1% | %95 alt sınır=27.9%
 - Kaynak oranları: {'home_win': 2.02, 'draw': 2.82, 'away_win': 3.15, 'double_chance_1x': 1.18, 'double_chance_x2': 1.47, 'double_chance_12': 1.23, 'over_2_5': 2.31, 'under_2_5': 1.36, 'btts_yes': 1.95, 'btts_no': 1.51, 'over_1_5': 1.35, 'under_1_5': 2.33}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7230834662789472 | Oran=1.23 | EV=-0.11060733647689502
 - Simülasyon kontrolü (double_chance_12): MC=72.0% | stres=69.1% | bootstrap=72.0% | bootstrap %95 aralığı=68.2%–75.0%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15515,8 +16706,8 @@
 - Sonuç simülasyon kontrolü: MC=46.5% | stres=36.6% | bootstrap=46.5% | %95 alt sınır=32.8%
 - Kaynak oranları: {'double_chance_x2': 2.12, 'double_chance_12': 1.09, 'home_win': 1.41, 'draw': 3.98, 'away_win': 4.81, 'over_2_5': 1.44, 'under_2_5': 2.09, 'over_3_5': 2.25, 'under_3_5': 1.37, 'btts_yes': 1.53, 'btts_no': 1.94, 'over_1_5': 1.06, 'under_1_5': 4.36, 'over_4_5': 4.07, 'under_4_5': 1.08}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7655052653286953 | Oran=1.09 | EV=-0.16559926079172205
 - Simülasyon kontrolü (double_chance_12): MC=75.9% | stres=73.3% | bootstrap=76.0% | bootstrap %95 aralığı=72.4%–79.5%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15525,7 +16716,7 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### luton town - bromley
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
 - home_win: 0.7195
 - draw: 0.1767
@@ -15546,8 +16737,8 @@
 - Sonuç simülasyon kontrolü: MC=66.8% | stres=56.6% | bootstrap=66.7% | %95 alt sınır=55.8%
 - Kaynak oranları: {'over_2_5': 1.24, 'under_2_5': 2.43, 'over_3_5': 1.79, 'under_3_5': 1.52, 'double_chance_x2': 2.92, 'home_win': 1.09, 'draw': 5.51, 'away_win': 8.45, 'btts_yes': 1.62, 'btts_no': 1.67, 'over_4_5': 2.88, 'under_4_5': 1.15}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=home_win | Olasılık=0.7195278095279919 | Oran=1.09 | EV=-0.21571468761448875
 - Simülasyon kontrolü (home_win): MC=66.8% | stres=56.6% | bootstrap=66.7% | bootstrap %95 aralığı=55.8%–76.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15577,8 +16768,8 @@
 - Sonuç simülasyon kontrolü: MC=56.1% | stres=45.5% | bootstrap=56.0% | %95 alt sınır=41.0%
 - Kaynak oranları: {'over_2_5': 1.52, 'under_2_5': 1.94, 'home_win': 1.49, 'draw': 3.67, 'away_win': 4.47, 'over_3_5': 2.46, 'under_3_5': 1.31, 'btts_yes': 1.56, 'btts_no': 1.89, 'double_chance_1x': 1.06, 'double_chance_x2': 1.97, 'double_chance_12': 1.12, 'over_1_5': 1.09, 'under_1_5': 3.95}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7825502828726393 | Oran=1.12 | EV=-0.12354368318264397
 - Simülasyon kontrolü (double_chance_12): MC=77.5% | stres=75.0% | bootstrap=77.6% | bootstrap %95 aralığı=72.8%–82.7%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15608,8 +16799,8 @@
 - Sonuç simülasyon kontrolü: MC=56.0% | stres=45.8% | bootstrap=55.7% | %95 alt sınır=42.0%
 - Kaynak oranları: {'double_chance_1x': 1.61, 'double_chance_x2': 1.14, 'double_chance_12': 1.2, 'home_win': 3.54, 'draw': 3.02, 'away_win': 1.8, 'over_2_5': 1.97, 'under_2_5': 1.5, 'btts_yes': 1.79, 'btts_no': 1.64, 'over_3_5': 3.65, 'under_3_5': 1.12, 'over_1_5': 1.24, 'under_1_5': 2.75}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7932684091988516 | Oran=1.2 | EV=-0.0480779089613782
 - Simülasyon kontrolü (double_chance_12): MC=77.3% | stres=74.5% | bootstrap=77.3% | bootstrap %95 aralığı=72.9%–81.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15639,8 +16830,8 @@
 - Sonuç simülasyon kontrolü: MC=50.8% | stres=41.5% | bootstrap=50.6% | %95 alt sınır=34.8%
 - Kaynak oranları: {'double_chance_1x': 1.13, 'double_chance_x2': 1.65, 'double_chance_12': 1.18, 'home_win': 1.75, 'draw': 3.12, 'away_win': 3.58, 'over_2_5': 1.83, 'under_2_5': 1.6, 'over_3_5': 3.25, 'under_3_5': 1.16, 'btts_yes': 1.69, 'btts_no': 1.72, 'over_1_5': 1.19, 'under_1_5': 3.02}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_1x | Olasılık=0.7984830000377336 | Oran=1.13 | EV=-0.09771420995736102
 - Simülasyon kontrolü (double_chance_1x): MC=76.4% | stres=68.8% | bootstrap=76.1% | bootstrap %95 aralığı=63.7%–86.5%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15670,8 +16861,8 @@
 - Sonuç simülasyon kontrolü: MC=45.3% | stres=35.2% | bootstrap=45.3% | %95 alt sınır=32.2%
 - Kaynak oranları: {'over_2_5': 1.67, 'under_2_5': 1.74, 'home_win': 3.04, 'draw': 3.15, 'away_win': 1.91, 'btts_yes': 1.55, 'btts_no': 1.9, 'over_3_5': 2.82, 'under_3_5': 1.22, 'double_chance_1x': 1.53, 'double_chance_x2': 1.19, 'double_chance_12': 1.18, 'over_1_5': 1.14, 'under_1_5': 3.42}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7787159467059982 | Oran=1.18 | EV=-0.08111518288692221
 - Simülasyon kontrolü (double_chance_12): MC=76.3% | stres=73.6% | bootstrap=76.5% | bootstrap %95 aralığı=73.3%–79.4%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15701,8 +16892,8 @@
 - Sonuç simülasyon kontrolü: MC=38.4% | stres=29.5% | bootstrap=38.4% | %95 alt sınır=24.4%
 - Kaynak oranları: {'over_2_5': 1.89, 'under_2_5': 1.56, 'home_win': 1.87, 'draw': 3.03, 'away_win': 3.28, 'double_chance_1x': 1.16, 'double_chance_x2': 1.56, 'double_chance_12': 1.2, 'btts_yes': 1.71, 'btts_no': 1.71, 'over_3_5': 3.41, 'under_3_5': 1.14, 'over_1_5': 1.21, 'under_1_5': 2.9}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.743517642990928 | Oran=1.2 | EV=-0.10777882841088637
 - Simülasyon kontrolü (double_chance_12): MC=73.7% | stres=71.1% | bootstrap=73.8% | bootstrap %95 aralığı=69.5%–77.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15732,8 +16923,8 @@
 - Sonuç simülasyon kontrolü: MC=45.4% | stres=34.8% | bootstrap=45.4% | %95 alt sınır=35.0%
 - Kaynak oranları: {'over_2_5': 1.42, 'under_2_5': 2.15, 'over_3_5': 2.22, 'under_3_5': 1.39, 'double_chance_1x': 2.56, 'double_chance_12': 1.06, 'btts_yes': 1.65, 'btts_no': 1.78, 'home_win': 6.36, 'draw': 4.59, 'away_win': 1.26, 'over_1_5': 1.06, 'under_1_5': 4.45, 'over_4_5': 3.94, 'under_4_5': 1.09}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7847049364549528 | Oran=1.06 | EV=-0.16821276735775004
 - Simülasyon kontrolü (double_chance_12): MC=76.9% | stres=74.4% | bootstrap=77.0% | bootstrap %95 aralığı=74.8%–79.1%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15763,8 +16954,8 @@
 - Sonuç simülasyon kontrolü: MC=55.7% | stres=44.7% | bootstrap=55.5% | %95 alt sınır=42.2%
 - Kaynak oranları: {'over_2_5': 1.72, 'under_2_5': 1.7, 'btts_yes': 1.73, 'btts_no': 1.68, 'home_win': 4.7, 'draw': 3.52, 'away_win': 1.49, 'double_chance_1x': 1.97, 'double_chance_x2': 1.06, 'double_chance_12': 1.14, 'over_3_5': 2.97, 'under_3_5': 1.2, 'over_1_5': 1.15, 'under_1_5': 3.26}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.8009035424170853 | Oran=1.14 | EV=-0.08696996164452286
 - Simülasyon kontrolü (double_chance_12): MC=78.0% | stres=75.2% | bootstrap=78.1% | bootstrap %95 aralığı=74.5%–82.0%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15792,10 +16983,10 @@
 - MAÇ SONUCU TAHMİNİ: brighton hove albion kazanır (model 45.1%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=44.8% | stres=36.4% | bootstrap=44.8% | %95 alt sınır=31.2%
-- Kaynak oranları: {'over_2_5': 1.63, 'under_2_5': 1.8, 'home_win': 3.91, 'draw': 3.34, 'away_win': 1.63, 'double_chance_1x': 1.77, 'double_chance_x2': 1.1, 'double_chance_12': 1.15, 'btts_yes': 1.58, 'btts_no': 1.86, 'over_3_5': 2.71, 'under_3_5': 1.25, 'over_1_5': 1.13, 'under_1_5': 3.57}
+- Kaynak oranları: {'over_2_5': 1.63, 'under_2_5': 1.8, 'home_win': 3.89, 'draw': 3.34, 'away_win': 1.63, 'double_chance_1x': 1.77, 'double_chance_x2': 1.1, 'double_chance_12': 1.15, 'btts_yes': 1.58, 'btts_no': 1.87, 'over_3_5': 2.71, 'under_3_5': 1.25, 'over_1_5': 1.13, 'under_1_5': 3.57}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=under_3_5 | Olasılık=0.7947136573292912 | Oran=1.25 | EV=-0.006607928338385971
 - Simülasyon kontrolü (under_3_5): MC=82.6% | stres=75.8% | bootstrap=82.3% | bootstrap %95 aralığı=71.6%–91.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15823,10 +17014,10 @@
 - MAÇ SONUCU TAHMİNİ: everton kazanır (model 48.4%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=45.1% | stres=35.7% | bootstrap=45.1% | %95 alt sınır=31.6%
-- Kaynak oranları: {'over_2_5': 1.99, 'under_2_5': 1.5, 'btts_yes': 1.8, 'btts_no': 1.62, 'over_3_5': 3.69, 'under_3_5': 1.11, 'double_chance_1x': 1.12, 'double_chance_x2': 1.64, 'double_chance_12': 1.2, 'home_win': 1.76, 'draw': 3.01, 'away_win': 3.7, 'over_1_5': 1.24, 'under_1_5': 2.73}
+- Kaynak oranları: {'over_2_5': 2.01, 'under_2_5': 1.49, 'btts_yes': 1.81, 'btts_no': 1.62, 'over_3_5': 3.72, 'under_3_5': 1.11, 'double_chance_1x': 1.12, 'double_chance_x2': 1.64, 'double_chance_12': 1.2, 'home_win': 1.76, 'draw': 3.0, 'away_win': 3.72, 'over_1_5': 1.25, 'under_1_5': 2.71}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7527103755562273 | Oran=1.2 | EV=-0.09674754933252727
 - Simülasyon kontrolü (double_chance_12): MC=74.7% | stres=72.2% | bootstrap=74.8% | bootstrap %95 aralığı=70.9%–78.3%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15854,10 +17045,10 @@
 - MAÇ SONUCU TAHMİNİ: brentford kazanır (model 57.2%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=55.2% | stres=44.6% | bootstrap=55.3% | %95 alt sınır=43.2%
-- Kaynak oranları: {'over_2_5': 1.4, 'under_2_5': 2.19, 'home_win': 4.06, 'draw': 3.72, 'away_win': 1.52, 'double_chance_1x': 1.9, 'double_chance_x2': 1.09, 'double_chance_12': 1.12, 'over_3_5': 2.14, 'under_3_5': 1.43, 'btts_yes': 1.43, 'btts_no': 2.12, 'over_4_5': 3.79, 'under_4_5': 1.1}
+- Kaynak oranları: {'over_2_5': 1.4, 'under_2_5': 2.19, 'home_win': 4.03, 'draw': 3.7, 'away_win': 1.53, 'double_chance_1x': 1.89, 'double_chance_x2': 1.09, 'double_chance_12': 1.12, 'over_3_5': 2.14, 'under_3_5': 1.43, 'btts_yes': 1.43, 'btts_no': 2.13, 'over_4_5': 3.79, 'under_4_5': 1.1}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.8077299074283346 | Oran=1.12 | EV=-0.0953425036802652
 - Simülasyon kontrolü (double_chance_12): MC=78.6% | stres=76.6% | bootstrap=78.8% | bootstrap %95 aralığı=76.1%–81.8%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15887,8 +17078,8 @@
 - Sonuç simülasyon kontrolü: MC=43.8% | stres=33.7% | bootstrap=43.8% | %95 alt sınır=30.8%
 - Kaynak oranları: {'double_chance_1x': 1.68, 'double_chance_x2': 1.14, 'double_chance_12': 1.14, 'home_win': 3.41, 'draw': 3.42, 'away_win': 1.71, 'over_2_5': 1.47, 'under_2_5': 2.04, 'btts_yes': 1.43, 'btts_no': 2.11, 'over_3_5': 2.31, 'under_3_5': 1.36, 'over_4_5': 4.23, 'under_4_5': 1.07, 'over_1_5': 1.07, 'under_1_5': 4.24}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.762724429892701 | Oran=1.14 | EV=-0.130494149922321
 - Simülasyon kontrolü (double_chance_12): MC=75.0% | stres=72.6% | bootstrap=75.1% | bootstrap %95 aralığı=71.8%–78.0%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15897,7 +17088,7 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### crawley town - gillingham
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
 - home_win: 0.3955
 - draw: 0.2221
@@ -15918,8 +17109,8 @@
 - Sonuç simülasyon kontrolü: MC=37.6% | stres=27.8% | bootstrap=37.7% | %95 alt sınır=25.2%
 - Kaynak oranları: {'over_2_5': 1.6, 'under_2_5': 1.69, 'home_win': 2.59, 'draw': 2.97, 'away_win': 2.03, 'over_3_5': 2.62, 'under_3_5': 1.2, 'double_chance_1x': 1.36, 'double_chance_x2': 1.21, 'double_chance_12': 1.15, 'btts_yes': 1.47, 'btts_no': 1.87, 'over_1_5': 1.11, 'under_1_5': 3.19}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7778845856161194 | Oran=1.15 | EV=-0.10543272654146274
 - Simülasyon kontrolü (double_chance_12): MC=76.7% | stres=74.5% | bootstrap=76.8% | bootstrap %95 aralığı=73.8%–79.2%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
@@ -15928,7 +17119,7 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ### salford city - grimsby town
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
 - home_win: 0.4488
 - draw: 0.2262
@@ -15947,79 +17138,142 @@
 - MAÇ SONUCU TAHMİNİ: salford city kazanır (model 44.9%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=42.3% | stres=32.0% | bootstrap=42.4% | %95 alt sınır=29.9%
-- Kaynak oranları: {'over_2_5': 1.45, 'under_2_5': 1.9, 'btts_yes': 1.36, 'btts_no': 2.07, 'home_win': 2.01, 'draw': 3.08, 'away_win': 2.54, 'double_chance_1x': 1.21, 'double_chance_x2': 1.37, 'double_chance_12': 1.14, 'over_3_5': 2.24, 'under_3_5': 1.29, 'over_1_5': 1.06, 'under_1_5': 3.73}
+- Kaynak oranları: {'over_2_5': 1.36, 'under_2_5': 2.09, 'btts_yes': 1.3, 'btts_no': 2.23, 'home_win': 2.01, 'draw': 3.17, 'away_win': 2.49, 'double_chance_1x': 1.22, 'double_chance_x2': 1.37, 'double_chance_12': 1.13, 'over_3_5': 2.03, 'under_3_5': 1.38, 'over_4_5': 3.48, 'under_4_5': 1.07}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
-- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7738339284706746 | Oran=1.14 | EV=-0.11782932154343106
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7738339284706746 | Oran=1.13 | EV=-0.12556766082813786
 - Simülasyon kontrolü (double_chance_12): MC=76.5% | stres=74.2% | bootstrap=76.6% | bootstrap %95 aralığı=73.7%–79.1%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
-### newcastle united - manchester city
+### santa clara - cf estrela
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 87/100
+- home_win: 0.3293
+- draw: 0.2562
+- away_win: 0.4145
+- double_chance_1x: 0.5855
+- double_chance_x2: 0.6707
+- double_chance_12: 0.7438
+- btts_yes: 0.5036
+- btts_no: 0.4964
+- under_1_5: 0.3226
+- over_1_5: 0.6774
+- under_2_5: 0.5217
+- over_2_5: 0.4783
+- under_3_5: 0.7255
+- over_3_5: 0.2745
+- MAÇ SONUCU TAHMİNİ: cf estrela kazanır (model 41.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=41.8% | stres=32.7% | bootstrap=41.8% | %95 alt sınır=30.2%
+- Kaynak oranları: {'double_chance_1x': 1.14, 'double_chance_x2': 1.6, 'double_chance_12': 1.19, 'home_win': 1.81, 'draw': 3.08, 'away_win': 3.41, 'over_2_5': 1.85, 'under_2_5': 1.59, 'btts_yes': 1.69, 'btts_no': 1.73, 'over_3_5': 3.29, 'under_3_5': 1.15, 'over_1_5': 1.2, 'under_1_5': 2.99}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.743758135680969 | Oran=1.19 | EV=-0.11492781853964684
+- Simülasyon kontrolü (double_chance_12): MC=73.2% | stres=70.3% | bootstrap=73.4% | bootstrap %95 aralığı=69.9%–76.4%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### sampdoria - hellas verona
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3772
-- draw: 0.2173
-- away_win: 0.4054
-- double_chance_1x: 0.5946
-- double_chance_x2: 0.6228
-- double_chance_12: 0.7827
-- btts_yes: 0.5580
-- btts_no: 0.4420
-- under_1_5: 0.2103
-- over_1_5: 0.7897
-- under_2_5: 0.4223
-- over_2_5: 0.5777
-- under_3_5: 0.5731
-- over_3_5: 0.4269
-- MAÇ SONUCU TAHMİNİ: manchester city kazanır (model 40.5%)
+- home_win: 0.3567
+- draw: 0.2450
+- away_win: 0.3983
+- double_chance_1x: 0.6017
+- double_chance_x2: 0.6433
+- double_chance_12: 0.7550
+- btts_yes: 0.5201
+- btts_no: 0.4799
+- under_1_5: 0.2875
+- over_1_5: 0.7125
+- under_2_5: 0.4925
+- over_2_5: 0.5075
+- under_3_5: 0.6832
+- over_3_5: 0.3168
+- MAÇ SONUCU TAHMİNİ: hellas verona kazanır (model 39.8%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=40.9% | stres=30.5% | bootstrap=40.9% | %95 alt sınır=28.1%
-- Kaynak oranları: {'over_2_5': 1.39, 'under_2_5': 2.23, 'double_chance_1x': 1.65, 'double_chance_x2': 1.16, 'double_chance_12': 1.14, 'btts_yes': 1.36, 'btts_no': 2.29, 'over_3_5': 2.1, 'under_3_5': 1.44, 'home_win': 3.24, 'draw': 3.48, 'away_win': 1.74, 'over_4_5': 3.7, 'under_4_5': 1.11}
+- Sonuç simülasyon kontrolü: MC=40.3% | stres=31.3% | bootstrap=40.4% | %95 alt sınır=28.8%
+- Kaynak oranları: {'over_2_5': 1.87, 'under_2_5': 1.58, 'over_3_5': 3.34, 'under_3_5': 1.15, 'home_win': 2.57, 'draw': 2.89, 'away_win': 2.3, 'double_chance_1x': 1.36, 'double_chance_x2': 1.28, 'double_chance_12': 1.22, 'btts_yes': 1.64, 'btts_no': 1.79, 'over_1_5': 1.21, 'under_1_5': 2.96}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
-- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.782655870766388 | Oran=1.14 | EV=-0.10777230732631782
-- Simülasyon kontrolü (double_chance_12): MC=76.9% | stres=74.5% | bootstrap=77.1% | bootstrap %95 aralığı=74.3%–79.7%
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7549790743593383 | Oran=1.22 | EV=-0.07892552928160723
+- Simülasyon kontrolü (double_chance_12): MC=74.5% | stres=71.5% | bootstrap=74.5% | bootstrap %95 aralığı=71.5%–77.1%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### bristol rovers - walsall
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.2798
+- draw: 0.2234
+- away_win: 0.4969
+- double_chance_1x: 0.5031
+- double_chance_x2: 0.7202
+- double_chance_12: 0.7766
+- btts_yes: 0.5267
+- btts_no: 0.4733
+- under_1_5: 0.2628
+- over_1_5: 0.7372
+- under_2_5: 0.4710
+- over_2_5: 0.5290
+- under_3_5: 0.6506
+- over_3_5: 0.3494
+- MAÇ SONUCU TAHMİNİ: walsall kazanır (model 49.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=48.7% | stres=38.4% | bootstrap=48.7% | %95 alt sınır=34.9%
+- Kaynak oranları: {'over_2_5': 1.51, 'under_2_5': 1.8, 'home_win': 2.19, 'draw': 3.06, 'away_win': 2.31, 'double_chance_1x': 1.27, 'double_chance_x2': 1.3, 'double_chance_12': 1.14, 'over_3_5': 2.4, 'under_3_5': 1.25, 'btts_yes': 1.41, 'btts_no': 1.97, 'over_1_5': 1.07, 'under_1_5': 3.48}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_x2 | Olasılık=0.7202263280034997 | Oran=1.3 | EV=-0.06370577359545038
+- Simülasyon kontrolü (double_chance_x2): MC=72.7% | stres=63.7% | bootstrap=72.6% | bootstrap %95 aralığı=59.8%–83.8%
+- Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
+- Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
+- Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
+
+### west ham united - norwich city
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.3844
+- draw: 0.2194
+- away_win: 0.3963
+- double_chance_1x: 0.6037
+- double_chance_x2: 0.6156
+- double_chance_12: 0.7806
+- btts_yes: 0.5560
+- btts_no: 0.4440
+- under_1_5: 0.2144
+- over_1_5: 0.7856
+- under_2_5: 0.4263
+- over_2_5: 0.5737
+- under_3_5: 0.5796
+- over_3_5: 0.4204
+- MAÇ SONUCU TAHMİNİ: norwich city kazanır (model 39.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=40.3% | stres=29.5% | bootstrap=40.2% | %95 alt sınır=26.8%
+- Kaynak oranları: {'home_win': 1.56, 'draw': 3.65, 'away_win': 3.94, 'double_chance_1x': 1.1, 'double_chance_x2': 1.86, 'double_chance_12': 1.13, 'over_2_5': 1.44, 'under_2_5': 2.09, 'btts_yes': 1.46, 'btts_no': 2.07, 'over_3_5': 2.25, 'under_3_5': 1.37, 'over_1_5': 1.06, 'under_1_5': 4.36, 'over_4_5': 4.07, 'under_4_5': 1.08}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=double_chance_12 | Olasılık=0.7806300953827291 | Oran=1.13 | EV=-0.11788799221751622
+- Simülasyon kontrolü (double_chance_12): MC=76.8% | stres=74.5% | bootstrap=77.0% | bootstrap %95 aralığı=74.0%–79.6%
 - Model uyarısı: Gol oranları takımın attığı gol ve rakibin yediği gol ortalamalarının eşit ağırlıklı birleşimidir.
 - Model uyarısı: Lig ortalaması, xG, kadro/sakatlık ve rakip gücü düzeltmeleri bu temel sürümde yer almaz.
 - Model uyarısı: Poisson varsayımı ve 12 gol dağılım sınırı model belirsizliği taşır.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: away_win, btts_yes, draw, over_1_5, over_2_5, over_3_5.
 
 ## BASKETBOL
-
-### Kyoto Hannaryz - Ryukyu Golden Kings
-- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
-- Veri kalitesi: 95/100
-- away_win: 0.4047
-- home_margin_over_10_5: 0.3392
-- home_margin_over_3_5: 0.5090
-- home_margin_over_5_5: 0.4592
-- home_margin_over_minus_10_5: 0.8151
-- home_margin_over_minus_3_5: 0.6771
-- home_margin_over_minus_5_5: 0.7206
-- home_win: 0.5953
-- over_154_5: 0.7503
-- over_159_5: 0.6418
-- over_170_5: 0.3730
-- over_175_5: 0.2623
-- under_154_5: 0.2497
-- under_159_5: 0.3582
-- under_170_5: 0.6270
-- under_175_5: 0.7377
-- MAÇ SONUCU TAHMİNİ: Kyoto Hannaryz kazanır (model 59.5%) (kayıt zamanı: 2026-12-23T18:50:13.034016+00:00)
-- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
-- Sonuç simülasyon kontrolü: MC=59.6% | stres=21.6% | bootstrap=59.8% | %95 alt sınır=45.6%
-- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
-- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
-- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
-- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
-- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
-- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
-- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Tokyo Sunrockers - Ibaraki Robots
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
@@ -16052,27 +17306,58 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Kawasaki Brave Thunders - Chiba Jets
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4090
 - away_win: 0.5910
-- home_margin_over_minus_10_5: 0.6493
-- home_margin_over_minus_5_5: 0.5403
-- home_margin_over_minus_3_5: 0.4923
+- home_margin_over_10_5: 0.0549
 - home_margin_over_3_5: 0.3296
 - home_margin_over_5_5: 0.2873
-- home_margin_over_10_5: 0.0549
-- under_164_5: 0.2594
+- home_margin_over_minus_10_5: 0.6493
+- home_margin_over_minus_3_5: 0.4923
+- home_margin_over_minus_5_5: 0.5403
+- home_win: 0.4090
 - over_164_5: 0.7406
-- under_169_5: 0.3655
 - over_169_5: 0.6345
-- under_180_5: 0.6250
 - over_180_5: 0.3750
-- under_185_5: 0.7323
 - over_185_5: 0.2677
-- MAÇ SONUCU TAHMİNİ: Chiba Jets kazanır (model 59.1%)
+- under_164_5: 0.2594
+- under_169_5: 0.3655
+- under_180_5: 0.6250
+- under_185_5: 0.7323
+- MAÇ SONUCU TAHMİNİ: Chiba Jets kazanır (model 59.1%) (kayıt zamanı: 2026-12-26T06:51:05.802356+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=59.1% | stres=20.1% | bootstrap=59.3% | %95 alt sınır=45.2%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### Dynamo Vladivostok - Enisey
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5457
+- away_win: 0.4543
+- home_margin_over_minus_10_5: 0.7267
+- home_margin_over_minus_5_5: 0.6501
+- home_margin_over_minus_3_5: 0.6130
+- home_margin_over_3_5: 0.4770
+- home_margin_over_5_5: 0.4380
+- home_margin_over_10_5: 0.2152
+- under_159_5: 0.3331
+- over_159_5: 0.6669
+- under_164_5: 0.4266
+- over_164_5: 0.5734
+- under_175_5: 0.6394
+- over_175_5: 0.3606
+- under_180_5: 0.7268
+- over_180_5: 0.2732
+- MAÇ SONUCU TAHMİNİ: Dynamo Vladivostok kazanır (model 54.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=54.6% | stres=23.5% | bootstrap=54.7% | %95 alt sınır=40.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -16104,11 +17389,11 @@
 - MAÇ SONUCU TAHMİNİ: Beijing Royal Fighters kazanır (model 62.0%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=62.1% | stres=22.3% | bootstrap=62.5% | %95 alt sınır=48.4%
-- Kaynak oranları: {'home_margin_over_minus_5_5': 1.63, 'home_win': 2.37, 'away_win': 1.24, 'home_margin_over_minus_4_5': 1.78, 'home_margin_over_minus_6_5': 1.51, 'over_183_5': 1.68, 'under_183_5': 1.59, 'over_182_5': 1.6, 'under_182_5': 1.66, 'over_181_5': 1.54, 'under_181_5': 1.73}
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.63, 'home_win': 2.4, 'away_win': 1.23, 'home_margin_over_minus_4_5': 1.78, 'home_margin_over_minus_6_5': 1.51, 'over_184_5': 1.72, 'under_184_5': 1.56, 'over_183_5': 1.64, 'under_183_5': 1.63, 'over_182_5': 1.58, 'under_182_5': 1.7}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6203634767619426 | Oran=1.24 | EV=-0.2307492888151912
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6203634767619426 | Oran=1.23 | EV=-0.23695292358281062
 - Simülasyon kontrolü (away_win): MC=62.1% | stres=22.3% | bootstrap=62.5% | bootstrap %95 aralığı=48.4%–76.6%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -16119,25 +17404,25 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
 ### Shanxi Loongs Fenjiu - Qingdao Eagles
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5945
 - away_win: 0.4055
-- home_margin_over_minus_10_5: 0.8071
-- home_margin_over_minus_5_5: 0.7222
-- home_margin_over_minus_3_5: 0.6780
+- home_margin_over_10_5: 0.2007
 - home_margin_over_3_5: 0.5065
 - home_margin_over_5_5: 0.4558
-- home_margin_over_10_5: 0.2007
-- under_174_5: 0.2207
+- home_margin_over_minus_10_5: 0.8071
+- home_margin_over_minus_3_5: 0.6780
+- home_margin_over_minus_5_5: 0.7222
+- home_win: 0.5945
 - over_174_5: 0.7793
-- under_179_5: 0.3258
 - over_179_5: 0.6742
-- under_190_5: 0.5982
 - over_190_5: 0.4018
-- under_195_5: 0.7147
 - over_195_5: 0.2853
-- MAÇ SONUCU TAHMİNİ: Shanxi Loongs Fenjiu kazanır (model 59.5%)
+- under_174_5: 0.2207
+- under_179_5: 0.3258
+- under_190_5: 0.5982
+- under_195_5: 0.7147
+- MAÇ SONUCU TAHMİNİ: Shanxi Loongs Fenjiu kazanır (model 59.5%) (kayıt zamanı: 2026-12-26T06:51:09.797883+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=59.4% | stres=17.5% | bootstrap=59.6% | %95 alt sınır=45.4%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -16179,6 +17464,37 @@
 - Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
+### Rostock Seawolves - Basketball Braunschweig
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7011
+- away_win: 0.2989
+- home_margin_over_minus_10_5: 0.8646
+- home_margin_over_minus_5_5: 0.8035
+- home_margin_over_minus_3_5: 0.7689
+- home_margin_over_3_5: 0.6255
+- home_margin_over_5_5: 0.5798
+- home_margin_over_10_5: 0.4244
+- under_159_5: 0.2317
+- over_159_5: 0.7683
+- under_164_5: 0.3312
+- over_164_5: 0.6688
+- under_175_5: 0.5856
+- over_175_5: 0.4144
+- under_180_5: 0.6960
+- over_180_5: 0.3040
+- MAÇ SONUCU TAHMİNİ: Rostock Seawolves kazanır (model 70.1%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=70.1% | stres=31.2% | bootstrap=70.7% | %95 alt sınır=57.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
 ### Phoenix Hagen - Bayern Munchen
 - Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
 - Veri kalitesi: 95/100
@@ -16203,8 +17519,8 @@
 - Sonuç simülasyon kontrolü: MC=56.1% | stres=21.1% | bootstrap=56.3% | %95 alt sınır=42.0%
 - Kaynak oranları: {'home_margin_over_minus_19_5': 1.64, 'home_margin_over_minus_20_5': 1.53, 'home_margin_over_minus_22_5': 1.37, 'over_170_5': 1.64, 'under_170_5': 1.63, 'over_173_5': 1.9, 'under_173_5': 1.43, 'over_167_5': 1.43, 'under_167_5': 1.9, 'home_margin_over_minus_17_5': 1.87, 'over_171_5': 1.72, 'under_171_5': 1.56, 'over_169_5': 1.56, 'under_169_5': 1.72, 'home_margin_over_minus_21_5': 1.45, 'home_margin_over_minus_18_5': 1.75, 'over_172_5': 1.8, 'under_172_5': 1.49, 'home_margin_over_minus_16_5': 2.02, 'over_168_5': 1.49, 'under_168_5': 1.8}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_169_5 | Olasılık=0.6709168937891166 | Oran=1.56 | EV=0.046630354311021804
 - Simülasyon kontrolü (over_169_5): MC=67.2% | stres=30.7% | bootstrap=67.4% | bootstrap %95 aralığı=54.4%–79.2%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -16216,25 +17532,25 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
 ### Kouvot - Namika Lahti
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5314
 - away_win: 0.4686
-- home_margin_over_minus_10_5: 0.7312
-- home_margin_over_minus_5_5: 0.6466
-- home_margin_over_minus_3_5: 0.6057
+- home_margin_over_10_5: 0.1714
 - home_margin_over_3_5: 0.4561
 - home_margin_over_5_5: 0.4136
-- home_margin_over_10_5: 0.1714
-- under_159_5: 0.2731
+- home_margin_over_minus_10_5: 0.7312
+- home_margin_over_minus_3_5: 0.6057
+- home_margin_over_minus_5_5: 0.6466
+- home_win: 0.5314
 - over_159_5: 0.7269
-- under_164_5: 0.3694
 - over_164_5: 0.6306
-- under_175_5: 0.6030
 - over_175_5: 0.3970
-- under_180_5: 0.7024
 - over_180_5: 0.2976
-- MAÇ SONUCU TAHMİNİ: Kouvot kazanır (model 53.1%)
+- under_159_5: 0.2731
+- under_164_5: 0.3694
+- under_175_5: 0.6030
+- under_180_5: 0.7024
+- MAÇ SONUCU TAHMİNİ: Kouvot kazanır (model 53.1%) (kayıt zamanı: 2026-12-26T06:51:13.802635+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=53.1% | stres=20.1% | bootstrap=53.2% | %95 alt sınır=38.8%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -16268,11 +17584,11 @@
 - MAÇ SONUCU TAHMİNİ: Gladiators Trier kazanır (model 60.7%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=60.8% | stres=22.5% | bootstrap=61.1% | %95 alt sınır=47.0%
-- Kaynak oranları: {'home_margin_over_minus_5_5': 1.35, 'home_margin_over_minus_2_5': 1.64, 'home_win': 1.87, 'away_win': 1.45, 'home_margin_over_1_5': 1.98, 'home_margin_over_minus_1_5': 1.76, 'home_margin_over_minus_3_5': 1.53, 'home_margin_over_minus_4_5': 1.44, 'home_margin_over_minus_6_5': 1.28, 'over_179_5': 1.67, 'under_179_5': 1.6, 'over_181_5': 1.84, 'under_181_5': 1.47, 'over_178_5': 1.59, 'under_178_5': 1.67, 'over_176_5': 1.47, 'under_176_5': 1.85, 'over_180_5': 1.75, 'under_180_5': 1.53, 'over_177_5': 1.53, 'under_177_5': 1.76, 'over_182_5': 1.94, 'under_182_5': 1.41}
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.33, 'home_margin_over_minus_2_5': 1.61, 'home_win': 1.84, 'away_win': 1.47, 'home_margin_over_1_5': 1.96, 'home_margin_over_minus_1_5': 1.73, 'home_margin_over_minus_3_5': 1.51, 'home_margin_over_minus_4_5': 1.41, 'home_margin_over_minus_6_5': 1.25, 'over_179_5': 1.71, 'under_179_5': 1.56, 'over_181_5': 1.89, 'under_181_5': 1.44, 'over_178_5': 1.63, 'under_178_5': 1.64, 'over_175_5': 1.43, 'under_175_5': 1.9, 'over_176_5': 1.49, 'under_176_5': 1.8, 'over_180_5': 1.79, 'under_180_5': 1.5, 'over_177_5': 1.56, 'under_177_5': 1.72}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
-- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_180_5 | Olasılık=0.6730511181456781 | Oran=1.53 | EV=0.02976821076288738
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_180_5 | Olasılık=0.6730511181456781 | Oran=1.5 | EV=0.009576677218517071
 - Simülasyon kontrolü (under_180_5): MC=67.2% | stres=28.2% | bootstrap=67.5% | bootstrap %95 aralığı=54.6%–79.2%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -16282,26 +17598,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### Strasbourg - Nancy
+### Kapfenberg Bulls - BBC Nord
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.4997
+- home_win: 0.5142
+- away_win: 0.4858
+- home_margin_over_minus_10_5: 0.7408
+- home_margin_over_minus_5_5: 0.6449
+- home_margin_over_minus_3_5: 0.5984
+- home_margin_over_3_5: 0.4292
+- home_margin_over_5_5: 0.3819
+- home_margin_over_10_5: 0.1228
+- under_169_5: 0.2813
+- over_169_5: 0.7187
+- under_174_5: 0.3922
+- over_174_5: 0.6078
+- under_185_5: 0.6548
+- over_185_5: 0.3452
+- under_190_5: 0.7592
+- over_190_5: 0.2408
+- MAÇ SONUCU TAHMİNİ: Kapfenberg Bulls kazanır (model 51.4%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=51.4% | stres=14.4% | bootstrap=51.5% | %95 alt sınır=37.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### Strasbourg - Nancy
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.5003
-- home_margin_over_minus_10_5: 0.7336
-- home_margin_over_minus_5_5: 0.6339
-- home_margin_over_minus_3_5: 0.5861
+- home_margin_over_10_5: 0.1061
 - home_margin_over_3_5: 0.4134
 - home_margin_over_5_5: 0.3656
-- home_margin_over_10_5: 0.1061
-- under_164_5: 0.2598
+- home_margin_over_minus_10_5: 0.7336
+- home_margin_over_minus_3_5: 0.5861
+- home_margin_over_minus_5_5: 0.6339
+- home_win: 0.4997
 - over_164_5: 0.7402
-- under_169_5: 0.3698
 - over_169_5: 0.6302
-- under_180_5: 0.6380
 - over_180_5: 0.3620
-- under_185_5: 0.7469
 - over_185_5: 0.2531
-- MAÇ SONUCU TAHMİNİ: Nancy kazanır (model 50.0%)
+- under_164_5: 0.2598
+- under_169_5: 0.3698
+- under_180_5: 0.6380
+- under_185_5: 0.7469
+- MAÇ SONUCU TAHMİNİ: Nancy kazanır (model 50.0%) (kayıt zamanı: 2026-12-26T06:51:17.795666+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=50.1% | stres=13.8% | bootstrap=50.0% | %95 alt sınır=35.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -16367,8 +17714,8 @@
 - Sonuç simülasyon kontrolü: MC=74.2% | stres=35.0% | bootstrap=75.0% | %95 alt sınır=59.8%
 - Kaynak oranları: {'home_margin_over_22_5': 1.73, 'over_187_5': 1.65, 'under_187_5': 1.61, 'over_185_5': 1.51, 'under_185_5': 1.78, 'home_margin_over_21_5': 1.62, 'over_186_5': 1.58, 'under_186_5': 1.69, 'home_margin_over_23_5': 1.86, 'over_188_5': 1.74, 'under_188_5': 1.53, 'home_margin_over_24_5': 2.02, 'over_184_5': 1.45, 'under_184_5': 1.88, 'home_margin_over_19_5': 1.43, 'home_margin_over_18_5': 1.36, 'home_margin_over_20_5': 1.53, 'over_189_5': 1.84, 'under_189_5': 1.47, 'over_190_5': 1.93, 'under_190_5': 1.41}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_190_5 | Olasılık=0.6930627004877354 | Oran=1.41 | EV=-0.022781592312293042
 - Simülasyon kontrolü (under_190_5): MC=69.2% | stres=29.0% | bootstrap=70.0% | bootstrap %95 aralığı=54.0%–84.6%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -16403,10 +17750,41 @@
 - Sonuç simülasyon kontrolü: MC=51.0% | stres=17.1% | bootstrap=51.2% | %95 alt sınır=36.7%
 - Kaynak oranları: {'over_170_5': 1.65, 'under_170_5': 1.61, 'over_167_5': 1.45, 'under_167_5': 1.87, 'home_win': 1.41, 'away_win': 1.95, 'home_margin_over_1_5': 1.47, 'over_169_5': 1.58, 'under_169_5': 1.69, 'over_171_5': 1.73, 'under_171_5': 1.54, 'home_margin_over_2_5': 1.58, 'over_172_5': 1.82, 'under_172_5': 1.48, 'over_168_5': 1.51, 'under_168_5': 1.78, 'home_margin_over_3_5': 1.68, 'home_margin_over_5_5': 1.99, 'home_margin_over_4_5': 1.82, 'over_173_5': 1.91, 'under_173_5': 1.42, 'home_margin_over_6_5': 2.2, 'home_margin_over_7_5': 2.43}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.5098294547746391 | Oran=1.95 | EV=-0.005832563189453688
 - Simülasyon kontrolü (away_win): MC=51.0% | stres=17.1% | bootstrap=51.2% | bootstrap %95 aralığı=36.7%–66.1%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### KK Buducnost - FMP Beograd
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6861
+- away_win: 0.3139
+- home_margin_over_minus_10_5: 0.8013
+- home_margin_over_minus_5_5: 0.7564
+- home_margin_over_minus_3_5: 0.7319
+- home_margin_over_3_5: 0.6372
+- home_margin_over_5_5: 0.6082
+- home_margin_over_10_5: 0.5663
+- under_154_5: 0.3361
+- over_154_5: 0.6639
+- under_159_5: 0.4082
+- over_159_5: 0.5918
+- under_170_5: 0.5746
+- over_170_5: 0.4254
+- under_175_5: 0.6477
+- over_175_5: 0.3523
+- MAÇ SONUCU TAHMİNİ: KK Buducnost kazanır (model 68.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=68.6% | stres=44.4% | bootstrap=70.5% | %95 alt sınır=54.5%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
 - Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
@@ -16476,25 +17854,25 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Rahoveci - Ylli
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.3753
 - away_win: 0.6247
-- home_margin_over_minus_10_5: 0.5954
-- home_margin_over_minus_5_5: 0.4926
-- home_margin_over_minus_3_5: 0.4493
+- home_margin_over_10_5: 0.0502
 - home_margin_over_3_5: 0.3056
 - home_margin_over_5_5: 0.2686
-- home_margin_over_10_5: 0.0502
-- under_164_5: 0.3067
+- home_margin_over_minus_10_5: 0.5954
+- home_margin_over_minus_3_5: 0.4493
+- home_margin_over_minus_5_5: 0.4926
+- home_win: 0.3753
 - over_164_5: 0.6933
-- under_169_5: 0.4078
 - over_169_5: 0.5922
-- under_180_5: 0.6425
 - over_180_5: 0.3575
-- under_185_5: 0.7380
 - over_185_5: 0.2620
-- MAÇ SONUCU TAHMİNİ: Ylli kazanır (model 62.5%)
+- under_164_5: 0.3067
+- under_169_5: 0.4078
+- under_180_5: 0.6425
+- under_185_5: 0.7380
+- MAÇ SONUCU TAHMİNİ: Ylli kazanır (model 62.5%) (kayıt zamanı: 2026-12-26T06:51:23.797847+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=62.4% | stres=26.3% | bootstrap=62.9% | %95 alt sınır=48.2%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -16560,8 +17938,8 @@
 - Sonuç simülasyon kontrolü: MC=60.4% | stres=24.3% | bootstrap=60.6% | %95 alt sınır=46.6%
 - Kaynak oranları: {'home_margin_over_3_5': 1.9, 'home_margin_over_5_5': 2.28, 'over_174_5': 1.84, 'under_174_5': 1.47, 'over_170_5': 1.53, 'under_170_5': 1.76, 'over_173_5': 1.75, 'under_173_5': 1.53, 'home_win': 1.55, 'away_win': 1.72, 'home_margin_over_1_5': 1.64, 'over_169_5': 1.47, 'under_169_5': 1.85, 'over_171_5': 1.59, 'under_171_5': 1.67, 'home_margin_over_minus_1_5': 1.47, 'home_margin_over_2_5': 1.77, 'home_margin_over_4_5': 2.08, 'over_172_5': 1.67, 'under_172_5': 1.6, 'home_margin_over_minus_2_5': 1.39, 'over_175_5': 1.94, 'under_175_5': 1.41}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_169_5 | Olasılık=0.6753563672354127 | Oran=1.47 | EV=-0.007226140163943295
 - Simülasyon kontrolü (over_169_5): MC=67.5% | stres=31.2% | bootstrap=67.8% | bootstrap %95 aralığı=54.9%–79.5%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -16594,10 +17972,10 @@
 - MAÇ SONUCU TAHMİNİ: RASTA Vechta kazanır (model 58.8%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=58.6% | stres=18.9% | bootstrap=59.2% | %95 alt sınır=44.8%
-- Kaynak oranları: {'home_margin_over_minus_5_5': 1.28, 'over_170_5': 1.53, 'under_170_5': 1.76, 'over_174_5': 1.84, 'under_174_5': 1.47, 'home_margin_over_minus_2_5': 1.53, 'over_173_5': 1.75, 'under_173_5': 1.53, 'over_175_5': 1.93, 'under_175_5': 1.41, 'home_win': 1.73, 'away_win': 1.54, 'home_margin_over_minus_1_5': 1.64, 'over_171_5': 1.59, 'under_171_5': 1.68, 'home_margin_over_minus_3_5': 1.44, 'home_margin_over_minus_4_5': 1.35, 'over_172_5': 1.66, 'under_172_5': 1.6, 'home_margin_over_1_5': 1.84, 'home_margin_over_2_5': 1.99, 'over_169_5': 1.46, 'under_169_5': 1.85}
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.28, 'over_170_5': 1.56, 'under_170_5': 1.72, 'over_174_5': 1.89, 'under_174_5': 1.44, 'home_margin_over_minus_2_5': 1.53, 'over_173_5': 1.79, 'under_173_5': 1.5, 'home_win': 1.72, 'away_win': 1.55, 'home_margin_over_minus_1_5': 1.63, 'over_171_5': 1.63, 'under_171_5': 1.64, 'home_margin_over_minus_3_5': 1.43, 'home_margin_over_minus_4_5': 1.35, 'over_172_5': 1.71, 'under_172_5': 1.56, 'home_margin_over_1_5': 1.83, 'home_margin_over_2_5': 1.98, 'over_169_5': 1.49, 'under_169_5': 1.8, 'over_168_5': 1.43, 'under_168_5': 1.9}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.7133858058463093 | Oran=1.28 | EV=-0.08686616851672413
 - Simülasyon kontrolü (home_margin_over_minus_5_5): MC=71.2% | stres=29.4% | bootstrap=71.9% | bootstrap %95 aralığı=58.5%–84.7%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -16722,8 +18100,8 @@
 - Sonuç simülasyon kontrolü: MC=65.2% | stres=19.1% | bootstrap=65.7% | %95 alt sınır=51.5%
 - Kaynak oranları: {'home_margin_over_7_5': 2.01, 'over_179_5': 1.74, 'under_179_5': 1.53, 'home_margin_over_3_5': 1.45, 'home_margin_over_6_5': 1.84, 'home_margin_over_5_5': 1.68, 'over_178_5': 1.66, 'under_178_5': 1.6, 'home_win': 1.24, 'away_win': 2.38, 'over_175_5': 1.46, 'under_175_5': 1.86, 'over_176_5': 1.52, 'under_176_5': 1.77, 'home_margin_over_8_5': 2.21, 'over_180_5': 1.84, 'under_180_5': 1.47, 'home_margin_over_2_5': 1.36, 'over_177_5': 1.59, 'under_177_5': 1.68, 'home_margin_over_4_5': 1.55, 'over_181_5': 1.93, 'under_181_5': 1.41}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=away_win | Olasılık=0.6525488096790379 | Oran=2.38 | EV=0.5530661670361103
 - Simülasyon kontrolü (away_win): MC=65.2% | stres=19.1% | bootstrap=65.7% | bootstrap %95 aralığı=51.5%–79.3%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -16786,10 +18164,10 @@
 - MAÇ SONUCU TAHMİNİ: Chicago Bulls kazanır (model 60.0%)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=60.0% | stres=15.2% | bootstrap=60.5% | %95 alt sınır=46.2%
-- Kaynak oranları: {'home_margin_over_minus_5_5': 1.5, 'over_228_5': 1.75, 'under_228_5': 1.53, 'home_margin_over_minus_2_5': 1.77, 'over_227_5': 1.67, 'under_227_5': 1.59, 'home_win': 2.0, 'away_win': 1.38, 'home_margin_over_minus_1_5': 1.89, 'over_223_5': 1.42, 'under_223_5': 1.92, 'over_226_5': 1.6, 'under_226_5': 1.66, 'over_229_5': 1.84, 'under_229_5': 1.47, 'over_225_5': 1.53, 'under_225_5': 1.74, 'home_margin_over_minus_3_5': 1.66, 'home_margin_over_minus_4_5': 1.58, 'home_margin_over_minus_6_5': 1.42, 'home_margin_over_minus_7_5': 1.35, 'over_224_5': 1.47, 'under_224_5': 1.83}
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.47, 'over_228_5': 1.75, 'under_228_5': 1.53, 'home_margin_over_minus_2_5': 1.75, 'over_227_5': 1.67, 'under_227_5': 1.6, 'home_win': 2.01, 'away_win': 1.38, 'home_margin_over_minus_1_5': 1.89, 'over_226_5': 1.59, 'under_226_5': 1.67, 'over_229_5': 1.83, 'under_229_5': 1.47, 'over_225_5': 1.53, 'under_225_5': 1.75, 'home_margin_over_minus_3_5': 1.64, 'home_margin_over_minus_4_5': 1.55, 'home_margin_over_minus_6_5': 1.39, 'home_margin_over_minus_7_5': 1.33, 'over_224_5': 1.47, 'under_224_5': 1.84, 'over_230_5': 1.92, 'under_230_5': 1.42}
 - MBS doğrulaması: 1 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
 - Simülasyon kontrolü (home_margin_over_minus_5_5): MC=71.3% | stres=23.7% | bootstrap=72.0% | bootstrap %95 aralığı=58.4%–84.6%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -17124,8 +18502,8 @@
 - Sonuç simülasyon kontrolü: MC=52.5% | stres=14.6% | bootstrap=52.6% | %95 alt sınır=37.9%
 - Kaynak oranları: {'home_margin_over_minus_5_5': 1.93, 'over_165_5': 1.47, 'under_165_5': 1.84, 'over_170_5': 1.84, 'under_170_5': 1.47, 'home_margin_over_minus_10_5': 1.35, 'over_164_5': 1.41, 'under_164_5': 1.95, 'over_167_5': 1.59, 'under_167_5': 1.67, 'home_win': 2.99, 'away_win': 1.12, 'home_margin_over_minus_8_5': 1.53, 'over_169_5': 1.76, 'under_169_5': 1.53, 'over_166_5': 1.53, 'under_166_5': 1.75, 'home_margin_over_minus_4_5': 2.13, 'home_margin_over_minus_7_5': 1.65, 'home_margin_over_minus_6_5': 1.78, 'home_margin_over_minus_9_5': 1.44, 'over_168_5': 1.67, 'under_168_5': 1.59}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=home_margin_over_minus_10_5 | Olasılık=0.7239392776153826 | Oran=1.35 | EV=-0.02268197521923343
 - Simülasyon kontrolü (home_margin_over_minus_10_5): MC=73.3% | stres=30.6% | bootstrap=73.9% | bootstrap %95 aralığı=61.2%–85.3%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -17160,8 +18538,8 @@
 - Sonuç simülasyon kontrolü: MC=54.9% | stres=20.7% | bootstrap=55.0% | %95 alt sınır=39.8%
 - Kaynak oranları: {'home_margin_over_minus_5_5': 1.34, 'over_165_5': 1.43, 'under_165_5': 1.9, 'over_170_5': 1.79, 'under_170_5': 1.5, 'home_margin_over_minus_2_5': 1.62, 'over_167_5': 1.56, 'under_167_5': 1.72, 'home_win': 1.85, 'away_win': 1.46, 'over_171_5': 1.89, 'under_171_5': 1.44, 'over_169_5': 1.71, 'under_169_5': 1.56, 'home_margin_over_minus_1_5': 1.74, 'over_166_5': 1.49, 'under_166_5': 1.8, 'home_margin_over_minus_4_5': 1.42, 'home_margin_over_minus_3_5': 1.52, 'home_margin_over_minus_6_5': 1.26, 'over_168_5': 1.63, 'under_168_5': 1.64, 'home_margin_over_1_5': 1.96}
 - MBS doğrulaması: 2 (DOĞRULANDI)
-- Oran yakalama zamanı: 2026-12-26T06:48:21.930633+00:00
-- Oran geçerlilik üst sınırı: 2026-12-26T07:03:21.930633+00:00
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
 - Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.6641358054707911 | Oran=1.34 | EV=-0.11005802066913983
 - Simülasyon kontrolü (home_margin_over_minus_5_5): MC=66.4% | stres=30.3% | bootstrap=66.8% | bootstrap %95 aralığı=52.7%–79.9%
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
@@ -17794,6 +19172,36 @@
 - MAÇ SONUCU TAHMİNİ: Washington Huskies kazanır (model 61.7%) (kayıt zamanı: 2026-12-23T18:51:45.034165+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=61.6% | stres=20.6% | bootstrap=61.9% | %95 alt sınır=45.6%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+
+### Paulistano Amil - Uniao Corinthians
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.4457
+- home_margin_over_10_5: 0.2668
+- home_margin_over_3_5: 0.4537
+- home_margin_over_5_5: 0.3970
+- home_margin_over_minus_10_5: 0.8148
+- home_margin_over_minus_3_5: 0.6516
+- home_margin_over_minus_5_5: 0.7034
+- home_win: 0.5543
+- over_139_5: 0.7546
+- over_144_5: 0.6283
+- over_155_5: 0.3199
+- over_160_5: 0.2034
+- under_139_5: 0.2454
+- under_144_5: 0.3717
+- under_155_5: 0.6801
+- under_160_5: 0.7966
+- MAÇ SONUCU TAHMİNİ: Paulistano Amil kazanır (model 55.4%) (kayıt zamanı: 2026-12-23T18:52:09.280836+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=55.5% | stres=17.3% | bootstrap=55.6% | %95 alt sınır=41.5%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -18454,6 +19862,36 @@
 - MAÇ SONUCU TAHMİNİ: Maryland Terrapins kazanır (model 74.2%) (kayıt zamanı: 2026-12-24T19:59:31.693675+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=74.2% | stres=44.3% | bootstrap=74.8% | %95 alt sınır=63.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+
+### Indiana State Sycamores - Drake Bulldogs
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
+- away_win: 0.5163
+- home_margin_over_10_5: 0.2298
+- home_margin_over_3_5: 0.3921
+- home_margin_over_5_5: 0.3421
+- home_margin_over_minus_10_5: 0.7447
+- home_margin_over_minus_3_5: 0.5761
+- home_margin_over_minus_5_5: 0.6274
+- home_win: 0.4837
+- over_134_5: 0.7236
+- over_139_5: 0.6029
+- over_150_5: 0.3188
+- over_155_5: 0.2108
+- under_134_5: 0.2764
+- under_139_5: 0.3971
+- under_150_5: 0.6812
+- under_155_5: 0.7892
+- MAÇ SONUCU TAHMİNİ: Drake Bulldogs kazanır (model 51.6%) (kayıt zamanı: 2026-12-23T18:51:47.273275+00:00)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=51.6% | stres=18.1% | bootstrap=52.0% | %95 alt sınır=37.2%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
 - Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
 - Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
@@ -19153,25 +20591,25 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Vanderbilt Commodores - Alcorn State Braves
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.9848
 - away_win: 0.0152
-- home_margin_over_minus_10_5: 0.9963
-- home_margin_over_minus_5_5: 0.9935
-- home_margin_over_minus_3_5: 0.9911
+- home_margin_over_10_5: 0.9959
 - home_margin_over_3_5: 0.9750
 - home_margin_over_5_5: 0.9674
-- home_margin_over_10_5: 0.9959
-- under_149_5: 0.3012
+- home_margin_over_minus_10_5: 0.9963
+- home_margin_over_minus_3_5: 0.9911
+- home_margin_over_minus_5_5: 0.9935
+- home_win: 0.9848
 - over_149_5: 0.6988
-- under_154_5: 0.4089
 - over_154_5: 0.5911
-- under_165_5: 0.6588
 - over_165_5: 0.3412
-- under_170_5: 0.7580
 - over_170_5: 0.2420
-- MAÇ SONUCU TAHMİNİ: Vanderbilt Commodores kazanır (model 98.5%)
+- under_149_5: 0.3012
+- under_154_5: 0.4089
+- under_165_5: 0.6588
+- under_170_5: 0.7580
+- MAÇ SONUCU TAHMİNİ: Vanderbilt Commodores kazanır (model 98.5%) (kayıt zamanı: 2026-12-26T06:51:37.797870+00:00)
 - 70% sonuç güven kontrolü: MODEL_VE_SIMULASYON_70_ESIGINI_GECTI
 - Sonuç simülasyon kontrolü: MC=98.5% | stres=89.2% | bootstrap=98.6% | %95 alt sınır=96.3%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -20264,25 +21702,25 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### St. Bonaventure Bonnies - VCU Rams
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5335
 - away_win: 0.4665
-- home_margin_over_minus_10_5: 0.7637
-- home_margin_over_minus_5_5: 0.6679
-- home_margin_over_minus_3_5: 0.6206
+- home_margin_over_10_5: 0.1308
 - home_margin_over_3_5: 0.4448
 - home_margin_over_5_5: 0.3951
-- home_margin_over_10_5: 0.1308
-- under_144_5: 0.2800
+- home_margin_over_minus_10_5: 0.7637
+- home_margin_over_minus_3_5: 0.6206
+- home_margin_over_minus_5_5: 0.6679
+- home_win: 0.5335
 - over_144_5: 0.7200
-- under_149_5: 0.3957
 - over_149_5: 0.6043
-- under_160_5: 0.6685
 - over_160_5: 0.3315
-- under_165_5: 0.7746
 - over_165_5: 0.2254
-- MAÇ SONUCU TAHMİNİ: St. Bonaventure Bonnies kazanır (model 53.4%)
+- under_144_5: 0.2800
+- under_149_5: 0.3957
+- under_160_5: 0.6685
+- under_165_5: 0.7746
+- MAÇ SONUCU TAHMİNİ: St. Bonaventure Bonnies kazanır (model 53.4%) (kayıt zamanı: 2026-12-26T06:51:39.805604+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=53.4% | stres=18.5% | bootstrap=53.7% | %95 alt sınır=38.6%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21076,25 +22514,25 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Abilene Christian Wildcats - North Florida Ospreys
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.5752
 - away_win: 0.4248
-- home_margin_over_minus_10_5: 0.7544
-- home_margin_over_minus_5_5: 0.6801
-- home_margin_over_minus_3_5: 0.6431
+- home_margin_over_10_5: 0.2501
 - home_margin_over_3_5: 0.5049
 - home_margin_over_5_5: 0.4645
-- home_margin_over_10_5: 0.2501
-- under_149_5: 0.3044
+- home_margin_over_minus_10_5: 0.7544
+- home_margin_over_minus_3_5: 0.6431
+- home_margin_over_minus_5_5: 0.6801
+- home_win: 0.5752
 - over_149_5: 0.6956
-- under_154_5: 0.3980
 - over_154_5: 0.6020
-- under_165_5: 0.6174
 - over_165_5: 0.3826
-- under_170_5: 0.7095
 - over_170_5: 0.2905
-- MAÇ SONUCU TAHMİNİ: Abilene Christian Wildcats kazanır (model 57.5%)
+- under_149_5: 0.3044
+- under_154_5: 0.3980
+- under_165_5: 0.6174
+- under_170_5: 0.7095
+- MAÇ SONUCU TAHMİNİ: Abilene Christian Wildcats kazanır (model 57.5%) (kayıt zamanı: 2026-12-26T06:51:41.806160+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=57.5% | stres=26.9% | bootstrap=57.7% | %95 alt sınır=41.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21407,6 +22845,37 @@
 - Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
+### Kennesaw State Owls - Western Kentucky Hilltoppers
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6398
+- away_win: 0.3602
+- home_margin_over_minus_10_5: 0.7967
+- home_margin_over_minus_5_5: 0.7342
+- home_margin_over_minus_3_5: 0.7013
+- home_margin_over_3_5: 0.5744
+- home_margin_over_5_5: 0.5360
+- home_margin_over_10_5: 0.3802
+- under_149_5: 0.3345
+- over_149_5: 0.6655
+- under_154_5: 0.4269
+- over_154_5: 0.5731
+- under_165_5: 0.6372
+- over_165_5: 0.3628
+- under_170_5: 0.7238
+- over_170_5: 0.2762
+- MAÇ SONUCU TAHMİNİ: Kennesaw State Owls kazanır (model 64.0%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=63.8% | stres=34.0% | bootstrap=64.5% | %95 alt sınır=47.8%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
 ### Florida Atlantic Owls - Charlotte 49ers
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -21529,25 +22998,25 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5.
 
 ### Southern Indiana Screaming Eagles - Tennessee State Tigers
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4553
 - away_win: 0.5447
-- home_margin_over_minus_10_5: 0.6771
-- home_margin_over_minus_5_5: 0.5789
-- home_margin_over_minus_3_5: 0.5342
+- home_margin_over_10_5: 0.0905
 - home_margin_over_3_5: 0.3781
 - home_margin_over_5_5: 0.3358
-- home_margin_over_10_5: 0.0905
-- under_134_5: 0.2475
+- home_margin_over_minus_10_5: 0.6771
+- home_margin_over_minus_3_5: 0.5342
+- home_margin_over_minus_5_5: 0.5789
+- home_win: 0.4553
 - over_134_5: 0.7525
-- under_139_5: 0.3449
 - over_139_5: 0.6551
-- under_150_5: 0.5885
 - over_150_5: 0.4115
-- under_155_5: 0.6938
 - over_155_5: 0.3062
-- MAÇ SONUCU TAHMİNİ: Tennessee State Tigers kazanır (model 54.5%)
+- under_134_5: 0.2475
+- under_139_5: 0.3449
+- under_150_5: 0.5885
+- under_155_5: 0.6938
+- MAÇ SONUCU TAHMİNİ: Tennessee State Tigers kazanır (model 54.5%) (kayıt zamanı: 2026-12-26T06:51:43.801315+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=54.6% | stres=23.7% | bootstrap=54.7% | %95 alt sınır=35.7%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21652,25 +23121,25 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5.
 
 ### Marist Red Foxes - Canisius Golden Griffins
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.7134
 - away_win: 0.2866
-- home_margin_over_minus_10_5: 0.8650
-- home_margin_over_minus_5_5: 0.8084
-- home_margin_over_minus_3_5: 0.7763
+- home_margin_over_10_5: 0.4792
 - home_margin_over_3_5: 0.6431
 - home_margin_over_5_5: 0.6005
-- home_margin_over_10_5: 0.4792
-- under_124_5: 0.2587
+- home_margin_over_minus_10_5: 0.8650
+- home_margin_over_minus_3_5: 0.7763
+- home_margin_over_minus_5_5: 0.8084
+- home_win: 0.7134
 - over_124_5: 0.7413
-- under_129_5: 0.3569
 - over_129_5: 0.6431
-- under_140_5: 0.5990
 - over_140_5: 0.4010
-- under_145_5: 0.7024
 - over_145_5: 0.2976
-- MAÇ SONUCU TAHMİNİ: Marist Red Foxes kazanır (model 71.3%)
+- under_124_5: 0.2587
+- under_129_5: 0.3569
+- under_140_5: 0.5990
+- under_145_5: 0.7024
+- MAÇ SONUCU TAHMİNİ: Marist Red Foxes kazanır (model 71.3%) (kayıt zamanı: 2026-12-26T06:51:45.793600+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=71.4% | stres=42.0% | bootstrap=72.1% | %95 alt sınır=57.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21743,6 +23212,37 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5.
 
+### Murray State Racers - Drake Bulldogs
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.8383
+- away_win: 0.1617
+- home_margin_over_minus_10_5: 0.9478
+- home_margin_over_minus_5_5: 0.9124
+- home_margin_over_minus_3_5: 0.8891
+- home_margin_over_3_5: 0.7743
+- home_margin_over_5_5: 0.7321
+- home_margin_over_10_5: 0.7133
+- under_139_5: 0.2314
+- over_139_5: 0.7686
+- under_144_5: 0.3448
+- over_144_5: 0.6552
+- under_155_5: 0.6319
+- over_155_5: 0.3681
+- under_160_5: 0.7491
+- over_160_5: 0.2509
+- MAÇ SONUCU TAHMİNİ: Murray State Racers kazanır (model 83.8%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=83.8% | stres=49.1% | bootstrap=84.3% | %95 alt sınır=74.7%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
 ### Washington Wizards - San Antonio Spurs
 - Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
@@ -21774,25 +23274,25 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 
 ### Rider Broncs - Fairfield Stags
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.4721
 - away_win: 0.5279
-- home_margin_over_minus_10_5: 0.6711
-- home_margin_over_minus_5_5: 0.5832
-- home_margin_over_minus_3_5: 0.5431
+- home_margin_over_10_5: 0.1234
 - home_margin_over_3_5: 0.4020
 - home_margin_over_5_5: 0.3632
-- home_margin_over_10_5: 0.1234
-- under_129_5: 0.2907
+- home_margin_over_minus_10_5: 0.6711
+- home_margin_over_minus_3_5: 0.5431
+- home_margin_over_minus_5_5: 0.5832
+- home_win: 0.4721
 - over_129_5: 0.7093
-- under_134_5: 0.3833
 - over_134_5: 0.6167
-- under_145_5: 0.6038
 - over_145_5: 0.3962
-- under_150_5: 0.6977
 - over_150_5: 0.3023
-- MAÇ SONUCU TAHMİNİ: Fairfield Stags kazanır (model 52.8%)
+- under_129_5: 0.2907
+- under_134_5: 0.3833
+- under_145_5: 0.6038
+- under_150_5: 0.6977
+- MAÇ SONUCU TAHMİNİ: Fairfield Stags kazanır (model 52.8%) (kayıt zamanı: 2026-12-26T06:51:47.814129+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=52.7% | stres=26.1% | bootstrap=52.9% | %95 alt sınır=36.7%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21804,26 +23304,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### New Mexico State Aggies - Missouri State Bears
+### Stephen F. Austin Lumberjacks - SE Louisiana Lions
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.6567
+- home_win: 0.7747
+- away_win: 0.2253
+- home_margin_over_minus_10_5: 0.9167
+- home_margin_over_minus_5_5: 0.8675
+- home_margin_over_minus_3_5: 0.8374
+- home_margin_over_3_5: 0.7002
+- home_margin_over_5_5: 0.6531
+- home_margin_over_10_5: 0.5526
+- under_139_5: 0.2279
+- over_139_5: 0.7721
+- under_144_5: 0.3380
+- over_144_5: 0.6620
+- under_155_5: 0.6190
+- over_155_5: 0.3810
+- under_160_5: 0.7358
+- over_160_5: 0.2642
+- MAÇ SONUCU TAHMİNİ: Stephen F. Austin Lumberjacks kazanır (model 77.5%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=77.4% | stres=40.9% | bootstrap=78.1% | %95 alt sınır=64.4%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### New Mexico State Aggies - Missouri State Bears
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3433
-- home_margin_over_minus_10_5: 0.8491
-- home_margin_over_minus_5_5: 0.7757
-- home_margin_over_minus_3_5: 0.7353
+- home_margin_over_10_5: 0.2948
 - home_margin_over_3_5: 0.5707
 - home_margin_over_5_5: 0.5197
-- home_margin_over_10_5: 0.2948
-- under_124_5: 0.2144
+- home_margin_over_minus_10_5: 0.8491
+- home_margin_over_minus_3_5: 0.7353
+- home_margin_over_minus_5_5: 0.7757
+- home_win: 0.6567
 - over_124_5: 0.7856
-- under_129_5: 0.3194
 - over_129_5: 0.6806
-- under_140_5: 0.5944
 - over_140_5: 0.4056
-- under_145_5: 0.7125
 - over_145_5: 0.2875
-- MAÇ SONUCU TAHMİNİ: New Mexico State Aggies kazanır (model 65.7%)
+- under_124_5: 0.2144
+- under_129_5: 0.3194
+- under_140_5: 0.5944
+- under_145_5: 0.7125
+- MAÇ SONUCU TAHMİNİ: New Mexico State Aggies kazanır (model 65.7%) (kayıt zamanı: 2026-12-26T06:51:49.802266+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=65.6% | stres=31.7% | bootstrap=66.5% | %95 alt sınır=49.2%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21835,26 +23366,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### The Citadel Bulldogs - Chattanooga Mocs
+### Lafayette Leopards - Colgate Raiders
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.3817
+- home_win: 0.6297
+- away_win: 0.3703
+- home_margin_over_minus_10_5: 0.8016
+- home_margin_over_minus_5_5: 0.7331
+- home_margin_over_minus_3_5: 0.6972
+- home_margin_over_3_5: 0.5579
+- home_margin_over_5_5: 0.5159
+- home_margin_over_10_5: 0.3274
+- under_134_5: 0.3029
+- over_134_5: 0.6971
+- under_139_5: 0.4008
+- over_139_5: 0.5992
+- under_150_5: 0.6298
+- over_150_5: 0.3702
+- under_155_5: 0.7244
+- over_155_5: 0.2756
+- MAÇ SONUCU TAHMİNİ: Lafayette Leopards kazanır (model 63.0%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=62.9% | stres=33.3% | bootstrap=63.6% | %95 alt sınır=47.6%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### The Citadel Bulldogs - Chattanooga Mocs
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.6183
-- home_margin_over_minus_10_5: 0.6134
-- home_margin_over_minus_5_5: 0.5060
-- home_margin_over_minus_3_5: 0.4602
+- home_margin_over_10_5: 0.0476
 - home_margin_over_3_5: 0.3077
 - home_margin_over_5_5: 0.2685
-- home_margin_over_10_5: 0.0476
-- under_139_5: 0.2278
+- home_margin_over_minus_10_5: 0.6134
+- home_margin_over_minus_3_5: 0.4602
+- home_margin_over_minus_5_5: 0.5060
+- home_win: 0.3817
 - over_139_5: 0.7722
-- under_144_5: 0.3233
 - over_144_5: 0.6767
-- under_155_5: 0.5690
 - over_155_5: 0.4310
-- under_160_5: 0.6777
 - over_160_5: 0.3223
-- MAÇ SONUCU TAHMİNİ: Chattanooga Mocs kazanır (model 61.8%)
+- under_139_5: 0.2278
+- under_144_5: 0.3233
+- under_155_5: 0.5690
+- under_160_5: 0.6777
+- MAÇ SONUCU TAHMİNİ: Chattanooga Mocs kazanır (model 61.8%) (kayıt zamanı: 2026-12-26T06:51:51.794642+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=61.8% | stres=28.2% | bootstrap=62.3% | %95 alt sınır=46.0%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21866,26 +23428,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### West Florida Argonauts - Austin Peay Governors
+### San José State Spartans - Hawai'i Rainbow Warriors
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.6466
+- home_win: 0.6270
+- away_win: 0.3730
+- home_margin_over_minus_10_5: 0.8589
+- home_margin_over_minus_5_5: 0.7713
+- home_margin_over_minus_3_5: 0.7226
+- home_margin_over_3_5: 0.5229
+- home_margin_over_5_5: 0.4621
+- home_margin_over_10_5: 0.1773
+- under_134_5: 0.1712
+- over_134_5: 0.8288
+- under_139_5: 0.2848
+- over_139_5: 0.7152
+- under_150_5: 0.6062
+- over_150_5: 0.3938
+- under_155_5: 0.7422
+- over_155_5: 0.2578
+- MAÇ SONUCU TAHMİNİ: San José State Spartans kazanır (model 62.7%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=62.8% | stres=21.3% | bootstrap=62.9% | %95 alt sınır=47.3%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### West Florida Argonauts - Austin Peay Governors
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3534
-- home_margin_over_minus_10_5: 0.8657
-- home_margin_over_minus_5_5: 0.7837
-- home_margin_over_minus_3_5: 0.7377
+- home_margin_over_10_5: 0.2146
 - home_margin_over_3_5: 0.5463
 - home_margin_over_5_5: 0.4872
-- home_margin_over_10_5: 0.2146
-- under_139_5: 0.2430
+- home_margin_over_minus_10_5: 0.8657
+- home_margin_over_minus_3_5: 0.7377
+- home_margin_over_minus_5_5: 0.7837
+- home_win: 0.6466
 - over_139_5: 0.7570
-- under_144_5: 0.3725
 - over_144_5: 0.6275
-- under_155_5: 0.6885
 - over_155_5: 0.3115
-- under_160_5: 0.8059
 - over_160_5: 0.1941
-- MAÇ SONUCU TAHMİNİ: West Florida Argonauts kazanır (model 64.7%)
+- under_139_5: 0.2430
+- under_144_5: 0.3725
+- under_155_5: 0.6885
+- under_160_5: 0.8059
+- MAÇ SONUCU TAHMİNİ: West Florida Argonauts kazanır (model 64.7%) (kayıt zamanı: 2026-12-26T06:51:53.786165+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=64.6% | stres=23.3% | bootstrap=64.9% | %95 alt sınır=49.2%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21897,26 +23490,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### Northwestern State Demons - New Orleans Privateers
+### Illinois State Redbirds - Indiana State Sycamores
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.7563
+- home_win: 0.7681
+- away_win: 0.2319
+- home_margin_over_minus_10_5: 0.9015
+- home_margin_over_minus_5_5: 0.8540
+- home_margin_over_minus_3_5: 0.8256
+- home_margin_over_3_5: 0.7012
+- home_margin_over_5_5: 0.6595
+- home_margin_over_10_5: 0.5938
+- under_139_5: 0.3028
+- over_139_5: 0.6972
+- under_144_5: 0.4113
+- over_144_5: 0.5887
+- under_155_5: 0.6623
+- over_155_5: 0.3377
+- under_160_5: 0.7614
+- over_160_5: 0.2386
+- MAÇ SONUCU TAHMİNİ: Illinois State Redbirds kazanır (model 76.8%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=76.8% | stres=44.7% | bootstrap=77.5% | %95 alt sınır=63.7%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### Northwestern State Demons - New Orleans Privateers
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2437
-- home_margin_over_minus_10_5: 0.8983
-- home_margin_over_minus_5_5: 0.8476
-- home_margin_over_minus_3_5: 0.8174
+- home_margin_over_10_5: 0.5488
 - home_margin_over_3_5: 0.6856
 - home_margin_over_5_5: 0.6416
-- home_margin_over_10_5: 0.5488
-- under_134_5: 0.2620
+- home_margin_over_minus_10_5: 0.8983
+- home_margin_over_minus_3_5: 0.8174
+- home_margin_over_minus_5_5: 0.8476
+- home_win: 0.7563
 - over_134_5: 0.7380
-- under_139_5: 0.3686
 - over_139_5: 0.6314
-- under_150_5: 0.6284
 - over_150_5: 0.3716
-- under_155_5: 0.7354
 - over_155_5: 0.2646
-- MAÇ SONUCU TAHMİNİ: Northwestern State Demons kazanır (model 75.6%)
+- under_134_5: 0.2620
+- under_139_5: 0.3686
+- under_150_5: 0.6284
+- under_155_5: 0.7354
+- MAÇ SONUCU TAHMİNİ: Northwestern State Demons kazanır (model 75.6%) (kayıt zamanı: 2026-12-26T06:51:55.799858+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=75.6% | stres=42.6% | bootstrap=76.4% | %95 alt sınır=62.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21928,26 +23552,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### Kennesaw State Owls - Middle Tennessee Blue Raiders
+### UTEP Miners - New Mexico Lobos
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.7010
+- home_win: 0.5949
+- away_win: 0.4051
+- home_margin_over_minus_10_5: 0.8025
+- home_margin_over_minus_5_5: 0.7193
+- home_margin_over_minus_3_5: 0.6762
+- home_margin_over_3_5: 0.5094
+- home_margin_over_5_5: 0.4600
+- home_margin_over_10_5: 0.2111
+- under_139_5: 0.2433
+- over_139_5: 0.7567
+- under_144_5: 0.3498
+- over_144_5: 0.6502
+- under_155_5: 0.6161
+- over_155_5: 0.3839
+- under_160_5: 0.7274
+- over_160_5: 0.2726
+- MAÇ SONUCU TAHMİNİ: UTEP Miners kazanır (model 59.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=59.5% | stres=24.5% | bootstrap=59.8% | %95 alt sınır=44.0%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### Kennesaw State Owls - Middle Tennessee Blue Raiders
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.2990
-- home_margin_over_minus_10_5: 0.8554
-- home_margin_over_minus_5_5: 0.7971
-- home_margin_over_minus_3_5: 0.7645
+- home_margin_over_10_5: 0.4576
 - home_margin_over_3_5: 0.6307
 - home_margin_over_5_5: 0.5883
-- home_margin_over_10_5: 0.4576
-- under_139_5: 0.2814
+- home_margin_over_minus_10_5: 0.8554
+- home_margin_over_minus_3_5: 0.7645
+- home_margin_over_minus_5_5: 0.7971
+- home_win: 0.7010
 - over_139_5: 0.7186
-- under_144_5: 0.3812
 - over_144_5: 0.6188
-- under_155_5: 0.6202
 - over_155_5: 0.3798
-- under_160_5: 0.7198
 - over_160_5: 0.2802
-- MAÇ SONUCU TAHMİNİ: Kennesaw State Owls kazanır (model 70.1%)
+- under_139_5: 0.2814
+- under_144_5: 0.3812
+- under_155_5: 0.6202
+- under_160_5: 0.7198
+- MAÇ SONUCU TAHMİNİ: Kennesaw State Owls kazanır (model 70.1%) (kayıt zamanı: 2026-12-26T06:51:57.790219+00:00)
 - 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=70.1% | stres=38.2% | bootstrap=71.0% | %95 alt sınır=54.1%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21960,25 +23615,25 @@
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
 ### UAB Blazers - East Carolina Pirates
-- Karar: TAHMİN KAYDEDİLDİ
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
 - Veri kalitesi: 95/100
-- home_win: 0.6650
 - away_win: 0.3350
-- home_margin_over_minus_10_5: 0.8491
-- home_margin_over_minus_5_5: 0.7789
-- home_margin_over_minus_3_5: 0.7402
+- home_margin_over_10_5: 0.3259
 - home_margin_over_3_5: 0.5825
 - home_margin_over_5_5: 0.5335
-- home_margin_over_10_5: 0.3259
-- under_144_5: 0.3042
+- home_margin_over_minus_10_5: 0.8491
+- home_margin_over_minus_3_5: 0.7402
+- home_margin_over_minus_5_5: 0.7789
+- home_win: 0.6650
 - over_144_5: 0.6958
-- under_149_5: 0.4203
 - over_149_5: 0.5797
-- under_160_5: 0.6855
 - over_160_5: 0.3145
-- under_165_5: 0.7865
 - over_165_5: 0.2135
-- MAÇ SONUCU TAHMİNİ: UAB Blazers kazanır (model 66.5%)
+- under_144_5: 0.3042
+- under_149_5: 0.4203
+- under_160_5: 0.6855
+- under_165_5: 0.7865
+- MAÇ SONUCU TAHMİNİ: UAB Blazers kazanır (model 66.5%) (kayıt zamanı: 2026-12-26T06:51:59.788379+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=66.5% | stres=30.2% | bootstrap=67.1% | %95 alt sınır=51.9%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -21990,26 +23645,57 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
-### Texas Southern Tigers - Southern Jaguars
+### Sam Houston Bearkats - Florida International Panthers
 - Karar: TAHMİN KAYDEDİLDİ
 - Veri kalitesi: 95/100
-- home_win: 0.6421
+- home_win: 0.5490
+- away_win: 0.4510
+- home_margin_over_minus_10_5: 0.8069
+- home_margin_over_minus_5_5: 0.7032
+- home_margin_over_minus_3_5: 0.6497
+- home_margin_over_3_5: 0.4451
+- home_margin_over_5_5: 0.3869
+- home_margin_over_10_5: 0.1044
+- under_149_5: 0.1847
+- over_149_5: 0.8153
+- under_154_5: 0.3000
+- over_154_5: 0.7000
+- under_165_5: 0.6166
+- over_165_5: 0.3834
+- under_170_5: 0.7485
+- over_170_5: 0.2515
+- MAÇ SONUCU TAHMİNİ: Sam Houston Bearkats kazanır (model 54.9%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=54.9% | stres=13.9% | bootstrap=55.3% | %95 alt sınır=39.1%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### Texas Southern Tigers - Southern Jaguars
+- Karar: TAHMİN ZATEN KAYITLI — GÜNCEL İDDAA ORANI YOK
+- Veri kalitesi: 95/100
 - away_win: 0.3579
-- home_margin_over_minus_10_5: 0.8233
-- home_margin_over_minus_5_5: 0.7523
-- home_margin_over_minus_3_5: 0.7144
+- home_margin_over_10_5: 0.3149
 - home_margin_over_3_5: 0.5642
 - home_margin_over_5_5: 0.5184
-- home_margin_over_10_5: 0.3149
-- under_144_5: 0.2694
+- home_margin_over_minus_10_5: 0.8233
+- home_margin_over_minus_3_5: 0.7144
+- home_margin_over_minus_5_5: 0.7523
+- home_win: 0.6421
 - over_144_5: 0.7306
-- under_149_5: 0.3724
 - over_149_5: 0.6276
-- under_160_5: 0.6218
 - over_160_5: 0.3782
-- under_165_5: 0.7255
 - over_165_5: 0.2745
-- MAÇ SONUCU TAHMİNİ: Texas Southern Tigers kazanır (model 64.2%)
+- under_144_5: 0.2694
+- under_149_5: 0.3724
+- under_160_5: 0.6218
+- under_165_5: 0.7255
+- MAÇ SONUCU TAHMİNİ: Texas Southern Tigers kazanır (model 64.2%) (kayıt zamanı: 2026-12-26T06:52:01.832955+00:00)
 - 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
 - Sonuç simülasyon kontrolü: MC=64.3% | stres=29.7% | bootstrap=64.6% | %95 alt sınır=48.8%
 - Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
@@ -22021,13 +23707,532 @@
 - Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
 - Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
 
+### Bellarmine Knights - West Georgia Wolves
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6877
+- away_win: 0.3123
+- home_margin_over_minus_10_5: 0.8354
+- home_margin_over_minus_5_5: 0.7786
+- home_margin_over_minus_3_5: 0.7474
+- home_margin_over_3_5: 0.6226
+- home_margin_over_5_5: 0.5836
+- home_margin_over_10_5: 0.4668
+- under_139_5: 0.2805
+- over_139_5: 0.7195
+- under_144_5: 0.3713
+- over_144_5: 0.6287
+- under_155_5: 0.5901
+- over_155_5: 0.4099
+- under_160_5: 0.6847
+- over_160_5: 0.3153
+- MAÇ SONUCU TAHMİNİ: Bellarmine Knights kazanır (model 68.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=68.8% | stres=39.2% | bootstrap=69.3% | %95 alt sınır=54.8%
+- Bahis filtresi: ODDS_REQUIRED | Pazar=None | Olasılık=None | Oran=None | EV=None
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### washington wizards - portland trail blazers
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5346
+- away_win: 0.4654
+- home_margin_over_minus_10_5: 0.7714
+- home_margin_over_minus_5_5: 0.6734
+- home_margin_over_minus_3_5: 0.6245
+- home_margin_over_3_5: 0.4428
+- home_margin_over_5_5: 0.3914
+- home_margin_over_10_5: 0.1230
+- under_209_5: 0.2798
+- over_209_5: 0.7202
+- under_214_5: 0.3998
+- over_214_5: 0.6002
+- under_225_5: 0.6812
+- over_225_5: 0.3188
+- under_230_5: 0.7884
+- over_230_5: 0.2116
+- MAÇ SONUCU TAHMİNİ: washington wizards kazanır (model 53.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=53.5% | stres=8.8% | bootstrap=53.6% | %95 alt sınır=39.4%
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.65, 'over_220_5': 1.45, 'under_220_5': 1.86, 'home_margin_over_minus_2_5': 2.02, 'home_win': 2.37, 'away_win': 1.24, 'over_223_5': 1.65, 'under_223_5': 1.62, 'home_margin_over_minus_8_5': 1.38, 'over_225_5': 1.8, 'under_225_5': 1.49, 'home_margin_over_minus_4_5': 1.77, 'home_margin_over_minus_3_5': 1.88, 'over_226_5': 1.9, 'under_226_5': 1.44, 'home_margin_over_minus_6_5': 1.54, 'over_221_5': 1.51, 'under_221_5': 1.78, 'home_margin_over_minus_7_5': 1.46, 'over_222_5': 1.58, 'under_222_5': 1.7, 'over_224_5': 1.72, 'under_224_5': 1.55}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=under_225_5 | Olasılık=0.6812433059278692 | Oran=1.49 | EV=0.015052525832525143
+- Simülasyon kontrolü (under_225_5): MC=68.1% | stres=16.5% | bootstrap=68.4% | bootstrap %95 aralığı=55.1%–80.9%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### brisbane bullets - cairns taipans
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5260
+- away_win: 0.4740
+- home_margin_over_minus_10_5: 0.7664
+- home_margin_over_minus_5_5: 0.6664
+- home_margin_over_minus_3_5: 0.6169
+- home_margin_over_3_5: 0.4337
+- home_margin_over_5_5: 0.3822
+- home_margin_over_10_5: 0.1139
+- under_184_5: 0.1970
+- over_184_5: 0.8030
+- under_189_5: 0.3013
+- over_189_5: 0.6987
+- under_200_5: 0.5828
+- over_200_5: 0.4172
+- under_205_5: 0.7056
+- over_205_5: 0.2944
+- MAÇ SONUCU TAHMİNİ: brisbane bullets kazanır (model 52.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=52.5% | stres=10.5% | bootstrap=52.4% | %95 alt sınır=38.1%
+- Kaynak oranları: {'over_194_5': 1.68, 'under_194_5': 1.59, 'over_193_5': 1.61, 'under_193_5': 1.65, 'home_margin_over_minus_2_5': 1.48, 'home_win': 1.66, 'away_win': 1.6, 'home_margin_over_minus_1_5': 1.58, 'home_margin_over_minus_3_5': 1.4, 'over_192_5': 1.54, 'under_192_5': 1.74}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_3_5 | Olasılık=0.616885639312444 | Oran=1.4 | EV=-0.13636010496257844
+- Simülasyon kontrolü (home_margin_over_minus_3_5): MC=61.5% | stres=15.4% | bootstrap=61.7% | bootstrap %95 aralığı=48.2%–74.1%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### los angeles clippers - memphis grizzlies
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.4054
+- away_win: 0.5946
+- home_margin_over_minus_10_5: 0.6305
+- home_margin_over_minus_5_5: 0.5275
+- home_margin_over_minus_3_5: 0.4828
+- home_margin_over_3_5: 0.3315
+- home_margin_over_5_5: 0.2918
+- home_margin_over_10_5: 0.0614
+- under_209_5: 0.2826
+- over_209_5: 0.7174
+- under_214_5: 0.3841
+- over_214_5: 0.6159
+- under_225_5: 0.6264
+- over_225_5: 0.3736
+- under_230_5: 0.7267
+- over_230_5: 0.2733
+- MAÇ SONUCU TAHMİNİ: memphis grizzlies kazanır (model 59.5%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=59.4% | stres=15.7% | bootstrap=59.6% | %95 alt sınır=45.4%
+- Kaynak oranları: {'home_margin_over_minus_5_5': 2.06, 'over_220_5': 1.64, 'under_220_5': 1.63, 'home_margin_over_minus_10_5': 1.45, 'home_win': 3.15, 'away_win': 1.11, 'home_margin_over_minus_11_5': 1.37, 'over_219_5': 1.57, 'under_219_5': 1.71, 'over_217_5': 1.45, 'under_217_5': 1.88, 'home_margin_over_minus_8_5': 1.64, 'over_221_5': 1.72, 'under_221_5': 1.56, 'home_margin_over_minus_7_5': 1.76, 'home_margin_over_minus_6_5': 1.89, 'over_222_5': 1.79, 'under_222_5': 1.5, 'home_margin_over_minus_9_5': 1.53, 'over_218_5': 1.51, 'under_218_5': 1.78, 'over_223_5': 1.89, 'under_223_5': 1.44}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_10_5 | Olasılık=0.6304620712179343 | Oran=1.45 | EV=-0.08582999673399527
+- Simülasyon kontrolü (home_margin_over_minus_10_5): MC=63.6% | stres=18.4% | bootstrap=64.1% | bootstrap %95 aralığı=50.1%–78.1%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### dallas mavericks - phoenix suns
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6634
+- away_win: 0.3366
+- home_margin_over_minus_10_5: 0.8646
+- home_margin_over_minus_5_5: 0.7892
+- home_margin_over_minus_3_5: 0.7469
+- home_margin_over_3_5: 0.5710
+- home_margin_over_5_5: 0.5160
+- home_margin_over_10_5: 0.2721
+- under_214_5: 0.2015
+- over_214_5: 0.7985
+- under_219_5: 0.3124
+- over_219_5: 0.6876
+- under_230_5: 0.6081
+- over_230_5: 0.3919
+- under_235_5: 0.7329
+- over_235_5: 0.2671
+- MAÇ SONUCU TAHMİNİ: dallas mavericks kazanır (model 66.3%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=66.5% | stres=12.3% | bootstrap=66.6% | %95 alt sınır=53.3%
+- Kaynak oranları: {'over_218_5': 1.42, 'under_218_5': 1.92, 'home_margin_over_3_5': 1.66, 'home_margin_over_7_5': 2.19, 'home_margin_over_6_5': 2.03, 'over_220_5': 1.53, 'under_220_5': 1.74, 'home_margin_over_5_5': 1.88, 'home_margin_over_1_5': 1.47, 'home_win': 1.4, 'away_win': 1.96, 'over_223_5': 1.75, 'under_223_5': 1.53, 'home_margin_over_2_5': 1.56, 'home_margin_over_4_5': 1.76, 'over_221_5': 1.6, 'under_221_5': 1.66, 'over_224_5': 1.84, 'under_224_5': 1.47, 'over_222_5': 1.67, 'under_222_5': 1.59, 'over_219_5': 1.47, 'under_219_5': 1.83}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_219_5 | Olasılık=0.6876374334177525 | Oran=1.47 | EV=0.010827027124096222
+- Simülasyon kontrolü (over_219_5): MC=68.8% | stres=13.9% | bootstrap=69.4% | bootstrap %95 aralığı=55.6%–82.4%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### paok - panathinaikos
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 35/100
+
+### barcelona - real madrid
+- Karar: MEVCUT TAHMİN GÜNCEL VERİ VE ORANLA YENİDEN ANALİZ EDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5285
+- away_win: 0.4715
+- home_margin_over_minus_10_5: 0.7444
+- home_margin_over_minus_5_5: 0.6535
+- home_margin_over_minus_3_5: 0.6092
+- home_margin_over_3_5: 0.4466
+- home_margin_over_5_5: 0.4006
+- home_margin_over_10_5: 0.1462
+- under_174_5: 0.2353
+- over_174_5: 0.7647
+- under_179_5: 0.3345
+- over_179_5: 0.6655
+- under_190_5: 0.5867
+- over_190_5: 0.4133
+- under_195_5: 0.6960
+- over_195_5: 0.3040
+- MAÇ SONUCU TAHMİNİ: barcelona kazanır (model 52.8%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=52.9% | stres=15.2% | bootstrap=52.9% | %95 alt sınır=38.4%
+- Kaynak oranları: {'home_margin_over_minus_5_5': 1.41, 'over_187_5': 1.49, 'under_187_5': 1.8, 'home_margin_over_minus_2_5': 1.76, 'home_win': 2.04, 'away_win': 1.36, 'over_192_5': 1.88, 'under_192_5': 1.44, 'over_186_5': 1.43, 'under_186_5': 1.9, 'over_191_5': 1.79, 'under_191_5': 1.5, 'home_margin_over_minus_1_5': 1.9, 'over_190_5': 1.71, 'under_190_5': 1.57, 'over_188_5': 1.56, 'under_188_5': 1.72, 'home_margin_over_minus_4_5': 1.52, 'home_margin_over_minus_3_5': 1.64, 'home_margin_over_minus_6_5': 1.32, 'home_margin_over_minus_7_5': 1.24, 'over_189_5': 1.63, 'under_189_5': 1.64}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_minus_5_5 | Olasılık=0.6534715617834704 | Oran=1.41 | EV=-0.07860509788530678
+- Simülasyon kontrolü (home_margin_over_minus_5_5): MC=65.4% | stres=24.0% | bootstrap=65.7% | bootstrap %95 aralığı=52.2%–78.0%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### orlando magic - toronto raptors
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.6609
+- away_win: 0.3391
+- home_margin_over_minus_10_5: 0.8468
+- home_margin_over_minus_5_5: 0.7757
+- home_margin_over_minus_3_5: 0.7367
+- home_margin_over_3_5: 0.5780
+- home_margin_over_5_5: 0.5288
+- home_margin_over_10_5: 0.3173
+- under_214_5: 0.2453
+- over_214_5: 0.7547
+- under_219_5: 0.3528
+- over_219_5: 0.6472
+- under_230_5: 0.6210
+- over_230_5: 0.3790
+- under_235_5: 0.7322
+- over_235_5: 0.2678
+- MAÇ SONUCU TAHMİNİ: orlando magic kazanır (model 66.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=66.0% | stres=16.3% | bootstrap=66.5% | %95 alt sınır=52.9%
+- Kaynak oranları: {'home_margin_over_7_5': 2.14, 'home_margin_over_3_5': 1.64, 'over_214_5': 1.55, 'under_214_5': 1.72, 'home_margin_over_5_5': 1.84, 'home_margin_over_6_5': 1.99, 'home_margin_over_1_5': 1.45, 'home_win': 1.39, 'away_win': 1.98, 'over_217_5': 1.77, 'under_217_5': 1.52, 'over_213_5': 1.48, 'under_213_5': 1.81, 'over_212_5': 1.43, 'under_212_5': 1.9, 'home_margin_over_2_5': 1.54, 'over_215_5': 1.61, 'under_215_5': 1.65, 'home_margin_over_4_5': 1.73, 'over_216_5': 1.69, 'under_216_5': 1.58, 'over_218_5': 1.85, 'under_218_5': 1.46}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
+- Simülasyon kontrolü (over_214_5): MC=75.6% | stres=24.0% | bootstrap=75.9% | bootstrap %95 aralığı=65.1%–85.5%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### utah - indiana
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 65/100
+
+### studentski centar - kk zadar
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 65/100
+
+### menorca basquet - palmer basket
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 65/100
+
+### le mans - cholet
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7456
+- away_win: 0.2544
+- home_margin_over_minus_10_5: 0.8946
+- home_margin_over_minus_5_5: 0.8411
+- home_margin_over_minus_3_5: 0.8095
+- home_margin_over_3_5: 0.6720
+- home_margin_over_5_5: 0.6264
+- home_margin_over_10_5: 0.5118
+- under_164_5: 0.2578
+- over_164_5: 0.7422
+- under_169_5: 0.3660
+- over_169_5: 0.6340
+- under_180_5: 0.6308
+- over_180_5: 0.3692
+- under_185_5: 0.7394
+- over_185_5: 0.2606
+- MAÇ SONUCU TAHMİNİ: le mans kazanır (model 74.6%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=74.6% | stres=33.7% | bootstrap=75.1% | %95 alt sınır=63.5%
+- Kaynak oranları: {'home_margin_over_7_5': 1.41, 'over_174_5': 1.5, 'under_174_5': 1.79, 'home_margin_over_6_5': 1.32, 'home_margin_over_9_5': 1.6, 'home_margin_over_11_5': 1.86, 'over_173_5': 1.44, 'under_173_5': 1.89, 'over_175_5': 1.57, 'under_175_5': 1.71, 'over_176_5': 1.64, 'under_176_5': 1.63, 'home_margin_over_8_5': 1.5, 'home_margin_over_10_5': 1.73, 'over_177_5': 1.72, 'under_177_5': 1.55, 'home_margin_over_12_5': 1.99, 'over_178_5': 1.81, 'under_178_5': 1.49, 'over_179_5': 1.9, 'under_179_5': 1.43}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_margin_over_10_5 | Olasılık=0.5117628897745738 | Oran=1.73 | EV=-0.11465020068998721
+- Simülasyon kontrolü (home_margin_over_10_5): MC=50.7% | stres=14.3% | bootstrap=50.5% | bootstrap %95 aralığı=36.1%–64.5%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### olimpia milano - maxima roma
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7029
+- away_win: 0.2971
+- home_margin_over_minus_10_5: 0.8859
+- home_margin_over_minus_5_5: 0.8193
+- home_margin_over_minus_3_5: 0.7807
+- home_margin_over_3_5: 0.6145
+- home_margin_over_5_5: 0.5607
+- home_margin_over_10_5: 0.3507
+- under_164_5: 0.2441
+- over_164_5: 0.7559
+- under_169_5: 0.3641
+- over_169_5: 0.6359
+- under_180_5: 0.6600
+- over_180_5: 0.3400
+- under_185_5: 0.7758
+- over_185_5: 0.2242
+- MAÇ SONUCU TAHMİNİ: olimpia milano kazanır (model 70.3%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=70.3% | stres=25.2% | bootstrap=70.6% | %95 alt sınır=56.2%
+- Kaynak oranları: {'home_margin_over_7_5': 1.56, 'home_margin_over_6_5': 1.45, 'home_margin_over_5_5': 1.36, 'home_margin_over_9_5': 1.83, 'home_win': 1.09, 'away_win': 3.3, 'home_margin_over_10_5': 2.0, 'home_margin_over_8_5': 1.69, 'home_margin_over_11_5': 2.18, 'over_174_5': 1.46, 'under_174_5': 1.85, 'over_176_5': 1.59, 'under_176_5': 1.68, 'over_175_5': 1.53, 'under_175_5': 1.76, 'over_177_5': 1.66, 'under_177_5': 1.6, 'over_179_5': 1.84, 'under_179_5': 1.47, 'over_178_5': 1.75, 'under_178_5': 1.53, 'over_180_5': 1.94, 'under_180_5': 1.41}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: NO_POSITIVE_EXPECTED_VALUE | Pazar=home_win | Olasılık=0.7029194567803625 | Oran=1.09 | EV=-0.2338177921094048
+- Simülasyon kontrolü (home_win): MC=70.3% | stres=25.2% | bootstrap=70.6% | bootstrap %95 aralığı=56.2%–83.9%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### bc vienna - kd ilirija
+- Karar: VERİ KALİTESİ YETERSİZ
+- Veri kalitesi: 35/100
+
+### ada blois basket 41 - hyeres toulon
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5014
+- away_win: 0.4986
+- home_margin_over_minus_10_5: 0.7268
+- home_margin_over_minus_5_5: 0.6304
+- home_margin_over_minus_3_5: 0.5844
+- home_margin_over_3_5: 0.4184
+- home_margin_over_5_5: 0.3723
+- home_margin_over_10_5: 0.1161
+- under_169_5: 0.2941
+- over_169_5: 0.7059
+- under_174_5: 0.4044
+- over_174_5: 0.5956
+- under_185_5: 0.6615
+- over_185_5: 0.3385
+- under_190_5: 0.7630
+- over_190_5: 0.2370
+- MAÇ SONUCU TAHMİNİ: ada blois basket 41 kazanır (model 50.1%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=50.1% | stres=14.0% | bootstrap=50.4% | %95 alt sınır=35.2%
+- Kaynak oranları: {'home_margin_over_7_5': 1.71, 'home_margin_over_6_5': 1.57, 'home_margin_over_5_5': 1.46, 'home_win': 1.12, 'away_win': 2.98, 'home_margin_over_8_5': 1.87, 'home_margin_over_4_5': 1.35, 'over_174_5': 1.49, 'under_174_5': 1.8, 'over_175_5': 1.56, 'under_175_5': 1.72, 'over_176_5': 1.63, 'under_176_5': 1.64, 'over_177_5': 1.71, 'under_177_5': 1.56, 'over_178_5': 1.79, 'under_178_5': 1.5}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_174_5 | Olasılık=0.5956009640386637 | Oran=1.49 | EV=-0.11255456358239113
+- Simülasyon kontrolü (over_174_5): MC=59.7% | stres=20.2% | bootstrap=60.0% | bootstrap %95 aralığı=44.5%–75.5%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### virtus bologna - derthona basket
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7055
+- away_win: 0.2945
+- home_margin_over_minus_10_5: 0.8907
+- home_margin_over_minus_5_5: 0.8239
+- home_margin_over_minus_3_5: 0.7848
+- home_margin_over_3_5: 0.6149
+- home_margin_over_5_5: 0.5598
+- home_margin_over_10_5: 0.3424
+- under_174_5: 0.2453
+- over_174_5: 0.7547
+- under_179_5: 0.3688
+- over_179_5: 0.6312
+- under_190_5: 0.6718
+- over_190_5: 0.3282
+- under_195_5: 0.7879
+- over_195_5: 0.2121
+- MAÇ SONUCU TAHMİNİ: virtus bologna kazanır (model 70.6%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=70.5% | stres=22.0% | bootstrap=71.2% | %95 alt sınır=55.9%
+- Kaynak oranları: {'home_margin_over_13_5': 1.74, 'home_margin_over_11_5': 1.54, 'home_margin_over_9_5': 1.35, 'home_margin_over_10_5': 1.45, 'home_margin_over_12_5': 1.63, 'home_margin_over_14_5': 1.86, 'over_179_5': 1.65, 'under_179_5': 1.62, 'over_181_5': 1.82, 'under_181_5': 1.48, 'over_178_5': 1.58, 'under_178_5': 1.7, 'over_182_5': 1.92, 'under_182_5': 1.42, 'over_180_5': 1.73, 'under_180_5': 1.54, 'over_177_5': 1.51, 'under_177_5': 1.78, 'home_margin_over_15_5': 2.0, 'over_176_5': 1.45, 'under_176_5': 1.88}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_179_5 | Olasılık=0.6311793081225419 | Oran=1.65 | EV=0.04144585840219395
+- Simülasyon kontrolü (over_179_5): MC=63.1% | stres=16.4% | bootstrap=63.3% | bootstrap %95 aralığı=47.9%–77.4%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### atlanta hawks - charlotte hornets
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5860
+- away_win: 0.4140
+- home_margin_over_minus_10_5: 0.8023
+- home_margin_over_minus_5_5: 0.7155
+- home_margin_over_minus_3_5: 0.6705
+- home_margin_over_3_5: 0.4972
+- home_margin_over_5_5: 0.4463
+- home_margin_over_10_5: 0.1874
+- under_209_5: 0.2819
+- over_209_5: 0.7181
+- under_214_5: 0.3986
+- over_214_5: 0.6014
+- under_225_5: 0.6727
+- over_225_5: 0.3273
+- under_230_5: 0.7786
+- over_230_5: 0.2214
+- MAÇ SONUCU TAHMİNİ: atlanta hawks kazanır (model 58.6%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=58.6% | stres=11.9% | bootstrap=58.9% | %95 alt sınır=44.8%
+- Kaynak oranları: {'over_214_5': 1.58, 'under_214_5': 1.69, 'home_margin_over_7_5': 1.93, 'home_margin_over_3_5': 1.49, 'home_margin_over_5_5': 1.67, 'home_margin_over_6_5': 1.8, 'home_win': 1.28, 'away_win': 2.27, 'over_217_5': 1.81, 'under_217_5': 1.48, 'over_215_5': 1.65, 'under_215_5': 1.61, 'home_margin_over_2_5': 1.41, 'over_212_5': 1.46, 'under_212_5': 1.85, 'over_213_5': 1.52, 'under_213_5': 1.77, 'home_margin_over_4_5': 1.57, 'over_216_5': 1.73, 'under_216_5': 1.55, 'over_218_5': 1.9, 'under_218_5': 1.43, 'home_margin_over_8_5': 2.08}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=over_214_5 | Olasılık=0.6014421383762143 | Oran=1.58 | EV=-0.04972142136558133
+- Simülasyon kontrolü (over_214_5): MC=60.2% | stres=12.8% | bootstrap=60.4% | bootstrap %95 aralığı=46.4%–74.2%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### brooklyn nets - new orleans
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.7726
+- away_win: 0.2274
+- home_margin_over_minus_10_5: 0.9002
+- home_margin_over_minus_5_5: 0.8547
+- home_margin_over_minus_3_5: 0.8275
+- home_margin_over_3_5: 0.7090
+- home_margin_over_5_5: 0.6693
+- home_margin_over_10_5: 0.6224
+- under_174_5: 0.3063
+- over_174_5: 0.6937
+- under_179_5: 0.4110
+- over_179_5: 0.5890
+- under_190_5: 0.6533
+- over_190_5: 0.3467
+- under_195_5: 0.7504
+- over_195_5: 0.2496
+- MAÇ SONUCU TAHMİNİ: brooklyn nets kazanır (model 77.3%)
+- 70% sonuç güven kontrolü: SIMULASYON_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=77.3% | stres=38.8% | bootstrap=78.0% | %95 alt sınır=65.3%
+- Kaynak oranları: {'over_228_5': 1.9, 'under_228_5': 1.43, 'home_margin_over_3_5': 1.79, 'home_margin_over_6_5': 2.2, 'home_margin_over_5_5': 2.02, 'home_margin_over_1_5': 1.58, 'home_win': 1.5, 'away_win': 1.78, 'over_227_5': 1.81, 'under_227_5': 1.49, 'home_margin_over_minus_1_5': 1.44, 'over_223_5': 1.52, 'under_223_5': 1.77, 'over_226_5': 1.72, 'under_226_5': 1.55, 'over_225_5': 1.65, 'under_225_5': 1.61, 'home_margin_over_2_5': 1.68, 'home_margin_over_4_5': 1.9, 'over_222_5': 1.46, 'under_222_5': 1.85, 'over_224_5': 1.58, 'under_224_5': 1.69}
+- MBS doğrulaması: 1 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: SIMULATION_CONFIDENCE_BELOW_MINIMUM | Güncel aday değil; oran ve EV değerlendirmesi geçerli kabul edilmedi.
+- Simülasyon kontrolü (home_margin_over_3_5): MC=70.9% | stres=31.5% | bootstrap=71.5% | bootstrap %95 aralığı=57.7%–84.3%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
+### kk krka - cibona zagreb
+- Karar: TAHMİN KAYDEDİLDİ
+- Veri kalitesi: 95/100
+- home_win: 0.5501
+- away_win: 0.4499
+- home_margin_over_minus_10_5: 0.6891
+- home_margin_over_minus_5_5: 0.6297
+- home_margin_over_minus_3_5: 0.6012
+- home_margin_over_3_5: 0.4982
+- home_margin_over_5_5: 0.4685
+- home_margin_over_10_5: 0.2994
+- under_149_5: 0.3498
+- over_149_5: 0.6502
+- under_154_5: 0.4209
+- over_154_5: 0.5791
+- under_165_5: 0.5834
+- over_165_5: 0.4166
+- under_170_5: 0.6543
+- over_170_5: 0.3457
+- MAÇ SONUCU TAHMİNİ: kk krka kazanır (model 55.0%)
+- 70% sonuç güven kontrolü: MODEL_70_ESIGI_ALTINDA
+- Sonuç simülasyon kontrolü: MC=55.1% | stres=31.9% | bootstrap=55.6% | %95 alt sınır=40.9%
+- Kaynak oranları: {'home_margin_over_3_5': 1.9, 'over_164_5': 1.72, 'under_164_5': 1.55, 'home_win': 1.55, 'away_win': 1.72, 'home_margin_over_1_5': 1.64, 'home_margin_over_2_5': 1.76, 'over_163_5': 1.65, 'under_163_5': 1.62, 'over_162_5': 1.57, 'under_162_5': 1.7}
+- MBS doğrulaması: 2 (DOĞRULANDI)
+- Oran yakalama zamanı: 2026-12-26T07:52:38.618166+00:00
+- Oran geçerlilik üst sınırı: 2026-12-26T08:07:38.618166+00:00
+- Bahis filtresi: BELOW_MINIMUM_CONFIDENCE | Pazar=home_win | Olasılık=0.5501400608549434 | Oran=1.55 | EV=-0.1472829056748377
+- Simülasyon kontrolü (home_win): MC=55.1% | stres=31.9% | bootstrap=55.6% | bootstrap %95 aralığı=40.9%–70.2%
+- Model uyarısı: Model sürümü form-venue-2.0: son maçlara üstel ağırlık ve ev/deplasman skor ayrımı kullanılır.
+- Model uyarısı: Venue ortalamaları küçük örneklemlerde beş maçlık genel ortalama önceliğine doğru daraltılır.
+- Model uyarısı: Beklenen sayı, hücum ortalaması ile rakibin aynı saha bağlamındaki savunma ortalamasının 55/45 birleşimidir.
+- Model uyarısı: Sayı varyansı geçmiş skorların standart sapmasından hesaplanır; normal skor dağılımı ve bağımsız takım skorları varsayılır.
+- Model uyarısı: Standart sapma eksikse en az 8 sayı veya skor ortalamasının %10'u taban varsayım olarak kullanılır.
+- Model uyarısı: Topa sahip olma, hücum ribaundu, asist, top kaybı, oyuncu kadrosu ve sakatlık verileri doğrulanmış akışta bulunmadığından modele eklenmez.
+- Model uyarısı: Holdout doğrulamalı sıcaklık kalibrasyonu uygulandı: home_margin_over_10_5, home_margin_over_minus_10_5.
+
 > AI yorumları istatistiksel doğrulama değildir; kazanç garantisi verilmez.
 
 ## Oynanabilir bahis adayı kontrolü
-- BELOW_MINIMUM_CONFIDENCE: 10
-- NO_POSITIVE_EXPECTED_VALUE: 41
-- ODDS_REQUIRED: 706
-- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 1
+- BELOW_MINIMUM_CONFIDENCE: 20
+- NO_POSITIVE_EXPECTED_VALUE: 46
+- ODDS_REQUIRED: 759
+- SIMULATION_CONFIDENCE_BELOW_MINIMUM: 3
 - Bu çalıştırmada bütün güvenlik kapılarını geçen pozitif-EV adayı yok; sistem bahis önermiyor.
 
 Powered by SportScore — https://sportscore.com/
