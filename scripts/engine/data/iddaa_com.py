@@ -174,6 +174,10 @@ class IddaaComOddsProvider:
     KICKOFF_TOLERANCE = timedelta(minutes=5)
     MAX_SNAPSHOT_AGE = timedelta(minutes=15)
     SPORT_IDS = {"football": 1, "basketball": 2}
+    SUPPORTED_MARKET_TYPES = {
+        "football": frozenset({(1, 1), (2, 101), (2, 89), (2, 92)}),
+        "basketball": frozenset({(1, 2), (2, 113), (2, 114)}),
+    }
     DEFAULT_LEAGUE_ALIASES = {
         # Exact competition labels observed in the live iddaa.com catalogue.
         "Saudi Arabia Division 1": "Suudi Arabistan 1. Lig",
@@ -582,6 +586,13 @@ class IddaaComOddsProvider:
             if not isinstance(market, Mapping):
                 continue
             market_type, subtype = market.get("t"), market.get("st")
+            # bool is an int subclass in Python; provider contract codes must be
+            # actual integers so True cannot silently become market type 1.
+            if (
+                isinstance(market_type, bool) or not isinstance(market_type, int)
+                or isinstance(subtype, bool) or not isinstance(subtype, int)
+            ):
+                continue
             outcomes = market.get("o")
             if not isinstance(outcomes, list):
                 continue
@@ -1016,6 +1027,10 @@ class IddaaComOddsProvider:
                 for sport in self.SPORT_IDS
             },
             "fixtures_priced_by_sport": {"football": 0, "basketball": 0},
+            "market_type_counts": {},
+            "unsupported_market_type_counts": {},
+            "supported_market_blocks_seen": 0,
+            "mapped_market_key_counts": {},
         }
         if not upcoming:
             return IddaaOddsSnapshot(
@@ -1265,7 +1280,35 @@ class IddaaComOddsProvider:
                         event_for_prices["m"] = detail_markets
                         stats["event_details_succeeded"] += 1
                         stats["event_details_markets_used"] += len(detail_markets)
+            raw_market_blocks = event_for_prices.get("m")
+            if isinstance(raw_market_blocks, list):
+                supported_types = self.SUPPORTED_MARKET_TYPES.get(fixture.sport, frozenset())
+                for raw_market in raw_market_blocks:
+                    if not isinstance(raw_market, Mapping):
+                        continue
+                    raw_type, raw_subtype = raw_market.get("t"), raw_market.get("st")
+                    market_label = f"{fixture.sport}:{raw_type}:{raw_subtype}"
+                    stats["market_type_counts"][market_label] = (
+                        stats["market_type_counts"].get(market_label, 0) + 1
+                    )
+                    if (
+                        not isinstance(raw_type, bool)
+                        and isinstance(raw_type, int)
+                        and not isinstance(raw_subtype, bool)
+                        and isinstance(raw_subtype, int)
+                        and (raw_type, raw_subtype) in supported_types
+                    ):
+                        stats["supported_market_blocks_seen"] += 1
+                    else:
+                        stats["unsupported_market_type_counts"][market_label] = (
+                            stats["unsupported_market_type_counts"].get(market_label, 0) + 1
+                        )
             prices = self._market_prices(fixture, event_for_prices)
+            for market_key in prices:
+                label = f"{fixture.sport}:{market_key}"
+                stats["mapped_market_key_counts"][label] = (
+                    stats["mapped_market_key_counts"].get(label, 0) + 1
+                )
             if not prices:
                 stats["events_without_usable_markets"] += 1
                 continue
