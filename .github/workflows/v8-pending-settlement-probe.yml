@@ -79,6 +79,9 @@ jobs:
               f"- Remaining pending: {payload.get('remaining_pending_after_apply')}",
               f"- Verified finished but not yet settled: {payload.get('verified_finished_not_yet_settled')}",
               "",
+              "## Exact iddaa event links",
+              f"- Ledger: {json.dumps(payload.get('event_link_ledger') or {}, ensure_ascii=False, sort_keys=True)}",
+              "",
               "## By sport",
           ]
           for sport, stats in sorted((payload.get("by_sport") or {}).items()):
