@@ -178,7 +178,7 @@ def test_probe_keeps_all_unresolved_samples_for_audit():
 
 def test_apply_reconciliation_uses_official_iddaa_results_for_linked_pending_predictions():
     row = make_prediction("9001")
-    row["provider_event"] = {"iddaa_event_id": "9001"}
+    row["provider_event"] = {"lookup_slug": "home-away-league"}
 
     class FakeBulkSettlementStore:
         def __init__(self):
@@ -229,6 +229,7 @@ def test_apply_reconciliation_uses_official_iddaa_results_for_linked_pending_pre
     report = reconcile_pending_results_from_feed(
         [row], store, object(), now=NOW,
         iddaa_results_client=iddaa_client,
+        event_id_links={row["prediction_id"]: "9001"},
     )
 
     assert len(store.iddaa_reconciled) == 1
@@ -239,6 +240,7 @@ def test_apply_reconciliation_uses_official_iddaa_results_for_linked_pending_pre
     assert report["verified_finished"] == 1
     assert report["secondary_providers"]["iddaa.com"]["accepted_finished_results"] == 1
     assert report["secondary_providers"]["iddaa.com"]["settled_predictions"] == 1
+    assert report["secondary_providers"]["iddaa.com"]["sidecar_linked_predictions"] == 1
     assert iddaa_client.calls
 
 
