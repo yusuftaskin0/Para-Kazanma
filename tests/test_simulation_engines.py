@@ -164,3 +164,44 @@ def test_both_sports_use_worst_case_four_corner_stress():
     assert basketball_result.stress_test.method == "four_corner_worst_case_score_stress"
     assert set(basketball_prediction.probabilities).issubset(basketball_result.stress_test.probabilities)
     assert all(0.0 <= value <= 1.0 for value in basketball_result.stress_test.probabilities.values())
+
+
+
+def test_football_simulations_include_all_new_score_derived_markets():
+    q = DataQuality(95, True)
+    h = histories("football")
+    prediction = FootballPredictionModel().predict(
+        make_fixture("football"),
+        TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.8, 0.9, 1, 1),
+        TeamHistoryQuality(10, datetime(2026, 12, 10, tzinfo=timezone.utc), 1.2, 1.4, 1, 1),
+        q,
+    )
+    result = FootballSimulationEngine().run(
+        prediction,
+        home_scored=h[0],
+        home_conceded=h[1],
+        away_scored=h[2],
+        away_conceded=h[3],
+        seed=731,
+        monte_carlo_runs=4000,
+        stress_runs=2000,
+        bootstrap_runs=500,
+    )
+    required = {
+        "total_goals_range_0_1",
+        "total_goals_range_2_3",
+        "total_goals_range_4_5",
+        "home_goals_over_0_5",
+        "home_goals_under_0_5",
+        "away_goals_over_1_5",
+        "away_goals_under_1_5",
+        "total_goals_odd",
+        "total_goals_even",
+    }
+    for block in (result.monte_carlo, result.stress_test, result.bootstrap):
+        assert required.issubset(block.probabilities)
+        assert all(0.0 <= block.probabilities[key] <= 1.0 for key in required)
+        assert abs(
+            block.probabilities["total_goals_odd"]
+            + block.probabilities["total_goals_even"] - 1.0
+        ) < 1e-9
