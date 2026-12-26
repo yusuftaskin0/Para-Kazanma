@@ -16,6 +16,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 PREDICTIONS_FILE = DATA_DIR / "predictions.jsonl"
 IDDAA_ODDS_FILE = DATA_DIR / "iddaa_odds.json"
 SETTLEMENTS_FILE = DATA_DIR / "settlements.jsonl"
+IDDAA_EVENT_LINKS_FILE = DATA_DIR / "iddaa_event_links.jsonl"
 MODEL_STATE_FILE = DATA_DIR / "model_state.json"
 PERFORMANCE_HISTORY_FILE = DATA_DIR / "performance_history.jsonl"
 
