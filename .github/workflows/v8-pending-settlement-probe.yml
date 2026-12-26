@@ -102,6 +102,14 @@ jobs:
                   lines.append(f"- Team-history mismatch sample: `{json.dumps(sample, ensure_ascii=False, sort_keys=True)}`")
               for sample in (stats.get("team_history_error_samples") or [])[:3]:
                   lines.append(f"- Team-history error: `{json.dumps(sample, ensure_ascii=False, sort_keys=True)}`")
+          secondary = payload.get("secondary_providers") or {}
+          if secondary:
+              lines.extend(["", "## Secondary result providers"])
+              for provider, provider_stats in sorted(secondary.items()):
+                  lines.append(
+                      f"- {provider}: "
+                      + json.dumps(provider_stats, ensure_ascii=False, sort_keys=True)
+                  )
           lines.extend([
               "",
               "## Safety",
