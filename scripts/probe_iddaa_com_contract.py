@@ -166,6 +166,169 @@ def inspect_contract(
         "by_sport_query": by_sport_query,
     }
 
+def _summarize_type_one_details(
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    details: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Inspect a bounded sample of type=1 MBS=1 detail records; never price them."""
+    summary: dict[str, Any] = {
+        "diagnostic_only": True,
+        "requested": len(details),
+        "identity_verified": 0,
+        "event_identity_verified": 0,
+        "mbs_verified": 0,
+        "request_failed": 0,
+        "with_markets": 0,
+        "with_valid_prices": 0,
+        "usable_detail_samples": 0,
+        "samples": [],
+    }
+    for key, payload in details.items():
+        sport_id, _, event_id = key.partition(":")
+        feed = events_by_sport.get(f"{sport_id}:type=1", {})
+        feed_data = feed.get("data") if isinstance(feed, Mapping) else None
+        feed_events = feed_data.get("events") if isinstance(feed_data, Mapping) else []
+        source_event = next(
+            (
+                row for row in feed_events
+                if isinstance(row, Mapping) and str(row.get("i")) == event_id
+            ),
+            None,
+        )
+        source_mbs = source_event.get("mbc") if isinstance(source_event, Mapping) else None
+        if not isinstance(payload, Mapping) or payload.get("probe_error"):
+            outcome = "REQUEST_FAILED"
+            summary["request_failed"] += 1
+            data: Mapping[str, Any] = {}
+        else:
+            raw_data = payload.get("data")
+            data = raw_data if isinstance(raw_data, Mapping) else {}
+            returned_id = data.get("i", data.get("id"))
+            identity_ok = (
+                source_event is not None
+                and returned_id is not None
+                and str(returned_id).strip() == event_id
+            )
+            def normalized_name(value: Any) -> str | None:
+                if not isinstance(value, str) or not value.strip():
+                    return None
+                return " ".join(value.casefold().split())
+            source_kickoff = source_event.get("d") if isinstance(source_event, Mapping) else None
+            detail_kickoff = data.get("d")
+            fixture_fields_ok = (
+                source_event is not None
+                and normalized_name(data.get("hn")) == normalized_name(source_event.get("hn"))
+                and normalized_name(data.get("an")) == normalized_name(source_event.get("an"))
+                and data.get("ci") == source_event.get("ci")
+                and isinstance(source_kickoff, (int, float))
+                and not isinstance(source_kickoff, bool)
+                and isinstance(detail_kickoff, (int, float))
+                and not isinstance(detail_kickoff, bool)
+                and abs(float(detail_kickoff) - float(source_kickoff)) <= 300
+            )
+            detail_mbs = data.get("mbc")
+            mbs_ok = (
+                type(source_mbs) is int and source_mbs == 1
+                and type(detail_mbs) is int and detail_mbs == source_mbs
+            )
+            markets = data.get("m")
+            market_rows = markets if isinstance(markets, list) else []
+            valid_price_count = 0
+            for market in market_rows:
+                if not isinstance(market, Mapping):
+                    continue
+                outcomes = market.get("o")
+                if not isinstance(outcomes, list):
+                    continue
+                valid_price_count += sum(
+                    1 for outcome in outcomes
+                    if isinstance(outcome, Mapping)
+                    and isinstance(outcome.get("odd"), (int, float))
+                    and not isinstance(outcome.get("odd"), bool)
+                    and 1 < float(outcome["odd"]) <= 10000
+                )
+            has_markets = bool(market_rows)
+            has_prices = valid_price_count > 0
+            if identity_ok:
+                summary["identity_verified"] += 1
+            if fixture_fields_ok:
+                summary["event_identity_verified"] += 1
+            if mbs_ok:
+                summary["mbs_verified"] += 1
+            if has_markets:
+                summary["with_markets"] += 1
+            if has_prices:
+                summary["with_valid_prices"] += 1
+            usable = identity_ok and fixture_fields_ok and mbs_ok and has_prices
+            if usable:
+                summary["usable_detail_samples"] += 1
+            outcome = (
+                "EXACT_ID_MBS1_FIXTURE_FIELDS_PRICED_DETAIL" if usable
+                else "DETAIL_HAS_NO_VALID_PRICES" if identity_ok and fixture_fields_ok and mbs_ok
+                else "DETAIL_IDENTITY_OR_MBS_NOT_VERIFIED"
+            )
+        if len(summary["samples"]) < 10:
+            summary["samples"].append({
+                "sport_id": sport_id,
+                "event_id": event_id,
+                "source_mbs": source_mbs,
+                "detail_mbs": data.get("mbc"),
+                "detail_market_count": len(data.get("m", [])) if isinstance(data.get("m"), list) else 0,
+                "outcome": outcome,
+            })
+    return summary
+
+
+def _type_one_detail_candidates(
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    *,
+    now: datetime,
+    per_sport: int = 5,
+) -> list[tuple[str, str]]:
+    """Choose the next exact-ID MBS=1 type=1 fixtures for a read-only detail probe."""
+    reference = now.astimezone(timezone.utc).timestamp()
+    selected: list[tuple[str, str]] = []
+    for sport_id in ("1", "2"):
+        payload = events_by_sport.get(f"{sport_id}:type=1", {})
+        data = payload.get("data") if isinstance(payload, Mapping) else None
+        events = data.get("events") if isinstance(data, Mapping) else []
+        candidates = [
+            row for row in events
+            if isinstance(row, Mapping)
+            and type(row.get("mbc")) is int and row.get("mbc") == 1
+            and isinstance(row.get("i"), (str, int))
+            and not isinstance(row.get("i"), bool)
+            and str(row.get("i")).strip()
+            and isinstance(row.get("d"), (int, float))
+            and not isinstance(row.get("d"), bool)
+            and float(row["d"]) > reference
+        ]
+        candidates.sort(key=lambda row: float(row["d"]))
+        selected.extend(
+            (sport_id, str(row["i"]).strip()) for row in candidates[:per_sport]
+        )
+    return selected
+
+
+def _fetch_type_one_details(
+    session: requests.Session,
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    *,
+    now: datetime,
+) -> dict[str, Any]:
+    """Fetch a bounded set of exact type=1 MBS=1 detail records in the live session."""
+    details: dict[str, Any] = {}
+    for sport_id, event_id in _type_one_detail_candidates(events_by_sport, now=now):
+        key = f"{sport_id}:{event_id}"
+        try:
+            details[key] = _get(session, f"event/{event_id}")
+        except Exception as exc:
+            details[key] = {
+                "probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"
+            }
+    return details
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     events: dict[str, Any] = {}
@@ -186,7 +349,12 @@ def main() -> int:
                     events[query_key] = {"probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"}
         competitions = _get(session, "competitions")
         market_config = _get(session, "get_market_config")
+        # Detail requests must reuse the still-open HTTP session.
+        type_one_details = _fetch_type_one_details(session, events, now=now)
     result = inspect_contract(events, competitions, market_config, now=now)
+    result["type_one_event_detail_probe"] = _summarize_type_one_details(
+        events, type_one_details
+    )
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 1 if result["status"] == "CONTRACT_FAILED" else 0
 
