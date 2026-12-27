@@ -309,6 +309,26 @@ def _type_one_detail_candidates(
         )
     return selected
 
+
+def _fetch_type_one_details(
+    session: requests.Session,
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    *,
+    now: datetime,
+) -> dict[str, Any]:
+    """Fetch a bounded set of exact type=1 MBS=1 detail records in the live session."""
+    details: dict[str, Any] = {}
+    for sport_id, event_id in _type_one_detail_candidates(events_by_sport, now=now):
+        key = f"{sport_id}:{event_id}"
+        try:
+            details[key] = _get(session, f"event/{event_id}")
+        except Exception as exc:
+            details[key] = {
+                "probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"
+            }
+    return details
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     events: dict[str, Any] = {}
@@ -329,19 +349,9 @@ def main() -> int:
                     events[query_key] = {"probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"}
         competitions = _get(session, "competitions")
         market_config = _get(session, "get_market_config")
-    type_one_details: dict[str, Any] = {}
-    for sport_id, event_id in _type_one_detail_candidates(events, now=now):
-        key = f"{sport_id}:{event_id}"
-        try:
-            type_one_details[key] = _get(session, f"event/{event_id}")
-        except Exception as exc:
-            type_one_details[key] = {
-                "probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"
-            }
-    result = inspect_contract(
-        events, competitions, market_config, now=now,
-        type_one_details=type_one_details,
-    )
+        # Detail requests must reuse the still-open HTTP session.
+        type_one_details = _fetch_type_one_details(session, events, now=now)
+    result = inspect_contract(events, competitions, market_config, now=now)
     result["type_one_event_detail_probe"] = _summarize_type_one_details(
         events, type_one_details
     )
