@@ -156,6 +156,7 @@ class DailyIntegrationPipeline:
                  settlements_path: str | Path = SETTLEMENTS_FILE,
                  performance_path: str | Path = PERFORMANCE_HISTORY_FILE,
                  state_path: str | Path = MODEL_STATE_FILE,
+                 iddaa_event_links_path: str | Path = IDDAA_EVENT_LINKS_FILE,
                  reports_dir: str | Path = REPORTS_DIR,
                  ai_service: AIReviewService | None = None,
                  telegram: TelegramClient | None = None):
@@ -176,6 +177,7 @@ class DailyIntegrationPipeline:
         self.learning = LearningEngine(
             predictions_path, settlements_path, performance_path, state_path
         )
+        self.iddaa_event_links_path = Path(iddaa_event_links_path)
         self.reports_dir = Path(reports_dir)
 
     def run(self, *, statistical_report: str, sportscore_client: Any,
@@ -246,9 +248,9 @@ class DailyIntegrationPipeline:
                     self.iddaa_event_links_path
                 ).mapping_for(prediction_rows)
                 secondary_settlement_stats["event_link_ledger"] = {
+                    **dict(iddaa_event_link_stats or {}),
                     "status": "SUCCEEDED",
                     "verified_links_available": len(event_id_links),
-                    **dict(iddaa_event_link_stats or {}),
                 }
             except Exception as exc:
                 secondary_settlement_stats["event_link_ledger"] = {
