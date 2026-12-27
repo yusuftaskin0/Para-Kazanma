@@ -403,6 +403,23 @@ def _detail_result(service_type: Any, payload: Any) -> _Result | None:
         return None
 
 
+def _index_team_history_predictions(
+    candidate_predictions: list[dict[str, Any]],
+    sport: str,
+    *,
+    competition_aliases: Mapping[str, str] | None = None,
+) -> dict[tuple[str, str, str, str, str], list[dict[str, Any]]]:
+    """Index saved predictions by exact sport/team/competition/kickoff identity."""
+    index: dict[tuple[str, str, str, str, str], list[dict[str, Any]]] = {}
+    for prediction in candidate_predictions:
+        if not isinstance(prediction, dict) or prediction.get("sport") != sport:
+            continue
+        key = _prediction_event_key(prediction, competition_aliases)
+        if key is not None:
+            index.setdefault(key, []).append(prediction)
+    return index
+
+
 def _team_history_result(
     service_type: Any,
     sport: str,
@@ -1537,7 +1554,21 @@ class SettlementStore:
                     history_query_budget = 30 if team_history_supported else 0
                 history_query_budget = min(30, history_query_budget)
                 team_history_team_names_by_slug: dict[str, set[str]] = {}
+                team_history_prediction_ids_by_slug: dict[str, set[str]] = {}
                 eligible_history_predictions: list[dict[str, Any]] = []
+
+                def _append_history_prediction(team_slug: str, prediction: dict[str, Any]) -> None:
+                    prediction_id = prediction.get("prediction_id")
+                    if isinstance(prediction_id, str) and prediction_id:
+                        marker = prediction_id
+                    else:
+                        marker = f"__object__:{id(prediction)}"
+                    seen_ids = team_history_prediction_ids_by_slug.setdefault(team_slug, set())
+                    if marker in seen_ids:
+                        return
+                    seen_ids.add(marker)
+                    team_history_predictions_by_slug.setdefault(team_slug, []).append(prediction)
+
                 for prediction in sport_predictions:
                     if not team_history_supported:
                         break
@@ -1582,14 +1613,7 @@ class SettlementStore:
                         team_history_team_names_by_slug.setdefault(
                             team_slug, set()
                         ).add(normalized_team_name)
-                        prediction_rows_for_slug = team_history_predictions_by_slug.setdefault(
-                            team_slug, []
-                        )
-                        if not any(
-                            row.get("prediction_id") == prediction.get("prediction_id")
-                            for row in prediction_rows_for_slug
-                        ):
-                            prediction_rows_for_slug.append(prediction)
+                        _append_history_prediction(team_slug, prediction)
                         break
 
                 # Older predictions may lack saved provider_event slugs. They can
@@ -1598,23 +1622,21 @@ class SettlementStore:
                 # that provider-issued slug. Final settlement still requires the
                 # full exact fixture identity check below (teams, competition,
                 # kickoff and/or immutable provider ID); no fuzzy name matching.
+                # Index the exact names observed on each provider-issued team slug.
+                # The former prediction × slug scan was quadratic for a large backlog.
+                team_slugs_by_name: dict[str, set[str]] = {}
+                for team_slug, known_names in team_history_team_names_by_slug.items():
+                    for normalized_team_name in known_names:
+                        team_slugs_by_name.setdefault(normalized_team_name, set()).add(team_slug)
+
                 for prediction in eligible_history_predictions:
                     for side in ("home", "away"):
                         team_name = prediction.get(f"{side}_name")
                         if not isinstance(team_name, str) or not team_name.strip():
                             continue
                         normalized_team_name = _normalize_identity_name(team_name)
-                        for team_slug, known_names in team_history_team_names_by_slug.items():
-                            if normalized_team_name not in known_names:
-                                continue
-                            prediction_rows_for_slug = team_history_predictions_by_slug.setdefault(
-                                team_slug, []
-                            )
-                            if not any(
-                                row.get("prediction_id") == prediction.get("prediction_id")
-                                for row in prediction_rows_for_slug
-                            ):
-                                prediction_rows_for_slug.append(prediction)
+                        for team_slug in team_slugs_by_name.get(normalized_team_name, ()):
+                            _append_history_prediction(team_slug, prediction)
 
                 team_history_query_candidates = [
                     {"team_slug": slug}
@@ -1659,6 +1681,22 @@ class SettlementStore:
                     candidate_predictions = team_history_predictions_by_slug.get(
                         team_slug, []
                     )
+                    # Partition candidates by the exact five-part event identity once.
+                    # ID-less history rows then inspect only predictions for their own
+                    # sport/team/competition/kickoff key, while duplicates remain together
+                    # so ambiguity is still rejected rather than silently resolved.
+                    candidate_predictions_by_event_key: dict[
+                        tuple[str, str, str, str, str], list[dict[str, Any]]
+                    ] = {}
+                    for candidate_prediction in candidate_predictions:
+                        candidate_key = _prediction_event_key(
+                            candidate_prediction, competition_aliases
+                        )
+                        if candidate_key is not None:
+                            candidate_predictions_by_event_key.setdefault(
+                                candidate_key, []
+                            ).append(candidate_prediction)
+
                     for raw_history_row in history_rows:
                         if isinstance(raw_history_row, dict):
                             raw_status = raw_history_row.get(
@@ -1688,11 +1726,18 @@ class SettlementStore:
                             service_type, {"match": raw_history_row}
                         )
                         if history_result is None and _raw_provider_id(raw_history_row) is None:
+                            raw_event_key = _raw_event_key(
+                                sport, raw_history_row, competition_aliases
+                            )
+                            exact_candidates = (
+                                candidate_predictions_by_event_key.get(raw_event_key, [])
+                                if raw_event_key is not None else []
+                            )
                             history_result = _team_history_result(
                                 service_type,
                                 sport,
                                 raw_history_row,
-                                candidate_predictions,
+                                exact_candidates,
                                 competition_aliases=competition_aliases,
                             )
                         if history_result is None:

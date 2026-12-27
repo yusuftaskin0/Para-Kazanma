@@ -16,8 +16,59 @@ from scripts.engine.storage.settlements import (
     SettlementStore,
     _bounded_detail_candidates,
     _bounded_date_candidates,
+    _index_team_history_predictions,
+    _prediction_event_key,
     _team_history_result,
 )
+
+
+class TeamHistoryIdentityIndexTests(unittest.TestCase):
+    def test_index_keeps_exact_duplicates_together_and_excludes_other_events(self):
+        first = {
+            "prediction_id": "p-1",
+            "sport": "football",
+            "provider": "SportScore",
+            "provider_match_id": "provider-1",
+            "fixture_identity": "football:SportScore:provider-1",
+            "home_name": "Home FC",
+            "away_name": "Away FC",
+            "competition": "Test League",
+            "kickoff": "2026-12-26T18:00:00+00:00",
+        }
+        duplicate = {
+            **first,
+            "prediction_id": "p-2",
+            "provider_match_id": "provider-2",
+            "fixture_identity": "football:SportScore:provider-2",
+        }
+        different_kickoff = {
+            **first,
+            "prediction_id": "p-3",
+            "kickoff": "2026-12-26T19:00:00+00:00",
+        }
+        different_sport = {
+            **first,
+            "prediction_id": "p-4",
+            "sport": "basketball",
+        }
+
+        index = _index_team_history_predictions(
+            [first, duplicate, different_kickoff, different_sport],
+            "football",
+        )
+        exact_key = _prediction_event_key(first)
+
+        self.assertEqual(
+            [row["prediction_id"] for row in index[exact_key]],
+            ["p-1", "p-2"],
+        )
+        self.assertEqual(len(index), 2)
+        # Keeping both exact duplicates is intentional: the result resolver
+        # must see the ambiguity and refuse to assign an ID-less score.
+        self.assertEqual(
+            len(_index_team_history_predictions([first, duplicate], "football")[exact_key]),
+            2,
+        )
 
 
 class BoundedDetailCandidateTests(unittest.TestCase):
