@@ -1081,6 +1081,18 @@ class V8DailyRunner:
                 if "reason" in item:
                     lines.append(f"- Açıklama: {item['reason']}")
                 raw_odds_captured_at = item.get("odds_captured_at")
+                try:
+                    odds_captured_at = datetime.fromisoformat(
+                        str(raw_odds_captured_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    odds_captured_at = None
+                if (
+                    not isinstance(odds_captured_at, datetime)
+                    or odds_captured_at.tzinfo is None
+                    or odds_captured_at.utcoffset() is None
+                ):
+                    odds_captured_at = None
                 requires_source_timestamp = (
                     item.get("odds_source") == "iddaa.com:sportsbookv2"
                 )
@@ -1250,7 +1262,11 @@ class V8DailyRunner:
                             f"{odds_freshness_at.astimezone(timezone.utc).isoformat()} "
                             f"({item.get('odds_source_timestamp_source') or 'kanıt kaynağı belirtilmedi'})"
                         )
-                    lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
+                    if odds_captured_at is not None:
+                        lines.append(
+                            f"- Oran yakalama zamanı: "
+                            f"{odds_captured_at.astimezone(timezone.utc).isoformat()}"
+                        )
                     lines.append(
                         f"- Oran geçerlilik üst sınırı: "
                         f"{(odds_freshness_at.astimezone(timezone.utc) + IddaaOddsSnapshot.MAX_AGE).isoformat()}"
