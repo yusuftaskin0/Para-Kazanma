@@ -328,6 +328,7 @@ class IntegrationTests(unittest.TestCase):
                 settlements_path=root / "settlements.jsonl",
                 performance_path=root / "performance.jsonl",
                 state_path=root / "model-state.json",
+                iddaa_event_links_path=root / "iddaa_event_links.jsonl",
                 reports_dir=root / "reports",
             )
             statistical_report = (
@@ -543,6 +544,7 @@ def test_summary_report_explains_correlated_market_observations():
                     blocked_quality=0,
                     analysis_errors=0,
                     saved_predictions=0,
+                    iddaa_event_link_stats={"exact_links_appended": 2, "already_linked": 1},
                 )
             report = (root / "reports" / "v8_latest.md").read_text(
                 encoding="utf-8"
@@ -550,6 +552,11 @@ def test_summary_report_explains_correlated_market_observations():
 
         provider_class.assert_called_once()
         provider_class.return_value.fetch_for_predictions.assert_called_once()
+        ledger_stats = result["secondary_settlement_stats"]["event_link_ledger"]
+        self.assertEqual(ledger_stats["status"], "SUCCEEDED")
+        self.assertEqual(ledger_stats["verified_links_available"], 0)
+        self.assertEqual(ledger_stats["exact_links_appended"], 2)
+        self.assertNotIn("error", ledger_stats)
         self.assertEqual(
             result["secondary_settlement_stats"]["iddaa.com"]["result_requests"],
             2,
