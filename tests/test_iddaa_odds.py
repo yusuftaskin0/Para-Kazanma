@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from scripts.engine.errors import DataValidationError
-from scripts.engine.data.odds import IddaaOddsStore
+from scripts.engine.data.odds import IddaaOddsSnapshot, IddaaOddsStore
 from scripts.engine.schemas import Fixture
 
 
@@ -80,6 +80,41 @@ class IddaaOddsStoreTests(unittest.TestCase):
         snapshot = IddaaOddsStore(self.path).load_optional(now=self.now)
         self.assertFalse(snapshot.is_fresh(now=self.now + timedelta(minutes=1)))
         self.assertFalse(snapshot.is_fresh(now=self.now - timedelta(minutes=16)))
+
+    def test_direct_sportsbook_requires_verified_source_update_timestamp(self):
+        key = ("football", "sportscore", "fixture-123")
+        snapshot = IddaaOddsSnapshot(
+            bookmaker="iddaa.com",
+            captured_at=self.now,
+            fixtures={key: {"home_win": 1.85}},
+            source="iddaa.com:sportsbookv2",
+        )
+        self.assertFalse(snapshot.is_fresh(now=self.now))
+
+    def test_direct_sportsbook_uses_oldest_verified_source_update_timestamp(self):
+        key = ("football", "sportscore", "fixture-123")
+        snapshot = IddaaOddsSnapshot(
+            bookmaker="iddaa.com",
+            captured_at=self.now,
+            fixtures={key: {"home_win": 1.85}},
+            source="iddaa.com:sportsbookv2",
+            source_updated_at=self.now - timedelta(minutes=15),
+            source_timestamp_verified=True,
+            source_timestamp_source="HTTP Last-Modified",
+        )
+        self.assertTrue(snapshot.is_fresh(now=self.now))
+        self.assertFalse(snapshot.is_fresh(now=self.now + timedelta(seconds=1)))
+        self.assertFalse(
+            IddaaOddsSnapshot(
+                bookmaker="iddaa.com",
+                captured_at=self.now,
+                fixtures={key: {"home_win": 1.85}},
+                source="iddaa.com:sportsbookv2",
+                source_updated_at=self.now - timedelta(minutes=16),
+                source_timestamp_verified=True,
+                source_timestamp_source="HTTP Last-Modified",
+            ).is_fresh(now=self.now)
+        )
 
     def test_provider_match_id_is_not_fuzzy_matched(self):
         self.write(self.payload())
