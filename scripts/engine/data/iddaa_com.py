@@ -473,6 +473,25 @@ class IddaaComOddsProvider:
         ("Almanya Basketbol Ligi", "Mitteldeutscher"): "Mitteldeutscher BC",
         ("Almanya Basketbol Ligi", "Niners Chemnitz"): "Chemcats Chemnitz",
         ("Almanya Basketbol Ligi", "Bayern Münih"): "Bayern Munchen",
+        # Exact pairs from the 2026-12-27 live audit. These aliases are scoped
+        # to the iddaa competition and still require exact league + kickoff joins.
+        ("Suudi Arabistan 1. Lig", "AL Tai"): "Al-Tai",
+        ("Suudi Arabistan 1. Lig", "AL Jandal"): "Al-Jandal",
+        ("Suudi Arabistan 1. Lig", "AL Ula"): "Al Ula FC",
+        ("Suudi Arabistan 1. Lig", "AL Anwar"): "Al-Anwar Club",
+        ("Suudi Arabistan 1. Lig", "AL Raed FC"): "Al-Raed SFC",
+        ("İngiltere Ulusal Lig", "Scunthorpe"): "Scunthorpe United",
+        ("İngiltere Ulusal Lig", "Carlisle"): "Carlisle United",
+        ("İngiltere Ulusal Lig", "Hartlepool"): "Hartlepool United",
+        ("İngiltere Ulusal Lig", "Southend"): "Southend United",
+        ("İngiltere Amatör Konferans Ligi Kuzey", "Hednesford"): "Hednesford Town",
+        ("İngiltere Amatör Konferans Ligi Kuzey", "Chorley"): "Chorley FC",
+        ("İngiltere Amatör Konferans Ligi Kuzey", "Telford United"): "AFC Telford United",
+        ("İngiltere Amatör Konferans Ligi Kuzey", "Macclesfield FC"): "Macclesfield Town",
+        ("Portekiz 2. Lig", "Sporting Farense"): "SC Farense",
+        ("Portekiz 2. Lig", "Portimonense"): "Portimonense SC",
+        ("Çin CBA", "Sichuan Blue Whales"): "Sichuan Jinqiang Blue Whales",
+        ("Çin CBA", "Beijing Ducks"): "Beijing Shougang Ducks",
     }
 
     def __init__(
