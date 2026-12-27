@@ -136,7 +136,7 @@ class SettlementStoreTests(unittest.TestCase):
     def add_prediction(
         self, sport="football", source_payload=None, *, kickoff=None,
         provider_match_id="id-77", home="Home", away="Away", provider="SportScore",
-        competition="League", recorded_at=None,
+        competition="League", recorded_at=None, model_version="model-v1",
     ):
         fixture = Fixture(
             sport, home, away, competition, kickoff or self.now + timedelta(hours=2),
@@ -146,7 +146,7 @@ class SettlementStoreTests(unittest.TestCase):
             probs = {"home_win": .5, "draw": .25, "away_win": .25, "btts_yes": .6, "btts_no": .4, "over_2_5": .55, "under_2_5": .45}
         else:
             probs = {"home_win": .6, "away_win": .4, "over_220_5": .55, "under_220_5": .45}
-        prediction = ModelPrediction(sport, fixture.identity, "model-v1", 95, 1.5, 1.0, probs)
+        prediction = ModelPrediction(sport, fixture.identity, model_version, 95, 1.5, 1.0, probs)
         mc = SimulationResult("mc", 10, {"home_win": .5}, {}, 1)
         stress = SimulationResult("stress", 10, {"home_win": .5}, {}, 2)
         boot = SimulationResult("boot", 10, {"home_win": .5}, {}, 3)
@@ -276,6 +276,82 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(
             set(rows[0]["event_field_mismatches"]),
             {"home_name", "competition", "kickoff"},
+        )
+
+    def test_later_scheduled_duplicate_does_not_veto_earlier_exact_provider_match(self):
+        kickoff = self.now + timedelta(hours=2)
+        fixture, original = self.add_prediction(
+            kickoff=kickoff,
+            provider_match_id="reused-provider-id",
+            recorded_at=self.now,
+        )
+        # Another forecast reuses the same provider ID but has a later scheduled
+        # kickoff. It must not veto the exact, earlier prediction/result match.
+        self.add_prediction(
+            kickoff=kickoff + timedelta(hours=1),
+            provider_match_id="reused-provider-id",
+            recorded_at=self.now + timedelta(minutes=30),
+            model_version="model-v2",
+        )
+        result = FootballResult(
+            fixture, 2, 1, "finished", kickoff + timedelta(hours=2)
+        )
+
+        rows = self.store.settle(
+            result, settled_at=kickoff + timedelta(hours=2, minutes=1)
+        )
+
+        self.assertEqual([row["prediction_id"] for row in rows], [original["prediction_id"]])
+        self.assertEqual(len(self.store.list_records()), 1)
+        self.assertEqual(rows[0]["home_score"], 2)
+
+    def test_prediction_recorded_after_kickoff_is_never_settled(self):
+        kickoff = self.now + timedelta(hours=2)
+        fixture, _ = self.add_prediction(
+            kickoff=kickoff,
+            provider_match_id="late-recorded-event",
+            recorded_at=kickoff + timedelta(minutes=1),
+        )
+        result = FootballResult(
+            fixture, 2, 1, "finished", kickoff + timedelta(hours=2)
+        )
+
+        rows = self.store.settle(
+            result, settled_at=kickoff + timedelta(hours=2, minutes=1)
+        )
+
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+        self.assertEqual(
+            self.store.last_reconciliation_stats["post_kickoff_recording_skips"],
+            1,
+        )
+
+    def test_missing_prediction_recorded_at_fails_closed(self):
+        kickoff = self.now + timedelta(hours=2)
+        fixture, row = self.add_prediction(
+            kickoff=kickoff,
+            provider_match_id="missing-recorded-at",
+            recorded_at=self.now,
+        )
+        row.pop("recorded_at")
+        self.pred_store.path.write_text(
+            __import__("json").dumps(row) + "\n",
+            encoding="utf-8",
+        )
+        result = FootballResult(
+            fixture, 2, 1, "finished", kickoff + timedelta(hours=2)
+        )
+
+        rows = self.store.settle(
+            result, settled_at=kickoff + timedelta(hours=2, minutes=1)
+        )
+
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+        self.assertEqual(
+            self.store.last_reconciliation_stats["post_kickoff_recording_skips"],
+            1,
         )
 
     def test_exact_provider_identity_does_not_override_material_reschedule(self):
