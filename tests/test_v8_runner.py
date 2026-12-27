@@ -81,7 +81,7 @@ def test_direct_iddaa_report_separates_parity_from_unverified_source_freshness()
         },
     )
     assert "iddaa.com fiyat paritesi: DOĞRULANDI" in report
-    assert "HTTP Last-Modified kaynak zamanı doğrulanmadı" in report
+    assert "HTTP Last-Modified kaynak zamanı tüm fiyat yanıtlarında doğrulanmadı" in report
     assert "EV ve oynanabilir aday üretiminde kullanılamaz" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 3" in report
     assert "yakalama zamanına uygulanır" not in report
