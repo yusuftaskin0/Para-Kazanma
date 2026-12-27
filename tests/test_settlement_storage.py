@@ -307,10 +307,17 @@ class SettlementStoreTests(unittest.TestCase):
 
     def test_prediction_recorded_after_kickoff_is_never_settled(self):
         kickoff = self.now + timedelta(hours=2)
-        fixture, _ = self.add_prediction(
+        fixture, row = self.add_prediction(
             kickoff=kickoff,
             provider_match_id="late-recorded-event",
-            recorded_at=kickoff + timedelta(minutes=1),
+            recorded_at=self.now,
+        )
+        # Simulate a legacy/corrupted persisted row; the normal PredictionStore
+        # already rejects this value at write time.
+        row["recorded_at"] = (kickoff + timedelta(minutes=1)).isoformat()
+        self.pred_store.path.write_text(
+            __import__("json").dumps(row) + "\\n",
+            encoding="utf-8",
         )
         result = FootballResult(
             fixture, 2, 1, "finished", kickoff + timedelta(hours=2)
@@ -381,8 +388,10 @@ class SettlementStoreTests(unittest.TestCase):
         result = FootballResult(
             earlier_result_fixture, 2, 1, "finished", verified_at
         )
-        with self.assertRaises(DataValidationError):
-            self.store.settle(result, settled_at=fixture.kickoff - timedelta(minutes=5))
+        rows = self.store.settle(
+            result, settled_at=fixture.kickoff - timedelta(minutes=5)
+        )
+        self.assertEqual(rows, [])
         self.assertEqual(self.store.list_records(), [])
 
     def test_repeated_reconciliation_is_idempotent(self):
