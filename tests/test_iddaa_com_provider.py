@@ -1332,6 +1332,134 @@ def test_live_probe_verified_scoped_alias_registry_is_exact_and_league_bound():
 
 
 
+def test_live_probe_december_27_aliases_are_exact_and_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    aliases = {
+        "Suudi Arabistan 1. Lig": {
+            "AL Tai": "Al-Tai",
+            "AL Jandal": "Al-Jandal",
+            "AL Ula": "Al Ula FC",
+            "AL Anwar": "Al-Anwar Club",
+            "AL Raed FC": "Al-Raed SFC",
+        },
+        "İngiltere Ulusal Lig": {
+            "Scunthorpe": "Scunthorpe United",
+            "Carlisle": "Carlisle United",
+            "Hartlepool": "Hartlepool United",
+            "Southend": "Southend United",
+        },
+        "İngiltere Amatör Konferans Ligi Kuzey": {
+            "Hednesford": "Hednesford Town",
+            "Chorley": "Chorley FC",
+            "Telford United": "AFC Telford United",
+            "Macclesfield FC": "Macclesfield Town",
+        },
+        "Portekiz 2. Lig": {
+            "Sporting Farense": "SC Farense",
+            "Portimonense": "Portimonense SC",
+        },
+        "Çin CBA": {
+            "Sichuan Blue Whales": "Sichuan Jinqiang Blue Whales",
+            "Beijing Ducks": "Beijing Shougang Ducks",
+        },
+    }
+    for competition, teams in aliases.items():
+        for source, expected in teams.items():
+            normalized, applied = provider._normalize_team(source, competition)
+            assert normalized == provider._normalize(expected), (
+                competition, source, expected, normalized
+            )
+            assert applied is True
+            unrelated, unrelated_applied = provider._normalize_team(
+                source, "Unrelated Competition"
+            )
+            assert unrelated == provider._normalize(source)
+            assert unrelated_applied is False
+
+
+def test_live_probe_december_27_exact_alias_pairs_price_only_their_fixture():
+    cases = [
+        ("Suudi Arabistan 1. Lig", "Saudi Arabia Division 1",
+         "AL Tai", "AL Jeel", "Al-Tai", "Al Jeel"),
+        ("Suudi Arabistan 1. Lig", "Saudi Arabia Division 1",
+         "AL Jandal", "AL Ula", "Al-Jandal", "Al Ula FC"),
+        ("Suudi Arabistan 1. Lig", "Saudi Arabia Division 1",
+         "AL Anwar", "AL Raed FC", "Al-Anwar Club", "Al-Raed SFC"),
+        ("İngiltere Ulusal Lig", "English National League",
+         "Halifax Town", "Scunthorpe", "Halifax Town", "Scunthorpe United"),
+        ("İngiltere Ulusal Lig", "English National League",
+         "Carlisle", "Hartlepool", "Carlisle United", "Hartlepool United"),
+        ("İngiltere Ulusal Lig", "English National League",
+         "Sutton United", "Southend", "Sutton United", "Southend United"),
+        ("İngiltere Amatör Konferans Ligi Kuzey", "ENG National League North",
+         "Hednesford", "Chorley", "Hednesford Town", "Chorley FC"),
+        ("İngiltere Amatör Konferans Ligi Kuzey", "ENG National League North",
+         "Telford United", "Macclesfield FC", "AFC Telford United", "Macclesfield Town"),
+        ("Portekiz 2. Lig", "Liga Portugal 2",
+         "Sporting Farense", "Portimonense", "SC Farense", "Portimonense SC"),
+    ]
+    for index, (iddaa_comp, sportscore_comp, iddaa_home, iddaa_away,
+                fixture_home, fixture_away) in enumerate(cases, start=1):
+        event = football_event(
+            mbs=1, home=iddaa_home, away=iddaa_away, competition_id=10
+        )
+        event["i"] = 14000 + index
+        client = FakeIddaaClient(
+            [{"i": 10, "n": iddaa_comp, "si": "1"}], football=[event]
+        )
+        fixture = Fixture(
+            "football", fixture_home, fixture_away, sportscore_comp,
+            NOW + timedelta(hours=2), "SportScore",
+            f"dec27-scoped-alias-{index}",
+        )
+        snapshot, stats = IddaaComOddsProvider(
+            client, clock=lambda: NOW
+        ).fetch_for_fixtures([fixture], now=NOW)
+        assert snapshot.lookup(fixture) is not None, (
+            iddaa_comp, iddaa_home, iddaa_away, stats
+        )
+        assert snapshot.mbs_for(fixture) == 1
+        assert stats["events_identity_matched"] == 1
+        assert stats["fixtures_priced"] == 1
+
+
+def test_live_probe_december_27_cba_aliases_price_exact_basketball_fixture():
+    fixture = Fixture(
+        "basketball",
+        "Sichuan Jinqiang Blue Whales",
+        "Beijing Shougang Ducks",
+        "Chinese Basketball Association",
+        NOW + timedelta(hours=2),
+        "SportScore",
+        "dec27-cba-scoped-alias",
+    )
+    event = {
+        "i": 15001,
+        "d": fixture.kickoff.timestamp(),
+        "ci": 20,
+        "hn": "Sichuan Blue Whales",
+        "an": "Beijing Ducks",
+        "mbc": 1,
+        "m": [
+            {
+                "t": 1,
+                "st": 2,
+                "o": [{"n": "1", "odd": 1.8}, {"n": "2", "odd": 2.0}],
+            }
+        ],
+    }
+    client = FakeIddaaClient(
+        [{"i": 20, "n": "Çin CBA", "si": "2"}], basketball=[event]
+    )
+    snapshot, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).fetch_for_fixtures([fixture], now=NOW)
+    assert snapshot.lookup(fixture) == {"home_win": 1.8, "away_win": 2.0}
+    assert snapshot.mbs_for(fixture) == 1
+    assert stats["events_identity_matched"] == 1
+    assert stats["fixtures_priced"] == 1
+
+
 def test_live_verified_december_26_alias_pairs_price_only_exact_football_fixtures():
     cases = [
         {
