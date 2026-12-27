@@ -110,7 +110,7 @@ def test_type_one_detail_probe_counts_only_exact_id_mbs1_priced_details():
     }
 
     selected = _type_one_detail_candidates(events, now=now, per_sport=5)
-    summary = _summarize_type_one_details(events, details, now=now)
+    summary = _summarize_type_one_details(events, details)
 
     assert selected == [("1", "101")]
     assert summary["diagnostic_only"] is True
