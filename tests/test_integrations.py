@@ -543,6 +543,12 @@ def test_summary_report_explains_correlated_market_observations():
                     blocked_quality=0,
                     analysis_errors=0,
                     saved_predictions=0,
+                    iddaa_event_link_stats={
+                        "predictions_checked": 3268,
+                        "exact_links_appended": 59,
+                        "already_linked": 0,
+                        "conflicts_quarantined": 0,
+                    },
                 )
             report = (root / "reports" / "v8_latest.md").read_text(
                 encoding="utf-8"
@@ -553,6 +559,14 @@ def test_summary_report_explains_correlated_market_observations():
         self.assertEqual(
             result["secondary_settlement_stats"]["iddaa.com"]["result_requests"],
             2,
+        )
+        self.assertEqual(
+            result["secondary_settlement_stats"]["event_link_ledger"]["exact_links_appended"],
+            59,
+        )
+        self.assertEqual(
+            result["secondary_settlement_stats"]["event_link_ledger"]["predictions_checked"],
+            3268,
         )
         self.assertIn("İkincil sonuç kaynağı: iddaa.com", report)
         self.assertIn("Bağlantılı bekleyen tahmin: 2", report)
