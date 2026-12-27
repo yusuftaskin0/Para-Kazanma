@@ -64,6 +64,14 @@ def test_report_does_not_label_candidate_when_stress_and_interval_fail():
     assert "Bahis filtresi: VALUE_CANDIDATE_REVIEW" not in report
 
 
+def test_report_displays_source_update_time_separately_from_capture_time():
+    item = _report_item(stress=0.73, bootstrap=0.74, interval=(0.71, 0.82))
+    item["odds_source_updated_at"] = "2026-12-23T11:58:00+00:00"
+    report = _render(item)
+    assert "Oran kaynak güncelleme zamanı: 2026-12-23T11:58:00+00:00" in report
+    assert "Oran yakalama zamanı: 2026-12-23T11:59:00+00:00" in report
+
+
 def test_report_keeps_candidate_label_when_all_simulation_gates_pass():
     report = _render(_report_item(stress=0.73, bootstrap=0.74, interval=(0.71, 0.82)))
     assert "Bahis filtresi: VALUE_CANDIDATE_REVIEW" in report
