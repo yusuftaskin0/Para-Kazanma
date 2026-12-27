@@ -101,43 +101,42 @@ class IddaaComResultsProvider:
         self.recent_dates_per_sport = min(recent_dates_per_sport, max_dates_per_sport)
 
     @staticmethod
+    def _valid_event_id(raw: Any) -> str | None:
+        if isinstance(raw, bool) or not isinstance(raw, (str, int)):
+            return None
+        value = str(raw).strip()
+        if not value or len(value) > 80 or not all(
+            char.isascii() and (char.isalnum() or char in "-_")
+            for char in value
+        ):
+            return None
+        return value
+
+    @staticmethod
     def _event_id(
         prediction: Mapping[str, Any],
         event_id_links: Mapping[str, str] | None = None,
     ) -> str | None:
         metadata = prediction.get("provider_event")
         if isinstance(metadata, Mapping):
-            raw = metadata.get("iddaa_event_id")
-            if isinstance(raw, (str, int)) and not isinstance(raw, bool):
-                value = str(raw).strip()
-                if value and len(value) <= 80 and all(
-                    char.isascii() and (char.isalnum() or char in "-_")
-                    for char in value
-                ):
-                    return value
+            event_id = IddaaComResultsProvider._valid_event_id(
+                metadata.get("iddaa_event_id")
+            )
+            if event_id is not None:
+                return event_id
         if str(prediction.get("provider") or "").strip().casefold() == "iddaa.com":
-            raw = prediction.get("provider_match_id")
-            if isinstance(raw, (str, int)) and not isinstance(raw, bool):
-                value = str(raw).strip()
-                if value and len(value) <= 80 and all(
-                    char.isascii() and (char.isalnum() or char in "-_")
-                    for char in value
-                ):
-                    return value
+            event_id = IddaaComResultsProvider._valid_event_id(
+                prediction.get("provider_match_id")
+            )
+            if event_id is not None:
+                return event_id
         prediction_id = prediction.get("prediction_id")
         raw_link = (
             event_id_links.get(prediction_id)
             if isinstance(event_id_links, Mapping) and isinstance(prediction_id, str)
             else None
         )
-        if isinstance(raw_link, str):
-            value = raw_link.strip()
-            if value and len(value) <= 80 and all(
-                char.isascii() and (char.isalnum() or char in "-_")
-                for char in value
-            ):
-                return value
-        return None
+        return IddaaComResultsProvider._valid_event_id(raw_link)
 
     @staticmethod
     def _event_identity(prediction: Mapping[str, Any]) -> tuple[str, str, str, str] | None:
@@ -188,6 +187,10 @@ class IddaaComResultsProvider:
             "status": "SUCCEEDED",
             "eligible_linked_predictions": 0,
             "sidecar_linked_predictions": 0,
+            "append_only_ledger_links_available_for_pending_predictions": 0,
+            "append_only_ledger_links_redundant_with_inline_id": 0,
+            "append_only_ledger_inline_conflicts": 0,
+            "append_only_ledger_invalid_ids": 0,
             "unlinked_pending_predictions": 0,
             "pending_predictions_outside_requested_window": 0,
             "result_requests": 0,
@@ -218,7 +221,27 @@ class IddaaComResultsProvider:
                 stats["pending_predictions_outside_requested_window"] += 1
                 continue
             inline_event_id = self._event_id(row)
-            event_id = self._event_id(row, event_id_links)
+            prediction_id = row.get("prediction_id")
+            raw_ledger_id = (
+                event_id_links.get(prediction_id)
+                if isinstance(event_id_links, Mapping) and isinstance(prediction_id, str)
+                else None
+            )
+            ledger_event_id = self._valid_event_id(raw_ledger_id)
+            if raw_ledger_id is not None and ledger_event_id is None:
+                stats["append_only_ledger_invalid_ids"] += 1
+            if ledger_event_id is not None:
+                stats["append_only_ledger_links_available_for_pending_predictions"] += 1
+                if inline_event_id is not None:
+                    if inline_event_id != ledger_event_id:
+                        stats["append_only_ledger_inline_conflicts"] += 1
+                        continue
+                    stats["append_only_ledger_links_redundant_with_inline_id"] += 1
+
+            # Inline metadata is authoritative when present, but it must agree
+            # with the independently verified append-only link if both exist.
+            # Otherwise use the exact-identity ledger as a fallback.
+            event_id = inline_event_id or ledger_event_id
             if event_id is None:
                 stats["unlinked_pending_predictions"] += 1
                 continue

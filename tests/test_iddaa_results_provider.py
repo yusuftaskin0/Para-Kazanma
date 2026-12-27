@@ -331,6 +331,74 @@ def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_b
     assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14
 
 
+def test_result_provider_reports_matching_ledger_link_when_inline_id_is_also_present():
+    event = _prediction("9001")
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}},
+        }
+    })
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event],
+        start_date="2026-12-23",
+        end_date="2026-12-23",
+        now=NOW,
+        event_id_links={event["prediction_id"]: "9001"},
+    )
+
+    assert len(results) == 1
+    assert stats["eligible_linked_predictions"] == 1
+    assert stats["append_only_ledger_links_available_for_pending_predictions"] == 1
+    assert stats["append_only_ledger_links_redundant_with_inline_id"] == 1
+    assert stats["append_only_ledger_inline_conflicts"] == 0
+    assert stats["sidecar_linked_predictions"] == 0
+
+
+def test_result_provider_rejects_append_only_ledger_conflict_with_inline_event_id():
+    event = _prediction("9001")
+    client = FakeResultsClient({
+        (1, "2026-12-23"): {
+            "9001": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}},
+            "9002": {"s": 6, "ht": {"c": 3}, "at": {"c": 0}},
+        }
+    })
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event],
+        start_date="2026-12-23",
+        end_date="2026-12-23",
+        now=NOW,
+        event_id_links={event["prediction_id"]: "9002"},
+    )
+
+    assert results == []
+    assert stats["eligible_linked_predictions"] == 0
+    assert stats["append_only_ledger_links_available_for_pending_predictions"] == 1
+    assert stats["append_only_ledger_links_redundant_with_inline_id"] == 0
+    assert stats["append_only_ledger_inline_conflicts"] == 1
+    assert client.calls == []
+
+
+def test_result_provider_rejects_malformed_append_only_ledger_event_id():
+    event = _prediction()
+    event["provider_event"] = {}
+    client = FakeResultsClient({})
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [event],
+        start_date="2026-12-23",
+        end_date="2026-12-23",
+        now=NOW,
+        event_id_links={event["prediction_id"]: "../9001"},
+    )
+
+    assert results == []
+    assert stats["unlinked_pending_predictions"] == 1
+    assert stats["append_only_ledger_invalid_ids"] == 1
+    assert client.calls == []
+
+
 def test_result_provider_uses_exact_persisted_event_link_without_mutating_prediction():
     event = _prediction("9001")
     event["provider_event"] = {}
