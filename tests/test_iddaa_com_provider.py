@@ -1735,6 +1735,62 @@ def test_iddaa_http_cache_headers_are_diagnostic_only_without_last_modified():
     assert evidence["http_expires_observation_count"] == 2
 
 
+def test_iddaa_payload_timestamp_fields_are_reported_but_not_trusted_as_freshness():
+    events_payload = {
+        "isSuccess": True,
+        "data": {
+            "events": [{
+                "i": "123",
+                "d": 1798398000,
+                "mbc": 1,
+                "updatedAt": "2026-12-27T19:00:00+00:00",
+                "m": [{
+                    "t": 1,
+                    "st": 1,
+                    "marketUpdatedAt": "2026-12-27T19:01:00+00:00",
+                    "o": [],
+                }],
+            }]
+        },
+    }
+    details_payload = {
+        "isSuccess": True,
+        "data": {
+            "i": "123",
+            "lastModified": "2026-12-27T19:02:00+00:00",
+            "m": [{
+                "t": 1,
+                "st": 1,
+                "updateTime": 1798398120,
+                "o": [],
+            }],
+        },
+    }
+    session = _FakeIddaaHttpSession([
+        _FakeIddaaHttpResponse(events_payload),
+        _FakeIddaaHttpResponse(details_payload),
+    ])
+    client = IddaaComClient(session=session, max_retries=0)
+
+    client.get_events(1)
+    client.get_event_details("123")
+    evidence = client.source_timestamp_evidence()
+
+    assert evidence["verified"] is False
+    assert evidence["source_updated_at"] is None
+    assert evidence["payload_schema_observations"] == {
+        "event": 1,
+        "event_detail": 1,
+        "market": 2,
+    }
+    assert evidence["timestamp_candidate_field_types"] == {
+        "event.updatedAt": {"str": 1},
+        "event_detail.lastModified": {"str": 1},
+        "market.marketUpdatedAt": {"str": 1},
+        "market.updateTime": {"int": 1},
+    }
+
+
 def test_iddaa_client_uses_oldest_last_modified_across_price_responses():
     session = _FakeIddaaHttpSession([
         _FakeIddaaHttpResponse(
