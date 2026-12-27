@@ -523,6 +523,7 @@ def test_summary_report_explains_correlated_market_observations():
                 settlements_path=root / "settlements.jsonl",
                 performance_path=root / "performance.jsonl",
                 state_path=root / "model-state.json",
+                iddaa_event_links_path=root / "iddaa_event_links.jsonl",
                 reports_dir=root / "reports",
             )
             with patch(
