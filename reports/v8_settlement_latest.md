@@ -1,9 +1,9 @@
 # V8 latest settlement reconciliation
 
-- Generated: 2026-12-27T21:23:57.058427+00:00
+- Generated: 2026-12-27T21:35:48.743943+00:00
 - Status: SUCCEEDED_WITH_WARNINGS
-- Pending checked: 299
-- Newly settled predictions: 2
+- Pending checked: 297
+- Newly settled predictions: 0
 - Remaining pending: 297
 - Verified finished but not yet settled: 4
 
@@ -30,7 +30,7 @@
 - Team-history raw sample: `{"away": "Etha Encomi", "away_score": null, "competition": "Cypriot Basketball Division A", "home": "Morphou", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T17:00:00+00:00", "score": null, "status": "upcoming"}`
 
 ### Football
-- Pending past kickoff: 247
+- Pending past kickoff: 245
 - Accepted finished results: 3
 - Settled predictions: 0
 - Still pending (all result sources): 245
@@ -47,7 +47,7 @@
 - Team-history raw sample: `{"away": "Wamanafo Mighty Royals FC", "away_score": null, "competition": "Ghana Division 1", "home": "Techiman Liberty", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-02-06T15:00:00+00:00", "score": null, "status": "upcoming"}`
 
 ## Secondary result providers
-- iddaa.com: {"accepted_finished_results": 1, "ambiguous_event_ids": 0, "eligible_linked_predictions": 5, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "matched_event_ids": 1, "not_finished_events": 2, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 3, "result_date_candidates_by_sport": {"basketball": 2, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 2, "football": 1}, "result_request_errors": [], "result_requests": 3, "settled_predictions": 2, "sidecar_linked_predictions": 0, "status": "SUCCEEDED", "unlinked_pending_predictions": 294, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
+- iddaa.com: {"accepted_finished_results": 0, "ambiguous_event_ids": 0, "eligible_linked_predictions": 3, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "matched_event_ids": 0, "not_finished_events": 2, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 2, "result_date_candidates_by_sport": {"basketball": 2}, "result_dates_deferred_by_sport": {"basketball": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0}, "result_dates_selected_by_sport": {"basketball": 2}, "result_request_errors": [], "result_requests": 2, "settled_predictions": 0, "sidecar_linked_predictions": 0, "status": "NO_VERIFIED_FINISHED_RESULTS", "unlinked_pending_predictions": 294, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
 
 ## Safety
 Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.
