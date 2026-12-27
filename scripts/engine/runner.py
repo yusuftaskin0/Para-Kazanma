@@ -925,16 +925,16 @@ class V8DailyRunner:
                 mbs_one_percent = mbs_one_priced / mbs_one_events if mbs_one_events else 0.0
                 mbs_two_percent = mbs_two_priced / mbs_two_events if mbs_two_events else 0.0
                 timestamp_verified = (
-                    stats.get("source_timestamp_verified") is True
-                    or stats.get("market_timestamp_available") is True
+                    odds_provider_stats.get("source_timestamp_verified") is True
+                    or odds_provider_stats.get("market_timestamp_available") is True
                 )
                 timestamp_observations = int(
-                    stats.get("source_timestamp_observation_count", 0) or 0
+                    odds_provider_stats.get("source_timestamp_observation_count", 0) or 0
                 )
                 timestamp_missing = int(
-                    stats.get("source_timestamp_missing_count", 0) or 0
+                    odds_provider_stats.get("source_timestamp_missing_count", 0) or 0
                 )
-                source_updated_at = stats.get("source_updated_at")
+                source_updated_at = odds_provider_stats.get("source_updated_at")
                 if timestamp_verified:
                     timestamp_note = (
                         "HTTP Last-Modified kaynak zamanı doğrulandı"
