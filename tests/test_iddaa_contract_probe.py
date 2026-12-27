@@ -144,7 +144,7 @@ def test_type_one_detail_probe_rejects_mismatched_event_id_and_unverified_mbs():
         }
     }
 
-    summary = _summarize_type_one_details(events, details, now=now)
+    summary = _summarize_type_one_details(events, details)
 
     assert summary["identity_verified"] == 0
     assert summary["event_identity_verified"] == 1
