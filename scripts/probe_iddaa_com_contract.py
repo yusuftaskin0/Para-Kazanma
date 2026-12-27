@@ -31,6 +31,7 @@ def inspect_contract(
     market_config_payload: Mapping[str, Any],
     *,
     now: datetime,
+    type_one_details: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
@@ -166,6 +167,130 @@ def inspect_contract(
         "by_sport_query": by_sport_query,
     }
 
+def _summarize_type_one_details(
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    details: Mapping[str, Mapping[str, Any]],
+    *,
+    now: datetime,
+) -> dict[str, Any]:
+    """Inspect a bounded sample of type=1 MBS=1 detail records; never price them."""
+    reference = now.astimezone(timezone.utc).timestamp()
+    summary: dict[str, Any] = {
+        "diagnostic_only": True,
+        "requested": len(details),
+        "identity_verified": 0,
+        "mbs_verified": 0,
+        "with_markets": 0,
+        "with_valid_prices": 0,
+        "usable_detail_samples": 0,
+        "samples": [],
+    }
+    for key, payload in details.items():
+        sport_id, _, event_id = key.partition(":")
+        feed = events_by_sport.get(f"{sport_id}:type=1", {})
+        feed_data = feed.get("data") if isinstance(feed, Mapping) else None
+        feed_events = feed_data.get("events") if isinstance(feed_data, Mapping) else []
+        source_event = next(
+            (
+                row for row in feed_events
+                if isinstance(row, Mapping) and str(row.get("i")) == event_id
+            ),
+            None,
+        )
+        source_mbs = source_event.get("mbc") if isinstance(source_event, Mapping) else None
+        if not isinstance(payload, Mapping) or payload.get("probe_error"):
+            outcome = "REQUEST_FAILED"
+            data: Mapping[str, Any] = {}
+        else:
+            raw_data = payload.get("data")
+            data = raw_data if isinstance(raw_data, Mapping) else {}
+            returned_id = data.get("i", data.get("id"))
+            identity_ok = (
+                source_event is not None
+                and returned_id is not None
+                and str(returned_id).strip() == event_id
+            )
+            detail_mbs = data.get("mbc")
+            mbs_ok = (
+                type(source_mbs) is int and source_mbs == 1
+                and type(detail_mbs) is int and detail_mbs == source_mbs
+            )
+            markets = data.get("m")
+            market_rows = markets if isinstance(markets, list) else []
+            valid_price_count = 0
+            for market in market_rows:
+                if not isinstance(market, Mapping):
+                    continue
+                outcomes = market.get("o")
+                if not isinstance(outcomes, list):
+                    continue
+                valid_price_count += sum(
+                    1 for outcome in outcomes
+                    if isinstance(outcome, Mapping)
+                    and isinstance(outcome.get("odd"), (int, float))
+                    and not isinstance(outcome.get("odd"), bool)
+                    and 1 < float(outcome["odd"]) <= 10000
+                )
+            has_markets = bool(market_rows)
+            has_prices = valid_price_count > 0
+            if identity_ok:
+                summary["identity_verified"] += 1
+            if mbs_ok:
+                summary["mbs_verified"] += 1
+            if has_markets:
+                summary["with_markets"] += 1
+            if has_prices:
+                summary["with_valid_prices"] += 1
+            usable = identity_ok and mbs_ok and has_prices
+            if usable:
+                summary["usable_detail_samples"] += 1
+            outcome = (
+                "EXACT_ID_MBS1_PRICED_DETAIL" if usable
+                else "DETAIL_HAS_NO_VALID_PRICES" if identity_ok and mbs_ok
+                else "DETAIL_IDENTITY_OR_MBS_NOT_VERIFIED"
+            )
+        if len(summary["samples"]) < 10:
+            summary["samples"].append({
+                "sport_id": sport_id,
+                "event_id": event_id,
+                "source_mbs": source_mbs,
+                "detail_mbs": data.get("mbc"),
+                "detail_market_count": len(data.get("m", [])) if isinstance(data.get("m"), list) else 0,
+                "outcome": outcome,
+            })
+    return summary
+
+
+def _type_one_detail_candidates(
+    events_by_sport: Mapping[str, Mapping[str, Any]],
+    *,
+    now: datetime,
+    per_sport: int = 5,
+) -> list[tuple[str, str]]:
+    """Choose the next exact-ID MBS=1 type=1 fixtures for a read-only detail probe."""
+    reference = now.astimezone(timezone.utc).timestamp()
+    selected: list[tuple[str, str]] = []
+    for sport_id in ("1", "2"):
+        payload = events_by_sport.get(f"{sport_id}:type=1", {})
+        data = payload.get("data") if isinstance(payload, Mapping) else None
+        events = data.get("events") if isinstance(data, Mapping) else []
+        candidates = [
+            row for row in events
+            if isinstance(row, Mapping)
+            and type(row.get("mbc")) is int and row.get("mbc") == 1
+            and isinstance(row.get("i"), (str, int))
+            and not isinstance(row.get("i"), bool)
+            and str(row.get("i")).strip()
+            and isinstance(row.get("d"), (int, float))
+            and not isinstance(row.get("d"), bool)
+            and float(row["d"]) > reference
+        ]
+        candidates.sort(key=lambda row: float(row["d"]))
+        selected.extend(
+            (sport_id, str(row["i"]).strip()) for row in candidates[:per_sport]
+        )
+    return selected
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     events: dict[str, Any] = {}
@@ -186,7 +311,22 @@ def main() -> int:
                     events[query_key] = {"probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"}
         competitions = _get(session, "competitions")
         market_config = _get(session, "get_market_config")
-    result = inspect_contract(events, competitions, market_config, now=now)
+    type_one_details: dict[str, Any] = {}
+    for sport_id, event_id in _type_one_detail_candidates(events, now=now):
+        key = f"{sport_id}:{event_id}"
+        try:
+            type_one_details[key] = _get(session, f"event/{event_id}")
+        except Exception as exc:
+            type_one_details[key] = {
+                "probe_error": f"{type(exc).__name__}: {str(exc)[:200]}"
+            }
+    result = inspect_contract(
+        events, competitions, market_config, now=now,
+        type_one_details=type_one_details,
+    )
+    result["type_one_event_detail_probe"] = _summarize_type_one_details(
+        events, type_one_details, now=now
+    )
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 1 if result["status"] == "CONTRACT_FAILED" else 0
 
