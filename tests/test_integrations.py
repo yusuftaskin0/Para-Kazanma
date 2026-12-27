@@ -561,10 +561,11 @@ def test_summary_report_explains_correlated_market_observations():
             result["secondary_settlement_stats"]["iddaa.com"]["result_requests"],
             2,
         )
-        self.assertEqual(
-            result["secondary_settlement_stats"]["event_link_ledger"]["exact_links_appended"],
-            59,
-        )
+        ledger = result["secondary_settlement_stats"]["event_link_ledger"]
+        self.assertEqual(ledger["status"], "SUCCEEDED")
+        self.assertEqual(ledger["verified_links_available"], 0)
+        self.assertNotIn("error", ledger)
+        self.assertEqual(ledger["exact_links_appended"], 59)
         self.assertEqual(
             result["secondary_settlement_stats"]["event_link_ledger"]["predictions_checked"],
             3268,
