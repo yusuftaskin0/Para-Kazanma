@@ -686,23 +686,11 @@ class SettlementStore:
             raise DataValidationError("Tamamlanmış basketbol maçında beraberlik olamaz.")
 
         all_predictions = self.predictions.list_records()
-        # A result for an event moved to an earlier kickoff must never settle a
-        # prediction created for the later scheduled event, even if the provider
-        # reused the same event ID.
-        for saved_prediction in all_predictions:
-            if not _provider_identity_matches(saved_prediction, fixture):
-                continue
-            try:
-                saved_kickoff = _aware_utc(
-                    datetime.fromisoformat(str(saved_prediction["kickoff"])),
-                    "prediction.kickoff",
-                )
-            except (KeyError, TypeError, ValueError, DataValidationError):
-                continue
-            if kickoff < saved_kickoff - timedelta(minutes=5):
-                raise DataValidationError(
-                    "Sağlayıcı sonucu, tahminin kayıtlı başlama zamanından önceki bir fikstüre ait."
-                )
+
+        # A provider event ID may be reused across rescheduled forecasts. Do not
+        # let another prediction with a different kickoff veto this result: every
+        # candidate is independently checked against the exact provider ID and
+        # kickoff tolerance in the matching loop below.
 
         result_key = _event_key(
             sport=fixture.sport, home=fixture.home_name, away=fixture.away_name,
@@ -739,6 +727,44 @@ class SettlementStore:
                     method = "strict_provider_slug_fallback"
             if method is None:
                 continue
+
+            # Only predictions persisted before the actual match kickoff may be
+            # evaluated. Missing, malformed, or post-kickoff recorded_at values
+            # fail closed; another later-scheduled forecast cannot block a valid
+            # earlier prediction for the same provider-issued event ID.
+            try:
+                recorded_at = _aware_utc(
+                    datetime.fromisoformat(
+                        str(row["recorded_at"]).replace("Z", "+00:00")
+                    ),
+                    "prediction.recorded_at",
+                )
+            except (KeyError, TypeError, ValueError, DataValidationError):
+                recorded_at = None
+            if recorded_at is None or recorded_at >= kickoff:
+                self.last_reconciliation_stats["post_kickoff_recording_skips"] = (
+                    int(self.last_reconciliation_stats.get("post_kickoff_recording_skips", 0) or 0) + 1
+                )
+                samples = self.last_reconciliation_stats.setdefault(
+                    "post_kickoff_recording_skip_samples", []
+                )
+                if isinstance(samples, list) and len(samples) < 8:
+                    samples.append({
+                        "prediction_id": prediction_id,
+                        "sport": fixture.sport,
+                        "provider_match_id": fixture.provider_match_id,
+                        "recorded_at": row.get("recorded_at"),
+                        "fixture_kickoff": kickoff.isoformat(),
+                        "reason": "missing_or_not_before_kickoff",
+                    })
+                sport_stats = self.last_reconciliation_stats.setdefault(
+                    "by_sport", {}
+                ).setdefault(fixture.sport, {})
+                sport_stats["post_kickoff_recording_skips"] = (
+                    int(sport_stats.get("post_kickoff_recording_skips", 0) or 0) + 1
+                )
+                continue
+
             previous = match_methods.get(prediction_id)
             if previous is None or match_priority[method] < match_priority[previous]:
                 predictions_by_id[prediction_id] = row
@@ -921,6 +947,8 @@ class SettlementStore:
             "detail_lookup_rescheduled": 0, "detail_nonstarted_statuses": 0,
             "detail_status_conflicts": 0,
             "detail_lookup_failed": 0, "settlement_validation_errors": 0,
+            "post_kickoff_recording_skips": 0,
+            "post_kickoff_recording_skip_samples": [],
             "settled_predictions": 0, "by_sport": {},
         }
         all_results: list[_Result] = []
@@ -1902,6 +1930,7 @@ class SettlementStore:
                     "accepted_finished_results": len(results),
                     "duplicate_finished_result_event_records": max(0, len(results) - len(result_event_keys)),
                     "settlement_validation_errors": 0,
+                    "post_kickoff_recording_skips": 0,
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
                     "strict_event_fallback_fixtures": len(event_matched_ids),
                     "strict_provider_slug_fallback_fixtures": len(slug_matched_ids),
