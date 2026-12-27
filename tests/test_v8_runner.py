@@ -629,9 +629,9 @@ def test_statistical_report_displays_candidate_odds_expiry():
             "data_quality": 95,
             "kickoff": "2026-12-23T12:00:00+00:00",
             "odds_captured_at": "2026-12-22T11:55:00+00:00",
-        "odds_source_updated_at": "2026-12-22T11:55:00+00:00",
-        "odds_source_timestamp_verified": True,
-        "odds_source_timestamp_source": "HTTP Last-Modified",
+            "odds_source_updated_at": "2026-12-22T11:55:00+00:00",
+            "odds_source_timestamp_verified": True,
+            "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_valid_until": "2026-12-22T12:10:00+00:00",
         }],
     )
@@ -814,9 +814,9 @@ def test_stale_prices_are_not_counted_as_current_non_candidate_assessments():
             "odds_parity_verified": True,
             "odds_mbs_one_verified": True,
             "odds_captured_at": stale_capture,
-        "odds_source_updated_at": stale_capture,
-        "odds_source_timestamp_verified": True,
-        "odds_source_timestamp_source": "HTTP Last-Modified",
+            "odds_source_updated_at": stale_capture,
+            "odds_source_timestamp_verified": True,
+            "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_quotes": {"home_win": 1.80},
             "bet_assessment": {
                 "status": status,
@@ -835,7 +835,7 @@ def test_stale_prices_are_not_counted_as_current_non_candidate_assessments():
         assert candidates == []
 
 
-def test_priced_candidate_without_capture_time_is_fail_closed():
+def test_priced_candidate_without_verified_source_timestamp_is_fail_closed():
     now = datetime.now(timezone.utc)
     fixture = Fixture(
         "football", "Home", "Away", "League", now + timedelta(days=1),
@@ -860,7 +860,7 @@ def test_priced_candidate_without_capture_time_is_fail_closed():
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [item], 0.70, 80, now=now
     )
-    assert statuses == {"STALE_ODDS": 1}
+    assert statuses == {"ODDS_SOURCE_TIMESTAMP_UNVERIFIED": 1}
     assert candidates == []
 
 
@@ -1109,9 +1109,9 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
             "odds_mbs_verified": True,
             "odds_mbs": mbs,
             "odds_captured_at": now.isoformat(),
-        "odds_source_updated_at": now.isoformat(),
-        "odds_source_timestamp_verified": True,
-        "odds_source_timestamp_source": "HTTP Last-Modified",
+            "odds_source_updated_at": now.isoformat(),
+            "odds_source_timestamp_verified": True,
+            "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_quotes": {"home_win": 1.80},
             "monte_carlo": {"probabilities": {"home_win": probability - 0.01}},
             "stress_test": {"probabilities": {"home_win": probability - 0.03}},
