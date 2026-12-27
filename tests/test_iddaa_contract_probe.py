@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from scripts.probe_iddaa_com_contract import (
+    _fetch_type_one_details,
     _summarize_type_one_details,
     _type_one_detail_candidates,
     inspect_contract,
@@ -179,3 +180,49 @@ def test_type_one_detail_candidate_selection_excludes_unsupported_mbs_and_past_e
         ("1", "3"),
         ("2", "4"),
     ]
+
+
+
+def test_type_one_detail_fetch_reuses_open_http_session(monkeypatch):
+    now = datetime(2026, 12, 27, 10, tzinfo=timezone.utc)
+    kickoff = now + timedelta(hours=3)
+    events = {
+        "1:type=1": {
+            "data": {"events": [_event(101, 1, kickoff)]}
+        }
+    }
+
+    class FakeSession:
+        closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            self.closed = True
+
+    calls = []
+
+    def fake_get(session, path, params=None):
+        assert session.closed is False
+        calls.append(path)
+        return {
+            "data": {
+                "i": 101,
+                "hn": "Home",
+                "an": "Away",
+                "ci": 10,
+                "d": kickoff.timestamp(),
+                "mbc": 1,
+                "m": [],
+            }
+        }
+
+    session = FakeSession()
+    monkeypatch.setattr("scripts.probe_iddaa_com_contract._get", fake_get)
+    with session:
+        details = _fetch_type_one_details(session, events, now=now)
+
+    assert calls == ["event/101"]
+    assert session.closed is True
+    assert details["1:101"]["data"]["i"] == 101
