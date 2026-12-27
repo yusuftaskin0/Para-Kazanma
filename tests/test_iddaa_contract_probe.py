@@ -99,6 +99,10 @@ def test_type_one_detail_probe_counts_only_exact_id_mbs1_priced_details():
         "1:101": {
             "data": {
                 "i": 101,
+                "hn": "Home",
+                "an": "Away",
+                "ci": 10,
+                "d": kickoff.timestamp(),
                 "mbc": 1,
                 "m": [{"t": 1, "st": 1, "o": [{"n": "1", "odd": 1.8}, {"n": "2", "odd": 2.1}]}],
             }
@@ -112,11 +116,12 @@ def test_type_one_detail_probe_counts_only_exact_id_mbs1_priced_details():
     assert summary["diagnostic_only"] is True
     assert summary["requested"] == 1
     assert summary["identity_verified"] == 1
+    assert summary["event_identity_verified"] == 1
     assert summary["mbs_verified"] == 1
     assert summary["with_markets"] == 1
     assert summary["with_valid_prices"] == 1
     assert summary["usable_detail_samples"] == 1
-    assert summary["samples"][0]["outcome"] == "EXACT_ID_MBS1_PRICED_DETAIL"
+    assert summary["samples"][0]["outcome"] == "EXACT_ID_MBS1_FIXTURE_FIELDS_PRICED_DETAIL"
 
 
 def test_type_one_detail_probe_rejects_mismatched_event_id_and_unverified_mbs():
@@ -129,6 +134,10 @@ def test_type_one_detail_probe_rejects_mismatched_event_id_and_unverified_mbs():
         "1:101": {
             "data": {
                 "i": 999,
+                "hn": "Home",
+                "an": "Away",
+                "ci": 10,
+                "d": kickoff.timestamp(),
                 "mbc": 2,
                 "m": [{"t": 1, "st": 1, "o": [{"n": "1", "odd": 1.8}]}],
             }
@@ -138,6 +147,7 @@ def test_type_one_detail_probe_rejects_mismatched_event_id_and_unverified_mbs():
     summary = _summarize_type_one_details(events, details, now=now)
 
     assert summary["identity_verified"] == 0
+    assert summary["event_identity_verified"] == 1
     assert summary["mbs_verified"] == 0
     assert summary["with_valid_prices"] == 1
     assert summary["usable_detail_samples"] == 0
