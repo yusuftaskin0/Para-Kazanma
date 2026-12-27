@@ -364,6 +364,9 @@ def test_existing_prediction_with_fresh_iddaa_price_is_fully_reanalysed():
         }},
         source="iddaa.com:sportsbookv2",
         parity_verified=True,
+        source_updated_at=now,
+        source_timestamp_verified=True,
+        source_timestamp_source="HTTP Last-Modified",
     )
     store = _ExistingPredictionStore(fixture, identity_match=True)
     runner = V8DailyRunner(
