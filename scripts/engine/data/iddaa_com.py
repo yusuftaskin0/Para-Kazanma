@@ -60,8 +60,18 @@ class IddaaComClient:
         except (TypeError, ValueError, OverflowError):
             return None
 
+    @staticmethod
+    def _parse_http_age_seconds(value: Any) -> int | None:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value if value >= 0 else None
+        if isinstance(value, str) and value.strip().isdigit():
+            return int(value.strip())
+        return None
+
     def source_timestamp_evidence(self) -> dict[str, Any]:
-        """Summarize source update timestamps observed on all price-feed responses."""
+        """Separate source update proof from HTTP cache/response diagnostics."""
         observations = list(self._source_timestamp_observations)
         timestamps = [
             row["last_modified_at"]
@@ -72,6 +82,14 @@ class IddaaComClient:
         complete = bool(observations) and missing == 0
         oldest = min(timestamps) if timestamps else None
         newest = max(timestamps) if timestamps else None
+        ages = [
+            row["age_seconds"] for row in observations
+            if isinstance(row.get("age_seconds"), int)
+        ]
+        cache_controls = sorted({
+            row["cache_control"] for row in observations
+            if isinstance(row.get("cache_control"), str) and row["cache_control"]
+        })
         return {
             "verified": complete,
             "source": "HTTP Last-Modified" if complete else None,
@@ -80,6 +98,23 @@ class IddaaComClient:
             "source_updated_at": oldest.isoformat() if complete and oldest else None,
             "oldest_observed_at": oldest.isoformat() if oldest else None,
             "newest_observed_at": newest.isoformat() if newest else None,
+            # These headers are diagnostic only. They do not establish when the
+            # bookmaker last changed the odds and never unlock EV or betting.
+            "http_date_observation_count": sum(
+                isinstance(row.get("http_date_at"), datetime) for row in observations
+            ),
+            "http_age_observation_count": len(ages),
+            "http_age_seconds_max": max(ages) if ages else None,
+            "http_cache_control_observation_count": sum(
+                bool(row.get("cache_control")) for row in observations
+            ),
+            "http_cache_control_values": cache_controls[:10],
+            "http_etag_observation_count": sum(
+                bool(row.get("etag_present")) for row in observations
+            ),
+            "http_expires_observation_count": sum(
+                isinstance(row.get("expires_at"), datetime) for row in observations
+            ),
         }
 
     def _get_url(self, url: str, params: Mapping[str, Any] | None = None, *, endpoint: str) -> dict[str, Any]:
@@ -107,13 +142,24 @@ class IddaaComClient:
                 # HTTP Date and local capture time are deliberately not substitutes.
                 if endpoint == "iddaa.com events" or endpoint.startswith("iddaa.com event/"):
                     headers = getattr(response, "headers", {})
-                    raw_last_modified = (
-                        headers.get("Last-Modified")
-                        if hasattr(headers, "get") else None
-                    )
+                    header_get = headers.get if hasattr(headers, "get") else lambda _key: None
+                    raw_last_modified = header_get("Last-Modified")
+                    raw_date = header_get("Date")
+                    raw_age = header_get("Age")
+                    raw_cache_control = header_get("Cache-Control")
+                    raw_etag = header_get("ETag")
+                    raw_expires = header_get("Expires")
                     self._source_timestamp_observations.append({
                         "endpoint": endpoint,
                         "last_modified_at": self._parse_http_last_modified(raw_last_modified),
+                        "http_date_at": self._parse_http_last_modified(raw_date),
+                        "age_seconds": self._parse_http_age_seconds(raw_age),
+                        "cache_control": (
+                            raw_cache_control.strip()[:240]
+                            if isinstance(raw_cache_control, str) else None
+                        ),
+                        "etag_present": isinstance(raw_etag, str) and bool(raw_etag.strip()),
+                        "expires_at": self._parse_http_last_modified(raw_expires),
                     })
                 try:
                     payload = response.json()
@@ -1483,6 +1529,25 @@ class IddaaComOddsProvider:
             ),
             "source_timestamp_missing_count": int(
                 timestamp_evidence.get("missing_count", 0) or 0
+            ),
+            "http_date_observation_count": int(
+                timestamp_evidence.get("http_date_observation_count", 0) or 0
+            ),
+            "http_age_observation_count": int(
+                timestamp_evidence.get("http_age_observation_count", 0) or 0
+            ),
+            "http_age_seconds_max": timestamp_evidence.get("http_age_seconds_max"),
+            "http_cache_control_observation_count": int(
+                timestamp_evidence.get("http_cache_control_observation_count", 0) or 0
+            ),
+            "http_cache_control_values": list(
+                timestamp_evidence.get("http_cache_control_values", [])
+            )[:10],
+            "http_etag_observation_count": int(
+                timestamp_evidence.get("http_etag_observation_count", 0) or 0
+            ),
+            "http_expires_observation_count": int(
+                timestamp_evidence.get("http_expires_observation_count", 0) or 0
             ),
             "source_updated_at": source_updated_at.isoformat() if source_updated_at else None,
             "source_updated_at_oldest_observed": timestamp_evidence.get("oldest_observed_at"),
