@@ -41,6 +41,13 @@ class IddaaComClient:
             "User-Agent": "QuantitativeRiskEngine/8.0",
         })
         self._source_timestamp_observations: list[dict[str, Any]] = []
+        self._payload_field_counts: dict[str, dict[str, int]] = {
+            "event": {}, "event_detail": {}, "market": {},
+        }
+        self._payload_schema_observations: dict[str, int] = {
+            "event": 0, "event_detail": 0, "market": 0,
+        }
+        self._timestamp_candidate_field_types: dict[str, dict[str, int]] = {}
         self.closed = False
 
     def close(self) -> None:
@@ -69,6 +76,52 @@ class IddaaComClient:
         if isinstance(value, str) and value.strip().isdigit():
             return int(value.strip())
         return None
+
+    def _record_price_payload_schema(
+        self, endpoint: str, payload: Mapping[str, Any]
+    ) -> None:
+        """Record bounded field-name/type diagnostics; never interpret candidate values as freshness."""
+        data = payload.get("data")
+        if not isinstance(data, Mapping):
+            return
+        if endpoint == "iddaa.com events":
+            rows = data.get("events")
+            bucket = "event"
+        elif endpoint.startswith("iddaa.com event/"):
+            rows = [data]
+            bucket = "event_detail"
+        else:
+            return
+        if not isinstance(rows, list):
+            return
+
+        candidate_pattern = re.compile(
+            r"(updated|update|modified|modify|last.?change|change.?time|"
+            r"timestamp|created|revision|version|refresh)",
+            re.IGNORECASE,
+        )
+
+        def record_fields(target: str, row: Mapping[str, Any]) -> None:
+            self._payload_schema_observations[target] += 1
+            counts = self._payload_field_counts[target]
+            for raw_key, value in row.items():
+                field = str(raw_key)[:80]
+                counts[field] = counts.get(field, 0) + 1
+                if candidate_pattern.search(field):
+                    path = f"{target}.{field}"
+                    value_type = "null" if value is None else type(value).__name__
+                    types = self._timestamp_candidate_field_types.setdefault(path, {})
+                    types[value_type] = types.get(value_type, 0) + 1
+
+        for row in rows:
+            if not isinstance(row, Mapping):
+                continue
+            record_fields(bucket, row)
+            markets = row.get("m")
+            if isinstance(markets, list):
+                for market in markets:
+                    if isinstance(market, Mapping):
+                        record_fields("market", market)
 
     def source_timestamp_evidence(self) -> dict[str, Any]:
         """Separate source update proof from HTTP cache/response diagnostics."""
@@ -115,6 +168,17 @@ class IddaaComClient:
             "http_expires_observation_count": sum(
                 isinstance(row.get("expires_at"), datetime) for row in observations
             ),
+            # Payload schema information is diagnostic only. Candidate names and
+            # value types are exposed without treating any field as a source clock.
+            "payload_schema_observations": dict(self._payload_schema_observations),
+            "payload_field_counts": {
+                bucket: dict(sorted(counts.items())[:80])
+                for bucket, counts in self._payload_field_counts.items()
+            },
+            "timestamp_candidate_field_types": {
+                key: dict(sorted(value_types.items()))
+                for key, value_types in sorted(self._timestamp_candidate_field_types.items())[:80]
+            },
         }
 
     def _get_url(self, url: str, params: Mapping[str, Any] | None = None, *, endpoint: str) -> dict[str, Any]:
@@ -167,6 +231,8 @@ class IddaaComClient:
                     raise DataSourceError(f"{endpoint} geçerli JSON döndürmedi.") from exc
                 if not isinstance(payload, dict) or payload.get("isSuccess") is not True:
                     raise DataSourceError(f"{endpoint} yanıt sözleşmesi/isSuccess doğrulaması başarısız.")
+                if endpoint == "iddaa.com events" or endpoint.startswith("iddaa.com event/"):
+                    self._record_price_payload_schema(endpoint, payload)
                 return payload
             except DataSourceError:
                 raise
@@ -1548,6 +1614,15 @@ class IddaaComOddsProvider:
             ),
             "http_expires_observation_count": int(
                 timestamp_evidence.get("http_expires_observation_count", 0) or 0
+            ),
+            "payload_schema_observations": dict(
+                timestamp_evidence.get("payload_schema_observations", {})
+            ),
+            "payload_field_counts": dict(
+                timestamp_evidence.get("payload_field_counts", {})
+            ),
+            "timestamp_candidate_field_types": dict(
+                timestamp_evidence.get("timestamp_candidate_field_types", {})
             ),
             "source_updated_at": source_updated_at.isoformat() if source_updated_at else None,
             "source_updated_at_oldest_observed": timestamp_evidence.get("oldest_observed_at"),
