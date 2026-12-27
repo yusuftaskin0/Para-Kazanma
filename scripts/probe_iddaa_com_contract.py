@@ -173,12 +173,13 @@ def _summarize_type_one_details(
     now: datetime,
 ) -> dict[str, Any]:
     """Inspect a bounded sample of type=1 MBS=1 detail records; never price them."""
-    reference = now.astimezone(timezone.utc).timestamp()
     summary: dict[str, Any] = {
         "diagnostic_only": True,
         "requested": len(details),
         "identity_verified": 0,
+        "event_identity_verified": 0,
         "mbs_verified": 0,
+        "request_failed": 0,
         "with_markets": 0,
         "with_valid_prices": 0,
         "usable_detail_samples": 0,
@@ -199,6 +200,7 @@ def _summarize_type_one_details(
         source_mbs = source_event.get("mbc") if isinstance(source_event, Mapping) else None
         if not isinstance(payload, Mapping) or payload.get("probe_error"):
             outcome = "REQUEST_FAILED"
+            summary["request_failed"] += 1
             data: Mapping[str, Any] = {}
         else:
             raw_data = payload.get("data")
@@ -208,6 +210,23 @@ def _summarize_type_one_details(
                 source_event is not None
                 and returned_id is not None
                 and str(returned_id).strip() == event_id
+            )
+            def normalized_name(value: Any) -> str | None:
+                if not isinstance(value, str) or not value.strip():
+                    return None
+                return " ".join(value.casefold().split())
+            source_kickoff = source_event.get("d") if isinstance(source_event, Mapping) else None
+            detail_kickoff = data.get("d")
+            fixture_fields_ok = (
+                source_event is not None
+                and normalized_name(data.get("hn")) == normalized_name(source_event.get("hn"))
+                and normalized_name(data.get("an")) == normalized_name(source_event.get("an"))
+                and data.get("ci") == source_event.get("ci")
+                and isinstance(source_kickoff, (int, float))
+                and not isinstance(source_kickoff, bool)
+                and isinstance(detail_kickoff, (int, float))
+                and not isinstance(detail_kickoff, bool)
+                and abs(float(detail_kickoff) - float(source_kickoff)) <= 300
             )
             detail_mbs = data.get("mbc")
             mbs_ok = (
@@ -234,18 +253,20 @@ def _summarize_type_one_details(
             has_prices = valid_price_count > 0
             if identity_ok:
                 summary["identity_verified"] += 1
+            if fixture_fields_ok:
+                summary["event_identity_verified"] += 1
             if mbs_ok:
                 summary["mbs_verified"] += 1
             if has_markets:
                 summary["with_markets"] += 1
             if has_prices:
                 summary["with_valid_prices"] += 1
-            usable = identity_ok and mbs_ok and has_prices
+            usable = identity_ok and fixture_fields_ok and mbs_ok and has_prices
             if usable:
                 summary["usable_detail_samples"] += 1
             outcome = (
-                "EXACT_ID_MBS1_PRICED_DETAIL" if usable
-                else "DETAIL_HAS_NO_VALID_PRICES" if identity_ok and mbs_ok
+                "EXACT_ID_MBS1_FIXTURE_FIELDS_PRICED_DETAIL" if usable
+                else "DETAIL_HAS_NO_VALID_PRICES" if identity_ok and fixture_fields_ok and mbs_ok
                 else "DETAIL_IDENTITY_OR_MBS_NOT_VERIFIED"
             )
         if len(summary["samples"]) < 10:
