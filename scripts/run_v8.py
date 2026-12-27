@@ -26,7 +26,17 @@ def main() -> int:
         print(f"Analiz hataları: {result['analysis_errors']}")
         print(f"Kaydedilen tahmin: {result['saved_predictions']}")
         telegram = result.get("integration", {}).get("telegram")
-        print(f"Telegram: {getattr(telegram, 'status', 'UNKNOWN')}")
+        telegram_status = getattr(telegram, "status", "UNKNOWN")
+        telegram_error = getattr(telegram, "error_code", None)
+        telegram_sent = getattr(telegram, "sent_parts", None)
+        telegram_total = getattr(telegram, "total_parts", None)
+        telegram_details = []
+        if telegram_error:
+            telegram_details.append(str(telegram_error))
+        if isinstance(telegram_sent, int) and isinstance(telegram_total, int):
+            telegram_details.append(f"parça={telegram_sent}/{telegram_total}")
+        suffix = f" ({'; '.join(telegram_details)})" if telegram_details else ""
+        print(f"Telegram: {telegram_status}{suffix}")
         return 0
     except KeyboardInterrupt:
         print("İşlem kullanıcı tarafından durduruldu.")
