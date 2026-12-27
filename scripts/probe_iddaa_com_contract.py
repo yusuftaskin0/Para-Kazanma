@@ -31,7 +31,6 @@ def inspect_contract(
     market_config_payload: Mapping[str, Any],
     *,
     now: datetime,
-    type_one_details: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
