@@ -328,6 +328,7 @@ class IntegrationTests(unittest.TestCase):
                 settlements_path=root / "settlements.jsonl",
                 performance_path=root / "performance.jsonl",
                 state_path=root / "model-state.json",
+                iddaa_event_links_path=root / "iddaa_event_links.jsonl",
                 reports_dir=root / "reports",
             )
             statistical_report = (
