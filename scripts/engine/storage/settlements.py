@@ -1685,17 +1685,11 @@ class SettlementStore:
                     # ID-less history rows then inspect only predictions for their own
                     # sport/team/competition/kickoff key, while duplicates remain together
                     # so ambiguity is still rejected rather than silently resolved.
-                    candidate_predictions_by_event_key: dict[
-                        tuple[str, str, str, str, str], list[dict[str, Any]]
-                    ] = {}
-                    for candidate_prediction in candidate_predictions:
-                        candidate_key = _prediction_event_key(
-                            candidate_prediction, competition_aliases
-                        )
-                        if candidate_key is not None:
-                            candidate_predictions_by_event_key.setdefault(
-                                candidate_key, []
-                            ).append(candidate_prediction)
+                    candidate_predictions_by_event_key = _index_team_history_predictions(
+                        candidate_predictions,
+                        sport,
+                        competition_aliases=competition_aliases,
+                    )
 
                     for raw_history_row in history_rows:
                         if isinstance(raw_history_row, dict):
