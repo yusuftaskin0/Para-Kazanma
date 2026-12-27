@@ -22,22 +22,39 @@ class IddaaOddsSnapshot:
     mbs_one_verified: bool = False
     fixture_mbs: Mapping[tuple[str, str, str], int] | None = None
     fixture_iddaa_event_ids: Mapping[tuple[str, str, str], str] | None = None
+    source_updated_at: datetime | None = None
+    source_timestamp_verified: bool = False
+    source_timestamp_source: str | None = None
 
     MAX_AGE = timedelta(minutes=15)
 
+    def freshness_timestamp(self) -> datetime | None:
+        """Return the timestamp that actually governs quote validity.
+
+        Direct sportsbook prices require an independently observed source
+        Last-Modified timestamp. A local request/capture time is not proof that
+        the bookmaker last updated the market at that time.
+        """
+        if self.source == "iddaa.com:sportsbookv2":
+            if self.source_timestamp_verified is not True:
+                return None
+            return self.source_updated_at
+        return self.captured_at
+
     def is_fresh(self, *, now: datetime | None = None) -> bool:
-        """True only while the captured snapshot is no more than 15 minutes old."""
+        """True only while the proven source timestamp is within the 15-minute limit."""
         reference = now or datetime.now(timezone.utc)
+        freshness_at = self.freshness_timestamp()
         if (
             not isinstance(reference, datetime)
             or reference.tzinfo is None
             or reference.utcoffset() is None
-            or not isinstance(self.captured_at, datetime)
-            or self.captured_at.tzinfo is None
-            or self.captured_at.utcoffset() is None
+            or not isinstance(freshness_at, datetime)
+            or freshness_at.tzinfo is None
+            or freshness_at.utcoffset() is None
         ):
             return False
-        age = reference.astimezone(timezone.utc) - self.captured_at.astimezone(timezone.utc)
+        age = reference.astimezone(timezone.utc) - freshness_at.astimezone(timezone.utc)
         return timedelta(0) <= age <= self.MAX_AGE
 
     def mbs_for(self, fixture: object) -> int | None:
