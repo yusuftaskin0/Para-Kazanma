@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from scripts.engine.data.iddaa_com import IddaaComOddsProvider
+from scripts.engine.data.iddaa_com import IddaaComClient, IddaaComOddsProvider
 from scripts.engine.schemas import Fixture
 
 NOW = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)
@@ -11,6 +11,17 @@ class FakeIddaaClient:
         self.competitions = competitions
         self.events = {1: football or [], 2: basketball or []}
         self.calls = []
+        self.timestamp_evidence = None
+    def source_timestamp_evidence(self):
+        return self.timestamp_evidence or {
+            "verified": False,
+            "source": None,
+            "observation_count": 0,
+            "missing_count": 0,
+            "source_updated_at": None,
+            "oldest_observed_at": None,
+            "newest_observed_at": None,
+        }
     def list_competitions(self):
         return self.competitions
     def get_events(self, sport_id):
@@ -293,6 +304,47 @@ def test_direct_football_prices_join_only_exact_fixture_and_mbs_one():
     assert stats["mbs_one_identity_match_rate"] == 1.0
     assert stats["mbs_one_priced_rate"] == 1.0
     assert client.calls == [1]
+
+
+def test_direct_price_snapshot_is_not_fresh_without_source_timestamp_evidence():
+    fixture = make_fixture()
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[football_event()],
+    )
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+    assert snapshot.lookup(fixture) is not None
+    assert not snapshot.is_fresh(now=NOW)
+    assert stats["market_timestamp_available"] is False
+    assert stats["source_timestamp_verified"] is False
+    assert stats["source_timestamp_observation_count"] == 0
+
+
+def test_direct_price_snapshot_uses_complete_verified_last_modified_evidence():
+    fixture = make_fixture()
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[football_event()],
+    )
+    client.timestamp_evidence = {
+        "verified": True,
+        "source": "HTTP Last-Modified",
+        "observation_count": 3,
+        "missing_count": 0,
+        "source_updated_at": (NOW - timedelta(minutes=4)).isoformat(),
+        "oldest_observed_at": (NOW - timedelta(minutes=4)).isoformat(),
+        "newest_observed_at": (NOW - timedelta(minutes=2)).isoformat(),
+    }
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+    assert snapshot.is_fresh(now=NOW)
+    assert snapshot.source_timestamp_source == "HTTP Last-Modified"
+    assert stats["market_timestamp_available"] is True
+    assert stats["source_timestamp_observation_count"] == 3
+    assert stats["source_updated_at"] == (NOW - timedelta(minutes=4)).isoformat()
 
 
 def test_mbs_three_is_never_used():
@@ -1473,3 +1525,69 @@ def test_maps_only_catalog_verified_full_match_goal_bands_team_totals_and_parity
     assert prices["total_goals_odd"] == 1.9
     assert prices["total_goals_even"] == 1.9
     assert "under_0_5" not in prices
+
+class _FakeIddaaHttpResponse:
+    def __init__(self, payload, last_modified=None):
+        self.status_code = 200
+        self.headers = (
+            {"Last-Modified": last_modified}
+            if last_modified is not None else {}
+        )
+        self._payload = payload
+        self.closed = False
+
+    def json(self):
+        return self._payload
+
+    def close(self):
+        self.closed = True
+
+
+class _FakeIddaaHttpSession:
+    def __init__(self, responses):
+        self.headers = {}
+        self.responses = list(responses)
+
+    def get(self, *args, **kwargs):
+        return self.responses.pop(0)
+
+
+def test_iddaa_client_requires_last_modified_for_every_price_response():
+    valid = "Sun, 27 Dec 2026 19:00:00 GMT"
+    session = _FakeIddaaHttpSession([
+        _FakeIddaaHttpResponse({"isSuccess": True, "data": {"events": []}}, valid),
+        _FakeIddaaHttpResponse({"isSuccess": True, "data": {"i": "123", "m": []}}),
+    ])
+    client = IddaaComClient(session=session, max_retries=0)
+    client.get_events(1)
+    client.get_event_details("123")
+    evidence = client.source_timestamp_evidence()
+
+    assert evidence["verified"] is False
+    assert evidence["observation_count"] == 2
+    assert evidence["missing_count"] == 1
+    assert evidence["source_updated_at"] is None
+
+
+def test_iddaa_client_uses_oldest_last_modified_across_price_responses():
+    session = _FakeIddaaHttpSession([
+        _FakeIddaaHttpResponse(
+            {"isSuccess": True, "data": {"events": []}},
+            "Sun, 27 Dec 2026 19:00:00 GMT",
+        ),
+        _FakeIddaaHttpResponse(
+            {"isSuccess": True, "data": {"i": "123", "m": []}},
+            "Sun, 27 Dec 2026 19:04:00 GMT",
+        ),
+    ])
+    client = IddaaComClient(session=session, max_retries=0)
+    client.get_events(1)
+    client.get_event_details("123")
+    evidence = client.source_timestamp_evidence()
+
+    assert evidence["verified"] is True
+    assert evidence["observation_count"] == 2
+    assert evidence["missing_count"] == 0
+    assert evidence["source"] == "HTTP Last-Modified"
+    assert evidence["source_updated_at"] == "2026-12-27T19:00:00+00:00"
+
