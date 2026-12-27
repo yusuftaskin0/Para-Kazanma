@@ -181,6 +181,7 @@ class DailyIntegrationPipeline:
     def run(self, *, statistical_report: str, sportscore_client: Any,
             start_date: date | str, end_date: date | str,
             iddaa_results_client: Any | None = None,
+            iddaa_event_link_stats: dict[str, Any] | None = None,
             match_research_summary: dict[str, Any] | None = None,
             generated_at: str, football_fixtures: int, basketball_fixtures: int,
             eligible: int, blocked_quality: int, analysis_errors: int,
