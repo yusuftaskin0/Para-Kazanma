@@ -762,6 +762,21 @@ class V8DailyRunner:
                                 if odds_snapshot is not None and matching_odds is not None
                                 else None
                             ),
+                            odds_source_updated_at=(
+                                odds_snapshot.source_updated_at
+                                if odds_snapshot is not None and matching_odds is not None
+                                else None
+                            ),
+                            odds_source_timestamp_verified=(
+                                odds_snapshot.source_timestamp_verified is True
+                                if odds_snapshot is not None and matching_odds is not None
+                                else False
+                            ),
+                            odds_source_timestamp_source=(
+                                odds_snapshot.source_timestamp_source
+                                if odds_snapshot is not None and matching_odds is not None
+                                else None
+                            ),
                             odds_source=(
                                 odds_snapshot.source if odds_snapshot is not None
                                 else "no_odds"
@@ -817,6 +832,20 @@ class V8DailyRunner:
                     "odds_quotes": matching_odds,
                     "odds_captured_at": (
                         odds_snapshot.captured_at.isoformat()
+                        if odds_snapshot is not None and matching_odds is not None else None
+                    ),
+                    "odds_source_updated_at": (
+                        odds_snapshot.source_updated_at.isoformat()
+                        if odds_snapshot is not None and matching_odds is not None
+                        and odds_snapshot.source_updated_at is not None else None
+                    ),
+                    "odds_source_timestamp_verified": (
+                        odds_snapshot.source_timestamp_verified is True
+                        if odds_snapshot is not None and matching_odds is not None
+                        else False
+                    ),
+                    "odds_source_timestamp_source": (
+                        odds_snapshot.source_timestamp_source
                         if odds_snapshot is not None and matching_odds is not None else None
                     ),
                     "odds_source": odds_snapshot.source if odds_snapshot else None,
@@ -1058,13 +1087,37 @@ class V8DailyRunner:
                     )
                 except (TypeError, ValueError):
                     odds_captured_at = None
+                if (
+                    not isinstance(odds_captured_at, datetime)
+                    or odds_captured_at.tzinfo is None
+                    or odds_captured_at.utcoffset() is None
+                ):
+                    odds_captured_at = None
+                requires_source_timestamp = (
+                    item.get("odds_source") == "iddaa.com:sportsbookv2"
+                )
+                source_timestamp_verified = (
+                    item.get("odds_source_timestamp_verified") is True
+                    if requires_source_timestamp else True
+                )
+                raw_freshness_at = (
+                    item.get("odds_source_updated_at")
+                    if requires_source_timestamp else raw_odds_captured_at
+                )
+                try:
+                    odds_freshness_at = datetime.fromisoformat(
+                        str(raw_freshness_at).replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    odds_freshness_at = None
                 odds_are_fresh = (
-                    report_reference is not None
-                    and isinstance(odds_captured_at, datetime)
-                    and odds_captured_at.tzinfo is not None
-                    and odds_captured_at.utcoffset() is not None
+                    source_timestamp_verified
+                    and report_reference is not None
+                    and isinstance(odds_freshness_at, datetime)
+                    and odds_freshness_at.tzinfo is not None
+                    and odds_freshness_at.utcoffset() is not None
                     and timedelta(0)
-                    <= report_reference - odds_captured_at.astimezone(timezone.utc)
+                    <= report_reference - odds_freshness_at.astimezone(timezone.utc)
                     <= IddaaOddsSnapshot.MAX_AGE
                 )
                 has_live_price = bool(item.get("odds_quotes"))
@@ -1082,7 +1135,9 @@ class V8DailyRunner:
                 mbs_verified = verified_mbs_for_report in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
-                    if not mbs_verified:
+                    if requires_source_timestamp and not source_timestamp_verified:
+                        snapshot_block_reason = "ODDS_SOURCE_TIMESTAMP_UNVERIFIED"
+                    elif not mbs_verified:
                         snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
                         snapshot_block_reason = "KICKOFF_PASSED"
@@ -1201,10 +1256,20 @@ class V8DailyRunner:
                 if has_live_price and snapshot_block_reason is None:
                     lines.append(f"- Kaynak oranları: {item['odds_quotes']}")
                     lines.append(f"- MBS doğrulaması: {verified_mbs_for_report} (DOĞRULANDI)")
-                    lines.append(f"- Oran yakalama zamanı: {odds_captured_at.astimezone(timezone.utc).isoformat()}")
+                    if requires_source_timestamp:
+                        lines.append(
+                            f"- Oran kaynak güncelleme zamanı: "
+                            f"{odds_freshness_at.astimezone(timezone.utc).isoformat()} "
+                            f"({item.get('odds_source_timestamp_source') or 'kanıt kaynağı belirtilmedi'})"
+                        )
+                    if odds_captured_at is not None:
+                        lines.append(
+                            f"- Oran yakalama zamanı: "
+                            f"{odds_captured_at.astimezone(timezone.utc).isoformat()}"
+                        )
                     lines.append(
                         f"- Oran geçerlilik üst sınırı: "
-                        f"{(odds_captured_at.astimezone(timezone.utc) + IddaaOddsSnapshot.MAX_AGE).isoformat()}"
+                        f"{(odds_freshness_at.astimezone(timezone.utc) + IddaaOddsSnapshot.MAX_AGE).isoformat()}"
                     )
                 elif has_live_price:
                     lines.append(
@@ -1314,23 +1379,39 @@ class V8DailyRunner:
             # Every assessment that actually used a captured price must be
             # revalidated at report time, not just positive-EV candidates.
             raw_captured_at = item.get("odds_captured_at")
+            requires_source_timestamp = (
+                item.get("odds_source") == "iddaa.com:sportsbookv2"
+            )
+            source_timestamp_verified = (
+                item.get("odds_source_timestamp_verified") is True
+                if requires_source_timestamp else True
+            )
+            raw_freshness_at = (
+                item.get("odds_source_updated_at")
+                if requires_source_timestamp else raw_captured_at
+            )
             has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
             if not has_price_snapshot and status != "ODDS_REQUIRED":
                 status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
                 continue
             if has_price_snapshot:
+                if requires_source_timestamp and not source_timestamp_verified:
+                    status_counts["ODDS_SOURCE_TIMESTAMP_UNVERIFIED"] = (
+                        status_counts.get("ODDS_SOURCE_TIMESTAMP_UNVERIFIED", 0) + 1
+                    )
+                    continue
                 try:
-                    captured_at = datetime.fromisoformat(
-                        str(raw_captured_at).replace("Z", "+00:00")
+                    freshness_at = datetime.fromisoformat(
+                        str(raw_freshness_at).replace("Z", "+00:00")
                     )
                 except (TypeError, ValueError):
-                    captured_at = None
+                    freshness_at = None
                 snapshot_fresh = (
-                    isinstance(captured_at, datetime)
-                    and captured_at.tzinfo is not None
-                    and captured_at.utcoffset() is not None
+                    isinstance(freshness_at, datetime)
+                    and freshness_at.tzinfo is not None
+                    and freshness_at.utcoffset() is not None
                     and timedelta(0)
-                    <= reference - captured_at.astimezone(timezone.utc)
+                    <= reference - freshness_at.astimezone(timezone.utc)
                     <= IddaaOddsSnapshot.MAX_AGE
                 )
                 if not snapshot_fresh:
@@ -1542,8 +1623,12 @@ class V8DailyRunner:
                     "ensemble_floor": ensemble_floor,
                     "data_quality": int(quality),
                     "odds_source": item["odds_source"],
-                    "odds_captured_at": captured_at.isoformat(),
-                    "odds_valid_until": (captured_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
+                    "odds_captured_at": raw_captured_at,
+                    "odds_source_updated_at": item.get("odds_source_updated_at"),
+                    "odds_source_timestamp_verified": (
+                        item.get("odds_source_timestamp_verified") is True
+                    ),
+                    "odds_valid_until": (freshness_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
                 })
 
             if not qualified_for_event:

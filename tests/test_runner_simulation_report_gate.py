@@ -37,6 +37,9 @@ def _report_item(*, stress=0.61, bootstrap=0.72, interval=(0.58, 0.82)):
         "odds_quotes": {"home_win": 1.80},
         "odds_captured_at": CAPTURED_AT.isoformat(),
         "odds_source": "iddaa.com:sportsbookv2",
+        "odds_source_updated_at": CAPTURED_AT.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
     }
@@ -59,6 +62,14 @@ def test_report_does_not_label_candidate_when_stress_and_interval_fail():
     assert "stres=61.0%" in report
     assert "bootstrap %95 aralığı=58.0%–82.0%" in report
     assert "Bahis filtresi: VALUE_CANDIDATE_REVIEW" not in report
+
+
+def test_report_displays_source_update_time_separately_from_capture_time():
+    item = _report_item(stress=0.73, bootstrap=0.74, interval=(0.71, 0.82))
+    item["odds_source_updated_at"] = "2026-12-23T11:58:00+00:00"
+    report = _render(item)
+    assert "Oran kaynak güncelleme zamanı: 2026-12-23T11:58:00+00:00" in report
+    assert "Oran yakalama zamanı: 2026-12-23T11:59:00+00:00" in report
 
 
 def test_report_keeps_candidate_label_when_all_simulation_gates_pass():

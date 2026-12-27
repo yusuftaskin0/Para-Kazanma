@@ -390,6 +390,9 @@ class PredictionStore:
         *,
         odds: Mapping[str, float] | None = None,
         odds_captured_at: datetime | None = None,
+        odds_source_updated_at: datetime | None = None,
+        odds_source_timestamp_verified: bool = False,
+        odds_source_timestamp_source: str | None = None,
         odds_source: str = "manual_iddaa_com",
         odds_parity_verified: bool = True,
         odds_mbs: int | None = None,
@@ -448,6 +451,25 @@ class PredictionStore:
             probabilities, clean_odds, minimum_pick_probability,
             odds_parity_verified=odds_parity_verified,
         )
+        if not isinstance(odds_source_timestamp_verified, bool):
+            raise DataValidationError("odds_source_timestamp_verified boolean olmalıdır.")
+        source_updated_time = (
+            _utc(odds_source_updated_at) if odds_source_updated_at is not None else None
+        )
+        if odds_source_timestamp_verified and (
+            clean_odds is None or source_updated_time is None
+            or not isinstance(odds_source_timestamp_source, str)
+            or not odds_source_timestamp_source.strip()
+        ):
+            raise DataValidationError(
+                "Kaynak güncelleme zamanı doğrulaması için oran, saat ve kanıt kaynağı gereklidir."
+            )
+        if not odds_source_timestamp_verified and (
+            source_updated_time is not None or odds_source_timestamp_source is not None
+        ):
+            raise DataValidationError(
+                "Doğrulanmamış kaynak güncelleme zamanı tahmin kaydına yazılamaz."
+            )
         odds_time = _utc(odds_captured_at) if odds_captured_at is not None else None
         prediction_id = self._record_id(fixture.identity, profile.strip(), prediction.model_version)
         record = {
@@ -481,6 +503,17 @@ class PredictionStore:
                 odds_parity_verified if clean_odds is not None else None
             ),
             "odds_captured_at": odds_time.isoformat() if odds_time else None,
+            "odds_source_updated_at": (
+                source_updated_time.isoformat()
+                if source_updated_time is not None and odds_source_timestamp_verified else None
+            ),
+            "odds_source_timestamp_verified": (
+                odds_source_timestamp_verified if clean_odds is not None else False
+            ),
+            "odds_source_timestamp_source": (
+                odds_source_timestamp_source.strip()
+                if clean_odds is not None and odds_source_timestamp_verified else None
+            ),
             # Historical rows written before this field existed remain unknown.
             # Never infer MBS from a fixture's provider ID or another match.
             "odds_mbs": odds_mbs if odds_mbs_verified else None,
