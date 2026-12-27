@@ -1655,12 +1655,13 @@ def test_maps_only_catalog_verified_full_match_goal_bands_team_totals_and_parity
     assert "under_0_5" not in prices
 
 class _FakeIddaaHttpResponse:
-    def __init__(self, payload, last_modified=None):
+    def __init__(self, payload, last_modified=None, headers=None):
         self.status_code = 200
         self.headers = (
             {"Last-Modified": last_modified}
             if last_modified is not None else {}
         )
+        self.headers.update(headers or {})
         self._payload = payload
         self.closed = False
 
@@ -1695,6 +1696,43 @@ def test_iddaa_client_requires_last_modified_for_every_price_response():
     assert evidence["observation_count"] == 2
     assert evidence["missing_count"] == 1
     assert evidence["source_updated_at"] is None
+
+
+def test_iddaa_http_cache_headers_are_diagnostic_only_without_last_modified():
+    headers = {
+        "Date": "Sun, 27 Dec 2026 19:05:00 GMT",
+        "Age": "12",
+        "Cache-Control": "public, max-age=60",
+        "ETag": '"odds-feed-v12"',
+        "Expires": "Sun, 27 Dec 2026 19:06:00 GMT",
+    }
+    session = _FakeIddaaHttpSession([
+        _FakeIddaaHttpResponse(
+            {"isSuccess": True, "data": {"events": []}},
+            headers=headers,
+        ),
+        _FakeIddaaHttpResponse(
+            {"isSuccess": True, "data": {"i": "123", "m": []}},
+            headers=headers,
+        ),
+    ])
+    client = IddaaComClient(session=session, max_retries=0)
+    client.get_events(1)
+    client.get_event_details("123")
+    evidence = client.source_timestamp_evidence()
+
+    # Date/Age/Cache-Control/ETag/Expires describe the HTTP response/cache.
+    # None is a substitute for the bookmaker's odds-resource Last-Modified.
+    assert evidence["verified"] is False
+    assert evidence["source_updated_at"] is None
+    assert evidence["missing_count"] == 2
+    assert evidence["http_date_observation_count"] == 2
+    assert evidence["http_age_observation_count"] == 2
+    assert evidence["http_age_seconds_max"] == 12
+    assert evidence["http_cache_control_observation_count"] == 2
+    assert evidence["http_cache_control_values"] == ["public, max-age=60"]
+    assert evidence["http_etag_observation_count"] == 2
+    assert evidence["http_expires_observation_count"] == 2
 
 
 def test_iddaa_client_uses_oldest_last_modified_across_price_responses():
