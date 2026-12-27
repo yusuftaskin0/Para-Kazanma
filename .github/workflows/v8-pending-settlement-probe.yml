@@ -78,6 +78,7 @@ jobs:
               f"- Newly settled predictions: {payload.get('settled_count')}",
               f"- Remaining pending: {payload.get('remaining_pending_after_apply')}",
               f"- Verified finished but not yet settled: {payload.get('verified_finished_not_yet_settled')}",
+              f"- Skipped predictions: missing/late pre-match recorded_at: {payload.get('post_kickoff_recording_skips', 0)}",
               "",
               "## Exact iddaa event links",
               f"- Ledger: {json.dumps(payload.get('event_link_ledger') or {}, ensure_ascii=False, sort_keys=True)}",
@@ -93,6 +94,7 @@ jobs:
                   f"- Settled predictions: {stats.get('settled_predictions')}",
                   f"- Still pending (all result sources): {(payload.get('remaining_pending_by_sport') or {}).get(sport, stats.get('unsettled_past_predictions'))}",
                   f"- Validation errors: {stats.get('settlement_validation_errors')}",
+                  f"- Pre-match recording gate skips: {stats.get('post_kickoff_recording_skips', 0)}",
                   f"- Detail lookups: {stats.get('detail_lookup_attempted')} attempted; {stats.get('detail_lookup_matched')} verified; {stats.get('detail_lookup_not_finished')} unfinished/invalid; {stats.get('detail_lookup_mismatch')} mismatched; {stats.get('detail_lookup_failed')} failed",
                   f"- Team-history rows seen: {stats.get('team_history_rows_seen')}",
                   f"- Team-history parseable finished rows: {stats.get('team_history_parseable_finished_rows')}",
@@ -113,6 +115,10 @@ jobs:
                       f"- {provider}: "
                       + json.dumps(provider_stats, ensure_ascii=False, sort_keys=True)
                   )
+          for sample in (payload.get("post_kickoff_recording_skip_samples") or [])[:8]:
+              lines.append(
+                  f"- Pre-match recording gate skip sample: {json.dumps(sample, ensure_ascii=False, sort_keys=True)}"
+              )
           lines.extend([
               "",
               "## Safety",
