@@ -37,6 +37,9 @@ def _report_item(*, stress=0.61, bootstrap=0.72, interval=(0.58, 0.82)):
         "odds_quotes": {"home_win": 1.80},
         "odds_captured_at": CAPTURED_AT.isoformat(),
         "odds_source": "iddaa.com:sportsbookv2",
+        "odds_source_updated_at": CAPTURED_AT.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
     }
