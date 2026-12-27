@@ -407,6 +407,9 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
         "odds_mbs_one_verified": True,
         "odds_quotes": {"home_win": 1.60},
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "monte_carlo": {"probabilities": {"home_win": 0.72}},
         "stress_test": {"probabilities": {"home_win": 0.71}},
         "bootstrap": {
@@ -440,6 +443,9 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
     stale = {
         **base,
         "odds_captured_at": (now - timedelta(minutes=16)).isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=16)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
     }
     stale_statuses, stale_candidates = V8DailyRunner._build_bet_opportunity_summary(
         [stale], 0.70, 80, now=now
@@ -450,6 +456,9 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
     future = {
         **base,
         "odds_captured_at": (now + timedelta(minutes=1)).isoformat(),
+        "odds_source_updated_at": (now + timedelta(minutes=1)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
     }
     future_statuses, future_candidates = V8DailyRunner._build_bet_opportunity_summary(
         [future], 0.70, 80, now=now
@@ -480,6 +489,9 @@ def test_positive_ev_candidate_requires_mbs_one_verified():
         "odds_parity_verified": True,
         "odds_mbs_one_verified": False,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"home_win": 1.80},
         "monte_carlo": {"probabilities": {"home_win": 0.75}},
         "stress_test": {"probabilities": {"home_win": 0.74}},
@@ -517,6 +529,9 @@ def test_positive_ev_candidate_requires_exact_market_quote_match():
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"away_win": 2.10},
         "monte_carlo": {"probabilities": {"home_win": 0.75}},
         "stress_test": {"probabilities": {"home_win": 0.74}},
@@ -614,6 +629,9 @@ def test_statistical_report_displays_candidate_odds_expiry():
             "data_quality": 95,
             "kickoff": "2026-12-23T12:00:00+00:00",
             "odds_captured_at": "2026-12-22T11:55:00+00:00",
+        "odds_source_updated_at": "2026-12-22T11:55:00+00:00",
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_valid_until": "2026-12-22T12:10:00+00:00",
         }],
     )
@@ -634,6 +652,9 @@ def test_detailed_match_report_hides_stale_odds_and_marks_non_candidate():
         "probabilities": {"home_win": 0.75},
         "odds_quotes": {"home_win": 1.80},
         "odds_captured_at": (now - timedelta(minutes=16)).isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=16)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_mbs_one_verified": True,
         "bet_assessment": {
             "status": "VALUE_CANDIDATE_REVIEW",
@@ -663,6 +684,9 @@ def test_detailed_match_report_shows_fresh_odds_expiry():
         "odds_quotes": {"home_win": 1.80},
         "odds_mbs_one_verified": True,
         "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "bet_assessment": {
             "status": "NO_POSITIVE_EXPECTED_VALUE",
             "market": "home_win",
@@ -689,6 +713,9 @@ def test_detailed_match_report_never_shows_ev_without_matching_quote():
         "odds_quotes": {"away_win": 2.10},
         "odds_mbs_one_verified": True,
         "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "bet_assessment": {
             "status": "VALUE_CANDIDATE_REVIEW",
             "market": "home_win",
@@ -715,6 +742,9 @@ def test_detailed_match_report_hides_price_without_mbs_verification():
         "odds_quotes": {"home_win": 1.80},
         "odds_mbs_one_verified": False,
         "odds_captured_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=5)).isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "bet_assessment": {
             "status": "VALUE_CANDIDATE_REVIEW",
             "market": "home_win",
@@ -751,6 +781,9 @@ def test_candidate_is_rejected_if_kickoff_passes_before_report_generation():
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"home_win": 1.80},
         "monte_carlo": {"probabilities": {"home_win": 0.75}},
         "stress_test": {"probabilities": {"home_win": 0.74}},
@@ -781,6 +814,9 @@ def test_stale_prices_are_not_counted_as_current_non_candidate_assessments():
             "odds_parity_verified": True,
             "odds_mbs_one_verified": True,
             "odds_captured_at": stale_capture,
+        "odds_source_updated_at": stale_capture,
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_quotes": {"home_win": 1.80},
             "bet_assessment": {
                 "status": status,
@@ -923,6 +959,9 @@ def test_odds_expiring_during_simulation_are_not_used_for_assessment():
         }},
         source="iddaa.com:sportsbookv2",
         parity_verified=True,
+        source_updated_at=now,
+        source_timestamp_verified=True,
+        source_timestamp_source="HTTP Last-Modified",
     )
     clock_values = iter([
         now,
@@ -975,6 +1014,9 @@ def test_positive_ev_candidate_requires_all_simulation_evidence():
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"home_win": 1.80},
     }
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
@@ -1006,6 +1048,9 @@ def test_candidate_requires_simulation_points_and_bootstrap_lower_bound_at_least
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"btts_yes": 1.35},
         "monte_carlo": {"probabilities": {"btts_yes": 0.745}},
         "stress_test": {"probabilities": {"btts_yes": 0.742}},
@@ -1064,6 +1109,9 @@ def test_candidate_ranking_prioritizes_probability_before_expected_value():
             "odds_mbs_verified": True,
             "odds_mbs": mbs,
             "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
             "odds_quotes": {"home_win": 1.80},
             "monte_carlo": {"probabilities": {"home_win": probability - 0.01}},
             "stress_test": {"probabilities": {"home_win": probability - 0.03}},
@@ -1209,6 +1257,9 @@ def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
         "odds_parity_verified": True,
         "odds_mbs_one_verified": True,
         "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
         "odds_quotes": {"home_win": 1.60, "double_chance_1x": 1.25},
         "monte_carlo": {"probabilities": {"home_win": 0.74, "double_chance_1x": 0.84}},
         "stress_test": {"probabilities": {"home_win": 0.69, "double_chance_1x": 0.81}},
