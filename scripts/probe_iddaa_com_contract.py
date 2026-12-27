@@ -169,8 +169,6 @@ def inspect_contract(
 def _summarize_type_one_details(
     events_by_sport: Mapping[str, Mapping[str, Any]],
     details: Mapping[str, Mapping[str, Any]],
-    *,
-    now: datetime,
 ) -> dict[str, Any]:
     """Inspect a bounded sample of type=1 MBS=1 detail records; never price them."""
     summary: dict[str, Any] = {
@@ -345,7 +343,7 @@ def main() -> int:
         type_one_details=type_one_details,
     )
     result["type_one_event_detail_probe"] = _summarize_type_one_details(
-        events, type_one_details, now=now
+        events, type_one_details
     )
     print("IDDAA_COM_CONTRACT " + json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 1 if result["status"] == "CONTRACT_FAILED" else 0
