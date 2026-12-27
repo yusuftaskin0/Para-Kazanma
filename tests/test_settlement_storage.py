@@ -316,7 +316,7 @@ class SettlementStoreTests(unittest.TestCase):
         # already rejects this value at write time.
         row["recorded_at"] = (kickoff + timedelta(minutes=1)).isoformat()
         self.pred_store.path.write_text(
-            __import__("json").dumps(row) + "\\n",
+            __import__("json").dumps(row) + "\n",
             encoding="utf-8",
         )
         result = FootballResult(
