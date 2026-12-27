@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from email.utils import parsedate_to_datetime
 import json
 import math
 import re
@@ -39,12 +40,47 @@ class IddaaComClient:
             "Accept": "application/json",
             "User-Agent": "QuantitativeRiskEngine/8.0",
         })
+        self._source_timestamp_observations: list[dict[str, Any]] = []
         self.closed = False
 
     def close(self) -> None:
         if not self.closed and self._owns_session:
             self.session.close()
         self.closed = True
+
+    @staticmethod
+    def _parse_http_last_modified(value: Any) -> datetime | None:
+        if not isinstance(value, str) or not value.strip():
+            return None
+        try:
+            parsed = parsedate_to_datetime(value)
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+    def source_timestamp_evidence(self) -> dict[str, Any]:
+        """Summarize source update timestamps observed on all price-feed responses."""
+        observations = list(self._source_timestamp_observations)
+        timestamps = [
+            row["last_modified_at"]
+            for row in observations
+            if isinstance(row.get("last_modified_at"), datetime)
+        ]
+        missing = len(observations) - len(timestamps)
+        complete = bool(observations) and missing == 0
+        oldest = min(timestamps) if timestamps else None
+        newest = max(timestamps) if timestamps else None
+        return {
+            "verified": complete,
+            "source": "HTTP Last-Modified" if complete else None,
+            "observation_count": len(observations),
+            "missing_count": missing,
+            "source_updated_at": oldest.isoformat() if complete and oldest else None,
+            "oldest_observed_at": oldest.isoformat() if oldest else None,
+            "newest_observed_at": newest.isoformat() if newest else None,
+        }
 
     def _get_url(self, url: str, params: Mapping[str, Any] | None = None, *, endpoint: str) -> dict[str, Any]:
         if self.closed:
@@ -66,6 +102,19 @@ class IddaaComClient:
                     continue
                 if status != 200:
                     raise DataSourceError(f"{endpoint} HTTP {status}.")
+                # Last-Modified is the only timestamp accepted here as evidence
+                # of when the sportsbook resource itself was last changed.
+                # HTTP Date and local capture time are deliberately not substitutes.
+                if endpoint == "iddaa.com events" or endpoint.startswith("iddaa.com event/"):
+                    headers = getattr(response, "headers", {})
+                    raw_last_modified = (
+                        headers.get("Last-Modified")
+                        if hasattr(headers, "get") else None
+                    )
+                    self._source_timestamp_observations.append({
+                        "endpoint": endpoint,
+                        "last_modified_at": self._parse_http_last_modified(raw_last_modified),
+                    })
                 try:
                     payload = response.json()
                 except (ValueError, TypeError) as exc:
@@ -1383,11 +1432,53 @@ class IddaaComOddsProvider:
         if not isinstance(captured_at, datetime) or captured_at.tzinfo is None or captured_at.utcoffset() is None:
             raise DataValidationError("iddaa.com capture time timezone-aware olmalıdır.")
         captured_at = captured_at.astimezone(timezone.utc)
+        evidence_method = getattr(self.client, "source_timestamp_evidence", None)
+        timestamp_evidence = evidence_method() if callable(evidence_method) else {}
+        timestamp_evidence = (
+            timestamp_evidence if isinstance(timestamp_evidence, Mapping) else {}
+        )
+        source_timestamp_verified = timestamp_evidence.get("verified") is True
+        source_updated_at = None
+        raw_source_updated_at = timestamp_evidence.get("source_updated_at")
+        if source_timestamp_verified and isinstance(raw_source_updated_at, str):
+            try:
+                parsed_source_updated_at = datetime.fromisoformat(
+                    raw_source_updated_at.replace("Z", "+00:00")
+                )
+                if parsed_source_updated_at.tzinfo is not None and parsed_source_updated_at.utcoffset() is not None:
+                    source_updated_at = parsed_source_updated_at.astimezone(timezone.utc)
+                else:
+                    source_timestamp_verified = False
+            except ValueError:
+                source_timestamp_verified = False
+        else:
+            source_timestamp_verified = False
+        stats.update({
+            "market_timestamp_available": source_timestamp_verified,
+            "source_timestamp_verified": source_timestamp_verified,
+            "source_timestamp_source": (
+                timestamp_evidence.get("source") if source_timestamp_verified else None
+            ),
+            "source_timestamp_observation_count": int(
+                timestamp_evidence.get("observation_count", 0) or 0
+            ),
+            "source_timestamp_missing_count": int(
+                timestamp_evidence.get("missing_count", 0) or 0
+            ),
+            "source_updated_at": source_updated_at.isoformat() if source_updated_at else None,
+            "source_updated_at_oldest_observed": timestamp_evidence.get("oldest_observed_at"),
+            "source_updated_at_newest_observed": timestamp_evidence.get("newest_observed_at"),
+        })
         snapshot = IddaaOddsSnapshot(
             bookmaker="iddaa.com", captured_at=captured_at, fixtures=mapped,
             source="iddaa.com:sportsbookv2", parity_verified=True,
             mbs_one_verified=bool(mapped_mbs) and all(value == 1 for value in mapped_mbs.values()),
             fixture_mbs=mapped_mbs,
             fixture_iddaa_event_ids=mapped_iddaa_event_ids,
+            source_updated_at=source_updated_at,
+            source_timestamp_verified=source_timestamp_verified,
+            source_timestamp_source=(
+                timestamp_evidence.get("source") if source_timestamp_verified else None
+            ),
         )
         return snapshot, stats
