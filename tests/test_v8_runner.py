@@ -450,6 +450,17 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
         "odds_source_timestamp_verified": True,
         "odds_source_timestamp_source": "HTTP Last-Modified",
     }
+    source_stale_but_recent_capture = {
+        **base,
+        "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": (now - timedelta(minutes=16)).isoformat(),
+    }
+    source_stale_statuses, source_stale_candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [source_stale_but_recent_capture], 0.70, 80, now=now
+    )
+    assert source_stale_statuses == {"STALE_ODDS": 1}
+    assert source_stale_candidates == []
+
     stale_statuses, stale_candidates = V8DailyRunner._build_bet_opportunity_summary(
         [stale], 0.70, 80, now=now
     )
