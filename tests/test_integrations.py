@@ -618,3 +618,39 @@ class ReconciliationWindowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TelegramCliDiagnosticsTests(unittest.TestCase):
+    def test_run_v8_prints_telegram_error_code_without_sensitive_fields(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import scripts.run_v8 as run_v8
+
+        telegram = SimpleNamespace(
+            status="FAILED",
+            error_code="HTTP_403",
+            sent_parts=0,
+            total_parts=16,
+        )
+        result = {
+            "status": "SUCCEEDED",
+            "fixtures": {"football": 10, "basketball": 5},
+            "blocked_quality": 0,
+            "analysis_errors": 0,
+            "saved_predictions": 4,
+            "integration": {"telegram": telegram},
+        }
+
+        class FakeRunner:
+            def run(self):
+                return result
+
+        output = []
+        with patch.object(run_v8, "V8DailyRunner", FakeRunner):
+            with patch("builtins.print", side_effect=lambda *args, **kwargs: output.append(" ".join(map(str, args)))):
+                self.assertEqual(run_v8.main(), 0)
+
+        line = next(item for item in output if item.startswith("Telegram:"))
+        self.assertEqual(line, "Telegram: FAILED (HTTP_403; parça=0/16)")
+        self.assertNotIn("token", line.casefold())
+        self.assertNotIn("chat_id", line.casefold())
