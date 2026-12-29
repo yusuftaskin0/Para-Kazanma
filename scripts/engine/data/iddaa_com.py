@@ -436,6 +436,17 @@ class IddaaComOddsProvider:
         "Rwanda National League": "Ruanda Ulusal Lig",
         "Uganda Premier League": "Uganda Premier Ligi",
         "Tanzania Premier League": "Tanzanya Premier Lig",
+        # Additional exact competition pairs from the 2026-12-29 direct-feed audit.
+        "Costa Rica Primera Division": "Kosta Rika Primera Lig",
+        "Kosta Rika Primera Lig,Açılış,Büyük Final": "Kosta Rika Primera Lig",
+        "East Asia Super League": "Doğu Asya Süper Ligi",
+        "Doğu Asya Süper Ligi, C Grubu": "Doğu Asya Süper Ligi",
+        "The Botola Pro": "Fas Premier Ligi",
+        "Algerian Ligue Professionnelle 2": "Cezayir 2.Lig, Merkez-Batı",
+        "Cezayir 2.Lig, Merkez-Batı": "Cezayir 2.Lig, Merkez-Batı",
+        "Saudi Professional League": "Suudi Arabistan Pro Lig",
+        "United Arab Emirates Adnoc Pro-League": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "Egyptian Scores Cup": "Mısır Kupası",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -686,6 +697,33 @@ class IddaaComOddsProvider:
         ("Umman Ligi", "Fanja"): "Fanja SC",
         ("Tayland 1.Lig", "Buriram United FC"): "Buriram United",
         ("Portekiz Premier Lig", "Alverca FC"): "Alverca",
+        # Further exact pairs confirmed by same-competition/same-kickoff diagnostics.
+        ("Portekiz 2. Lig", "CD Feirense"): "Feirense",
+        ("Portekiz 2. Lig", "Benfica B"): "SL Benfica B",
+        ("Portekiz 2. Lig", "Sporting Lisbon B"): "Sporting CP B",
+        ("Irak Ligi", "Zakho FC"): "Zakho SC",
+        ("Suudi Arabistan 1. Lig", "AL Adalh FC"): "Al-Adalah",
+        ("Suudi Arabistan 1. Lig", "Al-Zlfe"): "Al Zulfi",
+        ("Mısır 2. LİG", "Haras Hodood"): "Haras El Hodood",
+        ("Japonya B.Ligi", "Shinsh Brave"): "Shinshu Brave Warriors",
+        ("Japonya B.Ligi", "Brave Thunders Kawasaki"): "Kawasaki Brave Thunders",
+        ("Japonya B.Ligi", "Diamond Dolphins"): "Nagoya Diamond Dolphins",
+        ("Japonya B.Ligi", "Sh. Susanoo"): "Shimane Susanoo Magic",
+        ("Japonya B.Ligi", "Toyama Grous"): "Toyama Grouses",
+        ("Çin CBA", "Nanjing Monkey King"): "Nanjing Monkey Kings",
+        ("Eurocup", "Neptunas K"): "Neptunas Klaipeda",
+        ("Suudi Arabistan Pro Lig", "AL Khlood"): "Al Kholood",
+        ("Suudi Arabistan Pro Lig", "AL Hazem FC"): "Al Hazem",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Ittihad Kalba"): "Ittihad Kalba FC",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Shabab AL Ahli Dubai Club"): "Shabab Al Ahli",
+        ("Umman Ligi", "Al Seeb"): "Al Seeb SC",
+        ("Umman Ligi", "Sohar"): "Sohar SC",
+        ("Umman Ligi", "Saham"): "Saham SC",
+        ("Umman Ligi", "Oman FC"): "Oman Club",
+        ("Umman Ligi", "Ibri"): "Ibri SCC",
+        ("Ürdün Pro Ligi", "AL Faisaly"): "Al-Faisaly Amman",
+        ("Galler Premier Lig", "Trefelin FC"): "Trefelin BGC",
+        ("Fas Premier Ligi", "R Casablanca"): "Raja Club Athletic",
     }
 
     def __init__(

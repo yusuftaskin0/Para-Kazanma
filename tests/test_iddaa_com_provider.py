@@ -428,6 +428,54 @@ def test_http_response_capture_evidence_allows_optional_age_but_rejects_invalid_
     client.close()
 
 
+def test_december_29_remaining_live_competition_and_team_aliases_are_exact():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    league_pairs = [
+        ("Costa Rica Primera Division", "Kosta Rika Primera Lig"),
+        ("East Asia Super League", "Doğu Asya Süper Ligi"),
+        ("The Botola Pro", "Fas Premier Ligi"),
+        ("Algerian Ligue Professionnelle 2", "Cezayir 2.Lig, Merkez-Batı"),
+        ("Saudi Professional League", "Suudi Arabistan Pro Lig"),
+        ("United Arab Emirates Adnoc Pro-League", "Birleşik Arap Emirlikleri Gulf Ligi"),
+        ("Egyptian Scores Cup", "Mısır Kupası"),
+    ]
+    for source, expected in league_pairs:
+        assert provider._normalize_competition(source) == provider._normalize(expected)
+
+    team_pairs = [
+        ("Portekiz 2. Lig", "CD Feirense", "Feirense"),
+        ("Portekiz 2. Lig", "Benfica B", "SL Benfica B"),
+        ("Portekiz 2. Lig", "Sporting Lisbon B", "Sporting CP B"),
+        ("Irak Ligi", "Zakho FC", "Zakho SC"),
+        ("Suudi Arabistan 1. Lig", "AL Adalh FC", "Al-Adalah"),
+        ("Suudi Arabistan 1. Lig", "Al-Zlfe", "Al Zulfi"),
+        ("Mısır 2. LİG", "Haras Hodood", "Haras El Hodood"),
+        ("Japonya B.Ligi", "Shinsh Brave", "Shinshu Brave Warriors"),
+        ("Japonya B.Ligi", "Brave Thunders Kawasaki", "Kawasaki Brave Thunders"),
+        ("Japonya B.Ligi", "Diamond Dolphins", "Nagoya Diamond Dolphins"),
+        ("Japonya B.Ligi", "Sh. Susanoo", "Shimane Susanoo Magic"),
+        ("Japonya B.Ligi", "Toyama Grous", "Toyama Grouses"),
+        ("Çin CBA", "Nanjing Monkey King", "Nanjing Monkey Kings"),
+        ("Eurocup", "Neptunas K", "Neptunas Klaipeda"),
+        ("Suudi Arabistan Pro Lig", "AL Khlood", "Al Kholood"),
+        ("Suudi Arabistan Pro Lig", "AL Hazem FC", "Al Hazem"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Ittihad Kalba", "Ittihad Kalba FC"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Shabab AL Ahli Dubai Club", "Shabab Al Ahli"),
+        ("Umman Ligi", "Al Seeb", "Al Seeb SC"),
+        ("Umman Ligi", "Sohar", "Sohar SC"),
+        ("Umman Ligi", "Saham", "Saham SC"),
+        ("Umman Ligi", "Oman FC", "Oman Club"),
+        ("Umman Ligi", "Ibri", "Ibri SCC"),
+        ("Ürdün Pro Ligi", "AL Faisaly", "Al-Faisaly Amman"),
+        ("Galler Premier Lig", "Trefelin FC", "Trefelin BGC"),
+        ("Fas Premier Ligi", "R Casablanca", "Raja Club Athletic"),
+    ]
+    for competition, source, expected in team_pairs:
+        normalized, aliased = provider._normalize_team(source, competition)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+
+
 def test_direct_price_snapshot_accepts_fresh_non_cached_http_capture_evidence():
     fixture = make_fixture()
     client = FakeIddaaClient(
