@@ -1,7 +1,7 @@
 """Tests for V8 orchestration's strict historical data parsing."""
 from datetime import datetime, timedelta, timezone
 from scripts.engine.config import EngineConfig
-from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug, fixture_simulation_seed
+from scripts.engine.runner import V8DailyRunner, summarize_team_history, extract_team_slug, fixture_simulation_seed, simulation_run_counts
 from scripts.engine.models.football import FootballPredictionModel
 from scripts.engine.data.football import FootballDataService
 from scripts.engine.data.basketball import BasketballDataService
@@ -1453,3 +1453,33 @@ def test_basketball_history_derives_weighted_form_and_home_away_splits():
     assert summary.home_win_rate == 1.0
     assert summary.away_win_rate == 1.0
     assert len(scored) == len(conceded) == 5
+
+def test_full_depth_simulation_is_reserved_for_fresh_exact_odds():
+    config = EngineConfig()
+    assert simulation_run_counts(config, has_fresh_exact_odds=True) == (
+        500_000, 250_000, 50_000, "FULL_DEPTH_FRESH_ODDS"
+    )
+    assert simulation_run_counts(config, has_fresh_exact_odds=False) == (
+        50_000, 25_000, 5_000, "SCREENING_NO_FRESH_ODDS"
+    )
+
+
+def test_screening_simulation_environment_overrides_are_bounded(monkeypatch):
+    monkeypatch.setenv("ENGINE_SCREENING_MONTE_CARLO_RUNS", "25000")
+    monkeypatch.setenv("ENGINE_SCREENING_STRESS_RUNS", "12000")
+    monkeypatch.setenv("ENGINE_SCREENING_BOOTSTRAP_RUNS", "3000")
+    config = EngineConfig.from_env()
+    assert config.screening_monte_carlo_runs == 25_000
+    assert config.screening_stress_runs == 12_000
+    assert config.screening_bootstrap_runs == 3_000
+
+
+def test_screening_simulation_counts_cannot_exceed_full_depth(monkeypatch):
+    monkeypatch.setenv("ENGINE_SCREENING_MONTE_CARLO_RUNS", "500001")
+    try:
+        EngineConfig.from_env()
+    except Exception as exc:
+        assert "en fazla" in str(exc)
+    else:
+        raise AssertionError("screening Monte Carlo budget above full depth must fail closed")
+
