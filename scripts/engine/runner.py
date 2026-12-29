@@ -1030,6 +1030,34 @@ class V8DailyRunner:
             odds_note = "iddaa.com oran snapshot yüklendi; yalnızca birebir maç ve pazar eşleşmesi kullanıldı."
         else:
             odds_note = "Kullanılabilir iddaa.com oran snapshot bulunamadı; EV hesaplanmadı."
+        simulation_items = [
+            item for item in [*football, *basketball]
+            if item.get("simulation_profile") in {
+                "FULL_DEPTH_FRESH_ODDS", "SCREENING_NO_FRESH_ODDS"
+            }
+        ]
+        full_depth_items = [
+            item for item in simulation_items
+            if item.get("simulation_profile") == "FULL_DEPTH_FRESH_ODDS"
+        ]
+        screening_items = [
+            item for item in simulation_items
+            if item.get("simulation_profile") == "SCREENING_NO_FRESH_ODDS"
+        ]
+
+        def _simulation_total(items: list[dict[str, Any]], key: str) -> int:
+            total = 0
+            for item in items:
+                counts = item.get("simulation_run_counts")
+                if isinstance(counts, Mapping):
+                    value = counts.get(key, 0)
+                    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                        total += value
+            return total
+
+        total_mc = _simulation_total(simulation_items, "monte_carlo")
+        total_stress = _simulation_total(simulation_items, "stress")
+        total_bootstrap = _simulation_total(simulation_items, "bootstrap")
         lines = [
             "# QUANTITATIVE RISK ENGINE V8.0", "",
             f"- Zaman: {generated_at}",
@@ -1038,6 +1066,14 @@ class V8DailyRunner:
             f"- Oran durumu: {odds_note}",
             f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
             f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
+            "",
+            "## Simülasyon yükü",
+            f"- Güncel ve kesin oranlı tam derinlikli maç: {len(full_depth_items)}",
+            f"- Oransız/eskimiş fiyatlı tarama simülasyonu: {len(screening_items)}",
+            f"- Gerçek Monte Carlo tekrar toplamı: {total_mc:,}",
+            f"- Gerçek stres testi tekrar toplamı: {total_stress:,}",
+            f"- Gerçek bootstrap tekrar toplamı: {total_bootstrap:,}",
+            "- 500k/250k/50k tam derinlik yalnızca taze ve birebir iddaa.com fiyatı olan maçlarda uygulanır; oranı olmayan maçların tarama simülasyonu bahis önerisi üretmek için kullanılamaz.",
             "",
         ]
         if odds_provider_stats is not None:
