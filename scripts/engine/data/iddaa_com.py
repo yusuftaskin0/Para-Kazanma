@@ -685,7 +685,7 @@ class IddaaComOddsProvider:
         ("Umman Ligi", "Al Nahda"): "Al Nahda SC",
         ("Umman Ligi", "Fanja"): "Fanja SC",
         ("Tayland 1.Lig", "Buriram United FC"): "Buriram United",
-        ("Endonezya 1. Lig", "Alverca FC"): "Alverca",
+        ("Portekiz Premier Lig", "Alverca FC"): "Alverca",
     }
 
     def __init__(
