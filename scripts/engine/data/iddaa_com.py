@@ -724,6 +724,21 @@ class IddaaComOddsProvider:
         ("Ürdün Pro Ligi", "AL Faisaly"): "Al-Faisaly Amman",
         ("Galler Premier Lig", "Trefelin FC"): "Trefelin BGC",
         ("Fas Premier Ligi", "R Casablanca"): "Raja Club Athletic",
+        # Exact live pairs recovered after canonicalizing both competition labels.
+        ("Mısır Kupası", "Zamalek"): "Zamalek SC",
+        ("Mısır Kupası", "Enppi Club"): "Enppi",
+        ("Irak Ligi", "Al-Garaf"): "Al Gharraf",
+        ("Suudi Arabistan Pro Lig", "AL Ettifaq FC"): "Al Ettifaq",
+        ("Suudi Arabistan Pro Lig", "AL Fayha FC"): "Al Fayha",
+        ("Suudi Arabistan Pro Lig", "AL Ittihad"): "Al Ittihad",
+        ("Suudi Arabistan Pro Lig", "AL Taawoun FC"): "Al Taawoun",
+        ("Avustralya Kadınlar A Lig", "Brisbane Roar FC (K)"): "Brisbane Roar Women",
+        ("Avustralya Kadınlar A Lig", "Perth Glory (K)"): "Perth Glory Women",
+        ("Fas Premier Ligi", "Wydad"): "Wydad Casablanca",
+        ("Fas Premier Ligi", "AS Far Rabat"): "AS FAR Rabat",
+        ("Cezayir 2.Lig, Merkez-Batı", "USM EL Harrach"): "Harrach",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Jazira (UAE)"): "Al-Jazira(UAE)",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "FC Baniyas"): "Baniyas Club",
     }
 
     def __init__(
