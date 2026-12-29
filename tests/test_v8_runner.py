@@ -82,7 +82,7 @@ def test_direct_iddaa_report_separates_parity_from_unverified_source_freshness()
     )
     assert "iddaa.com fiyat paritesi: DOĞRULANDI" in report
     assert "Ne HTTP Last-Modified kaynak zamanı ne de güvenilir HTTP yanıt yakalama kanıtı doğrulandı" in report
-    assert "EV ve oynanabilir aday üretiminde kullanılamaz" not in report
+    assert "EV ve oynanabilir aday üretiminde kullanılamaz" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 3" in report
     assert "yakalama zamanına uygulanır" not in report
 
@@ -110,7 +110,7 @@ def test_direct_iddaa_report_shows_verified_source_update_timestamp_separately()
         },
     )
     assert "HTTP Last-Modified ile bookmaker kaynak güncelleme zamanı doğrulandı" in report
-    assert "15 dakikalık tazelik kapısı bu en eski kaynak zamanına uygulanır" in report
+    assert "15 dakikalık tazelik kapısı bu kaynak zamanına uygulanır" in report
     assert "En eski kaynak güncelleme zamanı: 2026-12-27T19:58:00+00:00" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 0" in report
 
@@ -135,7 +135,7 @@ def test_direct_iddaa_report_labels_response_capture_without_claiming_market_upd
         },
     )
     assert "Bookmaker Last-Modified zamanı sunulmadı" in report
-    assert "HTTP yanıt yakalama kanıtı doğrulandı" in report
+    assert "HTTP Date/Age/Cache-Control yanıt kanıtı doğrulandı" in report
     assert "marketin son değişim zamanı değildir" in report
     assert "HTTP yanıt yakalama tazeliği: DOĞRULANDI" in report
 
