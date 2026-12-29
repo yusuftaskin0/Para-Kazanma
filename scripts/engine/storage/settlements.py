@@ -1059,7 +1059,7 @@ class SettlementStore:
                 or configured_team_feed_budget < 0
             ):
                 configured_team_feed_budget = 0
-            team_feed_query_budget = min(60, configured_team_feed_budget)
+            team_feed_query_budget = min(90, configured_team_feed_budget)
             team_feed_candidates: list[dict[str, str]] = []
             seen_team_feed_candidates: set[tuple[str, str]] = set()
             for prediction in sport_predictions:
@@ -1579,8 +1579,8 @@ class SettlementStore:
                     or not isinstance(history_query_budget, int)
                     or history_query_budget < 0
                 ):
-                    history_query_budget = 30 if team_history_supported else 0
-                history_query_budget = min(30, history_query_budget)
+                    history_query_budget = 45 if team_history_supported else 0
+                history_query_budget = min(45, history_query_budget)
                 team_history_team_names_by_slug: dict[str, set[str]] = {}
                 team_history_prediction_ids_by_slug: dict[str, set[str]] = {}
                 eligible_history_predictions: list[dict[str, Any]] = []
