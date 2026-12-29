@@ -347,6 +347,34 @@ def test_direct_price_snapshot_uses_complete_verified_last_modified_evidence():
     assert stats["source_updated_at"] == (NOW - timedelta(minutes=4)).isoformat()
 
 
+def test_direct_price_snapshot_accepts_fresh_non_cached_http_capture_evidence():
+    fixture = make_fixture()
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}],
+        football=[football_event()],
+    )
+    client.timestamp_evidence = {
+        "verified": False,
+        "response_capture_verified": True,
+        "observation_count": 3,
+        "missing_count": 3,
+        "http_date_oldest_observed": (NOW - timedelta(minutes=2)).isoformat(),
+        "http_date_newest_observed": (NOW - timedelta(minutes=1)).isoformat(),
+        "http_date_observation_count": 3,
+        "http_age_observation_count": 3,
+        "http_age_seconds_max": 1,
+        "http_cache_control_observation_count": 3,
+        "http_cache_control_values": ["no-cache, no-store, max-age=0, must-revalidate"],
+    }
+    snapshot, stats = IddaaComOddsProvider(client, clock=lambda: NOW).fetch_for_fixtures(
+        [fixture], now=NOW
+    )
+    assert snapshot.is_fresh(now=NOW)
+    assert snapshot.response_capture_verified is True
+    assert snapshot.source_timestamp_verified is False
+    assert stats["response_capture_verified"] is True
+
+
 def test_mbs_three_is_never_used():
     fixture = make_fixture()
     client = FakeIddaaClient([{"i": 10, "n": "League", "si": "1"}],
