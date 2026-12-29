@@ -228,9 +228,10 @@ class IddaaComClient:
                     continue
                 if status != 200:
                     raise DataSourceError(f"{endpoint} HTTP {status}.")
-                # Last-Modified is the only timestamp accepted here as evidence
-                # of when the sportsbook resource itself was last changed.
-                # HTTP Date and local capture time are deliberately not substitutes.
+                # Last-Modified alone proves the bookmaker resource update time.
+                # Date/Age/Cache-Control are collected separately to prove only
+                # that this HTTP response was freshly revalidated/captured; they
+                # must never be labelled as the bookmaker's market-change time.
                 if endpoint == "iddaa.com events" or endpoint.startswith("iddaa.com event/"):
                     headers = getattr(response, "headers", {})
                     header_get = headers.get if hasattr(headers, "get") else lambda _key: None
