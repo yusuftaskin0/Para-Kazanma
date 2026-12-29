@@ -393,6 +393,7 @@ class PredictionStore:
         odds_source_updated_at: datetime | None = None,
         odds_source_timestamp_verified: bool = False,
         odds_source_timestamp_source: str | None = None,
+        odds_response_capture_verified: bool = False,
         odds_source: str = "manual_iddaa_com",
         odds_parity_verified: bool = True,
         odds_mbs: int | None = None,
@@ -453,6 +454,8 @@ class PredictionStore:
         )
         if not isinstance(odds_source_timestamp_verified, bool):
             raise DataValidationError("odds_source_timestamp_verified boolean olmalıdır.")
+        if not isinstance(odds_response_capture_verified, bool):
+            raise DataValidationError("odds_response_capture_verified boolean olmalıdır.")
         source_updated_time = (
             _utc(odds_source_updated_at) if odds_source_updated_at is not None else None
         )
@@ -471,6 +474,13 @@ class PredictionStore:
                 "Doğrulanmamış kaynak güncelleme zamanı tahmin kaydına yazılamaz."
             )
         odds_time = _utc(odds_captured_at) if odds_captured_at is not None else None
+        if odds_response_capture_verified and (
+            clean_odds is None or odds_time is None
+            or odds_source.strip().casefold() != "iddaa.com:sportsbookv2"
+        ):
+            raise DataValidationError(
+                "HTTP yanıt yakalama doğrulaması için doğrudan iddaa.com fiyatı ve yakalama zamanı gereklidir."
+            )
         prediction_id = self._record_id(fixture.identity, profile.strip(), prediction.model_version)
         record = {
             "schema_version": 1,
@@ -513,6 +523,9 @@ class PredictionStore:
             "odds_source_timestamp_source": (
                 odds_source_timestamp_source.strip()
                 if clean_odds is not None and odds_source_timestamp_verified else None
+            ),
+            "odds_response_capture_verified": (
+                odds_response_capture_verified if clean_odds is not None else False
             ),
             # Historical rows written before this field existed remain unknown.
             # Never infer MBS from a fixture's provider ID or another match.
