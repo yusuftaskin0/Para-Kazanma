@@ -86,7 +86,7 @@ jobs:
           learning = payload.get("performance_checkpoint") if isinstance(payload.get("performance_checkpoint"), dict) else {}
           if learning:
               Path("reports/learning_checkpoint_latest.json").write_text(
-                  json.dumps(learning, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\\n",
+                  json.dumps(learning, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n",
                   encoding="utf-8",
               )
           overall = learning.get("overall") if isinstance(learning.get("overall"), dict) else {}
