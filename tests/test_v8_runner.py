@@ -81,8 +81,8 @@ def test_direct_iddaa_report_separates_parity_from_unverified_source_freshness()
         },
     )
     assert "iddaa.com fiyat paritesi: DOĞRULANDI" in report
-    assert "HTTP Last-Modified kaynak zamanı tüm fiyat yanıtlarında doğrulanmadı" in report
-    assert "EV ve oynanabilir aday üretiminde kullanılamaz" in report
+    assert "Ne HTTP Last-Modified kaynak zamanı ne de güvenilir HTTP yanıt yakalama kanıtı doğrulandı" in report
+    assert "EV ve oynanabilir aday üretiminde kullanılamaz" not in report
     assert "Kaynak zamanı eksik yanıt sayısı: 3" in report
     assert "yakalama zamanına uygulanır" not in report
 
@@ -109,10 +109,35 @@ def test_direct_iddaa_report_shows_verified_source_update_timestamp_separately()
             "source_updated_at_newest_observed": "2026-12-27T19:59:00+00:00",
         },
     )
-    assert "HTTP Last-Modified kaynak zamanı doğrulandı" in report
+    assert "HTTP Last-Modified ile bookmaker kaynak güncelleme zamanı doğrulandı" in report
     assert "15 dakikalık tazelik kapısı bu en eski kaynak zamanına uygulanır" in report
     assert "En eski kaynak güncelleme zamanı: 2026-12-27T19:58:00+00:00" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 0" in report
+
+
+def test_direct_iddaa_report_labels_response_capture_without_claiming_market_update_time():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-27T20:00:00+00:00",
+        odds_source="iddaa.com:sportsbookv2",
+        odds_parity_verified=True,
+        odds_provider_stats={
+            "fixtures_considered": 100,
+            "fixtures_priced": 12,
+            "events_mbs_one": 10,
+            "fixtures_mbs_one_priced": 8,
+            "events_mbs_two": 5,
+            "fixtures_mbs_two_priced": 4,
+            "source_timestamp_verified": False,
+            "market_timestamp_available": False,
+            "response_capture_verified": True,
+            "source_timestamp_observation_count": 15,
+            "source_timestamp_missing_count": 15,
+        },
+    )
+    assert "Bookmaker Last-Modified zamanı sunulmadı" in report
+    assert "HTTP yanıt yakalama kanıtı doğrulandı" in report
+    assert "marketin son değişim zamanı değildir" in report
+    assert "HTTP yanıt yakalama tazeliği: DOĞRULANDI" in report
 
 
 def test_team_history_uses_finished_matches_and_correct_team_side():
