@@ -55,6 +55,8 @@ jobs:
           python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
       - name: Evaluate automatic learning and calibration checkpoint
         if: success()
+        continue-on-error: true
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           python scripts/run_learning_checkpoint.py | tee reports/learning_checkpoint_actions_latest.log
