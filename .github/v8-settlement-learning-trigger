@@ -22,3 +22,5 @@ Persistence retry after stage-all fix: confirm the 25 provider-verified settleme
 2026-12-28T16:23:00Z: current live rerun after latest direct iddaa market audit; reconcile pending predictions and persist fresh report.
 
 2026-12-29 post-PR-73/74 reconciliation: after latest V8 analysis, reconcile pending football and basketball predictions using exact provider ID/team/competition/kickoff; record only verified finished results; update append-only settlements and learning/calibration checkpoint; preserve deferred and ambiguous cases as pending.
+
+2026-12-29 post-PR-78/79 reconciliation: after the current full V8 analysis completes, reconcile all newly finished exact football/basketball results with increased rotating team-feed/history budgets. Run the existing single LearningEngine checkpoint once, persist the verified checkpoint, Brier/Log Loss and 30/50/75/100 milestones. No duplicate evaluation.
