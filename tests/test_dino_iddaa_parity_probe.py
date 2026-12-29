@@ -140,6 +140,11 @@ def test_shadow_audit_reports_exact_price_parity_but_never_authorizes_prices(tmp
     )
 
     assert report["status"] == "SUCCEEDED"
+    assert report["scope"] == "shadow_provider_diagnostic_only"
+    assert report["primary_source"] == "iddaa.com:sportsbookv2"
+    assert report["comparison_source"] == "dino.markets:iddaa_tr"
+    assert report["shadow_prices_authorized_for_ev"] is False
+    assert "does not authorize" in report["note"]
     assert report["official_mbs_one_events"] == 1
     assert report["official_details_verified"] == 1
     assert report["shadow_events_matched"] == 1
