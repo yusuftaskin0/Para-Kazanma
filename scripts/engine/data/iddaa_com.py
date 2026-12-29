@@ -139,6 +139,11 @@ class IddaaComClient:
             row["age_seconds"] for row in observations
             if isinstance(row.get("age_seconds"), int)
         ]
+        age_headers_present = sum(bool(row.get("age_header_present")) for row in observations)
+        age_invalid_count = sum(
+            bool(row.get("age_header_present")) and not isinstance(row.get("age_seconds"), int)
+            for row in observations
+        )
         http_dates = [
             row["http_date_at"] for row in observations
             if isinstance(row.get("http_date_at"), datetime)
@@ -151,8 +156,10 @@ class IddaaComClient:
             "verified": complete,
             "response_capture_verified": (
                 bool(observations)
-                and len(ages) == len(observations)
-                and max(ages, default=10**9) <= 900
+                # Age is optional under HTTP. If present, it must parse and
+                # remain <= 15 minutes; absence is not treated as an age value.
+                and age_invalid_count == 0
+                and max(ages, default=0) <= 900
                 and len(http_dates) == len(observations)
                 and sum(bool(row.get("cache_control")) for row in observations) == len(observations)
                 and all(
@@ -175,6 +182,8 @@ class IddaaComClient:
                 isinstance(row.get("http_date_at"), datetime) for row in observations
             ),
             "http_age_observation_count": len(ages),
+            "http_age_header_present_count": age_headers_present,
+            "http_age_invalid_count": age_invalid_count,
             "http_age_seconds_max": max(ages) if ages else None,
             "http_cache_control_observation_count": sum(
                 bool(row.get("cache_control")) for row in observations
@@ -1606,7 +1615,7 @@ class IddaaComOddsProvider:
             http_date_at is None
             or not timedelta(0) <= captured_at - http_date_at <= timedelta(minutes=15)
             or int(timestamp_evidence.get("http_age_seconds_max", 10**9) or 0) > 900
-            or int(timestamp_evidence.get("http_age_observation_count", 0) or 0) != observation_count
+            or int(timestamp_evidence.get("http_age_invalid_count", 0) or 0) > 0
             or int(timestamp_evidence.get("http_date_observation_count", 0) or 0) != observation_count
             or int(timestamp_evidence.get("http_cache_control_observation_count", 0) or 0) != observation_count
         ):
