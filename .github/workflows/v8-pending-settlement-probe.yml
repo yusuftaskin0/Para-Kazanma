@@ -53,6 +53,13 @@ jobs:
           set -euo pipefail
           mkdir -p reports
           python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
+      - name: Evaluate automatic learning and calibration checkpoint
+        if: success()
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python scripts/run_learning_checkpoint.py | tee reports/learning_checkpoint_actions_latest.log
       - name: Render current settlement diagnostics
         run: |
           set -euo pipefail
@@ -82,9 +89,38 @@ jobs:
               "",
               "## Exact iddaa event links",
               f"- Ledger: {json.dumps(payload.get('event_link_ledger') or {}, ensure_ascii=False, sort_keys=True)}",
-              "",
-              "## By sport",
           ]
+          learning_path = Path("reports/learning_checkpoint_latest.json")
+          learning = json.loads(learning_path.read_text(encoding="utf-8")) if learning_path.exists() else {}
+          overall = learning.get("overall") if isinstance(learning.get("overall"), dict) else {}
+          early = learning.get("early_warning") if isinstance(learning.get("early_warning"), dict) else {}
+          early_metrics = early.get("metrics") if isinstance(early.get("metrics"), dict) else {}
+          calibration = learning.get("calibration") if isinstance(learning.get("calibration"), dict) else {}
+          lines.extend([
+              "",
+              "## Learning and calibration",
+              f"- Checkpoint status: {learning.get('checkpoint_status', 'NOT_RUN')}",
+              f"- Unique settled predictions: {learning.get('settled_prediction_count', 'NOT_RUN')}",
+              f"- Market observations: {learning.get('market_observation_count', 'NOT_RUN')}",
+              f"- Overall Brier Score: {overall.get('brier', 'NOT_RUN')}",
+              f"- Overall Log Loss: {overall.get('log_loss', 'NOT_RUN')}",
+              f"- Overall accuracy: {overall.get('accuracy', 'NOT_RUN')}",
+              f"- Last-10 early-warning Brier Score: {early_metrics.get('brier', 'NOT_RUN')}",
+              f"- Active calibrators: {calibration.get('active_calibrators', 'NOT_RUN')}",
+              f"- Calibrators promoted this checkpoint: {calibration.get('promoted_this_checkpoint', 0)}",
+              "",
+              "### 30/50/75/100 settled-match milestones",
+          ])
+          for milestone in learning.get("settled_prediction_milestones") or []:
+              metrics = milestone.get("metrics") if isinstance(milestone.get("metrics"), dict) else {}
+              lines.append(
+                  f"- {milestone.get('target_predictions')}: "
+                  f"{'READY' if milestone.get('ready') else 'PENDING'}; "
+                  f"Brier={metrics.get('brier', 'NOT_RUN')}; "
+                  f"Log Loss={metrics.get('log_loss', 'NOT_RUN')}; "
+                  f"accuracy={metrics.get('accuracy', 'NOT_RUN')}"
+              )
+          lines.extend(["", "## By sport"])
           for sport, stats in sorted((payload.get("by_sport") or {}).items()):
               lines.extend([
                   "",
