@@ -245,6 +245,7 @@ class IddaaComClient:
                         "last_modified_at": self._parse_http_last_modified(raw_last_modified),
                         "http_date_at": self._parse_http_last_modified(raw_date),
                         "age_seconds": self._parse_http_age_seconds(raw_age),
+                        "age_header_present": isinstance(raw_age, str) and bool(raw_age.strip()),
                         "cache_control": (
                             raw_cache_control.strip()[:240]
                             if isinstance(raw_cache_control, str) else None
