@@ -20,3 +20,5 @@ Persistence retry after stage-all fix: confirm the 25 provider-verified settleme
 2026-12-27: post-PR67/68 optimized exact team-history index validation; rerun append-only settlement after successful prior reconciliation, verify idempotency, official iddaa link consumption, runtime persistence and settlement runtime. Post-PR69 HTTP cache-header diagnostics do not weaken Last-Modified freshness requirements.
 2026-12-27 after PR #72: verify per-prediction provider-ID/kickoff isolation for reused SportScore IDs, strict pre-kickoff recorded_at gate, settlement append-only idempotency, validation skip diagnostics, exact iddaa event ledger counters and runtime-state persistence.
 2026-12-28T16:23:00Z: current live rerun after latest direct iddaa market audit; reconcile pending predictions and persist fresh report.
+
+2026-12-29 post-PR-73/74 reconciliation: after latest V8 analysis, reconcile pending football and basketball predictions using exact provider ID/team/competition/kickoff; record only verified finished results; update append-only settlements and learning/calibration checkpoint; preserve deferred and ambiguous cases as pending.
