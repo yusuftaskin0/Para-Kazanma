@@ -814,7 +814,7 @@ class IddaaComOddsProvider:
         self, value: Any, competition: Any = None
     ) -> tuple[str, bool]:
         normalized = self._normalize(value)
-        scoped_key = self._normalize(competition) + "::" + normalized
+        scoped_key = self._normalize_competition(competition) + "::" + normalized
         alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
         return self._normalize(alias) if alias else normalized, bool(alias)
 
@@ -1187,7 +1187,7 @@ class IddaaComOddsProvider:
                     and self._normalize(fixture.home_name) == normalized_home
                     and self._normalize(fixture.away_name) == normalized_away
                     and self._normalize_competition(fixture.competition)
-                    == self._normalize(comp_name)
+                    == self._normalize_competition(comp_name)
                     and abs((
                         fixture.kickoff.astimezone(timezone.utc) - kickoff
                     ).total_seconds()) <= self.KICKOFF_TOLERANCE.total_seconds()
@@ -1461,7 +1461,7 @@ class IddaaComOddsProvider:
                     same_competition_candidates = [
                         fixture for fixture in time_candidates
                         if self._normalize_competition(fixture.competition)
-                        == self._normalize(comp_name)
+                        == self._normalize_competition(comp_name)
                     ]
                     if not time_candidates:
                         stats["events_without_fixture_at_kickoff"] += 1
@@ -1493,7 +1493,7 @@ class IddaaComOddsProvider:
                 comp_matches = [
                     fixture for fixture in named
                     if self._normalize_competition(fixture.competition)
-                    == self._normalize(comp_name)
+                    == self._normalize_competition(comp_name)
                 ]
                 if not comp_matches:
                     stats["competition_mismatches"] += 1
