@@ -777,6 +777,11 @@ class V8DailyRunner:
                                 if odds_snapshot is not None and matching_odds is not None
                                 else None
                             ),
+                            odds_response_capture_verified=(
+                                odds_snapshot.response_capture_verified is True
+                                if odds_snapshot is not None and matching_odds is not None
+                                else False
+                            ),
                             odds_source=(
                                 odds_snapshot.source if odds_snapshot is not None
                                 else "no_odds"
@@ -841,6 +846,11 @@ class V8DailyRunner:
                     ),
                     "odds_source_timestamp_verified": (
                         odds_snapshot.source_timestamp_verified is True
+                        if odds_snapshot is not None and matching_odds is not None
+                        else False
+                    ),
+                    "odds_response_capture_verified": (
+                        odds_snapshot.response_capture_verified is True
                         if odds_snapshot is not None and matching_odds is not None
                         else False
                     ),
@@ -935,19 +945,26 @@ class V8DailyRunner:
                     odds_provider_stats.get("source_timestamp_missing_count", 0) or 0
                 )
                 source_updated_at = odds_provider_stats.get("source_updated_at")
+                response_capture_verified = (
+                    odds_provider_stats.get("response_capture_verified") is True
+                )
                 if timestamp_verified:
                     timestamp_note = (
-                        "HTTP Last-Modified kaynak zamanı doğrulandı"
+                        "HTTP Last-Modified ile bookmaker kaynak güncelleme zamanı doğrulandı"
                         f" ({timestamp_observations} gözlem, {timestamp_missing} eksik); "
                         f"en eski kaynak zamanı={source_updated_at or 'raporlanmadı'}. "
-                        "15 dakikalık tazelik kapısı bu en eski kaynak zamanına uygulanır."
+                        "15 dakikalık tazelik kapısı bu kaynak zamanına uygulanır."
+                    )
+                elif response_capture_verified:
+                    timestamp_note = (
+                        "Bookmaker Last-Modified zamanı sunulmadı; ancak HTTP Date/Age/"
+                        "Cache-Control yanıt kanıtı doğrulandı. Fiyatın 15 dakikalık geçerliliği "
+                        "yalnızca yanıt yakalama zamanına dayanır; bu, marketin son değişim zamanı değildir."
                     )
                 else:
                     timestamp_note = (
-                        "HTTP Last-Modified kaynak zamanı tüm fiyat yanıtlarında "
-                        f"doğrulanmadı ({timestamp_observations} gözlem, {timestamp_missing} eksik); "
-                        "oran tazeliği kanıtlanamadığından doğrudan fiyatlar EV ve oynanabilir "
-                        "aday üretiminde kullanılamaz."
+                        "Ne HTTP Last-Modified kaynak zamanı ne de güvenilir HTTP yanıt yakalama "
+                        "kanıtı doğrulandı; doğrudan fiyatlar EV ve oynanabilir aday üretiminde kullanılamaz."
                     )
                 odds_note = (
                     f"Doğrudan iddaa.com akışı: MBS=1 {mbs_one_priced}/{mbs_one_events} "
@@ -1006,13 +1023,14 @@ class V8DailyRunner:
                 f"- MBS=1 etkinliklerinde fiyatlanan oranı: {stats.get('mbs_one_priced_rate', 0):.1%}",
                 f"- Takım/lig/saat ile kimliği eşleşen etkinlik: {stats.get('events_identity_matched', 0)}",
                 f"- Kullanılabilir fiyatı eşleşen fikstür: {stats.get('fixtures_priced', 0)}",
-                f"- HTTP Last-Modified kaynak zamanı: {'DOĞRULANDI' if (stats.get('source_timestamp_verified') is True or stats.get('market_timestamp_available') is True) else 'DOĞRULANMADI — EV ve oynanabilir aday kapalı'}",
+                f"- HTTP Last-Modified bookmaker güncelleme zamanı: {'DOĞRULANDI' if (stats.get('source_timestamp_verified') is True or stats.get('market_timestamp_available') is True) else 'SUNULMADI/DOĞRULANMADI'}",
+                f"- HTTP yanıt yakalama tazeliği: {'DOĞRULANDI' if stats.get('response_capture_verified') is True else 'DOĞRULANMADI'}",
                 f"- Kaynak zamanı kanıtı: {stats.get('source_timestamp_source') or 'YOK'}",
                 f"- Kaynak zamanı gözlem sayısı: {stats.get('source_timestamp_observation_count', 0)}",
                 f"- Kaynak zamanı eksik yanıt sayısı: {stats.get('source_timestamp_missing_count', 0)}",
                 f"- En eski kaynak güncelleme zamanı: {stats.get('source_updated_at_oldest_observed') or stats.get('source_updated_at') or 'BİLİNMİYOR'}",
                 f"- En yeni kaynak güncelleme zamanı: {stats.get('source_updated_at_newest_observed') or 'BİLİNMİYOR'}",
-                "- 15 dakikalık fiyat tazeliği kaynak zamanına uygulanır; yerel yakalama saati kaynak güncelleme kanıtı sayılmaz.",
+                "- 15 dakikalık tazelik: doğrulanmış Last-Modified varsa kaynak güncelleme zamanına; yoksa yalnızca doğrulanmış HTTP yanıt yakalama zamanına uygulanır. Yakalama zamanı bookmaker market değişim zamanı olarak sunulmaz.",
                 f"- Kullanılabilir pazar fiyatı: {stats.get('prices_mapped', 0)}",
                 f"- Eşleşen iddaa market türleri: {stats.get('market_type_counts', {})}",
                 f"- Modelde desteklenmeyen iddaa market türleri: {stats.get('unsupported_market_type_counts', {})}",
@@ -1132,9 +1150,18 @@ class V8DailyRunner:
                     item.get("odds_source_timestamp_verified") is True
                     if requires_source_timestamp else True
                 )
+                response_capture_verified = (
+                    item.get("odds_response_capture_verified") is True
+                    if requires_source_timestamp else False
+                )
+                freshness_proof_verified = (
+                    source_timestamp_verified or response_capture_verified
+                    if requires_source_timestamp else True
+                )
                 raw_freshness_at = (
                     item.get("odds_source_updated_at")
-                    if requires_source_timestamp else raw_odds_captured_at
+                    if requires_source_timestamp and source_timestamp_verified
+                    else raw_odds_captured_at
                 )
                 try:
                     odds_freshness_at = datetime.fromisoformat(
@@ -1143,7 +1170,7 @@ class V8DailyRunner:
                 except (TypeError, ValueError):
                     odds_freshness_at = None
                 odds_are_fresh = (
-                    source_timestamp_verified
+                    freshness_proof_verified
                     and report_reference is not None
                     and isinstance(odds_freshness_at, datetime)
                     and odds_freshness_at.tzinfo is not None
@@ -1167,8 +1194,8 @@ class V8DailyRunner:
                 mbs_verified = verified_mbs_for_report in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
-                    if requires_source_timestamp and not source_timestamp_verified:
-                        snapshot_block_reason = "ODDS_SOURCE_TIMESTAMP_UNVERIFIED"
+                    if requires_source_timestamp and not freshness_proof_verified:
+                        snapshot_block_reason = "ODDS_SOURCE_FRESHNESS_UNVERIFIED"
                     elif not mbs_verified:
                         snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
@@ -1418,18 +1445,27 @@ class V8DailyRunner:
                 item.get("odds_source_timestamp_verified") is True
                 if requires_source_timestamp else True
             )
+            response_capture_verified = (
+                item.get("odds_response_capture_verified") is True
+                if requires_source_timestamp else False
+            )
+            freshness_proof_verified = (
+                source_timestamp_verified or response_capture_verified
+                if requires_source_timestamp else True
+            )
             raw_freshness_at = (
                 item.get("odds_source_updated_at")
-                if requires_source_timestamp else raw_captured_at
+                if requires_source_timestamp and source_timestamp_verified
+                else raw_captured_at
             )
             has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
             if not has_price_snapshot and status != "ODDS_REQUIRED":
                 status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
                 continue
             if has_price_snapshot:
-                if requires_source_timestamp and not source_timestamp_verified:
-                    status_counts["ODDS_SOURCE_TIMESTAMP_UNVERIFIED"] = (
-                        status_counts.get("ODDS_SOURCE_TIMESTAMP_UNVERIFIED", 0) + 1
+                if requires_source_timestamp and not freshness_proof_verified:
+                    status_counts["ODDS_SOURCE_FRESHNESS_UNVERIFIED"] = (
+                        status_counts.get("ODDS_SOURCE_FRESHNESS_UNVERIFIED", 0) + 1
                     )
                     continue
                 try:
@@ -1659,6 +1695,9 @@ class V8DailyRunner:
                     "odds_source_updated_at": item.get("odds_source_updated_at"),
                     "odds_source_timestamp_verified": (
                         item.get("odds_source_timestamp_verified") is True
+                    ),
+                    "odds_response_capture_verified": (
+                        item.get("odds_response_capture_verified") is True
                     ),
                     "odds_valid_until": (freshness_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
                 })
@@ -1918,17 +1957,16 @@ class V8DailyRunner:
                     duration_seconds=round(time.monotonic() - odds_started, 2),
                 )
                 source_timestamp_warning = (
-                    (
-                        "HTTP Last-Modified kaynak zamanı doğrulandı; 15 dakikalık tazelik "
-                        "kontrolü en eski kaynak zamanına uygulanıyor."
-                    )
+                    "HTTP Last-Modified bookmaker güncelleme zamanı doğrulandı; 15 dakikalık tazelik kontrolü kaynak zamanına uygulanıyor."
                     if (
                         odds_provider_stats.get("source_timestamp_verified") is True
                         or odds_provider_stats.get("market_timestamp_available") is True
                     )
                     else (
-                        "HTTP Last-Modified kaynak zamanı fiyat yanıtlarının tamamında "
-                        "doğrulanmadı; doğrudan fiyatlar EV/oynanabilir aday için kapalı."
+                        "Bookmaker Last-Modified zamanı yok; HTTP yanıt yakalama kanıtı doğrulandı. "
+                        "15 dakikalık kapı yanıt yakalama zamanına uygulanır; market değişim zamanı iddia edilmez."
+                        if odds_provider_stats.get("response_capture_verified") is True
+                        else "Kaynak güncelleme zamanı ve HTTP yanıt yakalama tazeliği doğrulanamadı; EV/oynanabilir aday kapalı."
                     )
                 )
                 odds_warning = (

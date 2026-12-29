@@ -81,10 +81,10 @@ def test_direct_iddaa_report_separates_parity_from_unverified_source_freshness()
         },
     )
     assert "iddaa.com fiyat paritesi: DOĞRULANDI" in report
-    assert "HTTP Last-Modified kaynak zamanı tüm fiyat yanıtlarında doğrulanmadı" in report
+    assert "Ne HTTP Last-Modified kaynak zamanı ne de güvenilir HTTP yanıt yakalama kanıtı doğrulandı" in report
     assert "EV ve oynanabilir aday üretiminde kullanılamaz" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 3" in report
-    assert "yakalama zamanına uygulanır" not in report
+    assert "doğrulanmış HTTP yanıt yakalama zamanına uygulanır" in report
 
 
 def test_direct_iddaa_report_shows_verified_source_update_timestamp_separately():
@@ -109,10 +109,35 @@ def test_direct_iddaa_report_shows_verified_source_update_timestamp_separately()
             "source_updated_at_newest_observed": "2026-12-27T19:59:00+00:00",
         },
     )
-    assert "HTTP Last-Modified kaynak zamanı doğrulandı" in report
-    assert "15 dakikalık tazelik kapısı bu en eski kaynak zamanına uygulanır" in report
+    assert "HTTP Last-Modified ile bookmaker kaynak güncelleme zamanı doğrulandı" in report
+    assert "15 dakikalık tazelik kapısı bu kaynak zamanına uygulanır" in report
     assert "En eski kaynak güncelleme zamanı: 2026-12-27T19:58:00+00:00" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 0" in report
+
+
+def test_direct_iddaa_report_labels_response_capture_without_claiming_market_update_time():
+    report = V8DailyRunner._statistical_report(
+        [], [], "2026-12-27T20:00:00+00:00",
+        odds_source="iddaa.com:sportsbookv2",
+        odds_parity_verified=True,
+        odds_provider_stats={
+            "fixtures_considered": 100,
+            "fixtures_priced": 12,
+            "events_mbs_one": 10,
+            "fixtures_mbs_one_priced": 8,
+            "events_mbs_two": 5,
+            "fixtures_mbs_two_priced": 4,
+            "source_timestamp_verified": False,
+            "market_timestamp_available": False,
+            "response_capture_verified": True,
+            "source_timestamp_observation_count": 15,
+            "source_timestamp_missing_count": 15,
+        },
+    )
+    assert "Bookmaker Last-Modified zamanı sunulmadı" in report
+    assert "HTTP Date/Age/Cache-Control yanıt kanıtı doğrulandı" in report
+    assert "marketin son değişim zamanı değildir" in report
+    assert "HTTP yanıt yakalama tazeliği: DOĞRULANDI" in report
 
 
 def test_team_history_uses_finished_matches_and_correct_team_side():
@@ -927,8 +952,49 @@ def test_priced_candidate_without_verified_source_timestamp_is_fail_closed():
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [item], 0.70, 80, now=now
     )
-    assert statuses == {"ODDS_SOURCE_TIMESTAMP_UNVERIFIED": 1}
+    assert statuses == {"ODDS_SOURCE_FRESHNESS_UNVERIFIED": 1}
     assert candidates == []
+
+
+def test_priced_candidate_with_verified_http_capture_can_pass_freshness_gate():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "capture-proof-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 90,
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_quotes": {"home_win": 1.60},
+        "odds_captured_at": now.isoformat(),
+        "odds_source_timestamp_verified": False,
+        "odds_response_capture_verified": True,
+        "odds_mbs_one_verified": True,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.72,
+            "decimal_odds": 1.60,
+            "expected_value_per_unit": 0.152,
+            "edge": 0.095,
+            "market": "home_win",
+        },
+        "monte_carlo": {"probabilities": {"home_win": 0.72}},
+        "stress_test": {"probabilities": {"home_win": 0.71}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.72},
+            "intervals_95": {"home_win": [0.70, 0.74]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 75, now=now
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
+    assert len(candidates) == 1
+    assert candidates[0]["odds_response_capture_verified"] is True
+    assert candidates[0]["odds_source_timestamp_verified"] is False
 
 
 def test_fixture_starting_during_history_fetch_is_skipped_before_simulation(tmp_path):

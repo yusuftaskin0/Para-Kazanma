@@ -139,12 +139,37 @@ class IddaaComClient:
             row["age_seconds"] for row in observations
             if isinstance(row.get("age_seconds"), int)
         ]
+        age_headers_present = sum(bool(row.get("age_header_present")) for row in observations)
+        age_invalid_count = sum(
+            bool(row.get("age_header_present")) and not isinstance(row.get("age_seconds"), int)
+            for row in observations
+        )
+        http_dates = [
+            row["http_date_at"] for row in observations
+            if isinstance(row.get("http_date_at"), datetime)
+        ]
         cache_controls = sorted({
             row["cache_control"] for row in observations
             if isinstance(row.get("cache_control"), str) and row["cache_control"]
         })
         return {
             "verified": complete,
+            "response_capture_verified": (
+                bool(observations)
+                # Age is optional under HTTP. If present, it must parse and
+                # remain <= 15 minutes; absence is not treated as an age value.
+                and age_invalid_count == 0
+                and max(ages, default=0) <= 900
+                and len(http_dates) == len(observations)
+                and sum(bool(row.get("cache_control")) for row in observations) == len(observations)
+                and all(
+                    "no-store" in str(row.get("cache_control", "")).casefold()
+                    and "no-cache" in str(row.get("cache_control", "")).casefold()
+                    for row in observations
+                )
+            ),
+            "http_date_oldest_observed": min(http_dates).isoformat() if http_dates else None,
+            "http_date_newest_observed": max(http_dates).isoformat() if http_dates else None,
             "source": "HTTP Last-Modified" if complete else None,
             "observation_count": len(observations),
             "missing_count": missing,
@@ -157,6 +182,8 @@ class IddaaComClient:
                 isinstance(row.get("http_date_at"), datetime) for row in observations
             ),
             "http_age_observation_count": len(ages),
+            "http_age_header_present_count": age_headers_present,
+            "http_age_invalid_count": age_invalid_count,
             "http_age_seconds_max": max(ages) if ages else None,
             "http_cache_control_observation_count": sum(
                 bool(row.get("cache_control")) for row in observations
@@ -201,9 +228,10 @@ class IddaaComClient:
                     continue
                 if status != 200:
                     raise DataSourceError(f"{endpoint} HTTP {status}.")
-                # Last-Modified is the only timestamp accepted here as evidence
-                # of when the sportsbook resource itself was last changed.
-                # HTTP Date and local capture time are deliberately not substitutes.
+                # Last-Modified alone proves the bookmaker resource update time.
+                # Date/Age/Cache-Control are collected separately to prove only
+                # that this HTTP response was freshly revalidated/captured; they
+                # must never be labelled as the bookmaker's market-change time.
                 if endpoint == "iddaa.com events" or endpoint.startswith("iddaa.com event/"):
                     headers = getattr(response, "headers", {})
                     header_get = headers.get if hasattr(headers, "get") else lambda _key: None
@@ -218,6 +246,7 @@ class IddaaComClient:
                         "last_modified_at": self._parse_http_last_modified(raw_last_modified),
                         "http_date_at": self._parse_http_last_modified(raw_date),
                         "age_seconds": self._parse_http_age_seconds(raw_age),
+                        "age_header_present": isinstance(raw_age, str) and bool(raw_age.strip()),
                         "cache_control": (
                             raw_cache_control.strip()[:240]
                             if isinstance(raw_cache_control, str) else None
@@ -1569,6 +1598,33 @@ class IddaaComOddsProvider:
             timestamp_evidence if isinstance(timestamp_evidence, Mapping) else {}
         )
         source_timestamp_verified = timestamp_evidence.get("verified") is True
+        response_capture_verified = timestamp_evidence.get("response_capture_verified") is True
+        raw_http_date = timestamp_evidence.get("http_date_oldest_observed")
+        http_date_at = None
+        if isinstance(raw_http_date, str):
+            try:
+                parsed_http_date = datetime.fromisoformat(raw_http_date.replace("Z", "+00:00"))
+                if parsed_http_date.tzinfo is not None and parsed_http_date.utcoffset() is not None:
+                    http_date_at = parsed_http_date.astimezone(timezone.utc)
+                else:
+                    response_capture_verified = False
+            except ValueError:
+                response_capture_verified = False
+        else:
+            response_capture_verified = False
+        observation_count = int(timestamp_evidence.get("observation_count", 0) or 0)
+        if (
+            http_date_at is None
+            or not timedelta(0) <= captured_at - http_date_at <= timedelta(minutes=15)
+            or int(timestamp_evidence.get("http_age_seconds_max", 10**9) or 0) > 900
+            or int(timestamp_evidence.get("http_age_invalid_count", 0) or 0) > 0
+            or int(timestamp_evidence.get("http_date_observation_count", 0) or 0) != observation_count
+            or int(timestamp_evidence.get("http_cache_control_observation_count", 0) or 0) != observation_count
+        ):
+            response_capture_verified = False
+        cache_controls = [str(value).casefold() for value in timestamp_evidence.get("http_cache_control_values", [])]
+        if not cache_controls or not all("no-store" in value and "no-cache" in value for value in cache_controls):
+            response_capture_verified = False
         source_updated_at = None
         raw_source_updated_at = timestamp_evidence.get("source_updated_at")
         if source_timestamp_verified and isinstance(raw_source_updated_at, str):
@@ -1587,6 +1643,7 @@ class IddaaComOddsProvider:
         stats.update({
             "market_timestamp_available": source_timestamp_verified,
             "source_timestamp_verified": source_timestamp_verified,
+            "response_capture_verified": response_capture_verified,
             "source_timestamp_source": (
                 timestamp_evidence.get("source") if source_timestamp_verified else None
             ),
@@ -1639,5 +1696,6 @@ class IddaaComOddsProvider:
             source_timestamp_source=(
                 timestamp_evidence.get("source") if source_timestamp_verified else None
             ),
+            response_capture_verified=response_capture_verified,
         )
         return snapshot, stats
