@@ -927,8 +927,49 @@ def test_priced_candidate_without_verified_source_timestamp_is_fail_closed():
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [item], 0.70, 80, now=now
     )
-    assert statuses == {"ODDS_SOURCE_TIMESTAMP_UNVERIFIED": 1}
+    assert statuses == {"ODDS_SOURCE_FRESHNESS_UNVERIFIED": 1}
     assert candidates == []
+
+
+def test_priced_candidate_with_verified_http_capture_can_pass_freshness_gate():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "capture-proof-1", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 90,
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_quotes": {"home_win": 1.60},
+        "odds_captured_at": now.isoformat(),
+        "odds_source_timestamp_verified": False,
+        "odds_response_capture_verified": True,
+        "odds_mbs_one_verified": True,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.72,
+            "decimal_odds": 1.60,
+            "expected_value_per_unit": 0.152,
+            "edge": 0.095,
+            "market": "home_win",
+        },
+        "monte_carlo": {"probabilities": {"home_win": 0.72}},
+        "stress_test": {"probabilities": {"home_win": 0.71}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.72},
+            "intervals_95": {"home_win": [0.70, 0.74]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 75, now=now
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
+    assert len(candidates) == 1
+    assert candidates[0]["odds_response_capture_verified"] is True
+    assert candidates[0]["odds_source_timestamp_verified"] is False
 
 
 def test_fixture_starting_during_history_fetch_is_skipped_before_simulation(tmp_path):
