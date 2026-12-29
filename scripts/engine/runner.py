@@ -849,6 +849,11 @@ class V8DailyRunner:
                         if odds_snapshot is not None and matching_odds is not None
                         else False
                     ),
+                    "odds_response_capture_verified": (
+                        odds_snapshot.response_capture_verified is True
+                        if odds_snapshot is not None and matching_odds is not None
+                        else False
+                    ),
                     "odds_source_timestamp_source": (
                         odds_snapshot.source_timestamp_source
                         if odds_snapshot is not None and matching_odds is not None else None
