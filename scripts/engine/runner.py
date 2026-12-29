@@ -777,6 +777,11 @@ class V8DailyRunner:
                                 if odds_snapshot is not None and matching_odds is not None
                                 else None
                             ),
+                            odds_response_capture_verified=(
+                                odds_snapshot.response_capture_verified is True
+                                if odds_snapshot is not None and matching_odds is not None
+                                else False
+                            ),
                             odds_source=(
                                 odds_snapshot.source if odds_snapshot is not None
                                 else "no_odds"
@@ -1132,9 +1137,18 @@ class V8DailyRunner:
                     item.get("odds_source_timestamp_verified") is True
                     if requires_source_timestamp else True
                 )
+                response_capture_verified = (
+                    item.get("odds_response_capture_verified") is True
+                    if requires_source_timestamp else False
+                )
+                freshness_proof_verified = (
+                    source_timestamp_verified or response_capture_verified
+                    if requires_source_timestamp else True
+                )
                 raw_freshness_at = (
                     item.get("odds_source_updated_at")
-                    if requires_source_timestamp else raw_odds_captured_at
+                    if requires_source_timestamp and source_timestamp_verified
+                    else raw_odds_captured_at
                 )
                 try:
                     odds_freshness_at = datetime.fromisoformat(
@@ -1143,7 +1157,7 @@ class V8DailyRunner:
                 except (TypeError, ValueError):
                     odds_freshness_at = None
                 odds_are_fresh = (
-                    source_timestamp_verified
+                    freshness_proof_verified
                     and report_reference is not None
                     and isinstance(odds_freshness_at, datetime)
                     and odds_freshness_at.tzinfo is not None
@@ -1167,8 +1181,8 @@ class V8DailyRunner:
                 mbs_verified = verified_mbs_for_report in {1, 2}
                 snapshot_block_reason = None
                 if has_live_price:
-                    if requires_source_timestamp and not source_timestamp_verified:
-                        snapshot_block_reason = "ODDS_SOURCE_TIMESTAMP_UNVERIFIED"
+                    if requires_source_timestamp and not freshness_proof_verified:
+                        snapshot_block_reason = "ODDS_SOURCE_FRESHNESS_UNVERIFIED"
                     elif not mbs_verified:
                         snapshot_block_reason = "MBS_NOT_VERIFIED"
                     elif not fixture_is_upcoming:
@@ -1418,18 +1432,27 @@ class V8DailyRunner:
                 item.get("odds_source_timestamp_verified") is True
                 if requires_source_timestamp else True
             )
+            response_capture_verified = (
+                item.get("odds_response_capture_verified") is True
+                if requires_source_timestamp else False
+            )
+            freshness_proof_verified = (
+                source_timestamp_verified or response_capture_verified
+                if requires_source_timestamp else True
+            )
             raw_freshness_at = (
                 item.get("odds_source_updated_at")
-                if requires_source_timestamp else raw_captured_at
+                if requires_source_timestamp and source_timestamp_verified
+                else raw_captured_at
             )
             has_price_snapshot = raw_captured_at is not None or bool(item.get("odds_quotes"))
             if not has_price_snapshot and status != "ODDS_REQUIRED":
                 status_counts["STALE_ODDS"] = status_counts.get("STALE_ODDS", 0) + 1
                 continue
             if has_price_snapshot:
-                if requires_source_timestamp and not source_timestamp_verified:
-                    status_counts["ODDS_SOURCE_TIMESTAMP_UNVERIFIED"] = (
-                        status_counts.get("ODDS_SOURCE_TIMESTAMP_UNVERIFIED", 0) + 1
+                if requires_source_timestamp and not freshness_proof_verified:
+                    status_counts["ODDS_SOURCE_FRESHNESS_UNVERIFIED"] = (
+                        status_counts.get("ODDS_SOURCE_FRESHNESS_UNVERIFIED", 0) + 1
                     )
                     continue
                 try:
@@ -1659,6 +1682,9 @@ class V8DailyRunner:
                     "odds_source_updated_at": item.get("odds_source_updated_at"),
                     "odds_source_timestamp_verified": (
                         item.get("odds_source_timestamp_verified") is True
+                    ),
+                    "odds_response_capture_verified": (
+                        item.get("odds_response_capture_verified") is True
                     ),
                     "odds_valid_until": (freshness_at + IddaaOddsSnapshot.MAX_AGE).isoformat(),
                 })
