@@ -57,8 +57,15 @@ def run_probe(
     stats: dict[str, Any] = {
         "status": "SUCCEEDED",
         "generated_at": reference.isoformat(),
+        "scope": "shadow_provider_diagnostic_only",
         "official_source": "iddaa.com:sportsbookv2",
+        "primary_source": "iddaa.com:sportsbookv2",
         "comparison_source": "dino.markets:iddaa_tr",
+        "shadow_prices_authorized_for_ev": False,
+        "note": (
+            "This report evaluates only the Dino iddaa_tr shadow feed. "
+            "It does not authorize, revoke, or replace direct iddaa.com prices."
+        ),
         "official_events_seen": 0,
         "official_upcoming_events": 0,
         "official_mbs_one_events": 0,
@@ -314,8 +321,14 @@ def main() -> int:
     if not isinstance(api_key, str) or not api_key.strip():
         report = {
             "status": "SKIPPED_MISSING_DINO_API_KEY",
+            "scope": "shadow_provider_diagnostic_only",
+            "official_source": "iddaa.com:sportsbookv2",
+            "primary_source": "iddaa.com:sportsbookv2",
+            "comparison_source": "dino.markets:iddaa_tr",
+            "note": "This report does not authorize, revoke, or replace direct iddaa.com prices.",
             "parity_verified": False,
             "prices_authorized_for_ev": False,
+            "shadow_prices_authorized_for_ev": False,
         }
         _write_report("reports/iddaa_dino_parity_latest.json", report)
         print("IDDAA_DINO_PARITY_AUDIT " + json.dumps(report, sort_keys=True))
@@ -332,7 +345,8 @@ def main() -> int:
         summary = {
             key: report.get(key)
             for key in (
-                "status", "official_mbs_one_events", "official_details_verified",
+                "status", "scope", "official_source", "primary_source", "comparison_source",
+                "shadow_prices_authorized_for_ev", "official_mbs_one_events", "official_details_verified",
                 "official_events_with_usable_prices", "fixtures_sent_to_shadow_provider",
                 "shadow_events_matched", "shadow_events_without_match",
                 "market_pairs_compared", "exact_price_matches",
@@ -345,10 +359,16 @@ def main() -> int:
     except Exception as exc:
         report = {
             "status": "FAILED",
+            "scope": "shadow_provider_diagnostic_only",
+            "official_source": "iddaa.com:sportsbookv2",
+            "primary_source": "iddaa.com:sportsbookv2",
+            "comparison_source": "dino.markets:iddaa_tr",
+            "note": "This report does not authorize, revoke, or replace direct iddaa.com prices.",
             "error_type": type(exc).__name__,
             "error": str(exc)[:240],
             "parity_verified": False,
             "prices_authorized_for_ev": False,
+            "shadow_prices_authorized_for_ev": False,
         }
         _write_report("reports/iddaa_dino_parity_latest.json", report)
         print("IDDAA_DINO_PARITY_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
