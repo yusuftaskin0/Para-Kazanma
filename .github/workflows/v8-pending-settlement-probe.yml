@@ -53,13 +53,6 @@ jobs:
           set -euo pipefail
           mkdir -p reports
           python scripts/probe_pending_settlements.py --apply | tee reports/pending_settlement_probe.jsonl
-      - name: Evaluate automatic learning and calibration checkpoint
-        if: success()
-        continue-on-error: true
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          python scripts/run_learning_checkpoint.py | tee reports/learning_checkpoint_actions_latest.log
       - name: Render current settlement diagnostics
         run: |
           set -euo pipefail
@@ -90,8 +83,12 @@ jobs:
               "## Exact iddaa event links",
               f"- Ledger: {json.dumps(payload.get('event_link_ledger') or {}, ensure_ascii=False, sort_keys=True)}",
           ]
-          learning_path = Path("reports/learning_checkpoint_latest.json")
-          learning = json.loads(learning_path.read_text(encoding="utf-8")) if learning_path.exists() else {}
+          learning = payload.get("performance_checkpoint") if isinstance(payload.get("performance_checkpoint"), dict) else {}
+          if learning:
+              Path("reports/learning_checkpoint_latest.json").write_text(
+                  json.dumps(learning, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n",
+                  encoding="utf-8",
+              )
           overall = learning.get("overall") if isinstance(learning.get("overall"), dict) else {}
           early = learning.get("early_warning") if isinstance(learning.get("early_warning"), dict) else {}
           early_metrics = early.get("metrics") if isinstance(early.get("metrics"), dict) else {}
