@@ -1060,7 +1060,7 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["detail_lookup_deferred_predictions"], 25)
 
 
-    def test_reconciliation_honors_60_team_feed_query_budget(self):
+    def test_reconciliation_honors_90_team_feed_query_budget(self):
         for index in range(65):
             self.add_prediction(
                 kickoff=self.now + timedelta(hours=1),
@@ -1074,7 +1074,7 @@ class SettlementStoreTests(unittest.TestCase):
             )
 
         class TeamFeedBudgetClient:
-            MAX_TEAM_FEED_QUERIES_PER_SPORT = 60
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 90
             MAX_DETAIL_LOOKUPS_PER_SPORT = 0
 
             def __init__(self):
@@ -1092,9 +1092,49 @@ class SettlementStoreTests(unittest.TestCase):
         )
         stats = self.store.last_reconciliation_stats["by_sport"]["football"]
         self.assertEqual(stats["team_feed_query_candidates"], 130)
-        self.assertEqual(stats["team_feed_queries"], 60)
-        self.assertEqual(stats["team_feed_deferred_queries"], 70)
-        self.assertEqual(len(client.team_calls), 60)
+        self.assertEqual(stats["team_feed_queries"], 90)
+        self.assertEqual(stats["team_feed_deferred_queries"], 40)
+        self.assertEqual(len(client.team_calls), 90)
+
+    def test_reconciliation_honors_45_team_history_query_budget(self):
+        for index in range(50):
+            self.add_prediction(
+                kickoff=self.now + timedelta(hours=1),
+                provider_match_id=f"history-budget-provider-{index}",
+                home=f"History Home {index}",
+                away=f"History Away {index}",
+                source_payload={
+                    "home_slug": f"history-home-slug-{index}",
+                    "away_slug": f"history-away-slug-{index}",
+                    "competition_slug": "history-league",
+                },
+            )
+
+        class TeamHistoryBudgetClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 0
+            MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 45
+
+            def __init__(self):
+                self.history_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_team_matches(self, sport, slug, limit):
+                self.history_calls.append((sport, slug, limit))
+                return {"matches": []}
+
+        client = TeamHistoryBudgetClient()
+        self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=self.now + timedelta(hours=3),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["team_history_query_candidates"], 50)
+        self.assertEqual(stats["team_history_queries"], 45)
+        self.assertEqual(stats["team_history_deferred_queries"], 5)
+        self.assertEqual(len(client.history_calls), 45)
+
 
     def test_reconciliation_honors_60_detail_lookup_budget(self):
         for index in range(65):
