@@ -82,3 +82,34 @@ def test_report_blocks_candidate_when_simulation_evidence_is_missing():
     report = _render(_report_item(stress=0.73, bootstrap=0.74, interval=None))
     assert "Bahis filtresi: SIMULATION_DATA_REQUIRED" in report
     assert "Bahis filtresi: VALUE_CANDIDATE_REVIEW" not in report
+
+def test_report_distinguishes_full_depth_from_unpriced_screening_simulations():
+    full = _report_item(stress=0.73, bootstrap=0.74, interval=(0.71, 0.82))
+    full["simulation_profile"] = "FULL_DEPTH_FRESH_ODDS"
+    full["simulation_run_counts"] = {
+        "monte_carlo": 500_000,
+        "stress": 250_000,
+        "bootstrap": 50_000,
+    }
+    screening = _report_item(stress=0.73, bootstrap=0.74, interval=(0.71, 0.82))
+    screening["simulation_profile"] = "SCREENING_NO_FRESH_ODDS"
+    screening["simulation_run_counts"] = {
+        "monte_carlo": 50_000,
+        "stress": 25_000,
+        "bootstrap": 5_000,
+    }
+    report = V8DailyRunner._statistical_report(
+        [full, screening], [], REPORT_TIME.isoformat(),
+        minimum_data_quality=75,
+        minimum_pick_probability=0.70,
+        odds_available=True,
+        odds_source="iddaa.com:sportsbookv2",
+        odds_parity_verified=True,
+    )
+    assert "Güncel ve kesin oranlı tam derinlikli maç: 1" in report
+    assert "Oransız/eskimiş fiyatlı tarama simülasyonu: 1" in report
+    assert "Gerçek Monte Carlo tekrar toplamı: 550,000" in report
+    assert "Gerçek stres testi tekrar toplamı: 275,000" in report
+    assert "Gerçek bootstrap tekrar toplamı: 55,000" in report
+    assert "tarama simülasyonu bahis önerisi üretmek için kullanılamaz" in report
+
