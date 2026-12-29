@@ -347,6 +347,38 @@ def test_direct_price_snapshot_uses_complete_verified_last_modified_evidence():
     assert stats["source_updated_at"] == (NOW - timedelta(minutes=4)).isoformat()
 
 
+def test_http_response_capture_evidence_allows_optional_age_but_rejects_invalid_age():
+    client = IddaaComClient()
+    now = NOW
+    client._source_timestamp_observations = [
+        {
+            "last_modified_at": None,
+            "http_date_at": now - timedelta(minutes=1),
+            "age_seconds": 5,
+            "age_header_present": True,
+            "cache_control": "no-cache, no-store, max-age=0",
+        },
+        {
+            "last_modified_at": None,
+            "http_date_at": now - timedelta(minutes=2),
+            "age_seconds": None,
+            "age_header_present": False,
+            "cache_control": "no-cache, no-store, max-age=0",
+        },
+    ]
+    evidence = client.source_timestamp_evidence()
+    assert evidence["verified"] is False
+    assert evidence["response_capture_verified"] is True
+    assert evidence["http_age_observation_count"] == 1
+    assert evidence["http_age_invalid_count"] == 0
+
+    client._source_timestamp_observations[1]["age_header_present"] = True
+    evidence = client.source_timestamp_evidence()
+    assert evidence["response_capture_verified"] is False
+    assert evidence["http_age_invalid_count"] == 1
+    client.close()
+
+
 def test_direct_price_snapshot_accepts_fresh_non_cached_http_capture_evidence():
     fixture = make_fixture()
     client = FakeIddaaClient(
