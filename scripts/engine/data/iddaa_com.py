@@ -139,12 +139,30 @@ class IddaaComClient:
             row["age_seconds"] for row in observations
             if isinstance(row.get("age_seconds"), int)
         ]
+        http_dates = [
+            row["http_date_at"] for row in observations
+            if isinstance(row.get("http_date_at"), datetime)
+        ]
         cache_controls = sorted({
             row["cache_control"] for row in observations
             if isinstance(row.get("cache_control"), str) and row["cache_control"]
         })
         return {
             "verified": complete,
+            "response_capture_verified": (
+                bool(observations)
+                and len(ages) == len(observations)
+                and max(ages, default=10**9) <= 900
+                and len(http_dates) == len(observations)
+                and sum(bool(row.get("cache_control")) for row in observations) == len(observations)
+                and all(
+                    "no-store" in str(row.get("cache_control", "")).casefold()
+                    and "no-cache" in str(row.get("cache_control", "")).casefold()
+                    for row in observations
+                )
+            ),
+            "http_date_oldest_observed": min(http_dates).isoformat() if http_dates else None,
+            "http_date_newest_observed": max(http_dates).isoformat() if http_dates else None,
             "source": "HTTP Last-Modified" if complete else None,
             "observation_count": len(observations),
             "missing_count": missing,
@@ -1569,6 +1587,33 @@ class IddaaComOddsProvider:
             timestamp_evidence if isinstance(timestamp_evidence, Mapping) else {}
         )
         source_timestamp_verified = timestamp_evidence.get("verified") is True
+        response_capture_verified = timestamp_evidence.get("response_capture_verified") is True
+        raw_http_date = timestamp_evidence.get("http_date_oldest_observed")
+        http_date_at = None
+        if isinstance(raw_http_date, str):
+            try:
+                parsed_http_date = datetime.fromisoformat(raw_http_date.replace("Z", "+00:00"))
+                if parsed_http_date.tzinfo is not None and parsed_http_date.utcoffset() is not None:
+                    http_date_at = parsed_http_date.astimezone(timezone.utc)
+                else:
+                    response_capture_verified = False
+            except ValueError:
+                response_capture_verified = False
+        else:
+            response_capture_verified = False
+        observation_count = int(timestamp_evidence.get("observation_count", 0) or 0)
+        if (
+            http_date_at is None
+            or not timedelta(0) <= captured_at - http_date_at <= timedelta(minutes=15)
+            or int(timestamp_evidence.get("http_age_seconds_max", 10**9) or 0) > 900
+            or int(timestamp_evidence.get("http_age_observation_count", 0) or 0) != observation_count
+            or int(timestamp_evidence.get("http_date_observation_count", 0) or 0) != observation_count
+            or int(timestamp_evidence.get("http_cache_control_observation_count", 0) or 0) != observation_count
+        ):
+            response_capture_verified = False
+        cache_controls = [str(value).casefold() for value in timestamp_evidence.get("http_cache_control_values", [])]
+        if not cache_controls or not all("no-store" in value and "no-cache" in value for value in cache_controls):
+            response_capture_verified = False
         source_updated_at = None
         raw_source_updated_at = timestamp_evidence.get("source_updated_at")
         if source_timestamp_verified and isinstance(raw_source_updated_at, str):
@@ -1587,6 +1632,7 @@ class IddaaComOddsProvider:
         stats.update({
             "market_timestamp_available": source_timestamp_verified,
             "source_timestamp_verified": source_timestamp_verified,
+            "response_capture_verified": response_capture_verified,
             "source_timestamp_source": (
                 timestamp_evidence.get("source") if source_timestamp_verified else None
             ),
@@ -1639,5 +1685,6 @@ class IddaaComOddsProvider:
             source_timestamp_source=(
                 timestamp_evidence.get("source") if source_timestamp_verified else None
             ),
+            response_capture_verified=response_capture_verified,
         )
         return snapshot, stats
