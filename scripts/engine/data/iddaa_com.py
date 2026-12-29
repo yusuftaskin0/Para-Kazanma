@@ -724,6 +724,21 @@ class IddaaComOddsProvider:
         ("Ürdün Pro Ligi", "AL Faisaly"): "Al-Faisaly Amman",
         ("Galler Premier Lig", "Trefelin FC"): "Trefelin BGC",
         ("Fas Premier Ligi", "R Casablanca"): "Raja Club Athletic",
+        # Exact live pairs recovered after canonicalizing both competition labels.
+        ("Mısır Kupası", "Zamalek"): "Zamalek SC",
+        ("Mısır Kupası", "Enppi Club"): "Enppi",
+        ("Irak Ligi", "Al-Garaf"): "Al Gharraf",
+        ("Suudi Arabistan Pro Lig", "AL Ettifaq FC"): "Al Ettifaq",
+        ("Suudi Arabistan Pro Lig", "AL Fayha FC"): "Al Fayha",
+        ("Suudi Arabistan Pro Lig", "AL Ittihad"): "Al Ittihad",
+        ("Suudi Arabistan Pro Lig", "AL Taawoun FC"): "Al Taawoun",
+        ("Avustralya Kadınlar A Lig", "Brisbane Roar FC (K)"): "Brisbane Roar Women",
+        ("Avustralya Kadınlar A Lig", "Perth Glory (K)"): "Perth Glory Women",
+        ("Fas Premier Ligi", "Wydad"): "Wydad Casablanca",
+        ("Fas Premier Ligi", "AS Far Rabat"): "AS FAR Rabat",
+        ("Cezayir 2.Lig, Merkez-Batı", "USM EL Harrach"): "Harrach",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Jazira (UAE)"): "Al-Jazira(UAE)",
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "FC Baniyas"): "Baniyas Club",
     }
 
     def __init__(
@@ -814,7 +829,7 @@ class IddaaComOddsProvider:
         self, value: Any, competition: Any = None
     ) -> tuple[str, bool]:
         normalized = self._normalize(value)
-        scoped_key = self._normalize(competition) + "::" + normalized
+        scoped_key = self._normalize_competition(competition) + "::" + normalized
         alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
         return self._normalize(alias) if alias else normalized, bool(alias)
 
@@ -1187,7 +1202,7 @@ class IddaaComOddsProvider:
                     and self._normalize(fixture.home_name) == normalized_home
                     and self._normalize(fixture.away_name) == normalized_away
                     and self._normalize_competition(fixture.competition)
-                    == self._normalize(comp_name)
+                    == self._normalize_competition(comp_name)
                     and abs((
                         fixture.kickoff.astimezone(timezone.utc) - kickoff
                     ).total_seconds()) <= self.KICKOFF_TOLERANCE.total_seconds()
@@ -1204,7 +1219,7 @@ class IddaaComOddsProvider:
                 # adapters) that index/display names with their original casing.
                 def search_name(raw_name: str) -> str:
                     normalized = self._normalize(raw_name)
-                    scoped_key = self._normalize(comp_name) + "::" + normalized
+                    scoped_key = self._normalize_competition(comp_name) + "::" + normalized
                     alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
                     return alias.strip() if isinstance(alias, str) and alias.strip() else raw_name.strip()
 
@@ -1461,7 +1476,7 @@ class IddaaComOddsProvider:
                     same_competition_candidates = [
                         fixture for fixture in time_candidates
                         if self._normalize_competition(fixture.competition)
-                        == self._normalize(comp_name)
+                        == self._normalize_competition(comp_name)
                     ]
                     if not time_candidates:
                         stats["events_without_fixture_at_kickoff"] += 1
@@ -1493,7 +1508,7 @@ class IddaaComOddsProvider:
                 comp_matches = [
                     fixture for fixture in named
                     if self._normalize_competition(fixture.competition)
-                    == self._normalize(comp_name)
+                    == self._normalize_competition(comp_name)
                 ]
                 if not comp_matches:
                     stats["competition_mismatches"] += 1

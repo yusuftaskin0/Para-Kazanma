@@ -396,6 +396,52 @@ def test_direct_price_snapshot_uses_complete_verified_last_modified_evidence():
     assert stats["source_updated_at"] == (NOW - timedelta(minutes=4)).isoformat()
 
 
+def test_iddaa_and_sportscore_competition_aliases_normalize_on_both_sides():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    pairs = [
+        ("Zambiya Süper Lig, Grup A", "Zambia Super League"),
+        ("Zambiya Süper Lig, Grup B", "Zambia Super League"),
+        ("Kosta Rika Primera Lig,Açılış,Büyük Final", "Costa Rica Primera Division"),
+        ("Doğu Asya Süper Ligi, C Grubu", "East Asia Super League"),
+        ("Mısır Kupası", "Egyptian Scores Cup"),
+        ("Cezayir 2.Lig, Merkez-Batı", "Algerian Ligue Professionnelle 2"),
+        ("Suudi Arabistan Pro Lig", "Saudi Professional League"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "United Arab Emirates Adnoc Pro-League"),
+        ("Fas Premier Ligi", "The Botola Pro"),
+    ]
+    for iddaa_label, sportscore_label in pairs:
+        assert provider._normalize_competition(iddaa_label) == provider._normalize_competition(sportscore_label)
+
+    # Scoped aliases use the canonical competition even when the incoming label is English.
+    assert provider._normalize_team("AL Khlood", "Saudi Professional League") == ("al kholood", True)
+    assert provider._normalize_team("AL Ettifaq FC", "Saudi Professional League") == ("al ettifaq", True)
+
+
+def test_remaining_live_exact_team_aliases_are_applied_only_in_their_leagues():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    pairs = [
+        ("Mısır Kupası", "Zamalek", "Zamalek SC"),
+        ("Mısır Kupası", "Enppi Club", "Enppi"),
+        ("Irak Ligi", "Al-Garaf", "Al Gharraf"),
+        ("Suudi Arabistan Pro Lig", "AL Ettifaq FC", "Al Ettifaq"),
+        ("Suudi Arabistan Pro Lig", "AL Fayha FC", "Al Fayha"),
+        ("Suudi Arabistan Pro Lig", "AL Ittihad", "Al Ittihad"),
+        ("Suudi Arabistan Pro Lig", "AL Taawoun FC", "Al Taawoun"),
+        ("Avustralya Kadınlar A Lig", "Brisbane Roar FC (K)", "Brisbane Roar Women"),
+        ("Avustralya Kadınlar A Lig", "Perth Glory (K)", "Perth Glory Women"),
+        ("Fas Premier Ligi", "Wydad", "Wydad Casablanca"),
+        ("Fas Premier Ligi", "AS Far Rabat", "AS FAR Rabat"),
+        ("Cezayir 2.Lig, Merkez-Batı", "USM EL Harrach", "Harrach"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Jazira (UAE)", "Al-Jazira(UAE)"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "FC Baniyas", "Baniyas Club"),
+    ]
+    for competition, source, expected in pairs:
+        normalized, aliased = provider._normalize_team(source, competition)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+    assert provider._normalize_team("AL Ettifaq FC", "unrelated competition") == ("al ettifaq fc", False)
+
+
 def test_http_response_capture_evidence_allows_optional_age_but_rejects_invalid_age():
     client = IddaaComClient()
     now = NOW
