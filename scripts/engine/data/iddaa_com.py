@@ -1204,7 +1204,7 @@ class IddaaComOddsProvider:
                 # adapters) that index/display names with their original casing.
                 def search_name(raw_name: str) -> str:
                     normalized = self._normalize(raw_name)
-                    scoped_key = self._normalize(comp_name) + "::" + normalized
+                    scoped_key = self._normalize_competition(comp_name) + "::" + normalized
                     alias = self.team_map.get(scoped_key) or self.team_map.get(normalized)
                     return alias.strip() if isinstance(alias, str) and alias.strip() else raw_name.strip()
 
