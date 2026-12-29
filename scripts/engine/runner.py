@@ -394,6 +394,27 @@ def _match_result_forecast(
     }
 
 
+def simulation_run_counts(
+    config: EngineConfig,
+    *,
+    has_fresh_exact_odds: bool,
+) -> tuple[int, int, int, str]:
+    """Use full simulation depth only where a fresh exact quote can support EV."""
+    if has_fresh_exact_odds:
+        return (
+            config.monte_carlo_runs,
+            config.stress_runs,
+            config.bootstrap_runs,
+            "FULL_DEPTH_FRESH_ODDS",
+        )
+    return (
+        config.screening_monte_carlo_runs,
+        config.screening_stress_runs,
+        config.screening_bootstrap_runs,
+        "SCREENING_NO_FRESH_ODDS",
+    )
+
+
 class V8DailyRunner:
     def __init__(self, config: EngineConfig | None = None, *, client: Any = None,
                  prediction_store: PredictionStore | None = None,
@@ -689,15 +710,29 @@ class V8DailyRunner:
                             ),
                         )
 
-                # A price-matched existing fixture is freshly modelled and simulated;
-                # only its immutable stored record is left untouched.
+                # Full-depth simulation is reserved for a fresh exact iddaa.com
+                # quote. Unpriced fixtures receive a screening distribution only;
+                # they cannot pass EV/recommendation gates without fresh odds.
+                simulation_odds = (
+                    odds_snapshot.lookup(fixture)
+                    if odds_snapshot is not None
+                    and odds_snapshot.is_fresh(now=history_now)
+                    else None
+                )
+                simulation_mc_runs, simulation_stress_runs, simulation_bootstrap_runs, simulation_profile = (
+                    simulation_run_counts(
+                        self.config,
+                        has_fresh_exact_odds=bool(simulation_odds),
+                    )
+                )
                 simulation_started = time.monotonic()
                 _progress(
                     "simulation_started", sport=sport,
                     event=f"{fixture.home_name} - {fixture.away_name}",
-                    monte_carlo=self.config.monte_carlo_runs,
-                    stress=self.config.stress_runs,
-                    bootstrap=self.config.bootstrap_runs,
+                    profile=simulation_profile,
+                    monte_carlo=simulation_mc_runs,
+                    stress=simulation_stress_runs,
+                    bootstrap=simulation_bootstrap_runs,
                 )
                 simulation = simulator.run(
                     prediction, home_scored=hs, home_conceded=hc,
@@ -705,9 +740,9 @@ class V8DailyRunner:
                     seed=fixture_simulation_seed(
                         self.config.random_seed, fixture.identity, prediction.model_version
                     ),
-                    monte_carlo_runs=self.config.monte_carlo_runs,
-                    stress_runs=self.config.stress_runs,
-                    bootstrap_runs=self.config.bootstrap_runs,
+                    monte_carlo_runs=simulation_mc_runs,
+                    stress_runs=simulation_stress_runs,
+                    bootstrap_runs=simulation_bootstrap_runs,
                 )
                 _progress(
                     "simulation_completed", sport=sport,
@@ -811,6 +846,12 @@ class V8DailyRunner:
                 results.append({
                     "fixture": fixture, "decision": decision, "quality": quality.score,
                     "probabilities": dict(prediction.probabilities),
+                    "simulation_profile": simulation_profile,
+                    "simulation_run_counts": {
+                        "monte_carlo": simulation_mc_runs,
+                        "stress": simulation_stress_runs,
+                        "bootstrap": simulation_bootstrap_runs,
+                    },
                     "monte_carlo": {
                         "runs": simulation.monte_carlo.runs,
                         "method": simulation.monte_carlo.method,
