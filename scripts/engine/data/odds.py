@@ -25,6 +25,7 @@ class IddaaOddsSnapshot:
     source_updated_at: datetime | None = None
     source_timestamp_verified: bool = False
     source_timestamp_source: str | None = None
+    response_capture_verified: bool = False
 
     MAX_AGE = timedelta(minutes=15)
 
@@ -36,13 +37,17 @@ class IddaaOddsSnapshot:
         the bookmaker last updated the market at that time.
         """
         if self.source == "iddaa.com:sportsbookv2":
-            if self.source_timestamp_verified is not True:
-                return None
-            return self.source_updated_at
+            # Prefer a verified bookmaker update clock. Otherwise accept local
+            # capture time only with fresh, revalidated HTTP response evidence.
+            if self.source_timestamp_verified is True:
+                return self.source_updated_at
+            if self.response_capture_verified is True:
+                return self.captured_at
+            return None
         return self.captured_at
 
     def is_fresh(self, *, now: datetime | None = None) -> bool:
-        """True only while the proven source timestamp is within the 15-minute limit."""
+        """True only while a verified source update or HTTP capture is within 15 minutes."""
         reference = now or datetime.now(timezone.utc)
         freshness_at = self.freshness_timestamp()
         if (
