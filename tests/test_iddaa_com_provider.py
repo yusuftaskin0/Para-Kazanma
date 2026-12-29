@@ -72,6 +72,55 @@ class FakeSportScoreSearch:
         return {"teams": [{"name": query, "slug": slug}]} if slug else {"teams": []}
 
 
+def test_december_29_live_identity_aliases_remain_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    league_pairs = [
+        ("English Football League One", "İngiltere 1. Lig"),
+        ("English Football League Two", "İngiltere 2. Lig"),
+        ("Welsh Premier League", "Galler Premier Lig"),
+        ("Australia W-League", "Avustralya Kadınlar A Lig"),
+        ("Oman Professional League", "Umman Ligi"),
+        ("Jordan Premier League", "Ürdün Pro Ligi"),
+        ("Zambia Super League", "Zambiya Süper Lig"),
+    ]
+    for source, expected in league_pairs:
+        assert provider._normalize_competition(source) == provider._normalize(expected)
+
+    team_pairs = [
+        ("İngiltere 1. Lig", "Cambridge", "Cambridge United"),
+        ("İngiltere 1. Lig", "Doncaster", "Doncaster Rovers"),
+        ("İngiltere 1. Lig", "Stockport", "Stockport County"),
+        ("İngiltere 1. Lig", "Huddersfield", "Huddersfield Town"),
+        ("İngiltere 1. Lig", "Plymouth", "Plymouth Argyle"),
+        ("İngiltere 1. Lig", "MK Dons", "Milton Keynes Dons"),
+        ("İngiltere Championship", "West Bromwich", "West Bromwich Albion"),
+        ("İngiltere Championship", "Preston", "Preston North End"),
+        ("İngiltere 2. Lig", "Oldham", "Oldham Athletic"),
+        ("Mısır 2. LİG", "Kahrabaa Ismailia", "Kahraba Ismailia"),
+        ("Mısır 2. LİG", "La Viena FC", "La Viena"),
+        ("Suudi Arabistan 1. Lig", "Damac FC", "Damac"),
+        ("Suudi Arabistan 1. Lig", "AL Jabalain FC", "Al-Jabalain"),
+        ("Irak Ligi", "AL Nafit Maysan", "Naft Missan"),
+        ("Irak Ligi", "AL Gharaf", "Al Gharraf"),
+        ("Galler Premier Lig", "TNS", "The New Saints"),
+        ("Galler Premier Lig", "Holywell Town", "Holywell"),
+        ("Galler Premier Lig", "Cardiff Metropolitan", "Cardiff Metropolitan University"),
+        ("Galler Premier Lig", "Barry Town", "Barry Town United"),
+        ("Avustralya Kadınlar A Lig", "Central Coast Marin. (K)", "Central Coast Mariners Women"),
+        ("Avustralya Kadınlar A Lig", "Melbourne City FC (K)", "Melbourne City Women"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Wahda FC", "Al Wahda(UAE)"),
+        ("Umman Ligi", "Al Nahda", "Al Nahda SC"),
+        ("Portekiz Premier Lig", "Alverca FC", "Alverca"),
+    ]
+    for competition, source, expected in team_pairs:
+        normalized, aliased = provider._normalize_team(source, competition)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+
+    # The same short name in another competition must not inherit a scoped alias.
+    assert provider._normalize_team("Cambridge", "unrelated competition") == ("cambridge", False)
+
+
 def test_live_verified_league_and_scoped_team_aliases_are_exact_and_competition_scoped():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
 
