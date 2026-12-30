@@ -2047,3 +2047,56 @@ def test_iddaa_client_uses_oldest_last_modified_across_price_responses():
     assert evidence["source"] == "HTTP Last-Modified"
     assert evidence["source_updated_at"] == "2026-12-27T19:00:00+00:00"
 
+
+
+def test_december_30_scottish_and_northern_irish_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    pairs = [
+        ("İskoçya Premier Ligi", "Rangers", "Rangers F.C."),
+        ("İskoçya Premier Ligi", "Dundee", "Dundee F.C."),
+        ("İskoçya Premier Ligi", "Dundee Utd", "Dundee United"),
+        ("İskoçya Premier Ligi", "St Johnstone", "St Johnstone F.C."),
+        ("İskoçya Premier Ligi", "Aberdeen", "Aberdeen F.C."),
+        ("İskoçya Premier Ligi", "Motherwell", "Motherwell F.C."),
+        ("İskoçya Premier Ligi", "Kilmarnock", "Kilmarnock F.C."),
+        ("İskoçya Premier Ligi", "Celtic", "Celtic FC"),
+        ("Kuzey İrlanda Premiership", "Glentoran", "Glentoran FC"),
+        ("Kuzey İrlanda Premiership", "Carrick Rang", "Carrick Rangers FC"),
+    ]
+    for competition, source, expected in pairs:
+        normalized, aliased = provider._normalize_team(source, competition)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+        assert provider._normalize_team(source, "unrelated competition") == (
+            provider._normalize(source), False
+        )
+
+
+def test_december_30_scottish_aliases_resolve_exact_sportscore_slugs():
+    event = football_event(home="Rangers", away="Dundee")
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "İskoçya Premier Ligi", "si": "1"}],
+        football=[event],
+    )
+    sportscore = FakeSportScoreSearch(responses={
+        "Rangers F.C.": {"teams": [{"name": "Rangers F.C.", "slug": "rangers"}]},
+        "Dundee F.C.": {"teams": [{"name": "Dundee F.C.", "slug": "dundee"}]},
+    })
+
+    fixtures, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+
+    assert len(fixtures) == 1
+    assert fixtures[0].home_name == "rangers f.c."
+    assert fixtures[0].away_name == "dundee f.c."
+    assert fixtures[0].source_payload["home_slug"] == "rangers"
+    assert fixtures[0].source_payload["away_slug"] == "dundee"
+    assert stats["team_aliases_applied"] == 2
+    assert sportscore.calls == [
+        ("Rangers F.C.", "football"),
+        ("Dundee F.C.", "football"),
+    ]
