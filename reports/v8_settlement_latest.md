@@ -1,10 +1,10 @@
 # V8 latest settlement reconciliation
 
-- Generated: 2026-12-30T07:11:51.669881+00:00
+- Generated: 2026-12-30T12:58:32.443778+00:00
 - Status: SUCCEEDED_WITH_WARNINGS
-- Pending checked: 448
-- Newly settled predictions: 25
-- Remaining pending: 423
+- Pending checked: 494
+- Newly settled predictions: 65
+- Remaining pending: 444
 - Verified finished but not yet settled: 0
 - Skipped predictions: missing/late pre-match recorded_at: 0
 
@@ -13,14 +13,14 @@
 
 ## Learning and calibration
 - Checkpoint status: RECORDED
-- Unique settled predictions: 2333
-- Market observations: 34390
-- Overall Brier Score: 0.19296905015884078
-- Overall Log Loss: 0.5594986775873747
-- Overall accuracy: 0.7001744693224775
-- Last-10 early-warning Brier Score: 0.20434868991169183
-- Active calibrators: 27
-- Calibrators promoted this checkpoint: 2
+- Unique settled predictions: 2398
+- Market observations: 35392
+- Overall Brier Score: 0.19288272471151624
+- Overall Log Loss: 0.5595502299259901
+- Overall accuracy: 0.7006103074141049
+- Last-10 early-warning Brier Score: 0.20058497456575206
+- Active calibrators: 32
+- Calibrators promoted this checkpoint: 10
 
 ### 30/50/75/100 settled-match milestones
 - 30: READY; Brier=0.2216926639141012; Log Loss=0.6367007450256256; accuracy=0.6462264150943396
@@ -31,43 +31,43 @@
 ## By sport
 
 ### Basketball
-- Pending past kickoff: 137
-- Accepted finished results: 3
-- Settled predictions: 3
-- Still pending (all result sources): 132
+- Pending past kickoff: 141
+- Accepted finished results: 26
+- Settled predictions: 43
+- Still pending (all result sources): 95
 - Validation errors: 0
 - Pre-match recording gate skips: 0
-- Detail lookups: 58 attempted; 3 verified; 54 unfinished/invalid; 1 mismatched; 0 failed
-- Team-history rows seen: 990
+- Detail lookups: 35 attempted; 25 verified; 6 unfinished/invalid; 4 mismatched; 0 failed
+- Team-history rows seen: 986
 - Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"finished": 629, "unknown": 34, "upcoming": 327}`
-- Team-history raw sample: `{"away": "Podgorica", "away_score": null, "competition": "Adriatic Basketball D2", "home": "Sencur KK", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-06T17:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Nova Gorica Mladi", "away_score": null, "competition": "Liga Nova KBM", "home": "Sencur KK", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T17:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Sencur KK", "away_score": null, "competition": "Adriatic Basketball D2", "home": "KK TFT Skopje", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-12T17:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Sencur KK", "away_score": null, "competition": "Adriatic Basketball D2", "home": "KK TFT Skopje", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-12T17:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Sencur KK", "away_score": null, "competition": "Liga Nova KBM", "home": "Ilirija", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-13T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history status counts: `{"cancelled": 1, "finished": 615, "live": 3, "unknown": 42, "upcoming": 325}`
+- Team-history raw sample: `{"away": "Slavia Prague ERA NBK", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "BK Decin", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-30T17:30:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Sluneta Usti nad Labem", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Slavia Prague ERA NBK", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T14:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Slavia Prague ERA NBK", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Srsni Pisek", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-08T16:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Lokomotiva Plzen", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Slavia Prague ERA NBK", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Srsni Pisek", "away_score": "92", "competition": "Narodni Basketbalova Liga", "home": "Slavia Prague ERA NBK", "home_score": "86", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-27T14:00:00+00:00", "score": null, "status": "finished"}`
 
 ### Football
-- Pending past kickoff: 311
-- Accepted finished results: 10
-- Settled predictions: 20
-- Still pending (all result sources): 291
+- Pending past kickoff: 353
+- Accepted finished results: 14
+- Settled predictions: 19
+- Still pending (all result sources): 349
 - Validation errors: 0
 - Pre-match recording gate skips: 0
-- Detail lookups: 51 attempted; 0 verified; 9 unfinished/invalid; 21 mismatched; 21 failed
-- Team-history rows seen: 802
+- Detail lookups: 60 attempted; 0 verified; 22 unfinished/invalid; 8 mismatched; 30 failed
+- Team-history rows seen: 826
 - Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 1, "finished": 605, "live": 2, "postponed": 39, "upcoming": 155}`
-- Team-history raw sample: `{"away": "AS Binah", "away_score": null, "competition": "Togolese Premier Division", "home": "Etoile Filante de Lomé", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T15:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Entente 2", "away_score": null, "competition": "Togolese Premier Division", "home": "AS Binah", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T16:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "AS Binah", "away_score": null, "competition": "Togolese Premier Division", "home": "Tambo FC", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-17T16:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Gomido FC", "away_score": null, "competition": "Togolese Premier Division", "home": "AS Binah", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-31T16:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "AS Binah", "away_score": null, "competition": "Togolese Premier Division", "home": "Unisport de Sokode", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-02-07T16:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history status counts: `{"finished": 608, "live": 11, "postponed": 32, "upcoming": 175}`
+- Team-history raw sample: `{"away": "Tabora United FC", "away_score": null, "competition": "Tanzanian Premier League", "home": "Dodoma Jiji FC", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T16:00:00+00:00", "score": null, "status": "postponed"}`
+- Team-history raw sample: `{"away": "Dodoma Jiji FC", "away_score": null, "competition": "Tanzanian Premier League", "home": "JKT Tanzania", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-15T15:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Mbeya City", "away_score": null, "competition": "Tanzanian Premier League", "home": "Dodoma Jiji FC", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-22T16:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Azam", "away_score": null, "competition": "Tanzanian Premier League", "home": "Dodoma Jiji FC", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-02-04T17:30:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Pamba Jiji", "away_score": null, "competition": "Tanzanian Premier League", "home": "Dodoma Jiji FC", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-02-07T18:00:00+00:00", "score": null, "status": "upcoming"}`
 
 ## Secondary result providers
-- iddaa.com: {"accepted_finished_results": 2, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 5, "append_only_ledger_links_redundant_with_inline_id": 5, "eligible_linked_predictions": 7, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "matched_event_ids": 2, "not_finished_events": 4, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 6, "result_date_candidates_by_sport": {"basketball": 4}, "result_dates_deferred_by_sport": {"basketball": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0}, "result_dates_selected_by_sport": {"basketball": 4}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400."], "result_requests": 4, "settled_predictions": 2, "sidecar_linked_predictions": 0, "status": "PARTIAL", "unlinked_pending_predictions": 418, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
+- iddaa.com: {"accepted_finished_results": 3, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 12, "append_only_ledger_links_redundant_with_inline_id": 7, "eligible_linked_predictions": 14, "event_ids_from_append_only_ledger": 5, "invalid_score_events": 0, "matched_event_ids": 3, "not_finished_events": 7, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 10, "result_date_candidates_by_sport": {"basketball": 4, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 4, "football": 1}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400."], "result_requests": 5, "settled_predictions": 3, "sidecar_linked_predictions": 5, "status": "PARTIAL", "unlinked_pending_predictions": 418, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
 
 ## Safety
 Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.

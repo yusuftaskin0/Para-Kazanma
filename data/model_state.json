@@ -91,6 +91,58 @@
       "temperature": 0.6,
       "train_events": 175
     },
+    "basketball-form-venue-2.0|over_144_5": {
+      "baseline_holdout_log_loss": 0.5673416485195627,
+      "calibrated_holdout_log_loss": 0.5593686082172221,
+      "holdout_end": "2026-12-29T21:07:18.088029+00:00",
+      "holdout_events": 30,
+      "holdout_improvement": 0.007973040302340584,
+      "holdout_start": "2026-12-24T14:24:58.789051+00:00",
+      "market": "over_144_5",
+      "model_version": "basketball-form-venue-2.0",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 0.8500000000000001,
+      "train_events": 36
+    },
+    "basketball-form-venue-2.0|over_160_5": {
+      "baseline_holdout_log_loss": 0.546148445780834,
+      "calibrated_holdout_log_loss": 0.5267651049915248,
+      "holdout_end": "2026-12-29T21:07:18.088029+00:00",
+      "holdout_events": 30,
+      "holdout_improvement": 0.019383340789309145,
+      "holdout_start": "2026-12-24T14:24:58.789051+00:00",
+      "market": "over_160_5",
+      "model_version": "basketball-form-venue-2.0",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 0.8,
+      "train_events": 36
+    },
+    "basketball-form-venue-2.0|over_165_5": {
+      "baseline_holdout_log_loss": 0.6858588504026352,
+      "calibrated_holdout_log_loss": 0.6754505206275284,
+      "holdout_end": "2026-12-29T21:07:18.088029+00:00",
+      "holdout_events": 30,
+      "holdout_improvement": 0.01040832977510675,
+      "holdout_start": "2026-12-23T20:23:41.316444+00:00",
+      "market": "over_165_5",
+      "model_version": "basketball-form-venue-2.0",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 1.25,
+      "train_events": 38
+    },
+    "basketball-form-venue-2.0|over_170_5": {
+      "baseline_holdout_log_loss": 0.7924597171213748,
+      "calibrated_holdout_log_loss": 0.7843546609609787,
+      "holdout_end": "2026-12-29T21:07:41.070867+00:00",
+      "holdout_events": 30,
+      "holdout_improvement": 0.00810505616039603,
+      "holdout_start": "2026-12-23T20:23:41.316444+00:00",
+      "market": "over_170_5",
+      "model_version": "basketball-form-venue-2.0",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 1.05,
+      "train_events": 37
+    },
     "basketball-normal-1.0|home_margin_over_10_5": {
       "baseline_holdout_log_loss": 0.45071455778526526,
       "calibrated_holdout_log_loss": 0.3878792281741997,
@@ -105,43 +157,43 @@
       "train_events": 440
     },
     "basketball-normal-1.0|home_margin_over_3_5": {
-      "baseline_holdout_log_loss": 0.6050722735291508,
-      "calibrated_holdout_log_loss": 0.5842478429995618,
-      "holdout_end": "2026-12-23T17:08:48.373657+00:00",
+      "baseline_holdout_log_loss": 0.5736401916563272,
+      "calibrated_holdout_log_loss": 0.5367535230205035,
+      "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.020824430529589044,
-      "holdout_start": "2026-12-23T12:32:52.354903+00:00",
+      "holdout_improvement": 0.03688666863582368,
+      "holdout_start": "2026-12-23T12:48:05.858437+00:00",
       "market": "home_margin_over_3_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-24T06:59:19.156210+00:00",
-      "temperature": 0.6,
-      "train_events": 459
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 0.55,
+      "train_events": 568
     },
     "basketball-normal-1.0|home_margin_over_5_5": {
-      "baseline_holdout_log_loss": 0.5386716426666995,
-      "calibrated_holdout_log_loss": 0.4984629425973326,
-      "holdout_end": "2026-12-23T12:32:48.369644+00:00",
+      "baseline_holdout_log_loss": 0.521091463968364,
+      "calibrated_holdout_log_loss": 0.4555181348113711,
+      "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.04020870006936694,
-      "holdout_start": "2026-12-22T11:32:41.725900+00:00",
+      "holdout_improvement": 0.06557332915699293,
+      "holdout_start": "2026-12-23T12:48:05.858437+00:00",
       "market": "home_margin_over_5_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T19:48:33.753386+00:00",
-      "temperature": 0.6,
-      "train_events": 399
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 0.55,
+      "train_events": 568
     },
     "basketball-normal-1.0|home_margin_over_minus_10_5": {
-      "baseline_holdout_log_loss": 0.33687541861406156,
-      "calibrated_holdout_log_loss": 0.2968772007716303,
-      "holdout_end": "2026-12-23T17:08:46.344124+00:00",
+      "baseline_holdout_log_loss": 0.3278622907079465,
+      "calibrated_holdout_log_loss": 0.2764466600960461,
+      "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.03999821784243124,
-      "holdout_start": "2026-12-22T18:11:13.422474+00:00",
+      "holdout_improvement": 0.051415630611900354,
+      "holdout_start": "2026-12-23T12:48:05.858437+00:00",
       "market": "home_margin_over_minus_10_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-23T21:23:27.236729+00:00",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
       "temperature": 0.75,
-      "train_events": 418
+      "train_events": 568
     },
     "basketball-normal-1.0|home_margin_over_minus_3_5": {
       "baseline_holdout_log_loss": 0.4612987543343831,
@@ -170,17 +222,30 @@
       "train_events": 418
     },
     "basketball-normal-1.0|home_win": {
-      "baseline_holdout_log_loss": 0.5676892684264863,
-      "calibrated_holdout_log_loss": 0.5106438320493367,
-      "holdout_end": "2026-12-23T17:08:48.373657+00:00",
+      "baseline_holdout_log_loss": 0.5520413374853167,
+      "calibrated_holdout_log_loss": 0.49444159225261525,
+      "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.05704543637714954,
-      "holdout_start": "2026-12-23T12:32:52.354903+00:00",
+      "holdout_improvement": 0.05759974523270145,
+      "holdout_start": "2026-12-23T12:48:05.858437+00:00",
       "market": "home_win",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-24T06:59:19.156210+00:00",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
       "temperature": 0.55,
-      "train_events": 459
+      "train_events": 568
+    },
+    "basketball-normal-1.0|over_159_5": {
+      "baseline_holdout_log_loss": 0.6721396223826559,
+      "calibrated_holdout_log_loss": 0.6618455807287895,
+      "holdout_end": "2026-12-23T16:36:20.502583+00:00",
+      "holdout_events": 30,
+      "holdout_improvement": 0.010294041653866381,
+      "holdout_start": "2026-12-22T11:32:41.725900+00:00",
+      "market": "over_159_5",
+      "model_version": "basketball-normal-1.0",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "temperature": 1.8,
+      "train_events": 34
     },
     "basketball-normal-1.0|over_210_5": {
       "baseline_holdout_log_loss": 0.2745082578923222,
@@ -287,17 +352,17 @@
       "train_events": 495
     },
     "football-poisson-1.1|away_win": {
-      "baseline_holdout_log_loss": 0.5912979875080153,
-      "calibrated_holdout_log_loss": 0.5839850810191741,
-      "holdout_end": "2026-12-29T07:15:51.750477+00:00",
+      "baseline_holdout_log_loss": 0.5829071890479196,
+      "calibrated_holdout_log_loss": 0.5741154555109631,
+      "holdout_end": "2026-12-30T07:00:14.586445+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.007312906488841198,
-      "holdout_start": "2026-12-27T20:29:40.202708+00:00",
+      "holdout_improvement": 0.008791733536956503,
+      "holdout_start": "2026-12-28T07:17:20.089628+00:00",
       "market": "away_win",
       "model_version": "football-poisson-1.1",
-      "promoted_at": "2026-12-30T01:11:40.576188+00:00",
+      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
       "temperature": 0.8,
-      "train_events": 238
+      "train_events": 265
     },
     "football-poisson-1.1|btts_yes": {
       "baseline_holdout_log_loss": 0.8827665592692292,
@@ -354,7 +419,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-30T07:20:45.016001+00:00",
+  "last_calibration_evaluation_at": "2026-12-30T13:07:22.768163+00:00",
   "schema_version": 1,
   "versions": []
 }
