@@ -745,6 +745,38 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(rows, [])
         self.assertEqual(self.store.list_records(), [])
 
+    def test_provider_event_link_slug_rejects_kickoff_drift_over_48_hours(self):
+        metadata = {
+            "home_slug": "home-fc",
+            "away_slug": "away-fc",
+            "competition_slug": "league-one",
+        }
+        fixture, _ = self.add_prediction(source_payload=metadata)
+        prediction = self.pred_store.list_records()[0]
+        prediction["provider_event"] = {
+            **metadata,
+            "lookup_slug": "away-fc-vs-home-fc",
+        }
+        self.pred_path.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
+
+        result_kickoff = fixture.kickoff + timedelta(hours=49)
+        result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, result_kickoff, "SportScore", "old-same-slug-id",
+            {
+                **metadata,
+                "url": "https://sportscore.com/football/match/away-fc-vs-home-fc",
+            },
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", result_kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=result_kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+
     def test_team_history_url_slug_can_verify_changed_kickoff_without_fuzzy_match(self):
         metadata = {
             "home_slug": "home-fc",
