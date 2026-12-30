@@ -2100,3 +2100,64 @@ def test_december_30_scottish_aliases_resolve_exact_sportscore_slugs():
         ("Rangers F.C.", "football"),
         ("Dundee F.C.", "football"),
     ]
+
+
+def test_december_30_same_kickoff_league_and_team_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+
+    league_pairs = [
+        ("Northern Ireland Football League Championship", "Kuzey İrlanda Championship 1"),
+        ("Portuguese Primeira Liga", "Portekiz Premier Lig"),
+        ("Egyptian Scores Cup", "Mısır Kupası"),
+    ]
+    for source, expected in league_pairs:
+        assert provider._normalize_competition(source) == provider._normalize(expected)
+
+    team_pairs = [
+        ("Ürdün Pro Ligi", "Doqarah FC", "Dogra FC"),
+        ("Ürdün Pro Ligi", "Ramtha SC", "Al-Ramtha SC"),
+        ("Jamaika Premier Lig", "Arnett Gardens FC", "Arnett Gardens"),
+        ("Jamaika Premier Lig", "Montego Bay United", "Montego Bay Utd"),
+        ("Jamaika Premier Lig", "Mount Pleasant FC", "Mount Pleasant FA"),
+        ("Kuzey İrlanda Championship 1", "Ards", "Ards FC"),
+        ("Kuzey İrlanda Championship 1", "Ballinamallard United FC", "Ballinamallard United"),
+        ("Kuzey İrlanda Championship 1", "Strabane Athletic FC", "Strabane Athletic"),
+        ("Kuzey İrlanda Championship 1", "Warrenpoint", "Warrenpoint Town"),
+        ("Portekiz 2. Lig", "Lusitania", "Lusitania FC"),
+        ("Mısır Kupası", "National Bank of Egypt SC", "Bank El Ahly"),
+        ("Fas Premier Ligi", "Hassan Jdidi", "DHJ Difaa Hassani Jadidi"),
+        ("Fas Premier Ligi", "Mas Maghrib A Fes", "Maghreb Fez"),
+        ("Fas Premier Ligi", "RSB Berkane", "Renaissance de Berkane"),
+    ]
+    for competition, source, expected in team_pairs:
+        normalized, aliased = provider._normalize_team(source, competition)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+        assert provider._normalize_team(source, "unrelated competition") == (
+            provider._normalize(source), False
+        )
+
+
+def test_december_30_portuguese_iddaa_event_resolves_exact_scoped_team_search_slugs():
+    event = football_event(home="Lusitania", away="Uniao Leiria")
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "Portekiz 2. Lig", "si": "1"}],
+        football=[event],
+    )
+    sportscore = FakeSportScoreSearch(responses={
+        "Lusitania FC": {"teams": [{"name": "Lusitania FC", "slug": "lusitania-fc"}]},
+        "Uniao Leiria": {"teams": [{"name": "Uniao Leiria", "slug": "uniao-leiria"}]},
+    })
+
+    fixtures, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+
+    assert len(fixtures) == 1
+    assert fixtures[0].home_name == "lusitania fc"
+    assert fixtures[0].away_name == "uniao leiria"
+    assert fixtures[0].source_payload["home_slug"] == "lusitania-fc"
+    assert fixtures[0].source_payload["away_slug"] == "uniao-leiria"
+    assert stats["team_aliases_applied"] == 1
