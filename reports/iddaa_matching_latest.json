@@ -23,6 +23,16 @@
         "sport": "basketball"
       },
       {
+        "away": "liaoning flying leopards",
+        "competition": "Çin CBA",
+        "event_id": "3418946",
+        "home": "guangdong southern tigers",
+        "iddaa_away": "Liaoning Flying Leopards",
+        "iddaa_home": "Guandong Southern Tigers",
+        "kickoff": "2026-12-31T12:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
         "away": "boston celtics",
         "competition": "ABD Amerika Basketbol Ligi",
         "event_id": "3418911",
@@ -30,6 +40,16 @@
         "iddaa_away": "Boston",
         "iddaa_home": "Chicago",
         "kickoff": "2026-12-31T01:00:00+00:00",
+        "sport": "basketball"
+      },
+      {
+        "away": "fujian xunxing sturgeons",
+        "competition": "Çin CBA",
+        "event_id": "3418947",
+        "home": "zhejiang golden bulls",
+        "iddaa_away": "Fujian Sturgeons",
+        "iddaa_home": "Zhejiang Golden Bulls",
+        "kickoff": "2026-12-31T11:35:00+00:00",
         "sport": "basketball"
       },
       {
@@ -71,85 +91,71 @@
         "iddaa_home": "Utah",
         "kickoff": "2026-12-31T02:00:00+00:00",
         "sport": "basketball"
+      },
+      {
+        "away": "seoul samsung thunders",
+        "competition": "Güney Kore Basketbol Ligi",
+        "event_id": "3418730",
+        "home": "anyang kgc",
+        "iddaa_away": "Samsung Thunders",
+        "iddaa_home": "Anyang KGC",
+        "kickoff": "2026-12-31T12:30:00+00:00",
+        "sport": "basketball"
       }
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 114,
+    "events_seen": 113,
     "existing_fixture_matches": 5,
     "mbs_one_events": 10,
     "mbs_supported_events": 18,
     "mbs_two_events": 8,
-    "missing_away_slug": 4,
-    "missing_home_slug": 4,
+    "missing_away_slug": 0,
+    "missing_home_slug": 2,
     "search_budget_exhausted": 0,
     "search_budget_limit": 350,
     "search_cache_hits": 0,
     "search_errors": [],
     "search_requests": 26,
-    "search_results_resolved": 18,
-    "search_results_unresolved": 8,
+    "search_results_resolved": 24,
+    "search_results_unresolved": 2,
     "skipped_samples": [
       {
         "away": "CF Estrela",
         "away_slug_found": true,
+        "competition": "Portekiz Kupası",
         "event_id": "3432605",
         "home": "FC Felgueiras 1932",
         "home_slug_found": false,
+        "kickoff": "2026-12-31T11:00:00+00:00",
+        "mbs": 2,
         "sport": "football"
       },
       {
-        "away": "Fujian Sturgeons",
-        "away_slug_found": false,
-        "event_id": "3418947",
-        "home": "Zhejiang Golden Bulls",
-        "home_slug_found": true,
-        "sport": "basketball"
-      },
-      {
-        "away": "Liaoning Flying Leopards",
-        "away_slug_found": true,
-        "event_id": "3418946",
-        "home": "Guandong Southern Tigers",
-        "home_slug_found": false,
-        "sport": "basketball"
-      },
-      {
         "away": "SE Melbourne Phoenix",
-        "away_slug_found": false,
+        "away_slug_found": true,
+        "competition": "Avustralya NBL",
         "event_id": "3418726",
         "home": "Illawarra Hawks",
         "home_slug_found": false,
-        "sport": "basketball"
-      },
-      {
-        "away": "Samsung Thunders",
-        "away_slug_found": false,
-        "event_id": "3418730",
-        "home": "Anyang KGC",
-        "home_slug_found": true,
-        "sport": "basketball"
-      },
-      {
-        "away": "Goyang Orions",
-        "away_slug_found": false,
-        "event_id": "3418731",
-        "home": "KT Sonicboom",
-        "home_slug_found": false,
+        "kickoff": "2026-12-31T06:30:00+00:00",
+        "mbs": 2,
         "sport": "basketball"
       }
     ],
     "sports_failed": [],
     "status": "SUCCEEDED",
     "supplemental_fixture_budget": 100,
-    "supplemental_fixtures_created": 7,
-    "team_aliases_applied": 17,
+    "supplemental_fixtures_created": 11,
+    "team_aliases_applied": 23,
     "unresolved_team_samples": [
       {
         "ambiguous": false,
         "candidate_names": [
           "Felgueiras 1932 (w)"
         ],
+        "competition": "Portekiz Kupası",
+        "event_id": "3432605",
         "query": "FC Felgueiras 1932",
         "response_keys": [
           "competitions",
@@ -158,37 +164,9 @@
           "sport",
           "teams"
         ],
+        "side": "home",
+        "source_team_name": "FC Felgueiras 1932",
         "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Fujian Xunxing Sturgeons",
-          "Fujian Sturgeons U21",
-          "Fujian Sturgeons U21 Women"
-        ],
-        "query": "Fujian Sturgeons",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Guandong Southern Tigers",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
       },
       {
         "ambiguous": false,
@@ -198,6 +176,8 @@
           "Illawarra Hawks Women",
           "Illawarra Hawks Basketball Women"
         ],
+        "competition": "Avustralya NBL",
+        "event_id": "3418726",
         "query": "Illawarra Hawks",
         "response_keys": [
           "competitions",
@@ -206,88 +186,33 @@
           "sport",
           "teams"
         ],
-        "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "SE Melbourne Phoenix",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Seoul Samsung Thunders",
-          "Samsung Thunders 2"
-        ],
-        "query": "Samsung Thunders",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
-          "Suwon KT Sonicboom"
-        ],
-        "query": "KT Sonicboom",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "sport": "basketball"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [],
-        "query": "Goyang Orions",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
+        "side": "home",
+        "source_team_name": "Illawarra Hawks",
         "sport": "basketball"
       }
     ]
   },
-  "generated_at": "2026-12-30T20:47:53.523525+00:00",
+  "generated_at": "2026-12-30T21:26:18.275526+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [],
     "competition_mismatches": 0,
-    "event_details_attempted": 12,
+    "event_details_attempted": 16,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 746,
+    "event_details_markets_used": 846,
     "event_details_mbs_mismatch": 0,
-    "event_details_succeeded": 12,
-    "events_identity_matched": 12,
-    "events_mbs_not_one": 96,
+    "event_details_succeeded": 16,
+    "events_identity_matched": 16,
+    "events_mbs_not_one": 95,
     "events_mbs_not_one_by_sport": {
-      "basketball": 71,
+      "basketball": 70,
       "football": 25
     },
-    "events_mbs_not_one_identity_matched": 17,
+    "events_mbs_not_one_identity_matched": 19,
     "events_mbs_not_one_identity_matched_by_sport": {
       "basketball": 0,
-      "football": 17
+      "football": 19
     },
     "events_mbs_not_one_identity_samples": [
       {
@@ -390,6 +315,15 @@
         "sport": "football"
       },
       {
+        "away": "Dhofar SCSC",
+        "competition": "Oman Professional League",
+        "event_id": "3507930",
+        "home": "Sur SC",
+        "kickoff": "2026-12-31T12:45:00+00:00",
+        "mbc": 3,
+        "sport": "football"
+      },
+      {
         "away": "Bank El Ahly",
         "competition": "Egyptian Scores Cup",
         "event_id": "3472046",
@@ -442,6 +376,15 @@
         "kickoff": "2026-12-31T15:00:00+00:00",
         "mbc": 3,
         "sport": "football"
+      },
+      {
+        "away": "Dayrot",
+        "competition": "Egyptian Division 2",
+        "event_id": "3416294",
+        "home": "Team FC Cairo",
+        "kickoff": "2026-12-31T12:30:00+00:00",
+        "mbc": 3,
+        "sport": "football"
       }
     ],
     "events_mbs_one": 10,
@@ -452,115 +395,127 @@
     "events_mbs_one_identity_matched": 10,
     "events_mbs_supported": 18,
     "events_mbs_two": 8,
-    "events_mbs_two_identity_matched": 2,
+    "events_mbs_two_identity_matched": 6,
     "events_missing_id": 0,
-    "events_returned": 114,
+    "events_returned": 113,
     "events_returned_by_sport": {
-      "basketball": 84,
+      "basketball": 83,
       "football": 30
     },
-    "events_without_competition_fixture_at_kickoff": 64,
-    "events_without_fixture_at_kickoff": 19,
+    "events_without_competition_fixture_at_kickoff": 60,
+    "events_without_fixture_at_kickoff": 16,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 663,
+    "fixtures_considered": 729,
     "fixtures_considered_by_sport": {
-      "basketball": 142,
-      "football": 521
+      "basketball": 161,
+      "football": 568
     },
     "fixtures_mbs_one_priced": 10,
-    "fixtures_mbs_two_priced": 2,
-    "fixtures_priced": 12,
+    "fixtures_mbs_two_priced": 6,
+    "fixtures_priced": 16,
     "fixtures_priced_by_sport": {
-      "basketball": 8,
+      "basketball": 12,
       "football": 4
     },
-    "http_age_observation_count": 16,
-    "http_age_seconds_max": 2,
-    "http_cache_control_observation_count": 16,
+    "http_age_observation_count": 20,
+    "http_age_seconds_max": 1,
+    "http_cache_control_observation_count": 20,
     "http_cache_control_values": [
       "no-cache, no-store, max-age=0, must-revalidate"
     ],
-    "http_date_observation_count": 16,
+    "http_date_observation_count": 20,
     "http_etag_observation_count": 0,
-    "http_expires_observation_count": 16,
+    "http_expires_observation_count": 20,
     "kickoff_mismatches": 0,
     "mapped_market_key_counts": {
-      "basketball:away_win": 7,
+      "basketball:away_win": 10,
       "basketball:home_margin_over_10_5": 2,
       "basketball:home_margin_over_11_5": 2,
       "basketball:home_margin_over_12_5": 1,
-      "basketball:home_margin_over_1_5": 1,
-      "basketball:home_margin_over_2_5": 2,
-      "basketball:home_margin_over_3_5": 3,
-      "basketball:home_margin_over_4_5": 3,
-      "basketball:home_margin_over_5_5": 3,
-      "basketball:home_margin_over_6_5": 4,
+      "basketball:home_margin_over_16_5": 1,
+      "basketball:home_margin_over_17_5": 1,
+      "basketball:home_margin_over_18_5": 1,
+      "basketball:home_margin_over_1_5": 2,
+      "basketball:home_margin_over_2_5": 3,
+      "basketball:home_margin_over_3_5": 5,
+      "basketball:home_margin_over_4_5": 5,
+      "basketball:home_margin_over_5_5": 5,
+      "basketball:home_margin_over_6_5": 5,
       "basketball:home_margin_over_7_5": 4,
       "basketball:home_margin_over_8_5": 3,
       "basketball:home_margin_over_9_5": 3,
-      "basketball:home_margin_over_minus_10_5": 2,
-      "basketball:home_margin_over_minus_11_5": 2,
+      "basketball:home_margin_over_minus_10_5": 1,
+      "basketball:home_margin_over_minus_11_5": 1,
       "basketball:home_margin_over_minus_12_5": 1,
       "basketball:home_margin_over_minus_13_5": 1,
       "basketball:home_margin_over_minus_14_5": 1,
       "basketball:home_margin_over_minus_15_5": 1,
-      "basketball:home_margin_over_minus_1_5": 1,
-      "basketball:home_margin_over_minus_2_5": 1,
-      "basketball:home_margin_over_minus_3_5": 1,
-      "basketball:home_margin_over_minus_4_5": 1,
+      "basketball:home_margin_over_minus_1_5": 2,
+      "basketball:home_margin_over_minus_2_5": 2,
+      "basketball:home_margin_over_minus_3_5": 2,
+      "basketball:home_margin_over_minus_4_5": 2,
       "basketball:home_margin_over_minus_5_5": 2,
       "basketball:home_margin_over_minus_6_5": 2,
       "basketball:home_margin_over_minus_7_5": 2,
-      "basketball:home_margin_over_minus_8_5": 1,
-      "basketball:home_margin_over_minus_9_5": 2,
-      "basketball:home_win": 7,
-      "basketball:over_171_5": 1,
-      "basketball:over_172_5": 1,
-      "basketball:over_173_5": 1,
+      "basketball:home_margin_over_minus_9_5": 1,
+      "basketball:home_win": 10,
+      "basketball:over_159_5": 1,
+      "basketball:over_160_5": 1,
+      "basketball:over_161_5": 1,
+      "basketball:over_170_5": 1,
+      "basketball:over_171_5": 3,
+      "basketball:over_172_5": 3,
+      "basketball:over_173_5": 2,
       "basketball:over_174_5": 1,
       "basketball:over_175_5": 1,
       "basketball:over_176_5": 1,
       "basketball:over_177_5": 1,
       "basketball:over_188_5": 1,
-      "basketball:over_189_5": 1,
-      "basketball:over_190_5": 1,
+      "basketball:over_189_5": 2,
+      "basketball:over_190_5": 2,
+      "basketball:over_191_5": 1,
       "basketball:over_214_5": 1,
-      "basketball:over_215_5": 2,
-      "basketball:over_216_5": 2,
-      "basketball:over_217_5": 3,
+      "basketball:over_215_5": 3,
+      "basketball:over_216_5": 3,
+      "basketball:over_217_5": 4,
       "basketball:over_218_5": 4,
       "basketball:over_219_5": 4,
       "basketball:over_220_5": 4,
       "basketball:over_221_5": 3,
-      "basketball:over_222_5": 3,
-      "basketball:over_223_5": 4,
-      "basketball:over_224_5": 3,
+      "basketball:over_222_5": 2,
+      "basketball:over_223_5": 3,
+      "basketball:over_224_5": 2,
       "basketball:over_225_5": 2,
       "basketball:over_226_5": 2,
       "basketball:over_227_5": 2,
       "basketball:over_228_5": 2,
       "basketball:over_229_5": 1,
-      "basketball:under_171_5": 1,
-      "basketball:under_172_5": 1,
-      "basketball:under_173_5": 1,
+      "basketball:under_159_5": 1,
+      "basketball:under_160_5": 1,
+      "basketball:under_161_5": 1,
+      "basketball:under_170_5": 1,
+      "basketball:under_171_5": 3,
+      "basketball:under_172_5": 3,
+      "basketball:under_173_5": 2,
       "basketball:under_174_5": 1,
       "basketball:under_175_5": 1,
       "basketball:under_176_5": 1,
       "basketball:under_177_5": 1,
       "basketball:under_188_5": 1,
-      "basketball:under_189_5": 1,
-      "basketball:under_190_5": 1,
+      "basketball:under_189_5": 2,
+      "basketball:under_190_5": 2,
+      "basketball:under_191_5": 1,
       "basketball:under_214_5": 1,
-      "basketball:under_215_5": 2,
-      "basketball:under_216_5": 2,
-      "basketball:under_217_5": 3,
+      "basketball:under_215_5": 3,
+      "basketball:under_216_5": 3,
+      "basketball:under_217_5": 4,
       "basketball:under_218_5": 4,
       "basketball:under_219_5": 4,
       "basketball:under_220_5": 4,
       "basketball:under_221_5": 3,
-      "basketball:under_222_5": 3,
-      "basketball:under_223_5": 4,
-      "basketball:under_224_5": 3,
+      "basketball:under_222_5": 2,
+      "basketball:under_223_5": 3,
+      "basketball:under_224_5": 2,
       "basketball:under_225_5": 2,
       "basketball:under_226_5": 2,
       "basketball:under_227_5": 2,
@@ -602,38 +557,38 @@
     },
     "market_timestamp_available": false,
     "market_type_counts": {
-      "basketball:1:2": 8,
-      "basketball:2:104": 8,
-      "basketball:2:105": 8,
-      "basketball:2:107": 8,
-      "basketball:2:111": 8,
-      "basketball:2:113": 52,
-      "basketball:2:114": 52,
-      "basketball:2:115": 36,
-      "basketball:2:116": 36,
-      "basketball:2:619": 22,
-      "basketball:2:620": 22,
-      "basketball:2:621": 8,
-      "basketball:2:622": 8,
-      "basketball:2:746": 22,
-      "basketball:2:747": 22,
+      "basketball:1:2": 12,
+      "basketball:2:104": 12,
+      "basketball:2:105": 11,
+      "basketball:2:107": 12,
+      "basketball:2:111": 12,
+      "basketball:2:113": 64,
+      "basketball:2:114": 64,
+      "basketball:2:115": 40,
+      "basketball:2:116": 40,
+      "basketball:2:619": 26,
+      "basketball:2:620": 26,
+      "basketball:2:621": 12,
+      "basketball:2:622": 11,
+      "basketball:2:746": 24,
+      "basketball:2:747": 24,
       "basketball:2:750": 1,
       "basketball:2:769": 6,
-      "basketball:2:776": 32,
-      "basketball:2:777": 33,
-      "basketball:2:831": 6,
-      "basketball:2:832": 6,
-      "basketball:2:833": 6,
-      "basketball:2:834": 6,
+      "basketball:2:776": 48,
+      "basketball:2:777": 40,
+      "basketball:2:831": 5,
+      "basketball:2:832": 5,
+      "basketball:2:833": 5,
+      "basketball:2:834": 5,
       "basketball:2:835": 6,
-      "basketball:2:836": 6,
-      "basketball:2:867": 7,
-      "basketball:2:868": 6,
-      "basketball:2:869": 8,
-      "basketball:2:870": 8,
+      "basketball:2:836": 5,
+      "basketball:2:867": 11,
+      "basketball:2:868": 9,
+      "basketball:2:869": 10,
+      "basketball:2:870": 10,
       "basketball:2:871": 6,
       "basketball:2:872": 6,
-      "basketball:2:873": 13,
+      "basketball:2:873": 14,
       "basketball:2:874": 13,
       "football:1:1": 4,
       "football:2:100": 6,
@@ -701,13 +656,13 @@
       1,
       2
     ],
-    "mbs_two_identity_match_rate": 0.25,
-    "mbs_two_priced_rate": 0.25,
+    "mbs_two_identity_match_rate": 0.75,
+    "mbs_two_priced_rate": 0.75,
     "mbs_value_counts_by_sport": {
       "basketball": {
         "1": 6,
         "2": 7,
-        "3": 71
+        "3": 70
       },
       "football": {
         "1": 4,
@@ -717,85 +672,85 @@
     },
     "payload_field_counts": {
       "event": {
-        "an": 228,
+        "an": 226,
         "bgi": 18,
-        "bp": 228,
-        "bri": 228,
-        "ci": 228,
-        "d": 228,
-        "hc": 228,
+        "bp": 226,
+        "bri": 226,
+        "ci": 226,
+        "d": 226,
+        "hc": 226,
         "hi": 60,
-        "hn": 228,
+        "hn": 226,
         "hr": 28,
         "hs": 16,
-        "i": 228,
-        "il": 228,
+        "i": 226,
+        "il": 226,
         "kMbc": 2,
-        "kOdd": 228,
-        "m": 228,
-        "mbc": 228,
-        "oc": 228,
-        "pai": 228,
-        "phi": 228,
-        "s": 228,
-        "sid": 228,
-        "v": 228
+        "kOdd": 226,
+        "m": 226,
+        "mbc": 226,
+        "oc": 226,
+        "pai": 226,
+        "phi": 226,
+        "s": 226,
+        "sid": 226,
+        "v": 226
       },
       "event_detail": {
-        "an": 12,
+        "an": 16,
         "bgi": 4,
-        "bp": 12,
-        "bri": 12,
-        "ci": 12,
-        "d": 12,
-        "hc": 12,
+        "bp": 16,
+        "bri": 16,
+        "ci": 16,
+        "d": 16,
+        "hc": 16,
         "hi": 4,
-        "hn": 12,
-        "hr": 8,
-        "hs": 4,
-        "i": 12,
-        "il": 12,
+        "hn": 16,
+        "hr": 12,
+        "hs": 6,
+        "i": 16,
+        "il": 16,
         "kMbc": 1,
-        "kOdd": 12,
-        "m": 12,
-        "mbc": 12,
+        "kOdd": 16,
+        "m": 16,
+        "mbc": 16,
         "mpi": 4,
-        "oc": 12,
-        "pai": 12,
-        "phi": 12,
-        "s": 12,
-        "sid": 12,
-        "v": 12
+        "oc": 16,
+        "pai": 16,
+        "phi": 16,
+        "s": 16,
+        "sid": 16,
+        "v": 16
       },
       "market": {
-        "i": 2633,
-        "mbc": 2633,
-        "o": 2633,
-        "s": 2633,
-        "sov": 1697,
-        "st": 2633,
-        "t": 2633,
-        "v": 2633
+        "i": 2750,
+        "mbc": 2750,
+        "o": 2750,
+        "s": 2750,
+        "sov": 1791,
+        "st": 2750,
+        "t": 2750,
+        "v": 2750
       }
     },
     "payload_schema_observations": {
-      "event": 228,
-      "event_detail": 12,
-      "market": 2633
+      "event": 226,
+      "event_detail": 16,
+      "market": 2750
     },
-    "prices_mapped": 275,
+    "prices_mapped": 317,
     "response_capture_verified": true,
     "source": "iddaa.com:sportsbookv2",
-    "source_timestamp_missing_count": 16,
-    "source_timestamp_observation_count": 16,
+    "source_timestamp_missing_count": 20,
+    "source_timestamp_observation_count": 20,
     "source_timestamp_source": null,
     "source_timestamp_verified": false,
     "source_updated_at": null,
     "source_updated_at_newest_observed": null,
     "source_updated_at_oldest_observed": null,
     "status": "SUCCEEDED",
-    "supported_market_blocks_seen": 170,
-    "team_aliases_applied": 44,
+    "supported_market_blocks_seen": 198,
+    "team_aliases_applied": 50,
     "team_name_mismatch_samples": [
       {
         "event_id": "3420821",
@@ -815,7 +770,7 @@
             "home": "The New Saints"
           }
         ],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 5,
         "same_time_fixture_candidates": [
           {
             "away": "Barry Town United",
@@ -843,6 +798,13 @@
             "away_name_exact": false,
             "competition": "Ethiopian Higher League",
             "home": "Bishoftu Ketema",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dayrot",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Team FC Cairo",
             "home_name_exact": false
           }
         ]
@@ -890,6 +852,7 @@
       "Brazilian Campeonato Mineiro Division 1",
       "Brazilian Cup",
       "Brazilian Paranaense League",
+      "Brazilian Pernambucano League",
       "Cambodian Premier League",
       "Cameroon Elite two",
       "China National Basketball League",
@@ -901,6 +864,7 @@
       "Costa Rica Primera Division",
       "Cypriot 2nd Division",
       "Cypriot First Division",
+      "Cyprus Cup",
       "DR Congo Vodacom Ligue 1",
       "Egyptian Premier League",
       "English Football League Trophy",
@@ -919,12 +883,14 @@
       "Greek Basket League",
       "HK U22L",
       "Hainan Football City League",
+      "India U21 DL",
       "Indian League Division 1",
       "Indian Super League",
       "International Club Friendly",
       "International Friendly",
       "Iran Basketball Super League",
       "Israel B League",
+      "Israel Basketball  League",
       "Israel C League",
       "Israel Leumit League",
       "Israel Premier League",
@@ -953,6 +919,7 @@
       "National Collegiate Athletic Association",
       "Northern Ireland Central Premier League",
       "Poland Liga 1",
+      "Polska Liga Koszykowk",
       "Portugal Proliga",
       "Portuguese Cup",
       "Portuguese League Cup",
@@ -979,8 +946,10 @@
       "Tanzanian Premier League",
       "Thai League 1",
       "Thai League Cup",
+      "Thailand Basketball League",
       "Togolese Premier Division",
       "Tunisian Professional League 1",
+      "Turkish Basketball League Women",
       "Turkish Super Cup",
       "Uganda Premier League",
       "United Arab Emirates Division 1 Group A",
@@ -988,7 +957,8 @@
       "Vietnam National Cup",
       "Welsh Cymru Championship",
       "Women's National Collegiate Athletic Association",
-      "Zambia Super League"
+      "Zambia Super League",
+      "Zhejiang City Basketball League"
     ],
     "unmatched_mbs_one_samples": [
       {
@@ -1045,24 +1015,22 @@
         ]
       },
       {
-        "event_id": "3507930",
-        "iddaa_away": "Dhofar Scsc",
-        "iddaa_competition": "Umman Ligi",
-        "iddaa_home": "SUR SC",
-        "kickoff_utc": "2026-12-31T12:45:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 0,
-        "same_time_fixture_candidates": []
-      },
-      {
         "event_id": "3458906",
         "iddaa_away": "AL Jabalain FC",
         "iddaa_competition": "Suudi Arabistan 1. Lig",
         "iddaa_home": "Damac FC",
         "kickoff_utc": "2026-12-31T12:40:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 0,
-        "same_time_fixture_candidates": []
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Dhofar SCSC",
+            "away_name_exact": false,
+            "competition": "Oman Professional League",
+            "home": "Sur SC",
+            "home_name_exact": false
+          }
+        ]
       },
       {
         "event_id": "3420821",
@@ -1082,7 +1050,7 @@
             "home": "The New Saints"
           }
         ],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 5,
         "same_time_fixture_candidates": [
           {
             "away": "Barry Town United",
@@ -1110,6 +1078,13 @@
             "away_name_exact": false,
             "competition": "Ethiopian Higher League",
             "home": "Bishoftu Ketema",
+            "home_name_exact": false
+          },
+          {
+            "away": "Dayrot",
+            "away_name_exact": false,
+            "competition": "Egyptian Division 2",
+            "home": "Team FC Cairo",
             "home_name_exact": false
           }
         ]
@@ -1139,45 +1114,6 @@
         ]
       },
       {
-        "event_id": "3416294",
-        "iddaa_away": "Dayrout",
-        "iddaa_competition": "Mısır 2. LİG",
-        "iddaa_home": "Team FC Cairo",
-        "kickoff_utc": "2026-12-31T12:30:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 4,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Barry Town United",
-            "away_name_exact": false,
-            "competition": "Welsh Premier League",
-            "home": "Cardiff Metropolitan University",
-            "home_name_exact": false
-          },
-          {
-            "away": "Holywell",
-            "away_name_exact": false,
-            "competition": "Welsh Premier League",
-            "home": "The New Saints",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dire Dawa",
-            "away_name_exact": false,
-            "competition": "Ethiopian Higher League",
-            "home": "Shashemene Ketema",
-            "home_name_exact": false
-          },
-          {
-            "away": "Yirga Chefe Bunna",
-            "away_name_exact": false,
-            "competition": "Ethiopian Higher League",
-            "home": "Bishoftu Ketema",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3420800",
         "iddaa_away": "Apr FC",
         "iddaa_competition": "Ruanda Ulusal Lig",
@@ -1191,13 +1127,6 @@
             "away_name_exact": false,
             "competition": "Tanzanian Premier League",
             "home": "Polisi Tanzania FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Jadida",
-            "away_name_exact": false,
-            "competition": "Libyan Premier League",
-            "home": "Al Sadaqa FC",
             "home_name_exact": false
           },
           {
@@ -1219,6 +1148,13 @@
             "away_name_exact": false,
             "competition": "Syrian Premier League",
             "home": "Damascus Al-Ahli",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Ahli Khartoum",
+            "away_name_exact": false,
+            "competition": "Sudanese Premier League",
+            "home": "Hay Al Wadi SC",
             "home_name_exact": false
           },
           {
@@ -1308,7 +1244,7 @@
         "iddaa_home": "Detroit Mercy Titans",
         "kickoff_utc": "2026-12-31T00:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Davidson",
@@ -1367,6 +1303,13 @@
             "home_name_exact": false
           },
           {
+            "away": "La Salle",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Dayton",
+            "home_name_exact": false
+          },
+          {
             "away": "new orleans",
             "away_name_exact": false,
             "competition": "ABD Amerika Basketbol Ligi",
@@ -1414,7 +1357,7 @@
         "iddaa_home": "North Carolina Wilmington Seahawks",
         "kickoff_utc": "2026-12-31T19:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Arkansas State",
@@ -1428,6 +1371,13 @@
             "away_name_exact": false,
             "competition": "National Collegiate Athletic Association",
             "home": "William Mary University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Campbell",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "NC-Wilmington",
             "home_name_exact": false
           },
           {
@@ -1460,7 +1410,7 @@
         "iddaa_home": "Elon Phoenix",
         "kickoff_utc": "2026-12-31T19:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Arkansas State",
@@ -1474,6 +1424,13 @@
             "away_name_exact": false,
             "competition": "National Collegiate Athletic Association",
             "home": "William Mary University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Campbell",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "NC-Wilmington",
             "home_name_exact": false
           },
           {
@@ -1564,38 +1521,6 @@
         ]
       },
       {
-        "event_id": "3418889",
-        "iddaa_away": "Cal St Northridge",
-        "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "Sacramento State Hornets",
-        "kickoff_utc": "2026-12-31T21:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 3,
-        "same_time_fixture_candidates": [
-          {
-            "away": "North Florida",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Abil Christian",
-            "home_name_exact": false
-          },
-          {
-            "away": "South Alabama",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Marshall",
-            "home_name_exact": false
-          },
-          {
-            "away": "Florida International",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "New Mexico State",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3418881",
         "iddaa_away": "Northern Arizona Lumberjacks",
         "iddaa_competition": "ABD Kolej Basketbol Ligi",
@@ -1634,7 +1559,7 @@
         "iddaa_home": "William & Mary Tribe",
         "kickoff_utc": "2026-12-31T19:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Arkansas State",
@@ -1648,6 +1573,13 @@
             "away_name_exact": false,
             "competition": "National Collegiate Athletic Association",
             "home": "William Mary University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Campbell",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "NC-Wilmington",
             "home_name_exact": false
           },
           {
@@ -1706,89 +1638,22 @@
         ]
       },
       {
-        "event_id": "3416580",
-        "iddaa_away": "South Dakota Hardrockers",
-        "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "Regis Rangers",
-        "kickoff_utc": "2026-12-30T21:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Lafayette",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Navy",
-            "home_name_exact": false
-          },
-          {
-            "away": "UC Berkeley",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "North Carolina",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3416593",
-        "iddaa_away": "Emmanuel Lions",
-        "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "Middle Georgia State Knights",
-        "kickoff_utc": "2026-12-30T21:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Lafayette",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Navy",
-            "home_name_exact": false
-          },
-          {
-            "away": "UC Berkeley",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "North Carolina",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3418822",
-        "iddaa_away": "Embry Riddle Eagles",
-        "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "Rollins Tars",
-        "kickoff_utc": "2026-12-30T21:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Lafayette",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Navy",
-            "home_name_exact": false
-          },
-          {
-            "away": "UC Berkeley",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "North Carolina",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3416574",
         "iddaa_away": "Lane Dragons",
         "iddaa_competition": "ABD Kolej Basketbol Ligi",
         "iddaa_home": "Trevecca Nazarene Trojans",
         "kickoff_utc": "2026-12-30T23:30:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 0,
-        "same_time_fixture_candidates": []
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Cincinnati Women",
+            "away_name_exact": false,
+            "competition": "Women's National Collegiate Athletic Association",
+            "home": "Central Florida Women",
+            "home_name_exact": false
+          }
+        ]
       },
       {
         "event_id": "3420773",
@@ -1891,7 +1756,7 @@
         "iddaa_home": "Oakland Golden Grizzlies",
         "kickoff_utc": "2026-12-31T00:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 10,
         "same_time_fixture_candidates": [
           {
             "away": "Davidson",
@@ -1950,6 +1815,13 @@
             "home_name_exact": false
           },
           {
+            "away": "La Salle",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Dayton",
+            "home_name_exact": false
+          },
+          {
             "away": "new orleans",
             "away_name_exact": false,
             "competition": "ABD Amerika Basketbol Ligi",
@@ -2000,31 +1872,6 @@
             "away_name_exact": false,
             "competition": "ABD Amerika Basketbol Ligi",
             "home": "chicago bulls",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3416562",
-        "iddaa_away": "Barton Bulldogs",
-        "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "Elizabeth City Vikings",
-        "kickoff_utc": "2026-12-30T21:00:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Lafayette",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Navy",
-            "home_name_exact": false
-          },
-          {
-            "away": "UC Berkeley",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "North Carolina",
             "home_name_exact": false
           }
         ]
@@ -2082,15 +1929,8 @@
         "iddaa_home": "Appalachian State Mountaineers",
         "kickoff_utc": "2026-12-31T18:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 3,
         "same_time_fixture_candidates": [
-          {
-            "away": "Bowie State University",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Howard Bison",
-            "home_name_exact": false
-          },
           {
             "away": "Delaware Blue Coats",
             "away_name_exact": false,
@@ -2121,7 +1961,7 @@
         "iddaa_home": "Old Dominion Monarchs",
         "kickoff_utc": "2026-12-31T19:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidate_count": 6,
         "same_time_fixture_candidates": [
           {
             "away": "Arkansas State",
@@ -2135,6 +1975,13 @@
             "away_name_exact": false,
             "competition": "National Collegiate Athletic Association",
             "home": "William Mary University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Campbell",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "NC-Wilmington",
             "home_name_exact": false
           },
           {
@@ -2167,15 +2014,8 @@
         "iddaa_home": "Stony Brook Seawolves",
         "kickoff_utc": "2026-12-31T18:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 3,
         "same_time_fixture_candidates": [
-          {
-            "away": "Bowie State University",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Howard Bison",
-            "home_name_exact": false
-          },
           {
             "away": "Delaware Blue Coats",
             "away_name_exact": false,
@@ -2206,15 +2046,8 @@
         "iddaa_home": "Georgia State Panthers",
         "kickoff_utc": "2026-12-31T18:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 4,
+        "same_time_fixture_candidate_count": 3,
         "same_time_fixture_candidates": [
-          {
-            "away": "Bowie State University",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "Howard Bison",
-            "home_name_exact": false
-          },
           {
             "away": "Delaware Blue Coats",
             "away_name_exact": false,
@@ -2239,26 +2072,19 @@
         ]
       },
       {
-        "event_id": "3416592",
-        "iddaa_away": "Seton Hall Pirates",
+        "event_id": "3420776",
+        "iddaa_away": "Tennessee State Tigers",
         "iddaa_competition": "ABD Kolej Basketbol Ligi",
-        "iddaa_home": "DePaul Blue Demons",
-        "kickoff_utc": "2026-12-30T21:00:00+00:00",
+        "iddaa_home": "Sout Indi Sc",
+        "kickoff_utc": "2027-01-01T01:30:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 2,
+        "same_time_fixture_candidate_count": 1,
         "same_time_fixture_candidates": [
           {
-            "away": "Lafayette",
+            "away": "Tennessee State",
             "away_name_exact": false,
             "competition": "National Collegiate Athletic Association",
-            "home": "Navy",
-            "home_name_exact": false
-          },
-          {
-            "away": "UC Berkeley",
-            "away_name_exact": false,
-            "competition": "National Collegiate Athletic Association",
-            "home": "North Carolina",
+            "home": "University Of Southern Indiana",
             "home_name_exact": false
           }
         ]
@@ -2280,38 +2106,260 @@
             "home_name_exact": false
           }
         ]
+      },
+      {
+        "event_id": "3418861",
+        "iddaa_away": "Wright State Raiders",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Cleveland State Vikings",
+        "kickoff_utc": "2026-12-31T00:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Davidson",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Duquesne University Dukes",
+            "home_name_exact": false
+          },
+          {
+            "away": "Wisc Milwaukee",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Detroit Mercy University",
+            "home_name_exact": false
+          },
+          {
+            "away": "The Citadel",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "NC Greensboro",
+            "home_name_exact": false
+          },
+          {
+            "away": "Indiana University Indianapolis",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Northern Kentucky",
+            "home_name_exact": false
+          },
+          {
+            "away": "Wisconsin-Green Bay",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Oakland",
+            "home_name_exact": false
+          },
+          {
+            "away": "Wright State",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Cleveland State",
+            "home_name_exact": false
+          },
+          {
+            "away": "Rhode Island",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Saint Joseph's",
+            "home_name_exact": false
+          },
+          {
+            "away": "Robert Morris",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Purdue University Fort Wayne",
+            "home_name_exact": false
+          },
+          {
+            "away": "La Salle",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Dayton",
+            "home_name_exact": false
+          },
+          {
+            "away": "new orleans",
+            "away_name_exact": false,
+            "competition": "ABD Amerika Basketbol Ligi",
+            "home": "detroit pistons",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3418825",
+        "iddaa_away": "Duke Blue Devils",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Georgia Tech Yellow Jackets",
+        "kickoff_utc": "2026-12-31T00:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidates": [
+          {
+            "away": "washington wizards",
+            "away_name_exact": false,
+            "competition": "ABD Amerika Basketbol Ligi",
+            "home": "toronto raptors",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3416603",
+        "iddaa_away": "American University Eagles",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Lehigh Mountain Hawks",
+        "kickoff_utc": "2026-12-30T21:30:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3418850",
+        "iddaa_away": "Xavier Musketeers",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Georgetown Hoyas",
+        "kickoff_utc": "2026-12-31T01:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 5,
+        "same_time_fixture_candidates": [
+          {
+            "away": "VCU Rams",
+            "away_name_exact": false,
+            "competition": "NCAA Division I Men's Basketball",
+            "home": "St. Bonaventure Bonnies",
+            "home_name_exact": false
+          },
+          {
+            "away": "Stetson",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Arkansas Little Rock",
+            "home_name_exact": false
+          },
+          {
+            "away": "South Florida",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Tulsa",
+            "home_name_exact": false
+          },
+          {
+            "away": "Colorado State",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "University Of Wisconsin",
+            "home_name_exact": false
+          },
+          {
+            "away": "boston celtics",
+            "away_name_exact": false,
+            "competition": "ABD Amerika Basketbol Ligi",
+            "home": "chicago bulls",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3416560",
+        "iddaa_away": "St. John's Red Storm",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Providence Friars",
+        "kickoff_utc": "2026-12-30T23:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Akron",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Massachusetts",
+            "home_name_exact": false
+          },
+          {
+            "away": "E. Tennessee State",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Mercer",
+            "home_name_exact": false
+          },
+          {
+            "away": "Southern California",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Purdue University",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3418899",
+        "iddaa_away": "Western Kentucky Hilltoppers",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Kennesaw State Owls",
+        "kickoff_utc": "2026-12-31T23:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 0,
+        "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3420752",
+        "iddaa_away": "North Texas Mean Green",
+        "iddaa_competition": "ABD Kolej Basketbol Ligi",
+        "iddaa_home": "Wichita State",
+        "kickoff_utc": "2027-01-01T01:00:00+00:00",
+        "same_competition_candidates": [],
+        "same_time_fixture_candidate_count": 2,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Cornell University",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Gonzaga",
+            "home_name_exact": false
+          },
+          {
+            "away": "North Texas",
+            "away_name_exact": false,
+            "competition": "National Collegiate Athletic Association",
+            "home": "Wichita State",
+            "home_name_exact": true
+          }
+        ]
       }
     ],
     "unsupported_market_type_counts": {
-      "basketball:2:104": 8,
-      "basketball:2:105": 8,
-      "basketball:2:107": 8,
-      "basketball:2:111": 8,
-      "basketball:2:115": 36,
-      "basketball:2:116": 36,
-      "basketball:2:619": 22,
-      "basketball:2:620": 22,
-      "basketball:2:621": 8,
-      "basketball:2:622": 8,
-      "basketball:2:746": 22,
-      "basketball:2:747": 22,
+      "basketball:2:104": 12,
+      "basketball:2:105": 11,
+      "basketball:2:107": 12,
+      "basketball:2:111": 12,
+      "basketball:2:115": 40,
+      "basketball:2:116": 40,
+      "basketball:2:619": 26,
+      "basketball:2:620": 26,
+      "basketball:2:621": 12,
+      "basketball:2:622": 11,
+      "basketball:2:746": 24,
+      "basketball:2:747": 24,
       "basketball:2:750": 1,
       "basketball:2:769": 6,
-      "basketball:2:776": 32,
-      "basketball:2:777": 33,
-      "basketball:2:831": 6,
-      "basketball:2:832": 6,
-      "basketball:2:833": 6,
-      "basketball:2:834": 6,
+      "basketball:2:776": 48,
+      "basketball:2:777": 40,
+      "basketball:2:831": 5,
+      "basketball:2:832": 5,
+      "basketball:2:833": 5,
+      "basketball:2:834": 5,
       "basketball:2:835": 6,
-      "basketball:2:836": 6,
-      "basketball:2:867": 7,
-      "basketball:2:868": 6,
-      "basketball:2:869": 8,
-      "basketball:2:870": 8,
+      "basketball:2:836": 5,
+      "basketball:2:867": 11,
+      "basketball:2:868": 9,
+      "basketball:2:869": 10,
+      "basketball:2:870": 10,
       "basketball:2:871": 6,
       "basketball:2:872": 6,
-      "basketball:2:873": 13,
+      "basketball:2:873": 14,
       "basketball:2:874": 13,
       "football:2:100": 6,
       "football:2:11": 1,
@@ -2364,7 +2412,7 @@
       "football:2:88": 4,
       "football:2:90": 1
     },
-    "upcoming_events": 114
+    "upcoming_events": 113
   },
   "source": "iddaa.com:sportsbookv2"
 }
