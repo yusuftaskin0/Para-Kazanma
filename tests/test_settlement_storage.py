@@ -689,7 +689,7 @@ class SettlementStoreTests(unittest.TestCase):
             **metadata,
             "lookup_slug": "away-fc-vs-home-fc",
         }
-        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+        self.pred_path.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
 
         result_kickoff = fixture.kickoff + timedelta(minutes=30)
         result_fixture = Fixture(
@@ -725,7 +725,7 @@ class SettlementStoreTests(unittest.TestCase):
             **metadata,
             "lookup_slug": "away-fc-vs-home-fc",
         }
-        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+        self.pred_path.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
 
         result_kickoff = fixture.kickoff + timedelta(minutes=30)
         result_fixture = Fixture(
