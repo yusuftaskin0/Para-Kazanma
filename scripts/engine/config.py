@@ -25,6 +25,9 @@ DEFAULT_MIN_PICK_PROBABILITY = 0.70
 DEFAULT_MONTE_CARLO_RUNS = 500_000
 DEFAULT_STRESS_RUNS = 250_000
 DEFAULT_BOOTSTRAP_RUNS = 50_000
+DEFAULT_SCREENING_MONTE_CARLO_RUNS = 50_000
+DEFAULT_SCREENING_STRESS_RUNS = 25_000
+DEFAULT_SCREENING_BOOTSTRAP_RUNS = 5_000
 
 
 def _positive_int(name: str, default: int, *, minimum: int = 1) -> int:
@@ -55,6 +58,9 @@ class EngineConfig:
     monte_carlo_runs: int = DEFAULT_MONTE_CARLO_RUNS
     stress_runs: int = DEFAULT_STRESS_RUNS
     bootstrap_runs: int = DEFAULT_BOOTSTRAP_RUNS
+    screening_monte_carlo_runs: int = DEFAULT_SCREENING_MONTE_CARLO_RUNS
+    screening_stress_runs: int = DEFAULT_SCREENING_STRESS_RUNS
+    screening_bootstrap_runs: int = DEFAULT_SCREENING_BOOTSTRAP_RUNS
     api_timeout_seconds: int = 20
     random_seed: int = 731
     allow_unverified_fixtures: bool = False
@@ -116,6 +122,24 @@ class EngineConfig:
             monte_carlo_runs=_positive_int("ENGINE_MONTE_CARLO_RUNS", DEFAULT_MONTE_CARLO_RUNS),
             stress_runs=_positive_int("ENGINE_STRESS_RUNS", DEFAULT_STRESS_RUNS),
             bootstrap_runs=_positive_int("ENGINE_BOOTSTRAP_RUNS", DEFAULT_BOOTSTRAP_RUNS),
+            screening_monte_carlo_runs=_bounded_int(
+                "ENGINE_SCREENING_MONTE_CARLO_RUNS",
+                DEFAULT_SCREENING_MONTE_CARLO_RUNS,
+                minimum=1,
+                maximum=DEFAULT_MONTE_CARLO_RUNS,
+            ),
+            screening_stress_runs=_bounded_int(
+                "ENGINE_SCREENING_STRESS_RUNS",
+                DEFAULT_SCREENING_STRESS_RUNS,
+                minimum=1,
+                maximum=DEFAULT_STRESS_RUNS,
+            ),
+            screening_bootstrap_runs=_bounded_int(
+                "ENGINE_SCREENING_BOOTSTRAP_RUNS",
+                DEFAULT_SCREENING_BOOTSTRAP_RUNS,
+                minimum=1,
+                maximum=DEFAULT_BOOTSTRAP_RUNS,
+            ),
             api_timeout_seconds=timeout,
             random_seed=seed,
             # Production default remains fail-closed. This flag is reserved

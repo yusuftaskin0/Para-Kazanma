@@ -394,6 +394,27 @@ def _match_result_forecast(
     }
 
 
+def simulation_run_counts(
+    config: EngineConfig,
+    *,
+    has_fresh_exact_odds: bool,
+) -> tuple[int, int, int, str]:
+    """Use full simulation depth only where a fresh exact quote can support EV."""
+    if has_fresh_exact_odds:
+        return (
+            config.monte_carlo_runs,
+            config.stress_runs,
+            config.bootstrap_runs,
+            "FULL_DEPTH_FRESH_ODDS",
+        )
+    return (
+        config.screening_monte_carlo_runs,
+        config.screening_stress_runs,
+        config.screening_bootstrap_runs,
+        "SCREENING_NO_FRESH_ODDS",
+    )
+
+
 class V8DailyRunner:
     def __init__(self, config: EngineConfig | None = None, *, client: Any = None,
                  prediction_store: PredictionStore | None = None,
@@ -689,15 +710,29 @@ class V8DailyRunner:
                             ),
                         )
 
-                # A price-matched existing fixture is freshly modelled and simulated;
-                # only its immutable stored record is left untouched.
+                # Full-depth simulation is reserved for a fresh exact iddaa.com
+                # quote. Unpriced fixtures receive a screening distribution only;
+                # they cannot pass EV/recommendation gates without fresh odds.
+                simulation_odds = (
+                    odds_snapshot.lookup(fixture)
+                    if odds_snapshot is not None
+                    and odds_snapshot.is_fresh(now=history_now)
+                    else None
+                )
+                simulation_mc_runs, simulation_stress_runs, simulation_bootstrap_runs, simulation_profile = (
+                    simulation_run_counts(
+                        self.config,
+                        has_fresh_exact_odds=bool(simulation_odds),
+                    )
+                )
                 simulation_started = time.monotonic()
                 _progress(
                     "simulation_started", sport=sport,
                     event=f"{fixture.home_name} - {fixture.away_name}",
-                    monte_carlo=self.config.monte_carlo_runs,
-                    stress=self.config.stress_runs,
-                    bootstrap=self.config.bootstrap_runs,
+                    profile=simulation_profile,
+                    monte_carlo=simulation_mc_runs,
+                    stress=simulation_stress_runs,
+                    bootstrap=simulation_bootstrap_runs,
                 )
                 simulation = simulator.run(
                     prediction, home_scored=hs, home_conceded=hc,
@@ -705,9 +740,9 @@ class V8DailyRunner:
                     seed=fixture_simulation_seed(
                         self.config.random_seed, fixture.identity, prediction.model_version
                     ),
-                    monte_carlo_runs=self.config.monte_carlo_runs,
-                    stress_runs=self.config.stress_runs,
-                    bootstrap_runs=self.config.bootstrap_runs,
+                    monte_carlo_runs=simulation_mc_runs,
+                    stress_runs=simulation_stress_runs,
+                    bootstrap_runs=simulation_bootstrap_runs,
                 )
                 _progress(
                     "simulation_completed", sport=sport,
@@ -811,6 +846,12 @@ class V8DailyRunner:
                 results.append({
                     "fixture": fixture, "decision": decision, "quality": quality.score,
                     "probabilities": dict(prediction.probabilities),
+                    "simulation_profile": simulation_profile,
+                    "simulation_run_counts": {
+                        "monte_carlo": simulation_mc_runs,
+                        "stress": simulation_stress_runs,
+                        "bootstrap": simulation_bootstrap_runs,
+                    },
                     "monte_carlo": {
                         "runs": simulation.monte_carlo.runs,
                         "method": simulation.monte_carlo.method,
@@ -989,6 +1030,45 @@ class V8DailyRunner:
             odds_note = "iddaa.com oran snapshot yüklendi; yalnızca birebir maç ve pazar eşleşmesi kullanıldı."
         else:
             odds_note = "Kullanılabilir iddaa.com oran snapshot bulunamadı; EV hesaplanmadı."
+        simulation_items = [
+            item for item in [*football, *basketball]
+            if item.get("simulation_profile") in {
+                "FULL_DEPTH_FRESH_ODDS", "SCREENING_NO_FRESH_ODDS"
+            }
+        ]
+        full_depth_items = [
+            item for item in simulation_items
+            if item.get("simulation_profile") == "FULL_DEPTH_FRESH_ODDS"
+        ]
+        screening_items = [
+            item for item in simulation_items
+            if item.get("simulation_profile") == "SCREENING_NO_FRESH_ODDS"
+        ]
+
+        def _simulation_total(items: list[dict[str, Any]], key: str) -> int:
+            total = 0
+            for item in items:
+                counts = item.get("simulation_run_counts")
+                if isinstance(counts, Mapping):
+                    value = counts.get(key, 0)
+                    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                        total += value
+            return total
+
+        total_mc = _simulation_total(simulation_items, "monte_carlo")
+        total_stress = _simulation_total(simulation_items, "stress")
+        total_bootstrap = _simulation_total(simulation_items, "bootstrap")
+
+        def _profile_run_values(items: list[dict[str, Any]], key: str) -> str:
+            values = sorted({
+                str(counts.get(key))
+                for item in items
+                if isinstance((counts := item.get("simulation_run_counts")), Mapping)
+                and isinstance(counts.get(key), int)
+                and not isinstance(counts.get(key), bool)
+            })
+            return ", ".join(values) if values else "YOK"
+
         lines = [
             "# QUANTITATIVE RISK ENGINE V8.0", "",
             f"- Zaman: {generated_at}",
@@ -998,6 +1078,16 @@ class V8DailyRunner:
             f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
             f"- iddaa.com doğrudan snapshot/maç-pazar doğrulaması: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
             "- iddaa_tr gölge karşılaştırması ayrı bir tanı raporudur; gölge kaynağın eksik kapsamı doğrudan iddaa.com fiyatlarını yetkisiz kılmaz.",
+            "",
+            "## Simülasyon yükü",
+            f"- Güncel ve kesin oranlı tam derinlikli maç: {len(full_depth_items)}",
+            f"- Oransız/eskimiş fiyatlı tarama simülasyonu: {len(screening_items)}",
+            f"- Gerçek Monte Carlo tekrar toplamı: {total_mc:,}",
+            f"- Gerçek stres testi tekrar toplamı: {total_stress:,}",
+            f"- Gerçek bootstrap tekrar toplamı: {total_bootstrap:,}",
+            f"- Tam derinlik maç başına tekrarlar: MC={_profile_run_values(full_depth_items, 'monte_carlo')}; stres={_profile_run_values(full_depth_items, 'stress')}; bootstrap={_profile_run_values(full_depth_items, 'bootstrap')}",
+            f"- Tarama maç başına tekrarlar: MC={_profile_run_values(screening_items, 'monte_carlo')}; stres={_profile_run_values(screening_items, 'stress')}; bootstrap={_profile_run_values(screening_items, 'bootstrap')}",
+            "- Tam derinlik yalnızca taze ve birebir iddaa.com fiyatı olan maçlarda uygulanır; oranı olmayan maçların tarama simülasyonu bahis önerisi üretmek için kullanılamaz.",
             "",
         ]
         if odds_provider_stats is not None:
