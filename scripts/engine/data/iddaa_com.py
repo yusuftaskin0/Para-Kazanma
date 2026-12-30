@@ -433,6 +433,10 @@ class IddaaComOddsProvider:
         "Oman Professional League": "Umman Ligi",
         "Jordan Premier League": "Ürdün Pro Ligi",
         "Jamaica Premier League": "Jamaika Premier Lig",
+        # Exact same-kickoff fixture pairs from the 2026-12-30 direct iddaa audit.
+        "Northern Ireland Football League Championship": "Kuzey İrlanda Championship 1",
+        "Portuguese Primeira Liga": "Portekiz Premier Lig",
+        "Egyptian Scores Cup": "Mısır Kupası",
         "Rwanda National League": "Ruanda Ulusal Lig",
         "Uganda Premier League": "Uganda Premier Ligi",
         "Tanzania Premier League": "Tanzanya Premier Lig",
@@ -739,6 +743,22 @@ class IddaaComOddsProvider:
         ("Cezayir 2.Lig, Merkez-Batı", "USM EL Harrach"): "Harrach",
         ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Jazira (UAE)"): "Al-Jazira(UAE)",
         ("Birleşik Arap Emirlikleri Gulf Ligi", "FC Baniyas"): "Baniyas Club",
+        # Same-team, same-competition and same-kickoff aliases confirmed by
+        # the 2026-12-30 direct iddaa/SportScore mismatch diagnostics.
+        ("Ürdün Pro Ligi", "Doqarah FC"): "Dogra FC",
+        ("Ürdün Pro Ligi", "Ramtha SC"): "Al-Ramtha SC",
+        ("Jamaika Premier Lig", "Arnett Gardens FC"): "Arnett Gardens",
+        ("Jamaika Premier Lig", "Montego Bay United"): "Montego Bay Utd",
+        ("Jamaika Premier Lig", "Mount Pleasant FC"): "Mount Pleasant FA",
+        ("Kuzey İrlanda Championship 1", "Ards"): "Ards FC",
+        ("Kuzey İrlanda Championship 1", "Ballinamallard United FC"): "Ballinamallard United",
+        ("Kuzey İrlanda Championship 1", "Strabane Athletic FC"): "Strabane Athletic",
+        ("Kuzey İrlanda Championship 1", "Warrenpoint"): "Warrenpoint Town",
+        ("Portekiz 2. Lig", "Lusitania"): "Lusitania FC",
+        ("Mısır Kupası", "National Bank of Egypt SC"): "Bank El Ahly",
+        ("Fas Premier Ligi", "Hassan Jdidi"): "DHJ Difaa Hassani Jadidi",
+        ("Fas Premier Ligi", "Mas Maghrib A Fes"): "Maghreb Fez",
+        ("Fas Premier Ligi", "RSB Berkane"): "Renaissance de Berkane",
         # Senior-team names confirmed in the 2026-12-30 SportScore search
         # candidates. Competition scoping prevents clashes with women/reserve
         # teams and other clubs sharing short names.
