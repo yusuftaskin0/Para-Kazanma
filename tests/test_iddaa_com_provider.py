@@ -442,6 +442,26 @@ def test_remaining_live_exact_team_aliases_are_applied_only_in_their_leagues():
     assert provider._normalize_team("AL Ettifaq FC", "unrelated competition") == ("al ettifaq fc", False)
 
 
+def test_exact_global_team_aliases_use_canonical_names_only():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    pairs = [
+        ("Fujian Sturgeons", "Fujian Xunxing Sturgeons"),
+        ("Guandong Southern Tigers", "Guangdong Southern Tigers"),
+        ("SE Melbourne Phoenix", "South East Melbourne Phoenix"),
+        ("Samsung Thunders", "Seoul Samsung Thunders"),
+        ("KT Sonicboom", "Suwon KT Sonicboom"),
+        ("Goyang Orions", "Goyang Sono Skygunners"),
+    ]
+    for source, expected in pairs:
+        normalized, aliased = provider._normalize_team(source)
+        assert aliased is True
+        assert normalized == provider._normalize(expected)
+
+    # Ambiguous/gendered suggestions remain deliberately unmapped.
+    assert provider._normalize_team("FC Felgueiras 1932") == ("fc felgueiras 1932", False)
+    assert provider._normalize_team("Illawarra Hawks") == ("illawarra hawks", False)
+
+
 def test_http_response_capture_evidence_allows_optional_age_but_rejects_invalid_age():
     client = IddaaComClient()
     now = NOW

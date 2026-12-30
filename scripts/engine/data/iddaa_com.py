@@ -774,6 +774,17 @@ class IddaaComOddsProvider:
         ("Kuzey İrlanda Premiership", "Carrick Rang"): "Carrick Rangers FC",
     }
 
+    # Global canonical names are used only as exact SportScore search queries.
+    # The resolver still requires an exact unique team result before creating a fixture.
+    DEFAULT_GLOBAL_TEAM_ALIASES = {
+        "Fujian Sturgeons": "Fujian Xunxing Sturgeons",
+        "Guandong Southern Tigers": "Guangdong Southern Tigers",
+        "SE Melbourne Phoenix": "South East Melbourne Phoenix",
+        "Samsung Thunders": "Seoul Samsung Thunders",
+        "KT Sonicboom": "Suwon KT Sonicboom",
+        "Goyang Orions": "Goyang Sono Skygunners",
+    }
+
     def __init__(
         self,
         client: IddaaComClient,
@@ -794,7 +805,12 @@ class IddaaComOddsProvider:
             self._normalize(comp) + "::" + self._normalize(team): target
             for (comp, team), target in self.DEFAULT_SCOPED_TEAM_ALIASES.items()
         }
-        # Explicit operator aliases may be global ("team") or scoped ("league::team").
+        self.team_map.update({
+            self._normalize(source): target
+            for source, target in self.DEFAULT_GLOBAL_TEAM_ALIASES.items()
+        })
+        # Explicit operator aliases may be global ("team") or scoped ("league::team")
+        # and take precedence over bundled defaults.
         self.team_map.update({self._normalize(k): v for k, v in (team_map or {}).items()})
 
     @staticmethod
@@ -1277,6 +1293,10 @@ class IddaaComOddsProvider:
                                 if not slug and len(stats["unresolved_team_samples"]) < 40:
                                     stats["unresolved_team_samples"].append({
                                         "sport": sport,
+                                        "event_id": str(event_id).strip(),
+                                        "competition": comp_name.strip(),
+                                        "side": side,
+                                        "source_team_name": raw_team_name.strip(),
                                         "query": team_name,
                                         "ambiguous": bool(ambiguous),
                                         "response_keys": sorted(str(key) for key in payload)[:12],
@@ -1306,6 +1326,8 @@ class IddaaComOddsProvider:
                     if len(stats["skipped_samples"]) < 40:
                         stats["skipped_samples"].append({
                             "event_id": str(event_id), "sport": sport,
+                            "competition": comp_name.strip(), "mbs": mbs,
+                            "kickoff": kickoff.isoformat(),
                             "home": home, "away": away,
                             "home_slug_found": bool(resolved["home"]),
                             "away_slug_found": bool(resolved["away"]),

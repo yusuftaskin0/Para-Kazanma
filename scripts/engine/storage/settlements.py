@@ -8,6 +8,7 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import unquote, urlsplit
 
 from ..errors import DataValidationError, PersistenceError
 from ..data.football import FootballDataService, FootballResult
@@ -138,6 +139,100 @@ def _fixture_slug_key(fixture: Any) -> tuple[str, str, str, str, str] | None:
         )
     except (AttributeError, TypeError, DataValidationError):
         return None
+
+
+
+
+def _provider_event_lookup_slug(value: Any) -> str | None:
+    """Extract one exact SportScore match-page slug from a slug or URL."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    candidate = value.strip()
+    if "://" in candidate:
+        try:
+            parts = [part for part in urlsplit(candidate).path.split("/") if part]
+        except ValueError:
+            return None
+        if not parts:
+            return None
+        candidate = unquote(parts[-1])
+    elif "/" in candidate:
+        parts = [part for part in candidate.split("/") if part]
+        if not parts:
+            return None
+        candidate = unquote(parts[-1])
+    candidate = candidate.strip().casefold()
+    if not candidate or len(candidate) > 180:
+        return None
+    if any(not (char.isascii() and (char.islower() or char.isdigit() or char == "-")) for char in candidate):
+        return None
+    if candidate.startswith("-") or candidate.endswith("-") or "--" in candidate:
+        return None
+    return candidate
+
+
+def _provider_event_slug_key(
+    *, sport: Any, lookup_slug: Any, home_slug: Any,
+    away_slug: Any, competition_slug: Any,
+) -> tuple[str, str, str, str, str] | None:
+    slug = _provider_event_lookup_slug(lookup_slug)
+    values = (home_slug, away_slug, competition_slug)
+    if slug is None or any(not isinstance(value, str) or not value.strip() for value in values):
+        return None
+    normalize = lambda value: " ".join(str(value).casefold().split())
+    return (normalize(sport), slug, normalize(home_slug), normalize(away_slug), normalize(competition_slug))
+
+
+def _prediction_provider_event_slug_key(prediction: dict[str, Any]) -> tuple[str, str, str, str, str] | None:
+    event = prediction.get("provider_event")
+    if not isinstance(event, dict):
+        return None
+    return _provider_event_slug_key(
+        sport=prediction.get("sport"),
+        lookup_slug=event.get("lookup_slug") or event.get("event_slug"),
+        home_slug=event.get("home_slug"),
+        away_slug=event.get("away_slug"),
+        competition_slug=event.get("competition_slug"),
+    )
+
+
+def _raw_provider_event_slug_key(sport: str, raw: Any) -> tuple[str, str, str, str, str] | None:
+    if not isinstance(raw, dict):
+        return None
+    competition = raw.get("competition") or raw.get("league")
+    return _provider_event_slug_key(
+        sport=sport,
+        lookup_slug=(
+            raw.get("provider_event_lookup_slug") or raw.get("lookup_slug")
+            or raw.get("event_slug") or raw.get("match_slug")
+            or raw.get("url") or raw.get("match_url")
+        ),
+        home_slug=_source_slug(raw, "home"),
+        away_slug=_source_slug(raw, "away"),
+        competition_slug=(
+            raw.get("competition_slug") or raw.get("league_slug")
+            or (competition.get("slug") if isinstance(competition, dict) else None)
+        ),
+    )
+
+
+def _fixture_provider_event_slug_key(fixture: Any) -> tuple[str, str, str, str, str] | None:
+    source = getattr(fixture, "source_payload", {})
+    return _raw_provider_event_slug_key(getattr(fixture, "sport", ""), source)
+
+
+def _provider_event_slug_identity_compatible(prediction: dict[str, Any], fixture: Any) -> bool:
+    """Require the same explicit event-page slug and all three exact entity slugs."""
+    provider = prediction.get("provider")
+    result_provider = getattr(fixture, "provider", None)
+    prediction_key = _prediction_provider_event_slug_key(prediction)
+    return (
+        isinstance(provider, str)
+        and isinstance(result_provider, str)
+        and provider.strip().casefold() == result_provider.strip().casefold()
+        and prediction_key is not None
+        and prediction_key == _fixture_provider_event_slug_key(fixture)
+    )
 
 
 def _bounded_detail_candidates(rows: list[dict[str, Any]], limit: int, rotation: int = 0) -> list[dict[str, Any]]:
@@ -458,9 +553,16 @@ def _team_history_result(
             or not fixture_identity.strip()
         ):
             continue
-        if _prediction_event_key(prediction, competition_aliases) != raw_event_key:
-            continue
-        if raw_slug_key is not None and _prediction_slug_key(prediction) != raw_slug_key:
+        strict_identity_match = (
+            _prediction_event_key(prediction, competition_aliases) == raw_event_key
+            and (raw_slug_key is None or _prediction_slug_key(prediction) == raw_slug_key)
+        )
+        event_link_match = (
+            _prediction_provider_event_slug_key(prediction) is not None
+            and _prediction_provider_event_slug_key(prediction)
+            == _raw_provider_event_slug_key(sport, raw)
+        )
+        if not strict_identity_match and not event_link_match:
             continue
 
         # Reuse only the immutable provider ID from this exact saved prediction.
@@ -472,7 +574,10 @@ def _team_history_result(
             continue
         if (
             result.fixture.identity != fixture_identity
-            or not _provider_identity_time_compatible(prediction, result.fixture)
+            or not (
+                _provider_identity_time_compatible(prediction, result.fixture)
+                or _provider_event_slug_identity_compatible(prediction, result.fixture)
+            )
         ):
             continue
         key = (provider.strip().casefold(), str(provider_id).strip(), fixture_identity)
@@ -555,7 +660,9 @@ def _prediction_matches_fixture(
             return True
     except (KeyError, TypeError, ValueError, DataValidationError):
         pass
-    return _prediction_slug_key(prediction) is not None and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
+    if _prediction_slug_key(prediction) is not None and _prediction_slug_key(prediction) == _fixture_slug_key(fixture):
+        return True
+    return _provider_event_slug_identity_compatible(prediction, fixture)
 
 
 def _market_outcomes(result: _Result, market_keys: Iterable[str] = ()) -> dict[str, bool]:
@@ -703,6 +810,7 @@ class SettlementStore:
         match_priority = {
             "provider_identity": 0, "strict_event_fallback": 1,
             "strict_provider_slug_fallback": 2,
+            "strict_provider_event_slug_fallback": 3,
         }
         for row in all_predictions:
             prediction_id = row.get("prediction_id")
@@ -725,6 +833,8 @@ class SettlementStore:
                     method = "strict_event_fallback"
                 elif result_slug_key is not None and _prediction_slug_key(row) == result_slug_key:
                     method = "strict_provider_slug_fallback"
+                elif _provider_event_slug_identity_compatible(row, fixture):
+                    method = "strict_provider_event_slug_fallback"
             if method is None:
                 continue
 
@@ -807,7 +917,11 @@ class SettlementStore:
                     and _prediction_slug_key(prediction) is not None
                     and _prediction_slug_key(prediction) == _fixture_slug_key(fixture)
                 )
-                if not slug_match:
+                event_link_match = (
+                    match_method == "strict_provider_event_slug_fallback"
+                    and _provider_event_slug_identity_compatible(prediction, fixture)
+                )
+                if not slug_match and not event_link_match:
                     raise DataValidationError("Tahmin ve sonuç takımları, ligi veya başlama zamanı eşleşmiyor.")
             probs = prediction.get("probabilities")
             if not isinstance(probs, dict):
@@ -940,6 +1054,7 @@ class SettlementStore:
             "unmatched_finished_results": 0, "past_predictions_without_result": 0,
             "matched_but_not_settled": 0, "unsettled_past_predictions": 0,
             "strict_provider_slug_fallback_fixtures": 0,
+            "strict_provider_event_slug_fallback_fixtures": 0,
             "detail_lookup_attempted": 0, "detail_lookup_candidate_count": 0,
             "detail_lookup_rows_attempted": 0, "detail_lookup_matched": 0,
             "detail_lookup_deferred_predictions": 0,
@@ -1396,6 +1511,11 @@ class SettlementStore:
                             if not isinstance(raw_detail, dict) and isinstance(payload, dict):
                                 nested = payload.get("data")
                                 raw_detail = nested.get("match") if isinstance(nested, dict) else None
+                            if mode == "slug" and isinstance(raw_detail, dict):
+                                # Preserve the exact requested provider page slug on the
+                                # parsed fixture. Its team/competition slugs are checked
+                                # independently before any time-drift fallback is allowed.
+                                raw_detail["provider_event_lookup_slug"] = value
                             raw_status = (
                                 raw_detail.get("status") or raw_detail.get("match_status") or raw_detail.get("matchStatus")
                                 if isinstance(raw_detail, dict) else None
@@ -1739,6 +1859,10 @@ class SettlementStore:
                                     "home": raw_history_row.get("home"),
                                     "away": raw_history_row.get("away"),
                                     "competition": raw_history_row.get("competition"),
+                                    "competition_slug": raw_history_row.get("competition_slug"),
+                                    "home_slug": raw_history_row.get("home_slug"),
+                                    "away_slug": raw_history_row.get("away_slug"),
+                                    "url": raw_history_row.get("url"),
                                     "kickoff": raw_history_row.get("kickoff", raw_history_row.get("time")),
                                     "home_score": raw_history_row.get("home_score"),
                                     "away_score": raw_history_row.get("away_score"),
@@ -1803,6 +1927,7 @@ class SettlementStore:
                 identity_matched_ids: set[str] = set()
                 event_matched_ids: set[str] = set()
                 slug_matched_ids: set[str] = set()
+                event_link_matched_ids: set[str] = set()
                 matched_prediction_ids: set[str] = set()
                 matched_fixture_ids: set[str] = set()
                 matched_result_ids: set[str] = set()
@@ -1815,6 +1940,7 @@ class SettlementStore:
                 provider_prediction_index: dict[tuple[str, str], list[int]] = {}
                 event_prediction_index: dict[tuple[str, str, str, str, str], list[int]] = {}
                 slug_prediction_index: dict[tuple[str, str, str, str, str], list[int]] = {}
+                provider_event_slug_prediction_index: dict[tuple[str, str, str, str, str], list[int]] = {}
                 for prediction_index, prediction_row in enumerate(sport_predictions):
                     provider_name = prediction_row.get("provider")
                     provider_match_id = prediction_row.get("provider_match_id")
@@ -1831,6 +1957,9 @@ class SettlementStore:
                     slug_key = _prediction_slug_key(prediction_row)
                     if slug_key is not None:
                         slug_prediction_index.setdefault(slug_key, []).append(prediction_index)
+                    event_slug_key = _prediction_provider_event_slug_key(prediction_row)
+                    if event_slug_key is not None:
+                        provider_event_slug_prediction_index.setdefault(event_slug_key, []).append(prediction_index)
 
                 for item in results:
                     result_fixture = item.fixture
@@ -1850,6 +1979,9 @@ class SettlementStore:
                     candidate_indexes.update(event_prediction_index.get(result_key, ()))
                     if result_slug_key is not None:
                         candidate_indexes.update(slug_prediction_index.get(result_slug_key, ()))
+                    result_event_slug_key = _fixture_provider_event_slug_key(result_fixture)
+                    if result_event_slug_key is not None:
+                        candidate_indexes.update(provider_event_slug_prediction_index.get(result_event_slug_key, ()))
                     for prediction_index in sorted(candidate_indexes):
                         row = sport_predictions[prediction_index]
                         method = None
@@ -1875,6 +2007,8 @@ class SettlementStore:
                                 and prediction_slug_key == result_slug_key
                             ):
                                 method = "strict_provider_slug_fallback"
+                            if method is None and _provider_event_slug_identity_compatible(row, result_fixture):
+                                method = "strict_provider_event_slug_fallback"
                         if method is None:
                             continue
                         prediction_id = row.get("prediction_id")
@@ -1889,6 +2023,8 @@ class SettlementStore:
                                 event_matched_ids.add(fixture_identity)
                             elif method == "strict_provider_slug_fallback":
                                 slug_matched_ids.add(fixture_identity)
+                            elif method == "strict_provider_event_slug_fallback":
+                                event_link_matched_ids.add(fixture_identity)
                         matched_result_ids.add(result_fixture.identity)
                 unmatched_results = [
                     item for item in results
@@ -1934,6 +2070,7 @@ class SettlementStore:
                     "identity_matched_prediction_fixtures": len(identity_matched_ids),
                     "strict_event_fallback_fixtures": len(event_matched_ids),
                     "strict_provider_slug_fallback_fixtures": len(slug_matched_ids),
+                    "strict_provider_event_slug_fallback_fixtures": len(event_link_matched_ids),
                     "matched_prediction_fixtures": len(matched_fixture_ids),
                     "unmatched_finished_results": len(unmatched_results),
                     "past_predictions_without_result": len(candidate_ids - matched_fixture_ids),
@@ -1988,6 +2125,7 @@ class SettlementStore:
                     "matched_prediction_fixtures", "strict_event_fallback_fixtures",
                     "unmatched_finished_results", "past_predictions_without_result",
                     "strict_provider_slug_fallback_fixtures",
+                    "strict_provider_event_slug_fallback_fixtures",
                     "detail_lookup_attempted", "detail_lookup_candidate_count",
                     "detail_lookup_rows_attempted", "detail_lookup_matched",
                     "detail_lookup_deferred_predictions",
