@@ -221,11 +221,24 @@ def _fixture_provider_event_slug_key(fixture: Any) -> tuple[str, str, str, str, 
     return _raw_provider_event_slug_key(getattr(fixture, "sport", ""), source)
 
 
+PROVIDER_EVENT_SLUG_MAX_KICKOFF_DRIFT = timedelta(hours=48)
+
+
 def _provider_event_slug_identity_compatible(prediction: dict[str, Any], fixture: Any) -> bool:
-    """Require the same explicit event-page slug and all three exact entity slugs."""
+    """Require an exact event page and exact entity slugs within a 48-hour reschedule window."""
     provider = prediction.get("provider")
     result_provider = getattr(fixture, "provider", None)
     prediction_key = _prediction_provider_event_slug_key(prediction)
+    try:
+        saved_kickoff = _aware_utc(
+            datetime.fromisoformat(str(prediction["kickoff"]).replace("Z", "+00:00")),
+            "prediction.kickoff",
+        )
+        result_kickoff = _aware_utc(fixture.kickoff, "result.kickoff")
+    except (KeyError, TypeError, ValueError, DataValidationError, AttributeError):
+        return False
+    if abs(result_kickoff - saved_kickoff) > PROVIDER_EVENT_SLUG_MAX_KICKOFF_DRIFT:
+        return False
     return (
         isinstance(provider, str)
         and isinstance(result_provider, str)
