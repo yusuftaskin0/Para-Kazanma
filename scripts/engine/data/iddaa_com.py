@@ -739,6 +739,19 @@ class IddaaComOddsProvider:
         ("Cezayir 2.Lig, Merkez-Batı", "USM EL Harrach"): "Harrach",
         ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Jazira (UAE)"): "Al-Jazira(UAE)",
         ("Birleşik Arap Emirlikleri Gulf Ligi", "FC Baniyas"): "Baniyas Club",
+        # Senior-team names confirmed in the 2026-12-30 SportScore search
+        # candidates. Competition scoping prevents clashes with women/reserve
+        # teams and other clubs sharing short names.
+        ("İskoçya Premier Ligi", "Rangers"): "Rangers F.C.",
+        ("İskoçya Premier Ligi", "Dundee"): "Dundee F.C.",
+        ("İskoçya Premier Ligi", "Dundee Utd"): "Dundee United",
+        ("İskoçya Premier Ligi", "St Johnstone"): "St Johnstone F.C.",
+        ("İskoçya Premier Ligi", "Aberdeen"): "Aberdeen F.C.",
+        ("İskoçya Premier Ligi", "Motherwell"): "Motherwell F.C.",
+        ("İskoçya Premier Ligi", "Kilmarnock"): "Kilmarnock F.C.",
+        ("İskoçya Premier Ligi", "Celtic"): "Celtic FC",
+        ("Kuzey İrlanda Premiership", "Glentoran"): "Glentoran FC",
+        ("Kuzey İrlanda Premiership", "Carrick Rang"): "Carrick Rangers FC",
     }
 
     def __init__(
