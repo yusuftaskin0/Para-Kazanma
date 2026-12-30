@@ -196,30 +196,30 @@
       "train_events": 440
     },
     "basketball-normal-1.0|home_margin_over_3_5": {
-      "baseline_holdout_log_loss": 0.5397379641564708,
-      "calibrated_holdout_log_loss": 0.4953862734475656,
+      "baseline_holdout_log_loss": 0.5344348079203104,
+      "calibrated_holdout_log_loss": 0.48556627805772745,
       "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.04435169070890521,
-      "holdout_start": "2026-12-23T12:48:31.864127+00:00",
+      "holdout_improvement": 0.04886852986258294,
+      "holdout_start": "2026-12-23T12:48:39.883671+00:00",
       "market": "home_margin_over_3_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-30T20:57:08.020463+00:00",
+      "promoted_at": "2026-12-30T21:48:38.989852+00:00",
       "temperature": 0.55,
-      "train_events": 579
+      "train_events": 590
     },
     "basketball-normal-1.0|home_margin_over_5_5": {
-      "baseline_holdout_log_loss": 0.521091463968364,
-      "calibrated_holdout_log_loss": 0.4555181348113711,
+      "baseline_holdout_log_loss": 0.5013397188265444,
+      "calibrated_holdout_log_loss": 0.432548885926602,
       "holdout_end": "2026-12-23T17:08:56.344530+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.06557332915699293,
-      "holdout_start": "2026-12-23T12:48:05.858437+00:00",
+      "holdout_improvement": 0.06879083289994237,
+      "holdout_start": "2026-12-23T12:48:39.883671+00:00",
       "market": "home_margin_over_5_5",
       "model_version": "basketball-normal-1.0",
-      "promoted_at": "2026-12-30T13:07:22.768163+00:00",
+      "promoted_at": "2026-12-30T21:48:38.989852+00:00",
       "temperature": 0.55,
-      "train_events": 568
+      "train_events": 590
     },
     "basketball-normal-1.0|home_margin_over_minus_10_5": {
       "baseline_holdout_log_loss": 0.3278622907079465,
@@ -471,7 +471,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-30T21:35:52.835591+00:00",
+  "last_calibration_evaluation_at": "2026-12-30T21:48:38.989852+00:00",
   "schema_version": 1,
   "versions": []
 }
