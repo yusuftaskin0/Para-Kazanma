@@ -1511,6 +1511,11 @@ class SettlementStore:
                             if not isinstance(raw_detail, dict) and isinstance(payload, dict):
                                 nested = payload.get("data")
                                 raw_detail = nested.get("match") if isinstance(nested, dict) else None
+                            if mode == "slug" and isinstance(raw_detail, dict):
+                                # Preserve the exact requested provider page slug on the
+                                # parsed fixture. Its team/competition slugs are checked
+                                # independently before any time-drift fallback is allowed.
+                                raw_detail["provider_event_lookup_slug"] = value
                             raw_status = (
                                 raw_detail.get("status") or raw_detail.get("match_status") or raw_detail.get("matchStatus")
                                 if isinstance(raw_detail, dict) else None
@@ -1854,6 +1859,10 @@ class SettlementStore:
                                     "home": raw_history_row.get("home"),
                                     "away": raw_history_row.get("away"),
                                     "competition": raw_history_row.get("competition"),
+                                    "competition_slug": raw_history_row.get("competition_slug"),
+                                    "home_slug": raw_history_row.get("home_slug"),
+                                    "away_slug": raw_history_row.get("away_slug"),
+                                    "url": raw_history_row.get("url"),
                                     "kickoff": raw_history_row.get("kickoff", raw_history_row.get("time")),
                                     "home_score": raw_history_row.get("home_score"),
                                     "away_score": raw_history_row.get("away_score"),
