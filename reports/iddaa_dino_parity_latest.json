@@ -4,30 +4,30 @@
   "events_with_any_price_mismatch": 0,
   "events_with_full_exact_market_parity": 0,
   "exact_market_price_rate": 1.0,
-  "exact_price_matches": 18,
-  "fixtures_sent_to_shadow_provider": 35,
-  "fixtures_with_comparable_prices": 5,
-  "generated_at": "2026-12-29T21:13:57.999048+00:00",
-  "market_pairs_compared": 18,
+  "exact_price_matches": 5,
+  "fixtures_sent_to_shadow_provider": 32,
+  "fixtures_with_comparable_prices": 1,
+  "generated_at": "2026-12-30T07:11:01.963296+00:00",
+  "market_pairs_compared": 5,
   "mismatch_samples": [],
   "mismatched_price_pairs": 0,
   "official_details_rejected": 0,
-  "official_details_verified": 35,
-  "official_events_seen": 296,
-  "official_events_with_usable_prices": 35,
-  "official_markets_missing_from_shadow": 95,
-  "official_mbs_one_events": 35,
+  "official_details_verified": 32,
+  "official_events_seen": 237,
+  "official_events_with_usable_prices": 32,
+  "official_markets_missing_from_shadow": 18,
+  "official_mbs_one_events": 32,
   "official_source": "iddaa.com:sportsbookv2",
-  "official_upcoming_events": 296,
+  "official_upcoming_events": 237,
   "parity_verified": false,
   "prices_authorized_for_ev": false,
-  "shadow_events_matched": 5,
-  "shadow_events_without_match": 30,
+  "shadow_events_matched": 1,
+  "shadow_events_without_match": 31,
   "shadow_provider": {
     "ambiguous_events_skipped": 0,
     "budget_exhausted": false,
     "budget_limit_events": 300,
-    "budget_used_events": 22,
+    "budget_used_events": 19,
     "event_invalid_kickoff_skipped": 0,
     "event_kickoff_mismatch_skipped": 0,
     "event_league_mismatch_skipped": 0,
@@ -36,23 +36,23 @@
     "event_not_prematch_skipped": 0,
     "event_sport_mismatch_skipped": 0,
     "event_team_name_mismatch_skipped": 10,
-    "events_examined": 22,
-    "events_identity_matched": 12,
-    "events_matched": 5,
-    "events_returned": 22,
-    "events_without_usable_markets": 7,
-    "fixtures_considered": 35,
-    "fixtures_priced": 5,
+    "events_examined": 19,
+    "events_identity_matched": 9,
+    "events_matched": 1,
+    "events_returned": 19,
+    "events_without_usable_markets": 8,
+    "fixtures_considered": 32,
+    "fixtures_priced": 1,
     "leagues_queried": 3,
     "mapped_competition_count": 3,
     "mapped_competitions": [
+      "basketball:Euroleague",
       "basketball:ABD Amerika Basketbol Ligi",
-      "basketball:Eurocup",
-      "basketball:Euroleague"
+      "basketball:Eurocup"
     ],
-    "priced_events_returned": 22,
-    "prices_mapped": 18,
-    "stale_markets_skipped": 24,
+    "priced_events_returned": 19,
+    "prices_mapped": 5,
+    "stale_markets_skipped": 23,
     "status": "SUCCEEDED",
     "team_name_mismatch_samples": [
       {
@@ -226,16 +226,8 @@
       {
         "fixture_candidates": [
           {
-            "away": "Olimpia Milano",
-            "home": "Virtus Bologna"
-          },
-          {
             "away": "Beşiktaş",
             "home": "Bayern Münih"
-          },
-          {
-            "away": "Barcelona",
-            "home": "Anadolu Efes"
           },
           {
             "away": "Olympiacos",
@@ -244,6 +236,14 @@
           {
             "away": "Kızıl Yıldız",
             "home": "Paris"
+          },
+          {
+            "away": "Olimpia Milano",
+            "home": "Virtus Bologna"
+          },
+          {
+            "away": "Barcelona",
+            "home": "Anadolu Efes"
           }
         ],
         "league": "euroleague",
@@ -254,16 +254,8 @@
       {
         "fixture_candidates": [
           {
-            "away": "Olimpia Milano",
-            "home": "Virtus Bologna"
-          },
-          {
             "away": "Beşiktaş",
             "home": "Bayern Münih"
-          },
-          {
-            "away": "Barcelona",
-            "home": "Anadolu Efes"
           },
           {
             "away": "Olympiacos",
@@ -272,6 +264,14 @@
           {
             "away": "Kızıl Yıldız",
             "home": "Paris"
+          },
+          {
+            "away": "Olimpia Milano",
+            "home": "Virtus Bologna"
+          },
+          {
+            "away": "Barcelona",
+            "home": "Anadolu Efes"
           }
         ],
         "league": "euroleague",
@@ -282,16 +282,8 @@
       {
         "fixture_candidates": [
           {
-            "away": "Olimpia Milano",
-            "home": "Virtus Bologna"
-          },
-          {
             "away": "Beşiktaş",
             "home": "Bayern Münih"
-          },
-          {
-            "away": "Barcelona",
-            "home": "Anadolu Efes"
           },
           {
             "away": "Olympiacos",
@@ -300,6 +292,14 @@
           {
             "away": "Kızıl Yıldız",
             "home": "Paris"
+          },
+          {
+            "away": "Olimpia Milano",
+            "home": "Virtus Bologna"
+          },
+          {
+            "away": "Barcelona",
+            "home": "Anadolu Efes"
           }
         ],
         "league": "euroleague",
@@ -310,16 +310,8 @@
       {
         "fixture_candidates": [
           {
-            "away": "Olimpia Milano",
-            "home": "Virtus Bologna"
-          },
-          {
             "away": "Beşiktaş",
             "home": "Bayern Münih"
-          },
-          {
-            "away": "Barcelona",
-            "home": "Anadolu Efes"
           },
           {
             "away": "Olympiacos",
@@ -328,6 +320,14 @@
           {
             "away": "Kızıl Yıldız",
             "home": "Paris"
+          },
+          {
+            "away": "Olimpia Milano",
+            "home": "Virtus Bologna"
+          },
+          {
+            "away": "Barcelona",
+            "home": "Anadolu Efes"
           }
         ],
         "league": "euroleague",
@@ -338,9 +338,9 @@
     ],
     "unmapped_competition_count": 4,
     "unmapped_competitions": [
+      "football:Suudi Arabistan Pro Lig",
       "football:Portekiz Premier Lig",
       "football:İngiltere Premier Lig",
-      "football:Suudi Arabistan Pro Lig",
       "football:Avustralya A-Ligi"
     ]
   },
@@ -355,6 +355,39 @@
   ],
   "unmatched_samples": [
     {
+      "away": "AL Taawoun FC",
+      "competition": "Suudi Arabistan Pro Lig",
+      "home": "AL Ittihad",
+      "kickoff_utc": "2026-12-31T17:00:00+00:00",
+      "official_market_keys": [
+        "away_goals_over_0_5",
+        "away_goals_over_1_5",
+        "away_goals_under_0_5",
+        "away_goals_under_1_5",
+        "away_win",
+        "btts_no",
+        "btts_yes",
+        "double_chance_12",
+        "double_chance_x2",
+        "draw",
+        "home_goals_over_1_5",
+        "home_goals_over_2_5",
+        "home_goals_under_1_5",
+        "home_goals_under_2_5",
+        "home_win",
+        "over_2_5",
+        "over_3_5",
+        "total_goals_even",
+        "total_goals_odd",
+        "total_goals_range_0_1",
+        "total_goals_range_2_3",
+        "total_goals_range_4_5",
+        "under_2_5",
+        "under_3_5"
+      ],
+      "sport": "football"
+    },
+    {
       "away": "Alverca FC",
       "competition": "Portekiz Premier Lig",
       "home": "Estoril Praia",
@@ -364,6 +397,42 @@
         "away_goals_over_1_5",
         "away_goals_under_0_5",
         "away_goals_under_1_5",
+        "away_win",
+        "btts_no",
+        "btts_yes",
+        "double_chance_12",
+        "double_chance_1x",
+        "double_chance_x2",
+        "draw",
+        "home_goals_over_0_5",
+        "home_goals_over_1_5",
+        "home_goals_under_0_5",
+        "home_goals_under_1_5",
+        "home_win",
+        "over_1_5",
+        "over_2_5",
+        "over_3_5",
+        "total_goals_even",
+        "total_goals_odd",
+        "total_goals_range_0_1",
+        "total_goals_range_2_3",
+        "total_goals_range_4_5",
+        "under_1_5",
+        "under_2_5",
+        "under_3_5"
+      ],
+      "sport": "football"
+    },
+    {
+      "away": "Chelsea",
+      "competition": "İngiltere Premier Lig",
+      "home": "Ipswich Town",
+      "kickoff_utc": "2026-12-30T20:15:00+00:00",
+      "official_market_keys": [
+        "away_goals_over_1_5",
+        "away_goals_over_2_5",
+        "away_goals_under_1_5",
+        "away_goals_under_2_5",
         "away_win",
         "btts_no",
         "btts_yes",
@@ -414,7 +483,6 @@
         "over_1_5",
         "over_2_5",
         "over_3_5",
-        "over_4_5",
         "total_goals_even",
         "total_goals_odd",
         "total_goals_range_0_1",
@@ -422,8 +490,7 @@
         "total_goals_range_4_5",
         "under_1_5",
         "under_2_5",
-        "under_3_5",
-        "under_4_5"
+        "under_3_5"
       ],
       "sport": "football"
     },
@@ -469,8 +536,10 @@
       "home": "Crystal Palace",
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "official_market_keys": [
+        "away_goals_over_0_5",
         "away_goals_over_1_5",
         "away_goals_over_2_5",
+        "away_goals_under_0_5",
         "away_goals_under_1_5",
         "away_goals_under_2_5",
         "away_win",
@@ -488,7 +557,6 @@
         "over_1_5",
         "over_2_5",
         "over_3_5",
-        "over_4_5",
         "total_goals_even",
         "total_goals_odd",
         "total_goals_range_0_1",
@@ -496,8 +564,7 @@
         "total_goals_range_4_5",
         "under_1_5",
         "under_2_5",
-        "under_3_5",
-        "under_4_5"
+        "under_3_5"
       ],
       "sport": "football"
     },
@@ -576,39 +643,6 @@
       "sport": "football"
     },
     {
-      "away": "AL Taawoun FC",
-      "competition": "Suudi Arabistan Pro Lig",
-      "home": "AL Ittihad",
-      "kickoff_utc": "2026-12-31T17:00:00+00:00",
-      "official_market_keys": [
-        "away_goals_over_0_5",
-        "away_goals_over_1_5",
-        "away_goals_under_0_5",
-        "away_goals_under_1_5",
-        "away_win",
-        "btts_no",
-        "btts_yes",
-        "double_chance_12",
-        "double_chance_x2",
-        "draw",
-        "home_goals_over_1_5",
-        "home_goals_over_2_5",
-        "home_goals_under_1_5",
-        "home_goals_under_2_5",
-        "home_win",
-        "over_2_5",
-        "over_3_5",
-        "total_goals_even",
-        "total_goals_odd",
-        "total_goals_range_0_1",
-        "total_goals_range_2_3",
-        "total_goals_range_4_5",
-        "under_2_5",
-        "under_3_5"
-      ],
-      "sport": "football"
-    },
-    {
       "away": "Perth Glory",
       "competition": "Avustralya A-Ligi",
       "home": "Brisbane Roar",
@@ -625,10 +659,8 @@
         "double_chance_1x",
         "double_chance_x2",
         "draw",
-        "home_goals_over_0_5",
         "home_goals_over_1_5",
         "home_goals_over_2_5",
-        "home_goals_under_0_5",
         "home_goals_under_1_5",
         "home_goals_under_2_5",
         "home_win",
@@ -718,44 +750,6 @@
       "sport": "football"
     },
     {
-      "away": "Chelsea",
-      "competition": "İngiltere Premier Lig",
-      "home": "Ipswich Town",
-      "kickoff_utc": "2026-12-30T20:15:00+00:00",
-      "official_market_keys": [
-        "away_goals_over_1_5",
-        "away_goals_over_2_5",
-        "away_goals_under_1_5",
-        "away_goals_under_2_5",
-        "away_win",
-        "btts_no",
-        "btts_yes",
-        "double_chance_12",
-        "double_chance_1x",
-        "double_chance_x2",
-        "draw",
-        "home_goals_over_0_5",
-        "home_goals_over_1_5",
-        "home_goals_under_0_5",
-        "home_goals_under_1_5",
-        "home_win",
-        "over_1_5",
-        "over_2_5",
-        "over_3_5",
-        "over_4_5",
-        "total_goals_even",
-        "total_goals_odd",
-        "total_goals_range_0_1",
-        "total_goals_range_2_3",
-        "total_goals_range_4_5",
-        "under_1_5",
-        "under_2_5",
-        "under_3_5",
-        "under_4_5"
-      ],
-      "sport": "football"
-    },
-    {
       "away": "Nottingham Forest",
       "competition": "İngiltere Premier Lig",
       "home": "Newcastle United",
@@ -812,8 +806,10 @@
         "double_chance_1x",
         "double_chance_x2",
         "draw",
+        "home_goals_over_0_5",
         "home_goals_over_1_5",
         "home_goals_over_2_5",
+        "home_goals_under_0_5",
         "home_goals_under_1_5",
         "home_goals_under_2_5",
         "home_win",
@@ -832,18 +828,110 @@
       "sport": "football"
     },
     {
+      "away": "Beşiktaş",
+      "competition": "Euroleague",
+      "home": "Bayern Münih",
+      "kickoff_utc": "2026-12-30T19:00:00+00:00",
+      "official_market_keys": [
+        "away_win",
+        "home_margin_over_2_5",
+        "home_margin_over_3_5",
+        "home_margin_over_4_5",
+        "home_margin_over_5_5",
+        "home_margin_over_6_5",
+        "home_margin_over_7_5",
+        "home_margin_over_8_5",
+        "home_win",
+        "over_174_5",
+        "over_175_5",
+        "over_176_5",
+        "over_177_5",
+        "over_178_5",
+        "over_179_5",
+        "over_180_5",
+        "under_174_5",
+        "under_175_5",
+        "under_176_5",
+        "under_177_5",
+        "under_178_5",
+        "under_179_5",
+        "under_180_5"
+      ],
+      "sport": "basketball"
+    },
+    {
+      "away": "Olympiacos",
+      "competition": "Euroleague",
+      "home": "Asvel Villeurbanne",
+      "kickoff_utc": "2026-12-30T19:00:00+00:00",
+      "official_market_keys": [
+        "home_margin_over_minus_10_5",
+        "home_margin_over_minus_11_5",
+        "home_margin_over_minus_12_5",
+        "home_margin_over_minus_13_5",
+        "home_margin_over_minus_14_5",
+        "home_margin_over_minus_8_5",
+        "home_margin_over_minus_9_5",
+        "over_167_5",
+        "over_168_5",
+        "over_169_5",
+        "over_170_5",
+        "over_171_5",
+        "over_172_5",
+        "over_173_5",
+        "under_167_5",
+        "under_168_5",
+        "under_169_5",
+        "under_170_5",
+        "under_171_5",
+        "under_172_5",
+        "under_173_5"
+      ],
+      "sport": "basketball"
+    },
+    {
+      "away": "Boston",
+      "competition": "ABD Amerika Basketbol Ligi",
+      "home": "Chicago",
+      "kickoff_utc": "2026-12-31T01:00:00+00:00",
+      "official_market_keys": [
+        "home_margin_over_minus_10_5",
+        "home_margin_over_minus_11_5",
+        "home_margin_over_minus_12_5",
+        "home_margin_over_minus_13_5",
+        "home_margin_over_minus_14_5",
+        "home_margin_over_minus_8_5",
+        "home_margin_over_minus_9_5",
+        "over_222_5",
+        "over_223_5",
+        "over_224_5",
+        "over_225_5",
+        "over_226_5",
+        "over_227_5",
+        "over_228_5",
+        "under_222_5",
+        "under_223_5",
+        "under_224_5",
+        "under_225_5",
+        "under_226_5",
+        "under_227_5",
+        "under_228_5"
+      ],
+      "sport": "basketball"
+    },
+    {
       "away": "Slask Wroclaw",
       "competition": "Eurocup",
       "home": "Tofaş",
       "kickoff_utc": "2026-12-30T17:00:00+00:00",
       "official_market_keys": [
-        "home_margin_over_26_5",
         "home_margin_over_27_5",
         "home_margin_over_28_5",
         "home_margin_over_29_5",
         "home_margin_over_30_5",
         "home_margin_over_31_5",
         "home_margin_over_32_5",
+        "home_margin_over_33_5",
         "over_171_5",
         "over_172_5",
         "over_173_5",
@@ -858,6 +946,38 @@
         "under_175_5",
         "under_176_5",
         "under_177_5"
+      ],
+      "sport": "basketball"
+    },
+    {
+      "away": "Kızıl Yıldız",
+      "competition": "Euroleague",
+      "home": "Paris",
+      "kickoff_utc": "2026-12-30T19:45:00+00:00",
+      "official_market_keys": [
+        "away_win",
+        "home_margin_over_1_5",
+        "home_margin_over_2_5",
+        "home_margin_over_3_5",
+        "home_margin_over_4_5",
+        "home_margin_over_5_5",
+        "home_margin_over_6_5",
+        "home_margin_over_minus_1_5",
+        "home_win",
+        "over_176_5",
+        "over_177_5",
+        "over_178_5",
+        "over_179_5",
+        "over_180_5",
+        "over_181_5",
+        "over_182_5",
+        "under_176_5",
+        "under_177_5",
+        "under_178_5",
+        "under_179_5",
+        "under_180_5",
+        "under_181_5",
+        "under_182_5"
       ],
       "sport": "basketball"
     },
@@ -894,102 +1014,6 @@
       "sport": "basketball"
     },
     {
-      "away": "Philadelphia",
-      "competition": "ABD Amerika Basketbol Ligi",
-      "home": "Sacramento",
-      "kickoff_utc": "2026-12-30T03:00:00+00:00",
-      "official_market_keys": [
-        "away_win",
-        "home_margin_over_minus_10_5",
-        "home_margin_over_minus_11_5",
-        "home_margin_over_minus_5_5",
-        "home_margin_over_minus_6_5",
-        "home_margin_over_minus_7_5",
-        "home_margin_over_minus_8_5",
-        "home_margin_over_minus_9_5",
-        "home_win",
-        "over_224_5",
-        "over_225_5",
-        "over_226_5",
-        "over_227_5",
-        "over_228_5",
-        "over_229_5",
-        "over_230_5",
-        "under_224_5",
-        "under_225_5",
-        "under_226_5",
-        "under_227_5",
-        "under_228_5",
-        "under_229_5",
-        "under_230_5"
-      ],
-      "sport": "basketball"
-    },
-    {
-      "away": "San Antonio",
-      "competition": "ABD Amerika Basketbol Ligi",
-      "home": "Memphis",
-      "kickoff_utc": "2026-12-30T01:00:00+00:00",
-      "official_market_keys": [
-        "away_win",
-        "home_margin_over_minus_1_5",
-        "home_margin_over_minus_2_5",
-        "home_margin_over_minus_3_5",
-        "home_margin_over_minus_4_5",
-        "home_margin_over_minus_5_5",
-        "home_margin_over_minus_6_5",
-        "home_margin_over_minus_7_5",
-        "home_win",
-        "over_215_5",
-        "over_216_5",
-        "over_217_5",
-        "over_218_5",
-        "over_219_5",
-        "over_220_5",
-        "over_221_5",
-        "under_215_5",
-        "under_216_5",
-        "under_217_5",
-        "under_218_5",
-        "under_219_5",
-        "under_220_5",
-        "under_221_5"
-      ],
-      "sport": "basketball"
-    },
-    {
-      "away": "Houston",
-      "competition": "ABD Amerika Basketbol Ligi",
-      "home": "LA Lakers",
-      "kickoff_utc": "2026-12-30T03:30:00+00:00",
-      "official_market_keys": [
-        "away_win",
-        "home_margin_over_1_5",
-        "home_margin_over_2_5",
-        "home_margin_over_minus_1_5",
-        "home_margin_over_minus_2_5",
-        "home_margin_over_minus_3_5",
-        "home_margin_over_minus_4_5",
-        "home_margin_over_minus_5_5",
-        "home_win",
-        "over_222_5",
-        "over_223_5",
-        "over_224_5",
-        "over_225_5",
-        "over_226_5",
-        "over_227_5",
-        "over_228_5",
-        "under_222_5",
-        "under_223_5",
-        "under_224_5",
-        "under_225_5",
-        "under_226_5",
-        "under_227_5",
-        "under_228_5"
-      ],
-      "sport": "basketball"
-    },
-    {
       "away": "San Pablo Burgos",
       "competition": "Eurocup",
       "home": "Rigas Zelli",
@@ -1018,38 +1042,6 @@
         "under_165_5",
         "under_166_5",
         "under_167_5"
-      ],
-      "sport": "basketball"
-    },
-    {
-      "away": "Beşiktaş",
-      "competition": "Euroleague",
-      "home": "Bayern Münih",
-      "kickoff_utc": "2026-12-30T19:00:00+00:00",
-      "official_market_keys": [
-        "away_win",
-        "home_margin_over_2_5",
-        "home_margin_over_3_5",
-        "home_margin_over_4_5",
-        "home_margin_over_5_5",
-        "home_margin_over_6_5",
-        "home_margin_over_7_5",
-        "home_margin_over_8_5",
-        "home_win",
-        "over_174_5",
-        "over_175_5",
-        "over_176_5",
-        "over_177_5",
-        "over_178_5",
-        "over_179_5",
-        "over_180_5",
-        "under_174_5",
-        "under_175_5",
-        "under_176_5",
-        "under_177_5",
-        "under_178_5",
-        "under_179_5",
-        "under_180_5"
       ],
       "sport": "basketball"
     }
