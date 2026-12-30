@@ -1,10 +1,10 @@
 # V8 latest settlement reconciliation
 
-- Generated: 2026-12-29T21:14:47.289653+00:00
+- Generated: 2026-12-30T01:02:46.840704+00:00
 - Status: SUCCEEDED_WITH_WARNINGS
-- Pending checked: 456
-- Newly settled predictions: 5
-- Remaining pending: 451
+- Pending checked: 547
+- Newly settled predictions: 75
+- Remaining pending: 472
 - Verified finished but not yet settled: 0
 - Skipped predictions: missing/late pre-match recorded_at: 0
 
@@ -13,13 +13,13 @@
 
 ## Learning and calibration
 - Checkpoint status: RECORDED
-- Unique settled predictions: 2161
-- Market observations: 31828
-- Overall Brier Score: 0.19126285044065858
-- Overall Log Loss: 0.5548485664712978
-- Overall accuracy: 0.7018348623853211
-- Last-10 early-warning Brier Score: 0.22585930608791946
-- Active calibrators: 26
+- Unique settled predictions: 2236
+- Market observations: 32888
+- Overall Brier Score: 0.19285485313634848
+- Overall Log Loss: 0.5588587778460294
+- Overall accuracy: 0.6993432254925809
+- Last-10 early-warning Brier Score: 0.25753016010593555
+- Active calibrators: 27
 - Calibrators promoted this checkpoint: 1
 
 ### 30/50/75/100 settled-match milestones
@@ -31,43 +31,43 @@
 ## By sport
 
 ### Basketball
-- Pending past kickoff: 74
-- Accepted finished results: 2
-- Settled predictions: 2
-- Still pending (all result sources): 71
-- Validation errors: 0
-- Pre-match recording gate skips: 0
-- Detail lookups: 47 attempted; 0 verified; 24 unfinished/invalid; 23 mismatched; 0 failed
-- Team-history rows seen: 878
-- Team-history parseable finished rows: 0
-- Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 2, "finished": 550, "live": 1, "unknown": 46, "upcoming": 279}`
-- Team-history raw sample: `{"away": "BC Roma SPQR", "away_score": null, "competition": "Lega Basket Serie A", "home": "Pallacanestro Reggiana", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T19:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "BC Roma SPQR", "away_score": null, "competition": "Lega Basket Serie A", "home": "Pallacanestro Reggiana", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T19:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Pallacanestro Reggiana", "away_score": null, "competition": "Lega Basket Serie A", "home": "Snaidero Cucine Udine", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T19:30:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Pallacanestro Reggiana", "away_score": null, "competition": "Lega Basket Serie A", "home": "Snaidero Cucine Udine", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T19:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Benetton Treviso", "away_score": null, "competition": "Lega Basket Serie A", "home": "Pallacanestro Reggiana", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-16T19:00:00+00:00", "score": null, "status": "upcoming"}`
-
-### Football
-- Pending past kickoff: 382
+- Pending past kickoff: 166
 - Accepted finished results: 1
 - Settled predictions: 2
-- Still pending (all result sources): 380
+- Still pending (all result sources): 161
 - Validation errors: 0
 - Pre-match recording gate skips: 0
-- Detail lookups: 59 attempted; 1 verified; 22 unfinished/invalid; 7 mismatched; 29 failed
-- Team-history rows seen: 895
+- Detail lookups: 60 attempted; 0 verified; 58 unfinished/invalid; 2 mismatched; 0 failed
+- Team-history rows seen: 993
 - Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"finished": 620, "live": 16, "postponed": 35, "upcoming": 224}`
-- Team-history raw sample: `{"away": "Leicester City", "away_score": "0", "competition": "English Football League One", "home": "Leyton Orient", "home_score": "1", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-29T19:45:00+00:00", "score": null, "status": "live"}`
-- Team-history raw sample: `{"away": "Oxford United", "away_score": null, "competition": "English Football League One", "home": "Leyton Orient", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-01T15:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Chesterfield", "away_score": null, "competition": "FA Cup", "home": "Leyton Orient", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T15:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Leyton Orient", "away_score": null, "competition": "English Football League One", "home": "Notts County", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T15:00:00+00:00", "score": null, "status": "upcoming"}`
-- Team-history raw sample: `{"away": "Leyton Orient", "away_score": null, "competition": "English Football League One", "home": "Blackpool", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-16T15:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history status counts: `{"finished": 617, "live": 22, "unknown": 23, "upcoming": 331}`
+- Team-history raw sample: `{"away": "Basketbol Brno", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Srsni Pisek", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-30T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Srsni Pisek", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "BK Decin", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Slavia Prague ERA NBK", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Srsni Pisek", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-08T16:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "BK Olomoucko", "away_score": null, "competition": "Narodni Basketbalova Liga", "home": "Srsni Pisek", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "Srsni Pisek", "away_score": "92", "competition": "Narodni Basketbalova Liga", "home": "Slavia Prague ERA NBK", "home_score": "86", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-27T14:00:00+00:00", "score": null, "status": "finished"}`
+
+### Football
+- Pending past kickoff: 381
+- Accepted finished results: 30
+- Settled predictions: 59
+- Still pending (all result sources): 311
+- Validation errors: 0
+- Pre-match recording gate skips: 0
+- Detail lookups: 30 attempted; 0 verified; 7 unfinished/invalid; 23 mismatched; 0 failed
+- Team-history rows seen: 856
+- Team-history parseable finished rows: 8
+- Team-history exact identity mismatches: 0
+- Team-history status counts: `{"finished": 630, "live": 1, "postponed": 40, "upcoming": 185}`
+- Team-history raw sample: `{"away": "Jeunesse Sportive Massira", "away_score": null, "competition": "Morocco Botola 2", "home": "Ittihad Zemmouri Khemisset", "home_score": null, "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T17:00:00+00:00", "score": null, "status": "upcoming"}`
+- Team-history raw sample: `{"away": "SCCM Chabab Mohamedia", "away_score": "0", "competition": "Morocco Botola 2", "home": "Jeunesse Sportive Massira", "home_score": "3", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-27T15:00:00+00:00", "score": null, "status": "finished"}`
+- Team-history raw sample: `{"away": "Jeunesse Sportive Massira", "away_score": "0", "competition": "Morocco Botola 2", "home": "Chabab Atlas Khenifra", "home_score": "0", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-19T14:30:00+00:00", "score": null, "status": "finished"}`
+- Team-history raw sample: `{"away": "Olympique de Safi", "away_score": "0", "competition": "Morocco Botola 2", "home": "Jeunesse Sportive Massira", "home_score": "0", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-12T14:30:00+00:00", "score": null, "status": "finished"}`
+- Team-history raw sample: `{"away": "Jeunesse Sportive Massira", "away_score": "1", "competition": "Morocco Botola 2", "home": "OCK Olympique de Khouribga", "home_score": "2", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-06T15:00:00+00:00", "score": null, "status": "finished"}`
 
 ## Secondary result providers
-- iddaa.com: {"accepted_finished_results": 1, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 35, "append_only_ledger_links_redundant_with_inline_id": 17, "eligible_linked_predictions": 37, "event_ids_from_append_only_ledger": 18, "invalid_score_events": 0, "matched_event_ids": 1, "not_finished_events": 3, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 4, "result_date_candidates_by_sport": {"basketball": 4, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 4, "football": 1}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400."], "result_requests": 5, "settled_predictions": 1, "sidecar_linked_predictions": 18, "status": "PARTIAL", "unlinked_pending_predictions": 415, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
+- iddaa.com: {"accepted_finished_results": 14, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 22, "append_only_ledger_links_redundant_with_inline_id": 22, "eligible_linked_predictions": 24, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "matched_event_ids": 14, "not_finished_events": 8, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 22, "result_date_candidates_by_sport": {"basketball": 5, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 5, "football": 1}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400."], "result_requests": 6, "settled_predictions": 14, "sidecar_linked_predictions": 0, "status": "PARTIAL", "unlinked_pending_predictions": 462, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
 
 ## Safety
 Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.
