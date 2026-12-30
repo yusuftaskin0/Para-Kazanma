@@ -227,7 +227,18 @@ class IddaaComClient:
                     time.sleep(min(2.0, 0.5 * (2 ** attempt)))
                     continue
                 if status != 200:
-                    raise DataSourceError(f"{endpoint} HTTP {status}.")
+                    # The score endpoint has returned sporadic HTTP 400 responses
+                    # for individual basketball dates. Preserve a short, sanitized
+                    # provider body so the report can distinguish date validation,
+                    # upstream gateway, and endpoint-contract failures without
+                    # logging headers, cookies, or unbounded response payloads.
+                    detail = ""
+                    if endpoint.startswith("iddaa.com live-results"):
+                        raw_detail = getattr(response, "text", None)
+                        if isinstance(raw_detail, str) and raw_detail.strip():
+                            detail = " ".join(raw_detail.split())[:240]
+                    suffix = f" response={detail!r}" if detail else ""
+                    raise DataSourceError(f"{endpoint} HTTP {status}.{suffix}")
                 # Last-Modified alone proves the bookmaker resource update time.
                 # Date/Age/Cache-Control are collected separately to prove only
                 # that this HTTP response was freshly revalidated/captured; they

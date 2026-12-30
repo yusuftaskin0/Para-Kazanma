@@ -100,6 +100,17 @@ def test_iddaa_live_results_uses_statistics_endpoint_and_checks_shape():
     )
 
 
+def test_iddaa_live_results_http_error_includes_bounded_provider_diagnostic():
+    session = _session({})
+    response = session.get.return_value
+    response.status_code = 400
+    response.text = "  Invalid date range\n  for sportId=2  "
+    client = IddaaComClient(session=session, max_retries=0)
+
+    with pytest.raises(DataSourceError, match="HTTP 400.*Invalid date range for sportId=2"):
+        client.get_live_results(2, "2026-12-26")
+
+
 def test_iddaa_live_results_reject_invalid_sport_and_missing_score_map():
     client = IddaaComClient(session=_session({
         "isSuccess": True, "data": {"unexpected": {}}
