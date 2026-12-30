@@ -677,6 +677,112 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["identity_match_method"], "strict_provider_slug_fallback")
 
+    def test_provider_event_link_slug_can_verify_exact_fixture_after_kickoff_drift(self):
+        metadata = {
+            "home_slug": "home-fc",
+            "away_slug": "away-fc",
+            "competition_slug": "league-one",
+        }
+        fixture, _ = self.add_prediction(source_payload=metadata)
+        prediction = self.pred_store.list_records()[0]
+        prediction["provider_event"] = {
+            **metadata,
+            "lookup_slug": "away-fc-vs-home-fc",
+        }
+        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+
+        result_kickoff = fixture.kickoff + timedelta(minutes=30)
+        result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, result_kickoff, "SportScore", "rescheduled-event-id",
+            {
+                **metadata,
+                "provider_event_lookup_slug": "https://sportscore.com/football/match/away-fc-vs-home-fc",
+            },
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", result_kickoff + timedelta(hours=2)
+        )
+
+        rows = self.store.settle(
+            result, settled_at=result_kickoff + timedelta(hours=2, minutes=1)
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["identity_match_method"], "strict_provider_event_slug_fallback")
+        self.assertFalse(rows[0]["provider_identity_verified"])
+        self.assertIn("kickoff", rows[0]["event_field_mismatches"])
+
+    def test_provider_event_link_slug_rejects_other_match_page(self):
+        metadata = {
+            "home_slug": "home-fc",
+            "away_slug": "away-fc",
+            "competition_slug": "league-one",
+        }
+        fixture, _ = self.add_prediction(source_payload=metadata)
+        prediction = self.pred_store.list_records()[0]
+        prediction["provider_event"] = {
+            **metadata,
+            "lookup_slug": "away-fc-vs-home-fc",
+        }
+        self.pred_path.write_text(json.dumps(prediction) + "\\n", encoding="utf-8")
+
+        result_kickoff = fixture.kickoff + timedelta(minutes=30)
+        result_fixture = Fixture(
+            fixture.sport, fixture.home_name, fixture.away_name,
+            fixture.competition, result_kickoff, "SportScore", "wrong-page-id",
+            {
+                **metadata,
+                "url": "https://sportscore.com/football/match/another-fixture",
+            },
+        )
+        result = FootballResult(
+            result_fixture, 2, 1, "finished", result_kickoff + timedelta(hours=2)
+        )
+        rows = self.store.settle(
+            result, settled_at=result_kickoff + timedelta(hours=2, minutes=1)
+        )
+        self.assertEqual(rows, [])
+        self.assertEqual(self.store.list_records(), [])
+
+    def test_team_history_url_slug_can_verify_changed_kickoff_without_fuzzy_match(self):
+        metadata = {
+            "home_slug": "home-fc",
+            "away_slug": "away-fc",
+            "competition_slug": "league-one",
+        }
+        fixture, prediction = self.add_prediction(
+            source_payload=metadata,
+            home="History Home",
+            away="History Away",
+            competition="History League",
+        )
+        prediction["provider_event"] = {
+            **metadata,
+            "lookup_slug": "away-fc-vs-home-fc",
+        }
+        raw = {
+            "home": "History Home",
+            "away": "History Away",
+            "home_slug": "home-fc",
+            "away_slug": "away-fc",
+            "competition": "History League",
+            "competition_slug": "league-one",
+            "time": (fixture.kickoff + timedelta(minutes=30)).isoformat(),
+            "url": "https://sportscore.com/football/match/away-fc-vs-home-fc",
+            "status": "finished",
+            "home_score": "2",
+            "away_score": "1",
+        }
+
+        result = _team_history_result(
+            FootballDataService, "football", raw, [prediction]
+        )
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result.fixture.provider_match_id, fixture.provider_match_id)
+        self.assertEqual((result.home_score, result.away_score), (2, 1))
+
     def test_reconciliation_filters_unrelated_results_before_identity_resolution(self):
         fixture, _ = self.add_prediction()
         matching = {
