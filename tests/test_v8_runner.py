@@ -80,7 +80,8 @@ def test_direct_iddaa_report_separates_parity_from_unverified_source_freshness()
             "source_timestamp_missing_count": 3,
         },
     )
-    assert "iddaa.com fiyat paritesi: DOĞRULANDI" in report
+    assert "iddaa.com doğrudan snapshot/maç-pazar doğrulaması: DOĞRULANDI" in report
+    assert "iddaa_tr gölge karşılaştırması ayrı bir tanı raporudur" in report
     assert "Ne HTTP Last-Modified kaynak zamanı ne de güvenilir HTTP yanıt yakalama kanıtı doğrulandı" in report
     assert "EV ve oynanabilir aday üretiminde kullanılamaz" in report
     assert "Kaynak zamanı eksik yanıt sayısı: 3" in report

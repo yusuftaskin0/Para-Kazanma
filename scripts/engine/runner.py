@@ -996,7 +996,8 @@ class V8DailyRunner:
             f"- Minimum model olasılığı eşiği: {minimum_pick_probability:.0%}",
             f"- Oran durumu: {odds_note}",
             f"- Oran verisi kaynağı: {odds_source or 'YOK'}",
-            f"- iddaa.com fiyat paritesi: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
+            f"- iddaa.com doğrudan snapshot/maç-pazar doğrulaması: {'DOĞRULANDI' if odds_parity_verified is True else 'DOĞRULANMADI — EV/value kapalı' if odds_parity_verified is False else 'UYGULANAMAZ'}",
+            "- iddaa_tr gölge karşılaştırması ayrı bir tanı raporudur; gölge kaynağın eksik kapsamı doğrudan iddaa.com fiyatlarını yetkisiz kılmaz.",
             "",
         ]
         if odds_provider_stats is not None:
