@@ -14,3 +14,6 @@ Independent one-shot trigger for read-only iddaa.com exact match and type=1 deta
 
 
 2026-12-31 post-PR-88 live validation: measure the effect of the newly merged 36 competition-scoped exact first-team aliases and 7 exact competition-label aliases. Report before/after available fixtures, exact identity matches, priced matches, MBS=1 vs MBS=2 splits, detail endpoint verification, unresolved/ambiguous teams, and market mapping coverage. Preserve exact team+competition+kickoff matching; do not use fuzzy matching or assume unverified candidate names. Also verify no regression in direct iddaa sportsbook detail pricing and HTTP response-capture freshness.
+
+
+2026-12-31 post-PR-90 live validation: repeat the direct iddaa.com odds reconciliation after the second round of 24 exact competition-scoped senior-team aliases. Compare the 122/898 (13.59%) baseline from run 52932539422; report priced fixtures, exact identity matches, MBS 1/MBS 2 split, search resolution/unresolved counts, supplemental fixtures, event-detail success/failure, and full market key coverage. Also confirm PR #89 detail lookup budget change remains independent and no match/competition/kickoff gates were relaxed. Do not apply ambiguous youth, women's, reserve, or unresolved team candidates.
