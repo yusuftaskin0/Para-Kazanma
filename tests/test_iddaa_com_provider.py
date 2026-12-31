@@ -2181,3 +2181,71 @@ def test_december_30_portuguese_iddaa_event_resolves_exact_scoped_team_search_sl
     assert fixtures[0].source_payload["home_slug"] == "lusitania-fc"
     assert fixtures[0].source_payload["away_slug"] == "uniao-leiria"
     assert stats["team_aliases_applied"] == 1
+
+
+
+def test_december_31_exact_first_team_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    cases = [
+        ("İngiltere Premier Lig", "Tottenham", "Tottenham Hotspur"),
+        ("İngiltere 2. Lig", "Northampton", "Northampton Town"),
+        ("İspanya La Liga 2", "Mallorca", "RCD Mallorca"),
+        ("İspanya La Liga 2", "S.Gijon", "Sporting Gijon"),
+        ("İspanya La Liga 2", "Las Palmas", "UD Las Palmas"),
+        ("Suudi Arabistan Pro Lig", "Abha Club", "Abha"),
+        ("Suudi Arabistan Pro Lig", "AL Fateh SC", "Al Fateh"),
+        ("İtalya Serie A", "AC Monza", "Monza"),
+        ("Fransa Ligue 2", "Nantes", "FC Nantes"),
+        ("Fransa Ligue 2", "Rodez AF", "Rodez Aveyron"),
+        ("Fransa Ligue 2", "Red Star FC", "Red Star FC 93"),
+        ("Fransa Ligue 1", "Monaco", "AS Monaco"),
+        ("Fransa Ligue 1", "Nice", "OGC Nice"),
+        ("İngiltere 2. Lig", "Fleetwood", "Fleetwood Town"),
+        ("İngiltere 2. Lig", "Tranmere", "Tranmere Rovers"),
+        ("İngiltere 2. Lig", "Colchester", "Colchester United"),
+        ("İngiltere 2. Lig", "Shrewsbury", "Shrewsbury Town"),
+        ("İngiltere 2. Lig", "Newport", "Newport County"),
+        ("İngiltere 1. Lig", "Wycombe", "Wycombe Wanderers"),
+        ("İngiltere 1. Lig", "Oxford", "Oxford United"),
+        ("İngiltere 1. Lig", "Bradford", "Bradford City"),
+        ("İngiltere 1. Lig", "Wimbledon", "AFC Wimbledon"),
+        ("İngiltere 1. Lig", "Peterborough", "Peterborough United"),
+        ("Fransa Ligue 2", "Pau", "Pau FC"),
+        ("İngiltere Premier Lig", "Bournemouth", "Bournemouth AFC"),
+        ("İspanya La Liga", "Valencia", "Valencia CF"),
+        ("İspanya La Liga", "Santander", "Racing Santander"),
+        ("Kuzey İrlanda Premiership", "Portadown FC", "Portadown"),
+        ("İspanya La Liga 2", "Cadiz", "Cadiz CF"),
+        ("İspanya La Liga 2", "Albacete", "Albacete Balompié SAD"),
+        ("İspanya La Liga", "Villarreal", "Villarreal CF"),
+        ("İspanya La Liga", "Sevilla", "Sevilla FC"),
+        ("İspanya La Liga 2", "Granada", "Granada CF"),
+        ("İspanya La Liga 2", "Girona", "Girona FC"),
+        ("İspanya La Liga", "Vallecano", "Rayo Vallecano"),
+        ("İspanya La Liga", "Malaga CF", "Malaga"),
+    ]
+    for competition, incoming, expected in cases:
+        normalized, applied = provider._normalize_team(incoming, competition)
+        assert normalized == provider._normalize(expected), (
+            competition, incoming, normalized, expected
+        )
+        assert applied is True, (competition, incoming)
+
+    unchanged, applied = provider._normalize_team("Tottenham", "Another League")
+    assert unchanged == "tottenham"
+    assert applied is False
+
+
+def test_december_31_exact_competition_label_aliases_are_normalized():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    cases = [
+        ("Italian Serie C", "İtalya Serie C"),
+        ("Welsh Cymru Championship", "Galler Championship"),
+        ("Spanish Primera División RFEF", "İspanya Primera RFEF"),
+        ("Saudi Arabia Division 2", "Suudi Arabistan Second Division, Group A"),
+        ("Spanish Segunda División RFEF", "İspanya Segunda RFEF"),
+        ("Chinese Hong Kong Premier League", "Hong Kong Premier Lig"),
+        ("British Super League Basketball", "İngiltere SLB"),
+    ]
+    for source, expected in cases:
+        assert provider._normalize_competition(source) == provider._normalize(expected)
