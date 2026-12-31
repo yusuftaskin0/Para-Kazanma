@@ -306,7 +306,7 @@ def test_result_provider_rejects_reversed_requested_date_window():
         )
 
 
-def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_batch():
+def test_iddaa_results_only_requests_supported_recent_history():
     predictions = []
     for index in range(30):
         day = (NOW.date() - timedelta(days=index)).isoformat()
@@ -328,18 +328,24 @@ def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_b
         now=NOW,
     )
 
-    expected_recent_days = {
+    expected_supported_days = {
         (1, NOW.date() - timedelta(days=index))
-        for index in range(7)
+        for index in range(4)
     }
     assert results == []
-    assert stats["status"] == "NO_VERIFIED_FINISHED_RESULTS"
-    assert stats["result_requests"] == 14
-    assert stats["result_date_candidates_by_sport"]["football"] == 30
-    assert stats["result_dates_selected_by_sport"]["football"] == 14
-    assert stats["result_dates_deferred_by_sport"]["football"] == 16
-    assert expected_recent_days.issubset(set(client.calls))
-    assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14
+    assert stats["status"] == "HISTORY_WINDOW_LIMITED"
+    assert stats["result_requests"] == 4
+    assert stats["result_date_candidates_by_sport"]["football"] == 4
+    assert stats["result_dates_selected_by_sport"]["football"] == 4
+    assert stats["result_dates_deferred_by_sport"]["football"] == 0
+    assert set(client.calls) == expected_supported_days
+    assert stats["linked_predictions_outside_provider_history"] == 26
+    assert stats["linked_predictions_outside_provider_history_by_sport"] == {
+        "football": 26
+    }
+    assert stats["result_dates_outside_provider_history_by_sport"] == {
+        "football": 26
+    }
 
 
 def test_result_provider_reports_matching_ledger_link_when_inline_id_is_also_present():
