@@ -18,3 +18,6 @@ One-shot V8 end-to-end live validation trigger on current main after PR #61 (dai
 
 
 2026-12-31 post-PR-87 and PR-88 validation: run a full V8 deterministic re-analysis against the current main branch after the iddaa results history cutoff and exact fixture alias updates. Verify the 75/100 data-quality gate, 70% minimum pick probability, 500k Monte Carlo, 250k stress, 50k bootstrap, current iddaa.com odds matching, MBS=1 and MBS=2 acceptance, exact event ID/teams/competition/kickoff checks, 15-minute quote-response freshness, and prediction provider_event slug persistence. Do not change probability thresholds, confidence gates or use Gemini output in Python probability/EV calculations. Report research quota state separately.
+
+
+2026-12-31T10:15:00Z post-PR #91: rerun full V8 football+basketball analysis on the merged mainline settlement short-circuit fix. Measure exact iddaa MBS1/MBS2 price coverage, fixture and market coverage, source quote capture age, model/MC/stress/bootstrap gates, actual simulation runs, saved predictions, and report/Telegram persistence. Do not relax identity or result verification; surface provider gaps as explicit blockers.
