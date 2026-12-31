@@ -30,3 +30,6 @@ Persistence retry after stage-all fix: confirm the 25 provider-verified settleme
 
 
 2026-12-31 post-PR-87 settlement validation: verify the iddaa live-results rolling history cutoff is applied before requests (current Turkish date + prior three dates as observed), that 2026-12-26/27 InvalidDate requests are no longer made, and that older unlinked predictions are explicitly counted rather than marked failed or silently dropped. Re-run exact SportScore result-detail reconciliation, preserve provider ID, teams, competition, page-slug and kickoff identity checks, and report newly settled/remaining pending plus per-sport detail mismatch/reschedule reasons. Never loosen identity matching or infer scores from team history without exact final-score fields.
+
+
+2026-12-31T10:15:00Z post-PR #91: rerun verified football and basketball settlement reconciliation after the confirmed-nonfinished detail lookup short-circuit. Compare detail request failures before/after, preserve exact event identity, kickoff, terminal status and valid score checks, update append-only settlement state and one learning checkpoint, and report pending counts per sport. Never infer scores or settle postponed/ambiguous events.
