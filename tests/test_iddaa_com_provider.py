@@ -2236,6 +2236,46 @@ def test_december_31_exact_first_team_aliases_are_competition_scoped():
     assert applied is False
 
 
+def test_december_31_round_two_exact_senior_team_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    cases = [
+        ("Katar Emir Kupası", "Al Mesaimeer", "Al Mesaimeer Club"),
+        ("Katar Emir Kupası", "AL Waab", "Al Waab SC"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Sharjah FC", "Al-Sharjah"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Ajman Club", "Ajman"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Al-Wasl FC", "Al-Wasl SC"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "Al-Nasr Dubai SC", "Al-Nasr Dubai"),
+        ("Birleşik Arap Emirlikleri Gulf Ligi", "AL Ain FC", "Al-Ain FC"),
+        ("İspanya La Liga", "Elche", "Elche CF"),
+        ("İspanya La Liga", "Espanyol", "RCD Espanyol de Barcelona"),
+        ("İspanya La Liga", "Osasuna", "CA Osasuna"),
+        ("Mısır Premier Lig", "Zamalek", "Zamalek SC"),
+        ("Mısır Premier Lig", "Wadi Degla", "Wadi Degla SC"),
+        ("Avustralya A-Ligi", "Wellington P", "Wellington Phoenix"),
+        ("Fransa Ligue 2", "Reims", "Stade DE Reims"),
+        ("Fransa Ligue 2", "Stade Laval", "Stade Lavallois MFC"),
+        ("Fransa Ligue 2", "Annecy FC", "FC Annecy"),
+        ("İspanya La Liga", "Celta Vigo", "RC Celta"),
+        ("İspanya La Liga", "Deportivo La Coruna", "RC Deportivo"),
+        ("İtalya Serie A", "Inter", "Inter Milan"),
+        ("İngiltere 1. Lig", "Mansfield", "Mansfield Town"),
+        ("Fransa Ligue 2", "Dunkerque", "USL Dunkerque"),
+        ("Mısır Premier Lig", "Modern Sport Club", "Modern Sport FC"),
+        ("Suudi Arabistan Pro Lig", "Neom SC", "NEOM Sports Club"),
+        ("Fransa Ligue 1", "Brest", "Stade Brestois 29"),
+    ]
+    for competition, incoming, expected in cases:
+        normalized, applied = provider._normalize_team(incoming, competition)
+        assert normalized == provider._normalize(expected), (
+            competition, incoming, normalized, expected
+        )
+        assert applied is True, (competition, incoming)
+
+    unchanged, applied = provider._normalize_team("Inter", "Another League")
+    assert unchanged == "inter"
+    assert applied is False
+
+
 def test_december_31_exact_competition_label_aliases_are_normalized():
     provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
     cases = [
