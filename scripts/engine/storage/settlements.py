@@ -1445,11 +1445,29 @@ class SettlementStore:
                             if str(row.get("provider") or "SportScore").casefold() == "sportscore"
                         )
                     )
-                    # A single pending event may consume both its provider ID and
-                    # lookup slug. Reserve at most half the request budget for rows,
-                    # so every selected row can be attempted without silently
-                    # exhausting the request budget halfway through the batch.
-                    candidate_window = max(1, detail_lookup_budget // 2)
+                    # Each pending event consumes one request when it has only
+                    # a provider ID or only a page slug, and two when both are
+                    # available. Size the row window from the actual candidate set:
+                    # legacy rows without saved page slugs can safely use the full
+                    # bounded request budget instead of wasting half of it.
+                    def _detail_lookup_count(row: dict[str, Any]) -> int:
+                        event = row.get("provider_event")
+                        event = event if isinstance(event, dict) else {}
+                        has_id = isinstance(row.get("provider_match_id"), str) and bool(
+                            row["provider_match_id"].strip()
+                        )
+                        has_slug = isinstance(event.get("lookup_slug"), str) and bool(
+                            event["lookup_slug"].strip()
+                        )
+                        return int(has_id) + int(has_slug)
+
+                    max_lookups_per_candidate = max(
+                        (_detail_lookup_count(row) for row in detail_provider_predictions),
+                        default=1,
+                    )
+                    candidate_window = max(
+                        1, detail_lookup_budget // max(1, max_lookups_per_candidate)
+                    )
                     rotation_slot = reference_time.toordinal() * 4 + reference_time.hour // 6
                     rotation = rotation_slot * candidate_window
                     detail_candidates = _bounded_detail_candidates(
