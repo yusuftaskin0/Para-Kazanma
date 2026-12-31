@@ -11,3 +11,6 @@ Independent one-shot trigger for read-only iddaa.com exact match and type=1 deta
 2026-12-29 post-PR-77 validation: verify canonical competition normalization on both iddaa and SportScore labels, canonical scoped team aliases, exact event identity, MBS 1/2 pricing and fresh HTTP capture proof. Report remaining provider fixture coverage gaps separately from alias mismatches.
 
 2026-12-30 post-PR-82 live validation: re-run read-only exact SportScore/iddaa matching with the verified Scottish Premiership and Northern Ireland Premiership scoped aliases. Quantify newly resolved MBS 1/2 fixtures and fresh-price coverage, keep team+competition+kickoff identity gates strict, and report unsupported markets separately.
+
+
+2026-12-31 post-PR-88 live validation: measure the effect of the newly merged 36 competition-scoped exact first-team aliases and 7 exact competition-label aliases. Report before/after available fixtures, exact identity matches, priced matches, MBS=1 vs MBS=2 splits, detail endpoint verification, unresolved/ambiguous teams, and market mapping coverage. Preserve exact team+competition+kickoff matching; do not use fuzzy matching or assume unverified candidate names. Also verify no regression in direct iddaa sportsbook detail pricing and HTTP response-capture freshness.
