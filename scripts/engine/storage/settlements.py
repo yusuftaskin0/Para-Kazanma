@@ -1683,6 +1683,15 @@ class SettlementStore:
                                         "match_keys": sorted(raw_detail.keys())[:30] if isinstance(raw_detail, dict) else [],
                                         "score_keys": sorted(raw_score.keys()) if isinstance(raw_score, dict) else [],
                                     })
+                                # If the provider returned the exact saved event but
+                                # explicitly did not mark it finished, the alternate
+                                # identifier points to the same event and cannot make
+                                # its result final. Stop here instead of issuing a
+                                # duplicate detail request (often a 404 on stale slugs).
+                                # A finished status with incomplete score data may still
+                                # use the alternate identifier to recover the score.
+                                if identity_matches and status_normalized not in finished_markers:
+                                    break
                                 continue
                             if not _prediction_matches_fixture(
                                 prediction, detail_result.fixture,
