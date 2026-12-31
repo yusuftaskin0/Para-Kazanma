@@ -306,7 +306,7 @@ def test_result_provider_rejects_reversed_requested_date_window():
         )
 
 
-def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_batch():
+def test_iddaa_results_only_requests_supported_recent_history():
     predictions = []
     for index in range(30):
         day = (NOW.date() - timedelta(days=index)).isoformat()
@@ -328,18 +328,24 @@ def test_iddaa_results_backfill_rotates_through_a_90_day_window_with_a_bounded_b
         now=NOW,
     )
 
-    expected_recent_days = {
+    expected_supported_days = {
         (1, NOW.date() - timedelta(days=index))
-        for index in range(7)
+        for index in range(4)
     }
     assert results == []
-    assert stats["status"] == "NO_VERIFIED_FINISHED_RESULTS"
-    assert stats["result_requests"] == 14
-    assert stats["result_date_candidates_by_sport"]["football"] == 30
-    assert stats["result_dates_selected_by_sport"]["football"] == 14
-    assert stats["result_dates_deferred_by_sport"]["football"] == 16
-    assert expected_recent_days.issubset(set(client.calls))
-    assert len({day for sport_id, day in client.calls if sport_id == 1}) <= 14
+    assert stats["status"] == "HISTORY_WINDOW_LIMITED"
+    assert stats["result_requests"] == 4
+    assert stats["result_date_candidates_by_sport"]["football"] == 4
+    assert stats["result_dates_selected_by_sport"]["football"] == 4
+    assert stats["result_dates_deferred_by_sport"]["football"] == 0
+    assert set(client.calls) == expected_supported_days
+    assert stats["linked_predictions_outside_provider_history"] == 26
+    assert stats["linked_predictions_outside_provider_history_by_sport"] == {
+        "football": 26
+    }
+    assert stats["result_dates_outside_provider_history_by_sport"] == {
+        "football": 26
+    }
 
 
 def test_result_provider_reports_matching_ledger_link_when_inline_id_is_also_present():
@@ -435,3 +441,62 @@ def test_result_provider_uses_exact_persisted_event_link_without_mutating_predic
     )
     assert stats["sidecar_linked_predictions"] == 1
     assert event["provider_event"] == original_event_metadata
+
+
+def test_result_provider_skips_dates_outside_history_without_losing_recent_results():
+    older = _prediction(
+        "9001", kickoff="2026-12-27T17:00:00+00:00"
+    )
+    recent = _prediction(
+        "9002", kickoff="2026-12-28T17:00:00+00:00"
+    )
+    client = FakeResultsClient({
+        (1, "2026-12-28"): {
+            "9002": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}
+        }
+    })
+    local_now = datetime(
+        2026, 12, 31, 20, 0, tzinfo=timezone(timedelta(hours=3))
+    )
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [older, recent],
+        start_date="2026-12-27",
+        end_date="2026-12-31",
+        now=local_now,
+    )
+
+    assert len(results) == 1
+    assert results[0].fixture.provider_match_id == "9002"
+    assert client.calls == [(1, datetime(2026, 12, 28).date())]
+    assert stats["linked_predictions_outside_provider_history"] == 1
+    assert stats["linked_predictions_outside_provider_history_by_sport"] == {
+        "football": 1
+    }
+    assert stats["result_dates_outside_provider_history_by_sport"] == {
+        "football": 1
+    }
+    assert stats["status"] == "PARTIAL_HISTORY_WINDOW"
+
+
+def test_result_provider_reports_history_limit_when_all_linked_dates_are_too_old():
+    old_prediction = _prediction(
+        "9001", kickoff="2026-12-27T17:00:00+00:00"
+    )
+    client = FakeResultsClient({})
+    local_now = datetime(
+        2026, 12, 31, 20, 0, tzinfo=timezone(timedelta(hours=3))
+    )
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [old_prediction],
+        start_date="2026-12-27",
+        end_date="2026-12-31",
+        now=local_now,
+    )
+
+    assert results == []
+    assert client.calls == []
+    assert stats["eligible_linked_predictions"] == 0
+    assert stats["linked_predictions_outside_provider_history"] == 1
+    assert stats["status"] == "HISTORY_WINDOW_LIMITED"
