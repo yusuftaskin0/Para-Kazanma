@@ -1,24 +1,24 @@
 # V8 latest settlement reconciliation
 
-- Generated: 2026-12-31T00:59:40.616125+00:00
+- Generated: 2026-12-31T07:18:29.376554+00:00
 - Status: SUCCEEDED_WITH_WARNINGS
-- Pending checked: 413
-- Newly settled predictions: 19
-- Remaining pending: 407
-- Verified finished but not yet settled: 6
+- Pending checked: 358
+- Newly settled predictions: 6
+- Remaining pending: 352
+- Verified finished but not yet settled: 0
 - Skipped predictions: missing/late pre-match recorded_at: 0
 
 ## Exact iddaa event links
-- Ledger: {"status": "SUCCEEDED", "verified_links_available": 180}
+- Ledger: {"status": "SUCCEEDED", "verified_links_available": 272}
 
 ## Learning and calibration
 - Checkpoint status: RECORDED
-- Unique settled predictions: 2628
-- Market observations: 38746
-- Overall Brier Score: 0.19317210447436794
-- Overall Log Loss: 0.5607591679853514
-- Overall accuracy: 0.7003819749135395
-- Last-10 early-warning Brier Score: 0.1953894369448961
+- Unique settled predictions: 2701
+- Market observations: 39842
+- Overall Brier Score: 0.19408790859753733
+- Overall Log Loss: 0.5631022416349893
+- Overall accuracy: 0.6984589127051855
+- Last-10 early-warning Brier Score: 0.19095623231525716
 - Active calibrators: 36
 - Calibrators promoted this checkpoint: 0
 
@@ -31,43 +31,43 @@
 ## By sport
 
 ### Basketball
-- Pending past kickoff: 90
-- Accepted finished results: 9
-- Settled predictions: 3
-- Still pending (all result sources): 99
+- Pending past kickoff: 80
+- Accepted finished results: 6
+- Settled predictions: 6
+- Still pending (all result sources): 74
 - Validation errors: 0
-- Pre-match recording gate skips: 6
-- Detail lookups: 41 attempted; 6 verified; 21 unfinished/invalid; 14 mismatched; 0 failed
-- Team-history rows seen: 987
-- Team-history parseable finished rows: 3
+- Pre-match recording gate skips: 0
+- Detail lookups: 55 attempted; 5 verified; 48 unfinished/invalid; 2 mismatched; 0 failed
+- Team-history rows seen: 1003
+- Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 2, "finished": 598, "live": 19, "unknown": 39, "upcoming": 329}`
-- Team-history raw sample: `{"away": "Milwaukee Panthers", "away_score": "47", "away_slug": "milwaukee-panthers", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Detroit Mercy Titans", "home_score": "46", "home_slug": "detroit-mercy-titans", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-31T00:00:00+00:00", "score": null, "status": "live", "url": "/basketball/match/detroit-mercy-university-vs-wisc-milwaukee/"}`
-- Team-history raw sample: `{"away": "Green Bay Phoenix", "away_score": null, "away_slug": "green-bay-phoenix", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Detroit Mercy Titans", "home_score": null, "home_slug": "detroit-mercy-titans", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T18:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/detroit-mercy-university-vs-wisconsin-green-bay/"}`
-- Team-history raw sample: `{"away": "Detroit Mercy Titans", "away_score": null, "away_slug": "detroit-mercy-titans", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Robert Morris Colonials", "home_score": null, "home_slug": "robert-morris-colonials", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-07T00:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/detroit-mercy-university-vs-robert-morris/"}`
-- Team-history raw sample: `{"away": "Detroit Mercy Titans", "away_score": null, "away_slug": "detroit-mercy-titans", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Youngstown State Penguins", "home_score": null, "home_slug": "youngstown-state-penguins", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T19:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/youngstown-state-vs-detroit-mercy-university/"}`
-- Team-history raw sample: `{"away": "Northern Illinois Huskies", "away_score": null, "away_slug": "northern-illinois-huskies", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Detroit Mercy Titans", "home_score": null, "home_slug": "detroit-mercy-titans", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-15T00:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/detroit-mercy-university-vs-northern-illinois/"}`
+- Team-history status counts: `{"cancelled": 2, "finished": 624, "unknown": 38, "upcoming": 339}`
+- Team-history raw sample: `{"away": "Valley Suns", "away_score": null, "away_slug": "valley-suns", "competition": "National Basketball Association G League", "competition_slug": "national-basketball-association-g-league", "home": "Texas Legends", "home_score": null, "home_slug": "texas-legends", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T01:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/valley-suns-vs-texas-legends/"}`
+- Team-history raw sample: `{"away": "Texas Legends", "away_score": null, "away_slug": "texas-legends", "competition": "National Basketball Association G League", "competition_slug": "national-basketball-association-g-league", "home": "Valley Suns", "home_score": null, "home_slug": "valley-suns", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-06T02:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/valley-suns-vs-texas-legends/"}`
+- Team-history raw sample: `{"away": "Santa Cruz Warriors", "away_score": null, "away_slug": "santa-cruz-warriors", "competition": "National Basketball Association G League", "competition_slug": "national-basketball-association-g-league", "home": "Texas Legends", "home_score": null, "home_slug": "texas-legends", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T01:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/santa-cruz-warriors-vs-texas-legends/"}`
+- Team-history raw sample: `{"away": "Texas Legends", "away_score": null, "away_slug": "texas-legends", "competition": "National Basketball Association G League", "competition_slug": "national-basketball-association-g-league", "home": "Rip City Remix", "home_score": null, "home_slug": "rip-city-remix", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-12T02:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/texas-legends-vs-rip-city-remix/"}`
+- Team-history raw sample: `{"away": "Texas Legends", "away_score": null, "away_slug": "texas-legends", "competition": "National Basketball Association G League", "competition_slug": "national-basketball-association-g-league", "home": "Rip City Remix", "home_score": null, "home_slug": "rip-city-remix", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-14T01:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/texas-legends-vs-rip-city-remix/"}`
 
 ### Football
-- Pending past kickoff: 323
-- Accepted finished results: 7
-- Settled predictions: 12
-- Still pending (all result sources): 308
+- Pending past kickoff: 278
+- Accepted finished results: 0
+- Settled predictions: 0
+- Still pending (all result sources): 278
 - Validation errors: 0
 - Pre-match recording gate skips: 0
 - Detail lookups: 30 attempted; 0 verified; 12 unfinished/invalid; 18 mismatched; 0 failed
-- Team-history rows seen: 872
-- Team-history parseable finished rows: 7
+- Team-history rows seen: 832
+- Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 2, "finished": 638, "live": 1, "postponed": 36, "upcoming": 195}`
-- Team-history raw sample: `{"away": "Chapelton", "away_score": "1", "away_slug": "chapelton", "competition": "Jamaica Premier League", "competition_slug": "jamaica-premier-league", "home": "Waterhouse FC", "home_score": "4", "home_slug": "waterhouse-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-31T00:00:00+00:00", "score": null, "status": "live", "url": "/football/match/chapelton-vs-waterhouse-fc/ednm9wh59yeeryo/"}`
-- Team-history raw sample: `{"away": "Waterhouse FC", "away_score": null, "away_slug": "waterhouse-fc", "competition": "Jamaica Premier League", "competition_slug": "jamaica-premier-league", "home": "Tru-Juice FC", "home_score": null, "home_slug": "tru-juice-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-03T20:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/tru-juice-fc-vs-waterhouse-fc/l7oqdehj6w1xr51/"}`
-- Team-history raw sample: `{"away": "Racing United", "away_score": null, "away_slug": "racing-united", "competition": "Jamaica Premier League", "competition_slug": "jamaica-premier-league", "home": "Waterhouse FC", "home_score": null, "home_slug": "waterhouse-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T23:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/waterhouse-fc-vs-racing-united/3glrw7h412ovqdy/"}`
-- Team-history raw sample: `{"away": "Waterhouse FC", "away_score": null, "away_slug": "waterhouse-fc", "competition": "Jamaica Premier League", "competition_slug": "jamaica-premier-league", "home": "Dunbeholden FC", "home_score": null, "home_slug": "dunbeholden-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-17T20:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/waterhouse-fc-vs-dunbeholden-fc/23xmvkhyo1goqg8/"}`
-- Team-history raw sample: `{"away": "Waterhouse FC", "away_score": null, "away_slug": "waterhouse-fc", "competition": "Jamaica Premier League", "competition_slug": "jamaica-premier-league", "home": "Cavalier FC", "home_score": null, "home_slug": "cavalier-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-25T22:05:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/waterhouse-fc-vs-cavalier-fc/l5ergphk3x54r8k/"}`
+- Team-history status counts: `{"cancelled": 1, "finished": 633, "live": 2, "postponed": 38, "upcoming": 158}`
+- Team-history raw sample: `{"away": "Brasiliense", "away_score": null, "away_slug": "brasiliense", "competition": "Brazilian Brasiliense DF Division 1", "competition_slug": "brazilian-brasiliense-df-division-1", "home": "Samambaia DF", "home_score": null, "home_slug": "samambaia-df", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T18:30:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/samambaia-df-vs-brasiliense/dn1m1gh94xllmoe/"}`
+- Team-history raw sample: `{"away": "Gama", "away_score": null, "away_slug": "gama", "competition": "Brazilian Brasiliense DF Division 1", "competition_slug": "brazilian-brasiliense-df-division-1", "home": "Brasiliense", "home_score": null, "home_slug": "brasiliense", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-16T21:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/brasiliense-vs-gama/2y8m4zhv37vyql0/"}`
+- Team-history raw sample: `{"away": "Paranoa EC", "away_score": null, "away_slug": "paranoa-ec", "competition": "Brazilian Brasiliense DF Division 1", "competition_slug": "brazilian-brasiliense-df-division-1", "home": "Brasiliense", "home_score": null, "home_slug": "brasiliense", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-20T21:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/brasiliense-vs-paranoa-ec/zp5rzgh3jogxq82/"}`
+- Team-history raw sample: `{"away": "Brasiliense", "away_score": null, "away_slug": "brasiliense", "competition": "Brazilian Brasiliense DF Division 1", "competition_slug": "brazilian-brasiliense-df-division-1", "home": "Sobradinho EC", "home_score": null, "home_slug": "sobradinho-ec", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-23T21:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/sobradinho-ec-vs-brasiliense/y0or5jh9l584qwz/"}`
+- Team-history raw sample: `{"away": "Canaa EC", "away_score": null, "away_slug": "canaa-ec", "competition": "Brazilian Brasiliense DF Division 1", "competition_slug": "brazilian-brasiliense-df-division-1", "home": "Brasiliense", "home_score": null, "home_slug": "brasiliense", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-30T21:00:00+00:00", "score": null, "status": "upcoming", "url": "/football/match/brasiliense-vs-canaa-ec/pxwrxlhlgny6ryk/"}`
 
 ## Secondary result providers
-- iddaa.com: {"accepted_finished_results": 3, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 9, "append_only_ledger_links_redundant_with_inline_id": 7, "eligible_linked_predictions": 11, "event_ids_from_append_only_ledger": 2, "invalid_score_events": 0, "matched_event_ids": 3, "not_finished_events": 5, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 8, "result_date_candidates_by_sport": {"basketball": 5, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 5, "football": 1}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400. response='{\"isSuccess\":false,\"message\":\"\",\"error\":{\"code\":\"InvalidDate\",\"name\":\"InvalidDate\",\"messag", "basketball 2026-12-27: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-27 HTTP 400. response='{\"isSuccess\":false,\"message\":\"\",\"error\":{\"code\":\"InvalidDate\",\"name\":\"InvalidDate\",\"messag"], "result_requests": 6, "settled_predictions": 4, "sidecar_linked_predictions": 2, "status": "PARTIAL", "unlinked_pending_predictions": 387, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
+- iddaa.com: {"accepted_finished_results": 0, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 3, "append_only_ledger_links_redundant_with_inline_id": 3, "eligible_linked_predictions": 5, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "matched_event_ids": 0, "not_finished_events": 3, "pending_predictions_outside_requested_window": 0, "provider_raw_records": 3, "result_date_candidates_by_sport": {"basketball": 4}, "result_dates_deferred_by_sport": {"basketball": 0}, "result_dates_rotation_offset_by_sport": {"basketball": 0}, "result_dates_selected_by_sport": {"basketball": 4}, "result_request_errors": ["basketball 2026-12-26: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-26 HTTP 400. response='{\"isSuccess\":false,\"message\":\"\",\"error\":{\"code\":\"InvalidDate\",\"name\":\"InvalidDate\",\"messag", "basketball 2026-12-27: DataSourceError: iddaa.com live-results sport_id=2 date=2026-12-27 HTTP 400. response='{\"isSuccess\":false,\"message\":\"\",\"error\":{\"code\":\"InvalidDate\",\"name\":\"InvalidDate\",\"messag"], "result_requests": 4, "settled_predictions": 0, "sidecar_linked_predictions": 0, "status": "FAILED", "unlinked_pending_predictions": 347, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
 
 ## Safety
 Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.
