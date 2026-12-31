@@ -462,6 +462,16 @@ class IddaaComOddsProvider:
         "Saudi Professional League": "Suudi Arabistan Pro Lig",
         "United Arab Emirates Adnoc Pro-League": "Birleşik Arap Emirlikleri Gulf Ligi",
         "Egyptian Scores Cup": "Mısır Kupası",
+        # Exact same-team/same-kickoff competition labels from the 2026-12-31
+        # live reconciliation audit. Team and kickoff identity checks remain
+        # mandatory after this league-label normalization.
+        "Italian Serie C": "İtalya Serie C",
+        "Welsh Cymru Championship": "Galler Championship",
+        "Spanish Primera División RFEF": "İspanya Primera RFEF",
+        "Saudi Arabia Division 2": "Suudi Arabistan Second Division, Group A",
+        "Spanish Segunda División RFEF": "İspanya Segunda RFEF",
+        "Chinese Hong Kong Premier League": "Hong Kong Premier Lig",
+        "British Super League Basketball": "İngiltere SLB",
     }
     # Alias keys are (iddaa.com competition, iddaa.com team) pairs. This
     # prevents common club names from being rewritten in unrelated leagues.
@@ -783,6 +793,45 @@ class IddaaComOddsProvider:
         ("İskoçya Premier Ligi", "Celtic"): "Celtic FC",
         ("Kuzey İrlanda Premiership", "Glentoran"): "Glentoran FC",
         ("Kuzey İrlanda Premiership", "Carrick Rang"): "Carrick Rangers FC",
+        # Exact, unique first-team candidates returned by SportScore in the
+        # 2026-12-31 iddaa matching audit. These aliases are competition-scoped;
+        # youth, reserve, women's and unresolved/ambiguous candidates are omitted.
+        ("İngiltere Premier Lig", "Tottenham"): "Tottenham Hotspur",
+        ("İngiltere 2. Lig", "Northampton"): "Northampton Town",
+        ("İspanya La Liga 2", "Mallorca"): "RCD Mallorca",
+        ("İspanya La Liga 2", "S.Gijon"): "Sporting Gijon",
+        ("İspanya La Liga 2", "Las Palmas"): "UD Las Palmas",
+        ("Suudi Arabistan Pro Lig", "Abha Club"): "Abha",
+        ("Suudi Arabistan Pro Lig", "AL Fateh SC"): "Al Fateh",
+        ("İtalya Serie A", "AC Monza"): "Monza",
+        ("Fransa Ligue 2", "Nantes"): "FC Nantes",
+        ("Fransa Ligue 2", "Rodez AF"): "Rodez Aveyron",
+        ("Fransa Ligue 2", "Red Star FC"): "Red Star FC 93",
+        ("Fransa Ligue 1", "Monaco"): "AS Monaco",
+        ("Fransa Ligue 1", "Nice"): "OGC Nice",
+        ("İngiltere 2. Lig", "Fleetwood"): "Fleetwood Town",
+        ("İngiltere 2. Lig", "Tranmere"): "Tranmere Rovers",
+        ("İngiltere 2. Lig", "Colchester"): "Colchester United",
+        ("İngiltere 2. Lig", "Shrewsbury"): "Shrewsbury Town",
+        ("İngiltere 2. Lig", "Newport"): "Newport County",
+        ("İngiltere 1. Lig", "Wycombe"): "Wycombe Wanderers",
+        ("İngiltere 1. Lig", "Oxford"): "Oxford United",
+        ("İngiltere 1. Lig", "Bradford"): "Bradford City",
+        ("İngiltere 1. Lig", "Wimbledon"): "AFC Wimbledon",
+        ("İngiltere 1. Lig", "Peterborough"): "Peterborough United",
+        ("Fransa Ligue 2", "Pau"): "Pau FC",
+        ("İngiltere Premier Lig", "Bournemouth"): "Bournemouth AFC",
+        ("İspanya La Liga", "Valencia"): "Valencia CF",
+        ("İspanya La Liga", "Santander"): "Racing Santander",
+        ("Kuzey İrlanda Premiership", "Portadown FC"): "Portadown",
+        ("İspanya La Liga 2", "Cadiz"): "Cadiz CF",
+        ("İspanya La Liga 2", "Albacete"): "Albacete Balompié SAD",
+        ("İspanya La Liga", "Villarreal"): "Villarreal CF",
+        ("İspanya La Liga", "Sevilla"): "Sevilla FC",
+        ("İspanya La Liga 2", "Granada"): "Granada CF",
+        ("İspanya La Liga 2", "Girona"): "Girona FC",
+        ("İspanya La Liga", "Vallecano"): "Rayo Vallecano",
+        ("İspanya La Liga", "Malaga CF"): "Malaga",
     }
 
     # Global canonical names are used only as exact SportScore search queries.
