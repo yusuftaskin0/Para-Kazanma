@@ -1192,10 +1192,10 @@ class SettlementStoreTests(unittest.TestCase):
         )
         stats = self.store.last_reconciliation_stats["by_sport"]["football"]
         self.assertEqual(stats["detail_lookup_budget"], 40)
-        self.assertEqual(stats["detail_lookup_candidate_count"], 20)
-        self.assertEqual(stats["detail_lookup_rows_attempted"], 20)
-        self.assertEqual(stats["detail_lookup_attempted"], 20)
-        self.assertEqual(stats["detail_lookup_deferred_predictions"], 25)
+        self.assertEqual(stats["detail_lookup_candidate_count"], 40)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 40)
+        self.assertEqual(stats["detail_lookup_attempted"], 40)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
 
 
     def test_reconciliation_honors_90_team_feed_query_budget(self):
@@ -1305,11 +1305,65 @@ class SettlementStoreTests(unittest.TestCase):
         )
         stats = self.store.last_reconciliation_stats["by_sport"]["football"]
         self.assertEqual(stats["detail_lookup_budget"], 60)
+        self.assertEqual(stats["detail_lookup_candidate_count"], 60)
+        self.assertEqual(stats["detail_lookup_rows_attempted"], 60)
+        self.assertEqual(stats["detail_lookup_attempted"], 60)
+        self.assertEqual(stats["detail_lookup_deferred_predictions"], 5)
+        self.assertEqual(len(client.detail_calls), 60)
+
+
+
+    def test_reconciliation_reserves_two_requests_when_both_id_and_page_slug_exist(self):
+        for index in range(65):
+            self.add_prediction(
+                kickoff=self.now + timedelta(hours=1),
+                provider_match_id=f"slug-budget-provider-{index}",
+                home=f"Slug Home {index}",
+                away=f"Slug Away {index}",
+                source_payload={
+                    "home_slug": f"slug-home-{index}",
+                    "away_slug": f"slug-away-{index}",
+                    "competition_slug": "slug-budget-league",
+                    "url": (
+                        "https://sportscore.com/football/match/"
+                        f"slug-home-{index}-vs-slug-away-{index}/"
+                    ),
+                },
+            )
+
+        class SlugDetailBudgetClient:
+            MAX_TEAM_FEED_QUERIES_PER_SPORT = 0
+            MAX_DETAIL_LOOKUPS_PER_SPORT = 60
+
+            def __init__(self):
+                self.detail_calls = []
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, *, sport, match_id=None, slug=None,
+                                  max_retries=None, timeout=None, max_slot_wait=None):
+                self.detail_calls.append(("id", match_id) if match_id else ("slug", slug))
+                return {}
+
+        client = SlugDetailBudgetClient()
+        self.store.reconcile_provider(
+            client, "2026-01-01", "2026-01-01",
+            settled_at=self.now + timedelta(hours=3),
+        )
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["detail_lookup_budget"], 60)
         self.assertEqual(stats["detail_lookup_candidate_count"], 30)
         self.assertEqual(stats["detail_lookup_rows_attempted"], 30)
-        self.assertEqual(stats["detail_lookup_attempted"], 30)
+        self.assertEqual(stats["detail_lookup_attempted"], 60)
         self.assertEqual(stats["detail_lookup_deferred_predictions"], 35)
-        self.assertEqual(len(client.detail_calls), 30)
+        self.assertEqual(len(client.detail_calls), 60)
+        self.assertEqual(
+            sum(1 for mode, _ in client.detail_calls if mode == "slug"), 30
+        )
+        self.assertEqual(
+            sum(1 for mode, _ in client.detail_calls if mode == "id"), 30
+        )
 
     def test_iddaa_sourced_predictions_are_not_sent_to_sportscore_detail_endpoint(self):
         fixture, _ = self.add_prediction(provider="iddaa.com", provider_match_id="iddaa-event-123")
