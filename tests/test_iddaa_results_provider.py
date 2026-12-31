@@ -435,3 +435,62 @@ def test_result_provider_uses_exact_persisted_event_link_without_mutating_predic
     )
     assert stats["sidecar_linked_predictions"] == 1
     assert event["provider_event"] == original_event_metadata
+
+
+def test_result_provider_skips_dates_outside_history_without_losing_recent_results():
+    older = _prediction(
+        "9001", kickoff="2026-12-27T17:00:00+00:00"
+    )
+    recent = _prediction(
+        "9002", kickoff="2026-12-28T17:00:00+00:00"
+    )
+    client = FakeResultsClient({
+        (1, "2026-12-28"): {
+            "9002": {"s": 6, "ht": {"c": 2}, "at": {"c": 1}}
+        }
+    })
+    local_now = datetime(
+        2026, 12, 31, 20, 0, tzinfo=timezone(timedelta(hours=3))
+    )
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [older, recent],
+        start_date="2026-12-27",
+        end_date="2026-12-31",
+        now=local_now,
+    )
+
+    assert len(results) == 1
+    assert results[0].fixture.provider_match_id == "9002"
+    assert client.calls == [(1, datetime(2026, 12, 28).date())]
+    assert stats["linked_predictions_outside_provider_history"] == 1
+    assert stats["linked_predictions_outside_provider_history_by_sport"] == {
+        "football": 1
+    }
+    assert stats["result_dates_outside_provider_history_by_sport"] == {
+        "football": 1
+    }
+    assert stats["status"] == "PARTIAL_HISTORY_WINDOW"
+
+
+def test_result_provider_reports_history_limit_when_all_linked_dates_are_too_old():
+    old_prediction = _prediction(
+        "9001", kickoff="2026-12-27T17:00:00+00:00"
+    )
+    client = FakeResultsClient({})
+    local_now = datetime(
+        2026, 12, 31, 20, 0, tzinfo=timezone(timedelta(hours=3))
+    )
+
+    results, stats = IddaaComResultsProvider(client).fetch_for_predictions(
+        [old_prediction],
+        start_date="2026-12-27",
+        end_date="2026-12-31",
+        now=local_now,
+    )
+
+    assert results == []
+    assert client.calls == []
+    assert stats["eligible_linked_predictions"] == 0
+    assert stats["linked_predictions_outside_provider_history"] == 1
+    assert stats["status"] == "HISTORY_WINDOW_LIMITED"
