@@ -85,6 +85,11 @@ def _bounded_result_days(
 class IddaaComResultsProvider:
     """Normalizes iddaa live-results records without guessing event identity."""
 
+    # The live-results endpoint accepts the current Turkish date and the
+    # previous three calendar dates. Older dates return InvalidDate; they must
+    # be left to other independently verified result sources.
+    MAX_RESULT_LOOKBACK_DAYS = 3
+
     def __init__(
         self,
         client: Any,
@@ -171,6 +176,10 @@ class IddaaComResultsProvider:
         if not isinstance(reference, datetime) or reference.tzinfo is None or reference.utcoffset() is None:
             raise DataValidationError("iddaa sonuç referans zamanı saat dilimli olmalıdır.")
         reference = reference.astimezone(timezone.utc)
+        provider_today = reference.astimezone(TR_TIMEZONE).date()
+        provider_oldest_day = provider_today - timedelta(
+            days=self.MAX_RESULT_LOOKBACK_DAYS
+        )
         requested_start = _as_date(start_date, "start_date")
         requested_end = _as_date(end_date, "end_date")
         if requested_end < requested_start:
@@ -207,7 +216,14 @@ class IddaaComResultsProvider:
             "ambiguous_event_ids": 0,
             "unmatched_finished_results": 0,
             "settled_predictions": 0,
+            "provider_history_lookback_days": self.MAX_RESULT_LOOKBACK_DAYS,
+            "provider_history_start_date": provider_oldest_day.isoformat(),
+            "linked_predictions_outside_provider_history": 0,
+            "linked_predictions_outside_provider_history_by_sport": {},
+            "result_dates_outside_provider_history_by_sport": {},
         }
+        outside_history_prediction_counts = {"football": 0, "basketball": 0}
+        outside_history_days = {"football": set(), "basketball": set()}
 
         for row in predictions:
             prediction_id = row.get("prediction_id")
@@ -253,12 +269,32 @@ class IddaaComResultsProvider:
             identity = self._event_identity(row)
             if identity is None:
                 continue
+            if local_day < provider_oldest_day or local_day > provider_today:
+                stats["linked_predictions_outside_provider_history"] += 1
+                outside_history_prediction_counts[sport] += 1
+                outside_history_days[sport].add(local_day)
+                continue
             pending.setdefault((sport, event_id), []).append(row)
             query_days_by_sport[sport].add(local_day)
             stats["eligible_linked_predictions"] += 1
 
+        stats["linked_predictions_outside_provider_history_by_sport"] = {
+            sport: count
+            for sport, count in outside_history_prediction_counts.items()
+            if count
+        }
+        stats["result_dates_outside_provider_history_by_sport"] = {
+            sport: len(days)
+            for sport, days in outside_history_days.items()
+            if days
+        }
+
         if not pending:
-            stats["status"] = "NO_LINKED_PENDING_PREDICTIONS"
+            stats["status"] = (
+                "HISTORY_WINDOW_LIMITED"
+                if stats["linked_predictions_outside_provider_history"]
+                else "NO_LINKED_PENDING_PREDICTIONS"
+            )
             return [], stats
 
         results: list[FootballResult | BasketballResult] = []
@@ -371,6 +407,8 @@ class IddaaComResultsProvider:
 
         if stats["result_request_errors"]:
             stats["status"] = "PARTIAL" if results else "FAILED"
+        elif stats["linked_predictions_outside_provider_history"]:
+            stats["status"] = "PARTIAL_HISTORY_WINDOW" if results else "HISTORY_WINDOW_LIMITED"
         elif not results:
             stats["status"] = "NO_VERIFIED_FINISHED_RESULTS"
         return results, stats
