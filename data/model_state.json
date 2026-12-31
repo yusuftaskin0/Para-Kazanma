@@ -430,30 +430,30 @@
       "train_events": 183
     },
     "football-poisson-1.1|draw": {
-      "baseline_holdout_log_loss": 0.601165854055493,
-      "calibrated_holdout_log_loss": 0.5960549047561086,
+      "baseline_holdout_log_loss": 0.6037946344667079,
+      "calibrated_holdout_log_loss": 0.5985767994645284,
       "holdout_end": "2026-12-30T21:39:36.923614+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.005110949299384493,
-      "holdout_start": "2026-12-29T07:15:47.781468+00:00",
+      "holdout_improvement": 0.005217835002179538,
+      "holdout_start": "2026-12-29T07:15:49.751935+00:00",
       "market": "draw",
       "model_version": "football-poisson-1.1",
-      "promoted_at": "2026-12-31T08:55:19.532556+00:00",
+      "promoted_at": "2026-12-31T13:04:58.271300+00:00",
       "temperature": 1.25,
-      "train_events": 370
+      "train_events": 375
     },
     "football-poisson-1.1|home_win": {
-      "baseline_holdout_log_loss": 0.5898541554094666,
-      "calibrated_holdout_log_loss": 0.582051459702171,
+      "baseline_holdout_log_loss": 0.586152581384007,
+      "calibrated_holdout_log_loss": 0.5776385910691261,
       "holdout_end": "2026-12-30T21:39:36.923614+00:00",
       "holdout_events": 30,
-      "holdout_improvement": 0.007802695707295637,
-      "holdout_start": "2026-12-29T07:15:47.781468+00:00",
+      "holdout_improvement": 0.008513990314880981,
+      "holdout_start": "2026-12-29T07:15:49.751935+00:00",
       "market": "home_win",
       "model_version": "football-poisson-1.1",
-      "promoted_at": "2026-12-31T08:55:19.532556+00:00",
+      "promoted_at": "2026-12-31T13:04:58.271300+00:00",
       "temperature": 0.8500000000000001,
-      "train_events": 370
+      "train_events": 375
     },
     "football-poisson-1.1|over_1_5": {
       "baseline_holdout_log_loss": 0.7891959527098471,
@@ -497,7 +497,7 @@
   },
   "active_parameters": {},
   "active_version": "baseline-1",
-  "last_calibration_evaluation_at": "2026-12-31T10:44:48.466727+00:00",
+  "last_calibration_evaluation_at": "2026-12-31T13:04:58.271300+00:00",
   "schema_version": 1,
   "versions": []
 }
