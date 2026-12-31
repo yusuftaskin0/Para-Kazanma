@@ -1,11 +1,11 @@
 # V8 latest settlement reconciliation
 
-- Generated: 2026-12-31T12:57:29.697162+00:00
+- Generated: 2026-12-31T18:51:02.887355+00:00
 - Status: SUCCEEDED
-- Pending checked: 351
-- Newly settled predictions: 8
-- Remaining pending: 356
-- Verified finished but not yet settled: 6
+- Pending checked: 436
+- Newly settled predictions: 67
+- Remaining pending: 383
+- Verified finished but not yet settled: 0
 - Skipped predictions: missing/late pre-match recorded_at: 0
 
 ## Exact iddaa event links
@@ -13,14 +13,14 @@
 
 ## Learning and calibration
 - Checkpoint status: RECORDED
-- Unique settled predictions: 2740
-- Market observations: 40430
-- Overall Brier Score: 0.19450041446232466
-- Overall Log Loss: 0.5641364948891842
-- Overall accuracy: 0.6976007914914667
-- Last-10 early-warning Brier Score: 0.2186014681183441
-- Active calibrators: 38
-- Calibrators promoted this checkpoint: 2
+- Unique settled predictions: 2807
+- Market observations: 41386
+- Overall Brier Score: 0.194666133225097
+- Overall Log Loss: 0.5646785464182739
+- Overall accuracy: 0.6972164500072489
+- Last-10 early-warning Brier Score: 0.2171970963574532
+- Active calibrators: 39
+- Calibrators promoted this checkpoint: 4
 
 ### 30/50/75/100 settled-match milestones
 - 30: READY; Brier=0.2216926639141012; Log Loss=0.6367007450256256; accuracy=0.6462264150943396
@@ -31,43 +31,43 @@
 ## By sport
 
 ### Basketball
-- Pending past kickoff: 63
+- Pending past kickoff: 74
 - Accepted finished results: 6
-- Settled predictions: 0
-- Still pending (all result sources): 63
-- Validation errors: 0
-- Pre-match recording gate skips: 6
-- Detail lookups: 42 attempted; 6 verified; 20 unfinished/invalid; 16 mismatched; 0 failed
-- Team-history rows seen: 681
-- Team-history parseable finished rows: 0
-- Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 2, "finished": 421, "live": 1, "unknown": 44, "upcoming": 213}`
-- Team-history raw sample: `{"away": "Manchester Basketball", "away_score": null, "away_slug": "manchester-basketball", "competition": "British Super League Basketball", "competition_slug": "british-super-league-basketball", "home": "Sheffield Sharks", "home_score": null, "home_slug": "sheffield-sharks", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-31T16:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/manchester-basketball-vs-sheffield-sharks/"}`
-- Team-history raw sample: `{"away": "Sheffield Sharks", "away_score": null, "away_slug": "sheffield-sharks", "competition": "British Super League Basketball", "competition_slug": "british-super-league-basketball", "home": "London Lions", "home_score": null, "home_slug": "london-lions", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T18:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/london-lions-vs-sheffield-sharks/"}`
-- Team-history raw sample: `{"away": "Leicester Riders", "away_score": null, "away_slug": "leicester-riders", "competition": "British Basketball League Cup", "competition_slug": "british-basketball-league-cup", "home": "Sheffield Sharks", "home_score": null, "home_slug": "sheffield-sharks", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T16:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/leicester-riders-vs-sheffield-sharks/"}`
-- Team-history raw sample: `{"away": "Bristol Academy Flyers", "away_score": null, "away_slug": "bristol-academy-flyers", "competition": "British Super League Basketball", "competition_slug": "british-super-league-basketball", "home": "Sheffield Sharks", "home_score": null, "home_slug": "sheffield-sharks", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-10T19:30:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/sheffield-sharks-vs-bristol-academy-flyers/"}`
-- Team-history raw sample: `{"away": "Sheffield Sharks", "away_score": null, "away_slug": "sheffield-sharks", "competition": "British Super League Basketball", "competition_slug": "british-super-league-basketball", "home": "Caledonia Gladiators", "home_score": null, "home_slug": "caledonia-gladiators", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-22T19:30:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/sheffield-sharks-vs-caledonia-gladiators/"}`
-
-### Football
-- Pending past kickoff: 288
-- Accepted finished results: 4
-- Settled predictions: 7
-- Still pending (all result sources): 293
+- Settled predictions: 6
+- Still pending (all result sources): 79
 - Validation errors: 0
 - Pre-match recording gate skips: 0
-- Detail lookups: 30 attempted; 0 verified; 10 unfinished/invalid; 20 mismatched; 0 failed
-- Team-history rows seen: 848
+- Detail lookups: 43 attempted; 1 verified; 31 unfinished/invalid; 11 mismatched; 0 failed
+- Team-history rows seen: 926
 - Team-history parseable finished rows: 0
 - Team-history exact identity mismatches: 0
-- Team-history status counts: `{"cancelled": 1, "finished": 630, "live": 4, "postponed": 37, "upcoming": 176}`
-- Team-history raw sample: `{"away": "TP Ho Chi Minh  U21", "away_score": "2", "away_slug": "tp-ho-chi-minh-u21", "competition": "Vietnam U21 Championship", "competition_slug": "vietnam-u21-championship", "home": "T T Hanoi U21", "home_score": "4", "home_slug": "t-t-hanoi-u21", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-07-16T11:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/t-t-hanoi-u21-vs-tp-ho-chi-minh-u21/4jwq2ghnyww1m0v/"}`
-- Team-history raw sample: `{"away": "PVF CAND U21", "away_score": "2", "away_slug": "pvf-cand-u21", "competition": "Vietnam U21 Championship", "competition_slug": "vietnam-u21-championship", "home": "TP Ho Chi Minh  U21", "home_score": "1", "home_slug": "tp-ho-chi-minh-u21", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-07-14T11:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/pvf-cand-u21-vs-tp-ho-chi-minh-u21/x7lm7phjyvvgm2w/"}`
-- Team-history raw sample: `{"away": "TP Ho Chi Minh  U21", "away_score": "2", "away_slug": "tp-ho-chi-minh-u21", "competition": "Vietnam U21 Championship", "competition_slug": "vietnam-u21-championship", "home": "Hung Vuong An Giang U21", "home_score": "0", "home_slug": "hung-vuong-an-giang-u21", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-07-12T11:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/tp-ho-chi-minh-u21-vs-hung-vuong-an-giang-u21/jw2r09hky333rz8/"}`
-- Team-history raw sample: `{"away": "SHB Da Nang U21", "away_score": "1", "away_slug": "shb-da-nang-u21", "competition": "Vietnam U21 Championship", "competition_slug": "vietnam-u21-championship", "home": "TP Ho Chi Minh  U21", "home_score": "0", "home_slug": "tp-ho-chi-minh-u21", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-07-05T08:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/shb-da-nang-u21-vs-tp-ho-chi-minh-u21/dn1m1ghlz8yomoe/"}`
-- Team-history raw sample: `{"away": "TP Ho Chi Minh  U21", "away_score": "4", "away_slug": "tp-ho-chi-minh-u21", "competition": "Vietnam U21 Championship", "competition_slug": "vietnam-u21-championship", "home": "Hoang Anh Gia Lai U21", "home_score": "0", "home_slug": "hoang-anh-gia-lai-u21", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-07-03T08:30:00+00:00", "score": null, "status": "finished", "url": "/football/match/tp-ho-chi-minh-u21-vs-hoang-anh-gia-lai-u21/965mkyhkxnd3r1g/"}`
+- Team-history status counts: `{"cancelled": 2, "finished": 570, "live": 8, "unknown": 47, "upcoming": 299}`
+- Team-history raw sample: `{"away": "Troy Trojans", "away_score": "46", "away_slug": "troy-trojans", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "App State Mountaineers", "home_score": "38", "home_slug": "app-state-mountaineers", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-31T18:00:00+00:00", "score": null, "status": "live", "url": "/basketball/match/troy-university-vs-appalachian-state/"}`
+- Team-history raw sample: `{"away": "South Alabama Jaguars", "away_score": null, "away_slug": "south-alabama-jaguars", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "App State Mountaineers", "home_score": null, "home_slug": "app-state-mountaineers", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-02T18:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/appalachian-state-vs-south-alabama/"}`
+- Team-history raw sample: `{"away": "App State Mountaineers", "away_score": null, "away_slug": "app-state-mountaineers", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Arkansas State Red Wolves", "home_score": null, "home_slug": "arkansas-state-red-wolves", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-08T00:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/appalachian-state-vs-arkansas-state/"}`
+- Team-history raw sample: `{"away": "App State Mountaineers", "away_score": null, "away_slug": "app-state-mountaineers", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "UL Monroe Warhawks", "home_score": null, "home_slug": "ul-monroe-warhawks", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-09T20:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/appalachian-state-vs-louisiana-monroe-university/"}`
+- Team-history raw sample: `{"away": "App State Mountaineers", "away_score": null, "away_slug": "app-state-mountaineers", "competition": "National Collegiate Athletic Association", "competition_slug": "national-collegiate-athletic-association", "home": "Old Dominion Monarchs", "home_score": null, "home_slug": "old-dominion-monarchs", "keys": ["away", "away_logo", "away_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2027-01-14T00:00:00+00:00", "score": null, "status": "upcoming", "url": "/basketball/match/old-dominion-vs-appalachian-state/"}`
+
+### Football
+- Pending past kickoff: 362
+- Accepted finished results: 40
+- Settled predictions: 58
+- Still pending (all result sources): 304
+- Validation errors: 0
+- Pre-match recording gate skips: 0
+- Detail lookups: 45 attempted; 7 verified; 21 unfinished/invalid; 2 mismatched; 15 failed
+- Team-history rows seen: 811
+- Team-history parseable finished rows: 1
+- Team-history exact identity mismatches: 0
+- Team-history status counts: `{"finished": 611, "live": 4, "postponed": 45, "upcoming": 151}`
+- Team-history raw sample: `{"away": "Maccabi Amishav Petah Tikva", "away_score": "8", "away_slug": "maccabi-amishav-petah-tikva", "competition": "Israel C League", "competition_slug": "israel-c-league", "home": "Hapoel Bnei Lod", "home_score": "0", "home_slug": "hapoel-bnei-lod", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-31T17:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/maccabi-lroni-amishav-petah-tikva-vs-hapoel-bnei-lod/n54qllh4xd0gqvy/"}`
+- Team-history raw sample: `{"away": "Hapoel Bnei Lod", "away_score": "1", "away_slug": "hapoel-bnei-lod", "competition": "Israel C League", "competition_slug": "israel-c-league", "home": "Hapoel Kiryat Ono", "home_score": "0", "home_slug": "hapoel-kiryat-ono", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-17T17:35:00+00:00", "score": null, "status": "finished", "url": "/football/match/hapoel-kiryat-ono-vs-hapoel-bnei-lod/x7lm7phxojn1m2w/"}`
+- Team-history raw sample: `{"away": "Beitar Kfar Saba Shlomi", "away_score": "1", "away_slug": "beitar-kfar-saba-shlomi", "competition": "Israel C League", "competition_slug": "israel-c-league", "home": "Hapoel Bnei Lod", "home_score": "1", "home_slug": "hapoel-bnei-lod", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-10T17:00:00+00:00", "score": null, "status": "finished", "url": "/football/match/hapoel-bnei-lod-vs-beitar-kfar-saba-shlomi/jw2r09h5n7x1rz8/"}`
+- Team-history raw sample: `{"away": "Hapoel Bnei Lod", "away_score": "0", "away_slug": "hapoel-bnei-lod", "competition": "Israel C League", "competition_slug": "israel-c-league", "home": "Hakoah Amidar Ramat Gan FC", "home_score": "5", "home_slug": "hakoah-amidar-ramat-gan-fc", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-06T18:30:00+00:00", "score": null, "status": "finished", "url": "/football/match/hakoah-amidar-ramat-gan-fc-vs-hapoel-bnei-lod/x7lm7phxo910m2w/"}`
+- Team-history raw sample: `{"away": "Hapoel Bnei Lod", "away_score": "1", "away_slug": "hapoel-bnei-lod", "competition": "Israel C League", "competition_slug": "israel-c-league", "home": "AS Holon Mor", "home_score": "2", "home_slug": "as-holon-mor", "keys": ["away", "away_logo", "away_score", "away_shootout_score", "away_slug", "competition", "competition_logo", "competition_popular", "competition_slug", "country", "country_logo", "country_slug", "coverage_mlive", "home", "home_logo", "home_score", "home_shootout_score", "home_slug", "live_minute", "status", "status_text", "time", "url"], "kickoff": "2026-12-01T18:55:00+00:00", "score": null, "status": "finished", "url": "/football/match/hapoel-bnei-lod-vs-as-holon-mor/l7oqdehj64d9r51/"}`
 
 ## Secondary result providers
-- iddaa.com: {"accepted_finished_results": 1, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 6, "append_only_ledger_links_redundant_with_inline_id": 6, "eligible_linked_predictions": 6, "event_ids_from_append_only_ledger": 0, "invalid_score_events": 0, "linked_predictions_outside_provider_history": 2, "linked_predictions_outside_provider_history_by_sport": {"basketball": 2}, "matched_event_ids": 1, "not_finished_events": 5, "pending_predictions_outside_requested_window": 0, "provider_history_lookback_days": 3, "provider_history_start_date": "2026-12-28", "provider_raw_records": 6, "result_date_candidates_by_sport": {"basketball": 3}, "result_dates_deferred_by_sport": {"basketball": 0}, "result_dates_outside_provider_history_by_sport": {"basketball": 2}, "result_dates_rotation_offset_by_sport": {"basketball": 0}, "result_dates_selected_by_sport": {"basketball": 3}, "result_request_errors": [], "result_requests": 3, "settled_predictions": 1, "sidecar_linked_predictions": 0, "status": "PARTIAL_HISTORY_WINDOW", "unlinked_pending_predictions": 336, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
+- iddaa.com: {"accepted_finished_results": 3, "ambiguous_event_ids": 0, "append_only_ledger_inline_conflicts": 0, "append_only_ledger_invalid_ids": 0, "append_only_ledger_links_available_for_pending_predictions": 9, "append_only_ledger_links_redundant_with_inline_id": 7, "eligible_linked_predictions": 9, "event_ids_from_append_only_ledger": 2, "invalid_score_events": 0, "linked_predictions_outside_provider_history": 2, "linked_predictions_outside_provider_history_by_sport": {"basketball": 2}, "matched_event_ids": 3, "not_finished_events": 5, "pending_predictions_outside_requested_window": 0, "provider_history_lookback_days": 3, "provider_history_start_date": "2026-12-28", "provider_raw_records": 8, "result_date_candidates_by_sport": {"basketball": 3, "football": 1}, "result_dates_deferred_by_sport": {"basketball": 0, "football": 0}, "result_dates_outside_provider_history_by_sport": {"basketball": 2}, "result_dates_rotation_offset_by_sport": {"basketball": 0, "football": 0}, "result_dates_selected_by_sport": {"basketball": 3, "football": 1}, "result_request_errors": [], "result_requests": 4, "settled_predictions": 3, "sidecar_linked_predictions": 2, "status": "PARTIAL_HISTORY_WINDOW", "unlinked_pending_predictions": 361, "unmatched_finished_results": 0, "verified_finished_not_yet_settled": 0}
 
 ## Safety
 Only provider-verified finished events with exact fixture identity are settled. Upcoming, cancelled, delayed, ambiguous, or mismatched events remain pending; no score is inferred.
