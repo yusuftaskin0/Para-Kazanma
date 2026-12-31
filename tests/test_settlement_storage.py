@@ -1039,13 +1039,21 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(self.store.list_records(), [])
 
     def test_provider_detail_lookup_does_not_trust_conflicting_finished_status_text(self):
-        fixture, _ = self.add_prediction()
+        fixture, _ = self.add_prediction(
+            source_payload={
+                "url": "https://sportscore.com/football/match/home-vs-away/lookupslug",
+            }
+        )
 
         class ConflictingStatusClient:
+            def __init__(self):
+                self.calls = []
+
             def get_fixtures_range(self, *, sport, start_date, end_date, status, limit_per_day):
                 return []
 
             def get_match_details(self, *, sport, match_id=None, slug=None, max_retries=None, timeout=None):
+                self.calls.append({"match_id": match_id, "slug": slug})
                 return {"match": {
                     "id": fixture.provider_match_id,
                     "home": fixture.home_name,
@@ -1058,11 +1066,15 @@ class SettlementStoreTests(unittest.TestCase):
                     "away_score": 1,
                 }}
 
+        client = ConflictingStatusClient()
         rows = self.store.reconcile_provider(
-            ConflictingStatusClient(), "2026-01-01", "2026-01-01",
+            client, "2026-01-01", "2026-01-01",
             settled_at=fixture.kickoff + timedelta(hours=3),
         )
         self.assertEqual(rows, [])
+        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(client.calls[0]["match_id"], fixture.provider_match_id)
+        self.assertIsNone(client.calls[0]["slug"])
         stats = self.store.last_reconciliation_stats
         self.assertEqual(stats["detail_lookup_not_finished"], 1)
         self.assertEqual(stats["detail_status_conflicts"], 1)
