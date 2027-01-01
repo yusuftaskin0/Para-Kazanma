@@ -1891,30 +1891,43 @@ class IddaaComOddsProvider:
         response_capture_verified = timestamp_evidence.get("response_capture_verified") is True
         raw_http_date = timestamp_evidence.get("http_date_oldest_observed")
         http_date_at = None
+        capture_lag_seconds: float | None = None
+        capture_failure_reasons: list[str] = []
         if isinstance(raw_http_date, str):
             try:
                 parsed_http_date = datetime.fromisoformat(raw_http_date.replace("Z", "+00:00"))
                 if parsed_http_date.tzinfo is not None and parsed_http_date.utcoffset() is not None:
                     http_date_at = parsed_http_date.astimezone(timezone.utc)
+                    capture_lag_seconds = (captured_at - http_date_at).total_seconds()
                 else:
-                    response_capture_verified = False
+                    capture_failure_reasons.append("HTTP_DATE_TIMEZONE_MISSING")
             except ValueError:
-                response_capture_verified = False
+                capture_failure_reasons.append("HTTP_DATE_UNPARSEABLE")
         else:
-            response_capture_verified = False
+            capture_failure_reasons.append("HTTP_DATE_MISSING")
+
         observation_count = int(timestamp_evidence.get("observation_count", 0) or 0)
-        if (
-            http_date_at is None
-            or not timedelta(0) <= captured_at - http_date_at <= timedelta(minutes=15)
-            or int(timestamp_evidence.get("http_age_seconds_max", 10**9) or 0) > 900
-            or int(timestamp_evidence.get("http_age_invalid_count", 0) or 0) > 0
-            or int(timestamp_evidence.get("http_date_observation_count", 0) or 0) != observation_count
-            or int(timestamp_evidence.get("http_cache_control_observation_count", 0) or 0) != observation_count
-        ):
-            response_capture_verified = False
+        if observation_count < 1:
+            capture_failure_reasons.append("NO_HTTP_OBSERVATIONS")
+        if capture_lag_seconds is not None:
+            if capture_lag_seconds < 0:
+                capture_failure_reasons.append("HTTP_DATE_IN_FUTURE")
+            elif capture_lag_seconds > 900:
+                capture_failure_reasons.append("OLDEST_HTTP_DATE_OLDER_THAN_15_MINUTES")
+        if int(timestamp_evidence.get("http_age_seconds_max", 10**9) or 0) > 900:
+            capture_failure_reasons.append("HTTP_AGE_OVER_15_MINUTES")
+        if int(timestamp_evidence.get("http_age_invalid_count", 0) or 0) > 0:
+            capture_failure_reasons.append("HTTP_AGE_UNPARSEABLE")
+        if int(timestamp_evidence.get("http_date_observation_count", 0) or 0) != observation_count:
+            capture_failure_reasons.append("HTTP_DATE_OBSERVATION_COUNT_MISMATCH")
+        if int(timestamp_evidence.get("http_cache_control_observation_count", 0) or 0) != observation_count:
+            capture_failure_reasons.append("CACHE_CONTROL_OBSERVATION_COUNT_MISMATCH")
         cache_controls = [str(value).casefold() for value in timestamp_evidence.get("http_cache_control_values", [])]
         if not cache_controls or not all("no-store" in value and "no-cache" in value for value in cache_controls):
-            response_capture_verified = False
+            capture_failure_reasons.append("CACHE_CONTROL_NOT_NO_STORE_NO_CACHE")
+        response_capture_verified = response_capture_verified and not capture_failure_reasons
+        if not response_capture_verified and not capture_failure_reasons:
+            capture_failure_reasons.append("HTTP_CAPTURE_EVIDENCE_GATE_FAILED")
         source_updated_at = None
         raw_source_updated_at = timestamp_evidence.get("source_updated_at")
         if source_timestamp_verified and isinstance(raw_source_updated_at, str):
@@ -1946,10 +1959,20 @@ class IddaaComOddsProvider:
             "http_date_observation_count": int(
                 timestamp_evidence.get("http_date_observation_count", 0) or 0
             ),
+            "http_date_oldest_observed": timestamp_evidence.get("http_date_oldest_observed"),
+            "http_date_newest_observed": timestamp_evidence.get("http_date_newest_observed"),
+            "http_capture_lag_seconds": capture_lag_seconds,
             "http_age_observation_count": int(
                 timestamp_evidence.get("http_age_observation_count", 0) or 0
             ),
+            "http_age_header_present_count": int(
+                timestamp_evidence.get("http_age_header_present_count", 0) or 0
+            ),
+            "http_age_invalid_count": int(
+                timestamp_evidence.get("http_age_invalid_count", 0) or 0
+            ),
             "http_age_seconds_max": timestamp_evidence.get("http_age_seconds_max"),
+            "response_capture_failure_reasons": capture_failure_reasons,
             "http_cache_control_observation_count": int(
                 timestamp_evidence.get("http_cache_control_observation_count", 0) or 0
             ),
