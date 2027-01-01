@@ -1952,6 +1952,7 @@ class SettlementStore:
                                 candidate_predictions_by_event_key.get(raw_event_key, [])
                                 if raw_event_key is not None else []
                             )
+                            has_exact_history_candidates = False
                             if isinstance(raw_history_row, dict):
                                 raw_status_value = raw_history_row.get(
                                     "status",
@@ -1970,7 +1971,7 @@ class SettlementStore:
                                     elif not exact_candidates:
                                         team_history_finished_rows_without_exact_candidates += 1
                                     else:
-                                        team_history_finished_rows_with_exact_candidates_unresolved += 1
+                                        has_exact_history_candidates = True
                             history_result = _team_history_result(
                                 service_type,
                                 sport,
@@ -1978,6 +1979,8 @@ class SettlementStore:
                                 exact_candidates,
                                 competition_aliases=competition_aliases,
                             )
+                            if history_result is None and has_exact_history_candidates:
+                                team_history_finished_rows_with_exact_candidates_unresolved += 1
                         if history_result is None:
                             continue
                         team_history_parseable_finished_rows += 1
