@@ -42,10 +42,10 @@ class IddaaComClient:
         })
         self._source_timestamp_observations: list[dict[str, Any]] = []
         self._payload_field_counts: dict[str, dict[str, int]] = {
-            "event": {}, "event_detail": {}, "market": {},
+            "event": {}, "event_detail": {}, "market": {}, "outcome": {},
         }
         self._payload_schema_observations: dict[str, int] = {
-            "event": 0, "event_detail": 0, "market": 0,
+            "event": 0, "event_detail": 0, "market": 0, "outcome": 0,
         }
         self._timestamp_candidate_field_types: dict[str, dict[str, int]] = {}
         self.closed = False
@@ -120,8 +120,16 @@ class IddaaComClient:
             markets = row.get("m")
             if isinstance(markets, list):
                 for market in markets:
-                    if isinstance(market, Mapping):
-                        record_fields("market", market)
+                    if not isinstance(market, Mapping):
+                        continue
+                    record_fields("market", market)
+                    # Odds update metadata, when present, may be attached to
+                    # an individual outcome rather than the market container.
+                    outcomes = market.get("o")
+                    if isinstance(outcomes, list):
+                        for outcome in outcomes:
+                            if isinstance(outcome, Mapping):
+                                record_fields("outcome", outcome)
 
     def source_timestamp_evidence(self) -> dict[str, Any]:
         """Separate source update proof from HTTP cache/response diagnostics."""
