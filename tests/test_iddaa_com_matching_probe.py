@@ -1,4 +1,6 @@
+import ast
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -50,3 +52,20 @@ def test_merge_exact_fixture_sets_rejects_missing_identity():
 
     with pytest.raises(RuntimeError, match="no stable provider identity"):
         merge_exact_fixture_sets([InvalidFixture()])
+
+
+
+def test_live_iddaa_probe_uses_provider_default_supplemental_fixture_cap():
+    source = Path("scripts/probe_iddaa_com_matching.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "discover_mbs_one_fixtures"
+    ]
+
+    assert len(calls) == 1
+    keyword_names = {keyword.arg for keyword in calls[0].keywords}
+    assert "max_supplemental_fixtures" not in keyword_names

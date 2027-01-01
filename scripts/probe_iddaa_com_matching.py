@@ -537,7 +537,6 @@ def main() -> int:
             start_date=now.date(),
             end_date=end_date,
             max_searches=350,
-            max_supplemental_fixtures=100,
         )
         fixtures = merge_exact_fixture_sets(sportscore_fixtures, supplemental_fixtures)
         fixtures_by_identity = {fixture.identity: fixture for fixture in fixtures}
