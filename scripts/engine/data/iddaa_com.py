@@ -1268,7 +1268,7 @@ class IddaaComOddsProvider:
             or not isinstance(max_supplemental_fixtures, int)
             or not 1 <= max_supplemental_fixtures <= 200
         ):
-            raise DataValidationError("max_supplemental_fixtures 1-100 arasında olmalıdır.")
+            raise DataValidationError("max_supplemental_fixtures 1-200 arasında olmalıdır.")
 
         stats: dict[str, Any] = {
             "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,

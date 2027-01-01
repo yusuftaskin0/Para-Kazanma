@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from scripts.engine.data.iddaa_com import IddaaComClient, IddaaComOddsProvider
+from scripts.engine.errors import DataValidationError
 from scripts.engine.schemas import Fixture
 
 NOW = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)
@@ -2388,3 +2389,22 @@ def test_december_31_exact_competition_label_aliases_are_normalized():
     ]
     for source, expected in cases:
         assert provider._normalize_competition(source) == provider._normalize(expected)
+
+
+
+def test_supplemental_fixture_cap_rejects_above_200_with_accurate_message():
+    client = FakeIddaaClient([])
+    provider = IddaaComOddsProvider(client, clock=lambda: NOW)
+    try:
+        provider.discover_mbs_one_fixtures(
+            FakeSportScoreSearch({}),
+            [],
+            now=NOW,
+            start_date=NOW.date(),
+            end_date=NOW.date(),
+            max_supplemental_fixtures=201,
+        )
+    except DataValidationError as exc:
+        assert str(exc) == "max_supplemental_fixtures 1-200 arasında olmalıdır."
+    else:
+        raise AssertionError("A supplemental cap above 200 must be rejected")
