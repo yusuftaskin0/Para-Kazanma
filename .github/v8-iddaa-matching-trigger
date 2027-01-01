@@ -22,3 +22,6 @@ Independent one-shot trigger for read-only iddaa.com exact match and type=1 deta
 
  
 2027-01-01 post-PR #94: rerun read-only iddaa.com discovery after raising the bounded supplemental fixture cap from 100 to 200 and filtering clearly identified weekly-betting accumulator listings before SportScore team searches. Report aggregate listing skips, exact MBS 1/2 discovery, additional fixtures, search request budget, identity match rates, market mapping and source timestamp availability. Keep exact two-team SportScore slug matching, no fuzzy matching, and no EV authorization without source odds-update timestamp.
+
+ 
+2027-01-01 post-PR #94-#98 validation: rerun read-only iddaa.com fixture discovery and market matching against current main. Verify 200 bounded supplemental fixture cap, aggregate-betting skip diagnostics, MBS 1 and MBS 2 coverage, exact kickoff/competition/team joins, nested outcome timestamp schema, and HTTP capture failure reasons. Do not loosen matching, HTTP freshness or EV gates.
