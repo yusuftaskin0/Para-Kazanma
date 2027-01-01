@@ -248,6 +248,41 @@ def _provider_event_slug_identity_compatible(prediction: dict[str, Any], fixture
     )
 
 
+def _detail_lookup_request_cost(row: dict[str, Any]) -> int:
+    """Count exact SportScore detail requests available on one saved prediction."""
+    event = row.get("provider_event")
+    event = event if isinstance(event, dict) else {}
+    has_id = isinstance(row.get("provider_match_id"), str) and bool(
+        row["provider_match_id"].strip()
+    )
+    has_slug = isinstance(event.get("lookup_slug"), str) and bool(
+        event["lookup_slug"].strip()
+    )
+    return int(has_id) + int(has_slug)
+
+
+def _bounded_detail_candidates_by_lookup_budget(
+    rows: list[dict[str, Any]], request_budget: int, rotation: int = 0
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Select a fair rotating candidate batch whose actual lookup cost fits the budget."""
+    if request_budget < 1 or not rows:
+        return [], 0, len(rows)
+    count = len(rows)
+    start = rotation % count
+    selected: list[dict[str, Any]] = []
+    used_requests = 0
+    for offset in range(count):
+        row = rows[(start + offset) % count]
+        cost = _detail_lookup_request_cost(row)
+        if cost < 1 or used_requests + cost > request_budget:
+            continue
+        selected.append(row)
+        used_requests += cost
+        if used_requests == request_budget:
+            break
+    return selected, used_requests, max(0, len(rows) - len(selected))
+
+
 def _bounded_detail_candidates(rows: list[dict[str, Any]], limit: int, rotation: int = 0) -> list[dict[str, Any]]:
     """Select a deterministic contiguous rotating window without repeating the prior batch."""
     if limit < 1 or not rows:
@@ -1470,31 +1505,21 @@ class SettlementStore:
                     # available. Size the row window from the actual candidate set:
                     # legacy rows without saved page slugs can safely use the full
                     # bounded request budget instead of wasting half of it.
-                    def _detail_lookup_count(row: dict[str, Any]) -> int:
-                        event = row.get("provider_event")
-                        event = event if isinstance(event, dict) else {}
-                        has_id = isinstance(row.get("provider_match_id"), str) and bool(
-                            row["provider_match_id"].strip()
-                        )
-                        has_slug = isinstance(event.get("lookup_slug"), str) and bool(
-                            event["lookup_slug"].strip()
-                        )
-                        return int(has_id) + int(has_slug)
-
                     max_lookups_per_candidate = max(
-                        (_detail_lookup_count(row) for row in detail_provider_predictions),
+                        (_detail_lookup_request_cost(row) for row in detail_provider_predictions),
                         default=1,
                     )
-                    candidate_window = max(
+                    # Keep batch rotation deterministic while fitting mixed ID-only
+                    # and ID+slug rows to the actual request budget.
+                    rotation_stride = max(
                         1, detail_lookup_budget // max(1, max_lookups_per_candidate)
                     )
                     rotation_slot = reference_time.toordinal() * 4 + reference_time.hour // 6
-                    rotation = rotation_slot * candidate_window
-                    detail_candidates = _bounded_detail_candidates(
-                        detail_provider_predictions, candidate_window, rotation
-                    )
-                    detail_deferred = max(
-                        0, len(detail_provider_predictions) - len(detail_candidates)
+                    rotation = rotation_slot * rotation_stride
+                    detail_candidates, selected_request_count, detail_deferred = (
+                        _bounded_detail_candidates_by_lookup_budget(
+                            detail_provider_predictions, detail_lookup_budget, rotation
+                        )
                     )
                     for candidate_index, prediction in enumerate(detail_candidates):
                         if detail_queue_exhausted:

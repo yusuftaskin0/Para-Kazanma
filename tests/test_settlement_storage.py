@@ -15,6 +15,8 @@ from scripts.engine.storage.predictions import PredictionStore
 from scripts.engine.storage.settlements import (
     SettlementStore,
     _bounded_detail_candidates,
+    _bounded_detail_candidates_by_lookup_budget,
+    _detail_lookup_request_cost,
     _bounded_date_candidates,
     _index_team_history_predictions,
     _prediction_event_key,
@@ -93,6 +95,53 @@ class BoundedDetailCandidateTests(unittest.TestCase):
             [row["prediction_id"] for row in selected],
             ["p-5", "p-6", "p-0", "p-1", "p-2"],
         )
+
+    def test_lookup_budget_uses_full_capacity_for_id_only_legacy_rows(self):
+        rows = [{"prediction_id": f"id-{index}", "provider_match_id": f"match-{index}"} for index in range(100)]
+        selected, used, deferred = _bounded_detail_candidates_by_lookup_budget(
+            rows, 60, rotation=0
+        )
+        self.assertEqual(len(selected), 60)
+        self.assertEqual(used, 60)
+        self.assertEqual(deferred, 40)
+        self.assertEqual(
+            _detail_lookup_request_cost(selected[0]),
+            1,
+        )
+
+    def test_lookup_budget_accounts_for_mixed_id_and_slug_cost_without_exceeding_limit(self):
+        rows = [
+            {
+                "prediction_id": f"mixed-{index}",
+                "provider_match_id": f"match-{index}",
+                "provider_event": {"lookup_slug": f"slug-{index}"},
+            }
+            if index % 2 == 0
+            else {"prediction_id": f"id-{index}", "provider_match_id": f"match-{index}"}
+            for index in range(100)
+        ]
+        selected, used, deferred = _bounded_detail_candidates_by_lookup_budget(
+            rows, 60, rotation=0
+        )
+        self.assertLessEqual(used, 60)
+        self.assertEqual(used, sum(_detail_lookup_request_cost(row) for row in selected))
+        self.assertEqual(len(selected), 40)
+        self.assertEqual(used, 60)
+        self.assertEqual(deferred, 60)
+
+    def test_lookup_budget_rotates_mixed_candidate_batches_without_duplicates(self):
+        rows = [
+            {"prediction_id": f"p-{index}", "provider_match_id": f"id-{index}"}
+            for index in range(100)
+        ]
+        first, first_used, _ = _bounded_detail_candidates_by_lookup_budget(rows, 20, rotation=0)
+        second, second_used, _ = _bounded_detail_candidates_by_lookup_budget(rows, 20, rotation=20)
+        self.assertEqual(first_used, 20)
+        self.assertEqual(second_used, 20)
+        first_ids = {row["prediction_id"] for row in first}
+        second_ids = {row["prediction_id"] for row in second}
+        self.assertFalse(first_ids & second_ids)
+
 
     def test_detail_lookup_budget_handles_small_and_empty_inputs(self):
         rows = [{"prediction_id": "p-1"}]
