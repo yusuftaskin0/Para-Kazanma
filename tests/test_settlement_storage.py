@@ -1573,6 +1573,73 @@ class SettlementStoreTests(unittest.TestCase):
         )
         self.assertIsNone(result)
 
+    def test_team_history_event_url_slug_fallback_survives_display_identity_pruning(self):
+        kickoff = self.now - timedelta(hours=3)
+        metadata = {
+            "home_slug": "history-home",
+            "away_slug": "history-away",
+            "competition_slug": "history-league",
+        }
+        fixture, prediction = self.add_prediction(
+            "football",
+            source_payload=metadata,
+            kickoff=kickoff,
+            recorded_at=kickoff - timedelta(hours=1),
+            provider_match_id="saved-event-page-id",
+            home="History Home",
+            away="History Away",
+            competition="History League",
+        )
+        prediction["provider_event"] = {
+            **metadata,
+            "lookup_slug": "history-away-vs-history-home",
+        }
+        self.pred_path.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
+
+        # Display names/competition have drifted and kickoff moved by 30 minutes.
+        # The immutable event page and entity slugs still identify the same match.
+        history_row = {
+            "home": "History Home Club",
+            "away": "History Away Club",
+            "home_slug": "history-home",
+            "away_slug": "history-away",
+            "competition": "Renamed History League",
+            "competition_slug": "history-league",
+            "time": (kickoff + timedelta(minutes=30)).isoformat(),
+            "url": "https://sportscore.com/football/match/history-away-vs-history-home",
+            "status": "finished",
+            "home_score": "2",
+            "away_score": "1",
+        }
+
+        class EventPageTeamHistoryClient:
+            MAX_TEAM_HISTORY_QUERIES_PER_SPORT = 10
+
+            def get_fixtures_range(self, **kwargs):
+                return []
+
+            def get_match_details(self, **kwargs):
+                return {}
+
+            def get_team_matches(self, requested_sport, slug, limit):
+                return {"matches": [history_row] if slug == "history-home" else []}
+
+        settled = self.store.reconcile_provider(
+            EventPageTeamHistoryClient(),
+            (kickoff - timedelta(days=1)).date().isoformat(),
+            self.now.date().isoformat(),
+            settled_at=self.now,
+        )
+
+        self.assertEqual(len(settled), 1)
+        self.assertEqual(settled[0]["prediction_id"], prediction["prediction_id"])
+        self.assertEqual(settled[0]["identity_match_method"], "strict_provider_event_slug_fallback")
+        self.assertEqual((settled[0]["home_score"], settled[0]["away_score"]), (2, 1))
+        stats = self.store.last_reconciliation_stats["by_sport"]["football"]
+        self.assertEqual(stats["team_history_finished_rows_with_event_slug_candidates"], 1)
+        self.assertEqual(stats["team_history_finished_rows_with_event_slug_resolved"], 1)
+        self.assertEqual(stats["team_history_finished_rows_with_event_slug_unresolved"], 0)
+
     def test_team_history_backfill_matches_legacy_prediction_without_saved_slug_by_exact_team_name(self):
         target_kickoff = self.now - timedelta(hours=3)
         anchor_kickoff = target_kickoff - timedelta(days=1)

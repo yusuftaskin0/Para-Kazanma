@@ -1058,6 +1058,9 @@ class SettlementStore:
             "team_history_finished_rows_missing_event_key": 0,
             "team_history_finished_rows_without_exact_candidates": 0,
             "team_history_finished_rows_with_exact_candidates_unresolved": 0,
+            "team_history_finished_rows_with_event_slug_candidates": 0,
+            "team_history_finished_rows_with_event_slug_resolved": 0,
+            "team_history_finished_rows_with_event_slug_unresolved": 0,
             "team_history_finished_kickoff_min": None,
             "team_history_finished_kickoff_max": None,
             "team_history_row_status_counts": {},
@@ -1156,6 +1159,9 @@ class SettlementStore:
             team_history_finished_rows_missing_event_key = 0
             team_history_finished_rows_without_exact_candidates = 0
             team_history_finished_rows_with_exact_candidates_unresolved = 0
+            team_history_finished_rows_with_event_slug_candidates = 0
+            team_history_finished_rows_with_event_slug_resolved = 0
+            team_history_finished_rows_with_event_slug_unresolved = 0
             team_history_finished_kickoff_min: datetime | None = None
             team_history_finished_kickoff_max: datetime | None = None
             team_history_row_status_counts: dict[str, int] = {}
@@ -1952,7 +1958,31 @@ class SettlementStore:
                                 candidate_predictions_by_event_key.get(raw_event_key, [])
                                 if raw_event_key is not None else []
                             )
-                            has_exact_history_candidates = False
+                            raw_event_slug_key = _raw_provider_event_slug_key(
+                                sport, raw_history_row
+                            )
+                            event_slug_candidates = (
+                                [
+                                    prediction for prediction in candidate_predictions
+                                    if _prediction_provider_event_slug_key(prediction)
+                                    == raw_event_slug_key
+                                ]
+                                if raw_event_slug_key is not None else []
+                            )
+                            # A provider-issued match-page slug is independent evidence.
+                            # Do not discard a candidate with an exact immutable event
+                            # page merely because display names, league labels, or the
+                            # current kickoff differ from the saved pre-match row.
+                            # _team_history_result still enforces exact page/team/league
+                            # slugs, provider identity, uniqueness, and <=48h kickoff drift.
+                            resolver_candidates_by_id = {
+                                str(candidate.get("prediction_id") or id(candidate)): candidate
+                                for candidate in [*exact_candidates, *event_slug_candidates]
+                            }
+                            resolver_candidates = list(resolver_candidates_by_id.values())
+                            has_exact_history_candidates = bool(exact_candidates)
+                            has_event_slug_candidates = bool(event_slug_candidates)
+                            is_finished_history_row = False
                             if isinstance(raw_history_row, dict):
                                 raw_status_value = raw_history_row.get(
                                     "status",
@@ -1963,22 +1993,31 @@ class SettlementStore:
                                         raw_status_value.get("name") or raw_status_value.get("short")
                                         or raw_status_value.get("type")
                                     )
-                                if isinstance(raw_status_value, str) and raw_status_value.strip().casefold() in {
-                                    "finished", "ft", "full_time", "full-time", "ended", "completed"
-                                }:
-                                    if raw_event_key is None:
-                                        team_history_finished_rows_missing_event_key += 1
-                                    elif not exact_candidates:
-                                        team_history_finished_rows_without_exact_candidates += 1
-                                    else:
-                                        has_exact_history_candidates = True
+                                is_finished_history_row = (
+                                    isinstance(raw_status_value, str)
+                                    and raw_status_value.strip().casefold() in {
+                                        "finished", "ft", "full_time", "full-time", "ended", "completed"
+                                    }
+                                )
+                            if is_finished_history_row:
+                                if raw_event_key is None and not event_slug_candidates:
+                                    team_history_finished_rows_missing_event_key += 1
+                                elif not exact_candidates and not event_slug_candidates:
+                                    team_history_finished_rows_without_exact_candidates += 1
+                                if event_slug_candidates:
+                                    team_history_finished_rows_with_event_slug_candidates += 1
                             history_result = _team_history_result(
                                 service_type,
                                 sport,
                                 raw_history_row,
-                                exact_candidates,
+                                resolver_candidates,
                                 competition_aliases=competition_aliases,
                             )
+                            if is_finished_history_row and event_slug_candidates:
+                                if history_result is None:
+                                    team_history_finished_rows_with_event_slug_unresolved += 1
+                                else:
+                                    team_history_finished_rows_with_event_slug_resolved += 1
                             if history_result is None and has_exact_history_candidates:
                                 team_history_finished_rows_with_exact_candidates_unresolved += 1
                         if history_result is None:
@@ -2155,6 +2194,9 @@ class SettlementStore:
                     "team_history_finished_rows_missing_event_key": team_history_finished_rows_missing_event_key,
                     "team_history_finished_rows_without_exact_candidates": team_history_finished_rows_without_exact_candidates,
                     "team_history_finished_rows_with_exact_candidates_unresolved": team_history_finished_rows_with_exact_candidates_unresolved,
+                    "team_history_finished_rows_with_event_slug_candidates": team_history_finished_rows_with_event_slug_candidates,
+                    "team_history_finished_rows_with_event_slug_resolved": team_history_finished_rows_with_event_slug_resolved,
+                    "team_history_finished_rows_with_event_slug_unresolved": team_history_finished_rows_with_event_slug_unresolved,
                     "team_history_finished_kickoff_min": (
                         team_history_finished_kickoff_min.isoformat()
                         if team_history_finished_kickoff_min else None
@@ -2309,6 +2351,9 @@ class SettlementStore:
                     ("team_history_finished_rows_missing_event_key", team_history_finished_rows_missing_event_key),
                     ("team_history_finished_rows_without_exact_candidates", team_history_finished_rows_without_exact_candidates),
                     ("team_history_finished_rows_with_exact_candidates_unresolved", team_history_finished_rows_with_exact_candidates_unresolved),
+                    ("team_history_finished_rows_with_event_slug_candidates", team_history_finished_rows_with_event_slug_candidates),
+                    ("team_history_finished_rows_with_event_slug_resolved", team_history_finished_rows_with_event_slug_resolved),
+                    ("team_history_finished_rows_with_event_slug_unresolved", team_history_finished_rows_with_event_slug_unresolved),
                     ("team_history_row_status_counts", team_history_row_status_counts),
                     ("team_history_row_samples", team_history_row_samples),
                     ("team_history_identity_mismatch_samples", team_history_identity_mismatch_samples),
