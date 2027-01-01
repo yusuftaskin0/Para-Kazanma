@@ -1646,6 +1646,16 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["team_history_queries"], 1)
         self.assertEqual(stats["team_history_verified_results"], 1)
         self.assertEqual(stats["team_history_results_added"], 1)
+        self.assertEqual(stats["team_history_finished_rows_with_score_pair"], 1)
+        self.assertEqual(stats["team_history_finished_rows_without_score_pair"], 0)
+        self.assertEqual(
+            stats["team_history_finished_kickoff_min"],
+            target_kickoff.isoformat(),
+        )
+        self.assertEqual(
+            stats["team_history_finished_kickoff_max"],
+            target_kickoff.isoformat(),
+        )
         self.assertEqual(len(client.calls), 1)
         # The slug-bearing anchor prediction remains pending: its teams and
         # kickoff do not match the verified historical result.

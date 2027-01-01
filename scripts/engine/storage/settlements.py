@@ -1053,6 +1053,13 @@ class SettlementStore:
             "team_history_rows_seen": 0,
             "team_history_parseable_finished_rows": 0,
             "team_history_identity_mismatch_rows": 0,
+            "team_history_finished_rows_with_score_pair": 0,
+            "team_history_finished_rows_without_score_pair": 0,
+            "team_history_finished_rows_missing_event_key": 0,
+            "team_history_finished_rows_without_exact_candidates": 0,
+            "team_history_finished_rows_with_exact_candidates_unresolved": 0,
+            "team_history_finished_kickoff_min": None,
+            "team_history_finished_kickoff_max": None,
             "team_history_row_status_counts": {},
             "team_history_row_samples": [],
             "team_history_identity_mismatch_samples": [],
@@ -1144,6 +1151,13 @@ class SettlementStore:
             team_history_rows_seen = 0
             team_history_parseable_finished_rows = 0
             team_history_identity_mismatch_rows = 0
+            team_history_finished_rows_with_score_pair = 0
+            team_history_finished_rows_without_score_pair = 0
+            team_history_finished_rows_missing_event_key = 0
+            team_history_finished_rows_without_exact_candidates = 0
+            team_history_finished_rows_with_exact_candidates_unresolved = 0
+            team_history_finished_kickoff_min: datetime | None = None
+            team_history_finished_kickoff_max: datetime | None = None
             team_history_row_status_counts: dict[str, int] = {}
             team_history_row_samples: list[dict[str, Any]] = []
             team_history_identity_mismatch_samples: list[dict[str, Any]] = []
@@ -1892,6 +1906,25 @@ class SettlementStore:
                             team_history_row_status_counts[status_label] = (
                                 team_history_row_status_counts.get(status_label, 0) + 1
                             )
+                            if status_label.strip().casefold() in {
+                                "finished", "ft", "full_time", "full-time", "ended", "completed"
+                            }:
+                                raw_home_score = raw_history_row.get(
+                                    "home_score", raw_history_row.get("homeScore", raw_history_row.get("score_home"))
+                                )
+                                raw_away_score = raw_history_row.get(
+                                    "away_score", raw_history_row.get("awayScore", raw_history_row.get("score_away"))
+                                )
+                                if raw_home_score is not None and raw_away_score is not None:
+                                    team_history_finished_rows_with_score_pair += 1
+                                else:
+                                    team_history_finished_rows_without_score_pair += 1
+                                history_kickoff = _raw_kickoff(raw_history_row)
+                                if history_kickoff is not None:
+                                    if team_history_finished_kickoff_min is None or history_kickoff < team_history_finished_kickoff_min:
+                                        team_history_finished_kickoff_min = history_kickoff
+                                    if team_history_finished_kickoff_max is None or history_kickoff > team_history_finished_kickoff_max:
+                                        team_history_finished_kickoff_max = history_kickoff
                             if len(team_history_row_samples) < 8:
                                 team_history_row_samples.append({
                                     "status": status_label,
@@ -1919,6 +1952,25 @@ class SettlementStore:
                                 candidate_predictions_by_event_key.get(raw_event_key, [])
                                 if raw_event_key is not None else []
                             )
+                            if isinstance(raw_history_row, dict):
+                                raw_status_value = raw_history_row.get(
+                                    "status",
+                                    raw_history_row.get("match_status", raw_history_row.get("matchStatus")),
+                                )
+                                if isinstance(raw_status_value, dict):
+                                    raw_status_value = (
+                                        raw_status_value.get("name") or raw_status_value.get("short")
+                                        or raw_status_value.get("type")
+                                    )
+                                if isinstance(raw_status_value, str) and raw_status_value.strip().casefold() in {
+                                    "finished", "ft", "full_time", "full-time", "ended", "completed"
+                                }:
+                                    if raw_event_key is None:
+                                        team_history_finished_rows_missing_event_key += 1
+                                    elif not exact_candidates:
+                                        team_history_finished_rows_without_exact_candidates += 1
+                                    else:
+                                        team_history_finished_rows_with_exact_candidates_unresolved += 1
                             history_result = _team_history_result(
                                 service_type,
                                 sport,
@@ -2095,6 +2147,19 @@ class SettlementStore:
                     "team_history_rows_seen": team_history_rows_seen,
                     "team_history_parseable_finished_rows": team_history_parseable_finished_rows,
                     "team_history_identity_mismatch_rows": team_history_identity_mismatch_rows,
+                    "team_history_finished_rows_with_score_pair": team_history_finished_rows_with_score_pair,
+                    "team_history_finished_rows_without_score_pair": team_history_finished_rows_without_score_pair,
+                    "team_history_finished_rows_missing_event_key": team_history_finished_rows_missing_event_key,
+                    "team_history_finished_rows_without_exact_candidates": team_history_finished_rows_without_exact_candidates,
+                    "team_history_finished_rows_with_exact_candidates_unresolved": team_history_finished_rows_with_exact_candidates_unresolved,
+                    "team_history_finished_kickoff_min": (
+                        team_history_finished_kickoff_min.isoformat()
+                        if team_history_finished_kickoff_min else None
+                    ),
+                    "team_history_finished_kickoff_max": (
+                        team_history_finished_kickoff_max.isoformat()
+                        if team_history_finished_kickoff_max else None
+                    ),
                     "team_history_row_status_counts": team_history_row_status_counts,
                     "team_history_row_samples": team_history_row_samples,
                     "team_history_identity_mismatch_samples": team_history_identity_mismatch_samples,
@@ -2236,6 +2301,11 @@ class SettlementStore:
                     ("team_history_rows_seen", team_history_rows_seen),
                     ("team_history_parseable_finished_rows", team_history_parseable_finished_rows),
                     ("team_history_identity_mismatch_rows", team_history_identity_mismatch_rows),
+                    ("team_history_finished_rows_with_score_pair", team_history_finished_rows_with_score_pair),
+                    ("team_history_finished_rows_without_score_pair", team_history_finished_rows_without_score_pair),
+                    ("team_history_finished_rows_missing_event_key", team_history_finished_rows_missing_event_key),
+                    ("team_history_finished_rows_without_exact_candidates", team_history_finished_rows_without_exact_candidates),
+                    ("team_history_finished_rows_with_exact_candidates_unresolved", team_history_finished_rows_with_exact_candidates_unresolved),
                     ("team_history_row_status_counts", team_history_row_status_counts),
                     ("team_history_row_samples", team_history_row_samples),
                     ("team_history_identity_mismatch_samples", team_history_identity_mismatch_samples),
