@@ -620,7 +620,7 @@ def test_direct_price_snapshot_accepts_fresh_non_cached_http_capture_evidence():
     assert snapshot.response_capture_verified is True
     assert snapshot.source_timestamp_verified is False
     assert stats["response_capture_verified"] is True
-    assert stats["http_capture_lag_seconds"] == pytest.approx(120.0, abs=1.0)
+    assert abs(stats["http_capture_lag_seconds"] - 120.0) <= 1.0
     assert stats["http_age_header_present_count"] == 2
     assert stats["http_age_invalid_count"] == 0
     assert stats["response_capture_failure_reasons"] == []
@@ -683,7 +683,7 @@ def test_direct_price_snapshot_rejects_http_date_older_than_fifteen_minutes():
 
     assert snapshot.is_fresh(now=NOW) is False
     assert snapshot.response_capture_verified is False
-    assert stats["http_capture_lag_seconds"] == pytest.approx(1200.0, abs=1.0)
+    assert abs(stats["http_capture_lag_seconds"] - 1200.0) <= 1.0
     assert stats["response_capture_failure_reasons"] == [
         "OLDEST_HTTP_DATE_OLDER_THAN_15_MINUTES"
     ]
