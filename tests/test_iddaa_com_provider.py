@@ -230,9 +230,59 @@ def test_search_budget_supports_more_than_legacy_140_exact_team_lookups():
 
     assert len(fixtures) == 75, stats
     assert stats["search_budget_limit"] == 150
-    assert stats["supplemental_fixture_budget"] == 100
+    assert stats["supplemental_fixture_budget"] == 200
     assert stats["search_requests"] == 150
     assert stats["search_budget_exhausted"] == 0
+
+
+def test_default_supplemental_fixture_budget_allows_more_than_100_exact_events():
+    events = []
+    slugs = {}
+    for index in range(120):
+        home, away = f"Cap Home {index}", f"Cap Away {index}"
+        event = football_event(home=home, away=away)
+        event["i"] = 9000 + index
+        events.append(event)
+        slugs[home] = f"cap-home-{index}"
+        slugs[away] = f"cap-away-{index}"
+
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "League", "si": "1"}], football=events
+    )
+    sportscore = FakeSportScoreSearch(slugs)
+    fixtures, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+
+    assert len(fixtures) == 120, stats
+    assert stats["supplemental_fixture_budget"] == 200
+    assert stats["search_requests"] == 240
+    assert stats["search_budget_exhausted"] == 0
+
+
+def test_weekly_betting_aggregate_events_are_skipped_before_team_search():
+    event = football_event(home="Lig 1", away="15. Hafta (9 Maç)")
+    client = FakeIddaaClient(
+        [{"i": 10, "n": "Fransa Lig 1 Haftalık Bahisler", "si": "1"}],
+        football=[event],
+    )
+    sportscore = FakeSportScoreSearch({
+        "Lig 1": "not-a-real-team",
+        "15. Hafta (9 Maç)": "not-a-real-opponent",
+    })
+
+    fixtures, stats = IddaaComOddsProvider(
+        client, clock=lambda: NOW
+    ).discover_mbs_one_fixtures(
+        sportscore, [], now=NOW, start_date=NOW.date(), end_date=NOW.date(),
+    )
+
+    assert fixtures == []
+    assert sportscore.calls == []
+    assert stats["aggregate_betting_events_skipped"] == 1
+    assert stats["aggregate_betting_event_samples"][0]["event_id"] == "123"
 
 
 def test_search_budget_exhaustion_is_reported_separately_from_not_found():

@@ -1191,6 +1191,27 @@ class IddaaComOddsProvider:
             return next(iter(slugs)), False
         return None, len(slugs) > 1
 
+    @classmethod
+    def _is_aggregate_betting_event(
+        cls, competition: Any, home: Any, away: Any
+    ) -> bool:
+        """Reject weekly-round accumulator listings; they are not real fixtures."""
+        normalized_competition = cls._normalize(competition)
+        aggregate_markers = (
+            "haftalık bahisler",
+            "haftalik bahisler",
+            "weekly bets",
+            "weekly betting",
+        )
+        if any(marker in normalized_competition for marker in aggregate_markers):
+            return True
+
+        round_placeholder = re.compile(r"^\s*\d{1,2}\.?\s*(?:hafta|week)\b")
+        return any(
+            bool(round_placeholder.search(cls._normalize(team_name)))
+            for team_name in (home, away)
+        )
+
     def discover_mbs_one_fixtures(
         self,
         sportscore_client: Any,
@@ -1200,7 +1221,7 @@ class IddaaComOddsProvider:
         start_date: date | str,
         end_date: date | str,
         max_searches: int = 350,
-        max_supplemental_fixtures: int = 100,
+        max_supplemental_fixtures: int = 200,
     ) -> tuple[list[Fixture], dict[str, Any]]:
         """Build exact iddaa-sourced MBS=1/2 fixtures when SportScore omits the event.
 
@@ -1237,13 +1258,14 @@ class IddaaComOddsProvider:
         if (
             isinstance(max_supplemental_fixtures, bool)
             or not isinstance(max_supplemental_fixtures, int)
-            or not 1 <= max_supplemental_fixtures <= 100
+            or not 1 <= max_supplemental_fixtures <= 200
         ):
             raise DataValidationError("max_supplemental_fixtures 1-100 arasında olmalıdır.")
 
         stats: dict[str, Any] = {
             "status": "SUCCEEDED", "events_seen": 0, "mbs_one_events": 0,
             "mbs_two_events": 0, "mbs_supported_events": 0,
+            "aggregate_betting_events_skipped": 0, "aggregate_betting_event_samples": [],
             "existing_fixture_matches": 0, "supplemental_fixtures_created": 0,
             "search_budget_limit": max_searches,
             "supplemental_fixture_budget": max_supplemental_fixtures,
@@ -1329,6 +1351,18 @@ class IddaaComOddsProvider:
                     stats["duplicate_event_ids_skipped"] += 1
                     continue
                 seen_event_ids.add(event_key)
+
+                if self._is_aggregate_betting_event(comp_name, home, away):
+                    stats["aggregate_betting_events_skipped"] += 1
+                    if len(stats["aggregate_betting_event_samples"]) < 10:
+                        stats["aggregate_betting_event_samples"].append({
+                            "event_id": str(event_id).strip(),
+                            "competition": comp_name.strip(),
+                            "home": home.strip(),
+                            "away": away.strip(),
+                            "kickoff": kickoff.isoformat(),
+                        })
+                    continue
 
                 normalized_home, home_aliased = self._normalize_team(home, comp_name)
                 normalized_away, away_aliased = self._normalize_team(away, comp_name)
