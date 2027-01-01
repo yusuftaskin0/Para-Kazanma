@@ -1649,6 +1649,10 @@ class SettlementStoreTests(unittest.TestCase):
         self.assertEqual(stats["team_history_finished_rows_with_score_pair"], 1)
         self.assertEqual(stats["team_history_finished_rows_without_score_pair"], 0)
         self.assertEqual(
+            stats["team_history_finished_rows_with_exact_candidates_unresolved"],
+            0,
+        )
+        self.assertEqual(
             stats["team_history_finished_kickoff_min"],
             target_kickoff.isoformat(),
         )
