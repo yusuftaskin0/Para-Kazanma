@@ -2408,3 +2408,24 @@ def test_supplemental_fixture_cap_rejects_above_200_with_accurate_message():
         assert str(exc) == "max_supplemental_fixtures 1-200 arasında olmalıdır."
     else:
         raise AssertionError("A supplemental cap above 200 must be rejected")
+
+
+
+def test_january_first_live_same_kickoff_team_aliases_are_competition_scoped():
+    provider = IddaaComOddsProvider(FakeIddaaClient([]), clock=lambda: NOW)
+    cases = [
+        ("İspanya Primera RFEF", "Murcia", "Real Murcia"),
+        ("İspanya Primera RFEF", "Lugo", "CD Lugo"),
+        ("Hong Kong Premier Lig", "LEE Man Warriors FC", "Lee Man"),
+    ]
+    for competition, incoming, expected in cases:
+        normalized, applied = provider._normalize_team(incoming, competition)
+        assert applied is True
+        assert normalized == provider._normalize(expected)
+        unchanged, unrelated_applied = provider._normalize_team(
+            incoming, "unrelated competition"
+        )
+        assert unrelated_applied is False
+        assert unchanged == provider._normalize(incoming)
+
+

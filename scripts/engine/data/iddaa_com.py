@@ -493,6 +493,11 @@ class IddaaComOddsProvider:
         ("Portekiz Premier Lig", "A. de Viseu"): "Viseu",
         ("İspanya La Liga", "Athletic Bilbao"): "Athletic Club",
         ("İspanya La Liga 2", "Club Deportivo Eldense"): "Eldense",
+        # Exact same-time MBS fixtures from the 2027-01-01 iddaa/SportScore audit:
+        # the opposite team and competition match uniquely at the same kickoff.
+        ("İspanya Primera RFEF", "Murcia"): "Real Murcia",
+        ("İspanya Primera RFEF", "Lugo"): "CD Lugo",
+        ("Hong Kong Premier Lig", "LEE Man Warriors FC"): "Lee Man",
         ("ABD Amerika Basketbol Ligi", "Cleveland"): "Cleveland Cavaliers",
         ("ABD Amerika Basketbol Ligi", "New York"): "New York Knicks",
         ("ABD Amerika Basketbol Ligi", "Charlotte"): "Charlotte Hornets",
