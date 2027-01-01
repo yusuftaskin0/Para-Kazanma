@@ -17,3 +17,5 @@ Independent one-shot trigger for read-only iddaa.com exact match and type=1 deta
 
 
 2026-12-31 post-PR-90 live validation: repeat the direct iddaa.com odds reconciliation after the second round of 24 exact competition-scoped senior-team aliases. Compare the 122/898 (13.59%) baseline from run 52932539422; report priced fixtures, exact identity matches, MBS 1/MBS 2 split, search resolution/unresolved counts, supplemental fixtures, event-detail success/failure, and full market key coverage. Also confirm PR #89 detail lookup budget change remains independent and no match/competition/kickoff gates were relaxed. Do not apply ambiguous youth, women's, reserve, or unresolved team candidates.
+
+2027-01-01 post-PR #93: rerun direct iddaa event/market matching after settlement diagnostics, measure exact identity, MBS 1/2 coverage, missing fixture/competition mapping and market timestamp availability. Keep all ambiguous or stale quotes excluded from EV.
