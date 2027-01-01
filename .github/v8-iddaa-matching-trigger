@@ -25,3 +25,6 @@ Independent one-shot trigger for read-only iddaa.com exact match and type=1 deta
 
  
 2027-01-01 post-PR #94-#98 validation: rerun read-only iddaa.com fixture discovery and market matching against current main. Verify 200 bounded supplemental fixture cap, aggregate-betting skip diagnostics, MBS 1 and MBS 2 coverage, exact kickoff/competition/team joins, nested outcome timestamp schema, and HTTP capture failure reasons. Do not loosen matching, HTTP freshness or EV gates.
+
+ 
+2027-01-01 post-PR #99/#100/#101 current-main live validation: verify the full provider-default supplemental fixture cap of 200 with the probe override removed; report aggregate weekly-betting events skipped, fixture counts, MBS 1/2 coverage, exact team/competition/kickoff matching, mapped market counts, nested outcome timestamp field diagnostics, and HTTP response-capture failure reasons. Include the three competition-scoped exact aliases for Murcia/Real Murcia, Lugo/CD Lugo, and LEE Man Warriors/Lee Man. Do not relax exact identity, HTTP freshness, or EV gates.
