@@ -2052,7 +2052,11 @@ def test_iddaa_payload_timestamp_fields_are_reported_but_not_trusted_as_freshnes
                     "t": 1,
                     "st": 1,
                     "marketUpdatedAt": "2026-12-27T19:01:00+00:00",
-                    "o": [],
+                    "o": [{
+                        "n": "1",
+                        "odd": 1.85,
+                        "updatedAt": "2026-12-27T19:00:30+00:00",
+                    }],
                 }],
             }]
         },
@@ -2066,7 +2070,11 @@ def test_iddaa_payload_timestamp_fields_are_reported_but_not_trusted_as_freshnes
                 "t": 1,
                 "st": 1,
                 "updateTime": 1798398120,
-                "o": [],
+                "o": [{
+                    "n": "1",
+                    "odd": 1.90,
+                    "oddsUpdatedAt": 1798398090,
+                }],
             }],
         },
     }
@@ -2086,12 +2094,15 @@ def test_iddaa_payload_timestamp_fields_are_reported_but_not_trusted_as_freshnes
         "event": 1,
         "event_detail": 1,
         "market": 2,
+        "outcome": 2,
     }
     assert evidence["timestamp_candidate_field_types"] == {
         "event.updatedAt": {"str": 1},
         "event_detail.lastModified": {"str": 1},
         "market.marketUpdatedAt": {"str": 1},
         "market.updateTime": {"int": 1},
+        "outcome.oddsUpdatedAt": {"int": 1},
+        "outcome.updatedAt": {"str": 1},
     }
 
 
