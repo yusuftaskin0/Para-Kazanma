@@ -122,7 +122,7 @@
     ],
     "duplicate_event_ids_skipped": 0,
     "event_feed_errors": [],
-    "events_seen": 655,
+    "events_seen": 683,
     "existing_fixture_matches": 11,
     "mbs_one_events": 81,
     "mbs_supported_events": 189,
@@ -233,6 +233,17 @@
         "home": "Stockport",
         "home_slug_found": true,
         "kickoff": "2027-01-02T15:00:00+00:00",
+        "mbs": 2,
+        "sport": "football"
+      },
+      {
+        "away": "Ajman Club",
+        "away_slug_found": true,
+        "competition": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "event_id": "3434477",
+        "home": "AL Dhafra Scc",
+        "home_slug_found": false,
+        "kickoff": "2027-01-02T12:55:00+00:00",
         "mbs": 2,
         "sport": "football"
       },
@@ -435,17 +446,6 @@
         "sport": "football"
       },
       {
-        "away": "Ajman Club",
-        "away_slug_found": true,
-        "competition": "Birleşik Arap Emirlikleri Gulf Ligi",
-        "event_id": "3434477",
-        "home": "AL Dhafra Scc",
-        "home_slug_found": false,
-        "kickoff": "2027-01-02T12:55:00+00:00",
-        "mbs": 2,
-        "sport": "football"
-      },
-      {
         "away": "Angers",
         "away_slug_found": false,
         "competition": "Fransa Ligue 1",
@@ -497,6 +497,17 @@
         "home": "Olimpia Milano",
         "home_slug_found": true,
         "kickoff": "2027-01-02T16:00:00+00:00",
+        "mbs": 2,
+        "sport": "basketball"
+      },
+      {
+        "away": "Treviso",
+        "away_slug_found": false,
+        "competition": "İtalya Serie A",
+        "event_id": "3425982",
+        "home": "Cantu",
+        "home_slug_found": false,
+        "kickoff": "2027-01-03T16:30:00+00:00",
         "mbs": 2,
         "sport": "basketball"
       },
@@ -563,17 +574,6 @@
         "home": "VFL Kirchheim Knights",
         "home_slug_found": true,
         "kickoff": "2027-01-02T17:00:00+00:00",
-        "mbs": 2,
-        "sport": "basketball"
-      },
-      {
-        "away": "Tigers Tubingen",
-        "away_slug_found": false,
-        "competition": "Almanya Pro A",
-        "event_id": "3425787",
-        "home": "Bremerhaven",
-        "home_slug_found": false,
-        "kickoff": "2027-01-03T15:00:00+00:00",
         "mbs": 2,
         "sport": "basketball"
       }
@@ -838,6 +838,25 @@
         ],
         "side": "away",
         "source_team_name": "Burton Albion",
+        "sport": "football"
+      },
+      {
+        "ambiguous": false,
+        "candidate_names": [
+          "Al Dhafra SCC U19"
+        ],
+        "competition": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "event_id": "3434477",
+        "query": "AL Dhafra Scc",
+        "response_keys": [
+          "competitions",
+          "players",
+          "query",
+          "sport",
+          "teams"
+        ],
+        "side": "home",
+        "source_team_name": "AL Dhafra Scc",
         "sport": "football"
       },
       {
@@ -1331,25 +1350,6 @@
       {
         "ambiguous": false,
         "candidate_names": [
-          "Al Dhafra SCC U19"
-        ],
-        "competition": "Birleşik Arap Emirlikleri Gulf Ligi",
-        "event_id": "3434477",
-        "query": "AL Dhafra Scc",
-        "response_keys": [
-          "competitions",
-          "players",
-          "query",
-          "sport",
-          "teams"
-        ],
-        "side": "home",
-        "source_team_name": "AL Dhafra Scc",
-        "sport": "football"
-      },
-      {
-        "ambiguous": false,
-        "candidate_names": [
           "Toulouse FC",
           "Toulouse Women",
           "Toulouse FC II",
@@ -1435,7 +1435,7 @@
       }
     ]
   },
-  "generated_at": "2027-01-02T12:05:04.536474+00:00",
+  "generated_at": "2027-01-02T12:27:22.952035+00:00",
   "odds_matching": {
     "ambiguous_events_skipped": 0,
     "competition_mismatch_samples": [
@@ -1542,13 +1542,13 @@
     "event_details_attempted": 98,
     "event_details_failed": 0,
     "event_details_identity_mismatch": 0,
-    "event_details_markets_used": 6617,
+    "event_details_markets_used": 6630,
     "event_details_mbs_mismatch": 0,
     "event_details_succeeded": 98,
     "events_identity_matched": 98,
-    "events_mbs_not_one": 463,
+    "events_mbs_not_one": 493,
     "events_mbs_not_one_by_sport": {
-      "basketball": 206,
+      "basketball": 236,
       "football": 257
     },
     "events_mbs_not_one_identity_matched": 13,
@@ -1685,18 +1685,18 @@
     "events_mbs_two": 108,
     "events_mbs_two_identity_matched": 39,
     "events_missing_id": 0,
-    "events_returned": 652,
+    "events_returned": 682,
     "events_returned_by_sport": {
-      "basketball": 292,
+      "basketball": 322,
       "football": 360
     },
-    "events_without_competition_fixture_at_kickoff": 333,
-    "events_without_fixture_at_kickoff": 140,
+    "events_without_competition_fixture_at_kickoff": 339,
+    "events_without_fixture_at_kickoff": 164,
     "events_without_usable_markets": 0,
-    "fixtures_considered": 708,
+    "fixtures_considered": 770,
     "fixtures_considered_by_sport": {
-      "basketball": 195,
-      "football": 513
+      "basketball": 222,
+      "football": 548
     },
     "fixtures_mbs_one_priced": 59,
     "fixtures_mbs_two_priced": 39,
@@ -1713,10 +1713,10 @@
     "http_cache_control_values": [
       "no-cache, no-store, max-age=0, must-revalidate"
     ],
-    "http_capture_lag_seconds": 375.532753,
-    "http_date_newest_observed": "2027-01-02T12:05:04+00:00",
+    "http_capture_lag_seconds": 371.946058,
+    "http_date_newest_observed": "2027-01-02T12:27:22+00:00",
     "http_date_observation_count": 102,
-    "http_date_oldest_observed": "2027-01-02T11:58:49+00:00",
+    "http_date_oldest_observed": "2027-01-02T12:21:11+00:00",
     "http_etag_observation_count": 0,
     "http_expires_observation_count": 102,
     "kickoff_mismatches": 0,
@@ -1771,12 +1771,11 @@
       "basketball:over_168_5": 5,
       "basketball:over_169_5": 4,
       "basketball:over_170_5": 4,
-      "basketball:over_171_5": 4,
+      "basketball:over_171_5": 5,
       "basketball:over_172_5": 4,
       "basketball:over_173_5": 4,
       "basketball:over_174_5": 3,
       "basketball:over_175_5": 1,
-      "basketball:over_176_5": 1,
       "basketball:over_178_5": 1,
       "basketball:over_179_5": 2,
       "basketball:over_180_5": 3,
@@ -1832,12 +1831,11 @@
       "basketball:under_168_5": 5,
       "basketball:under_169_5": 4,
       "basketball:under_170_5": 4,
-      "basketball:under_171_5": 4,
+      "basketball:under_171_5": 5,
       "basketball:under_172_5": 4,
       "basketball:under_173_5": 4,
       "basketball:under_174_5": 3,
       "basketball:under_175_5": 1,
-      "basketball:under_176_5": 1,
       "basketball:under_178_5": 1,
       "basketball:under_179_5": 2,
       "basketball:under_180_5": 3,
@@ -1878,11 +1876,11 @@
       "football:away_goals_over_0_5": 57,
       "football:away_goals_over_1_5": 67,
       "football:away_goals_over_2_5": 20,
-      "football:away_goals_over_3_5": 5,
+      "football:away_goals_over_3_5": 4,
       "football:away_goals_under_0_5": 57,
       "football:away_goals_under_1_5": 67,
       "football:away_goals_under_2_5": 20,
-      "football:away_goals_under_3_5": 5,
+      "football:away_goals_under_3_5": 4,
       "football:away_win": 68,
       "football:btts_no": 70,
       "football:btts_yes": 70,
@@ -1937,13 +1935,13 @@
       "basketball:2:750": 5,
       "basketball:2:769": 10,
       "basketball:2:776": 108,
-      "basketball:2:777": 95,
-      "basketball:2:831": 2,
-      "basketball:2:832": 2,
-      "basketball:2:833": 2,
-      "basketball:2:834": 2,
-      "basketball:2:835": 2,
-      "basketball:2:836": 2,
+      "basketball:2:777": 94,
+      "basketball:2:831": 4,
+      "basketball:2:832": 4,
+      "basketball:2:833": 4,
+      "basketball:2:834": 4,
+      "basketball:2:835": 4,
+      "basketball:2:836": 4,
       "basketball:2:867": 26,
       "basketball:2:868": 21,
       "basketball:2:869": 27,
@@ -2017,8 +2015,8 @@
       "football:2:86": 63,
       "football:2:861": 70,
       "football:2:862": 70,
-      "football:2:863": 122,
-      "football:2:864": 40,
+      "football:2:863": 123,
+      "football:2:864": 41,
       "football:2:865": 33,
       "football:2:866": 70,
       "football:2:87": 64,
@@ -2050,7 +2048,7 @@
       "basketball": {
         "1": 12,
         "2": 74,
-        "3": 206
+        "3": 236
       },
       "football": {
         "1": 69,
@@ -2060,29 +2058,29 @@
     },
     "payload_field_counts": {
       "event": {
-        "an": 1307,
-        "bgi": 268,
-        "bp": 1307,
-        "bri": 1307,
-        "ci": 1307,
-        "d": 1307,
-        "hc": 1307,
-        "hi": 711,
-        "hn": 1307,
+        "an": 1365,
+        "bgi": 258,
+        "bp": 1365,
+        "bri": 1365,
+        "ci": 1365,
+        "d": 1365,
+        "hc": 1365,
+        "hi": 706,
+        "hn": 1365,
         "hr": 160,
         "hs": 30,
-        "i": 1307,
-        "il": 1307,
+        "i": 1365,
+        "il": 1365,
         "kMbc": 2,
-        "kOdd": 1307,
-        "m": 1307,
-        "mbc": 1307,
-        "oc": 1307,
-        "pai": 1307,
-        "phi": 1307,
-        "s": 1307,
-        "sid": 1307,
-        "v": 1307
+        "kOdd": 1365,
+        "m": 1365,
+        "mbc": 1365,
+        "oc": 1365,
+        "pai": 1365,
+        "phi": 1365,
+        "s": 1365,
+        "sid": 1365,
+        "v": 1365
       },
       "event_detail": {
         "an": 98,
@@ -2111,29 +2109,29 @@
         "v": 98
       },
       "market": {
-        "i": 23992,
-        "mbc": 23992,
-        "o": 23992,
-        "s": 23992,
-        "sov": 12810,
-        "st": 23992,
-        "t": 23992,
-        "v": 23992
+        "i": 24062,
+        "mbc": 24062,
+        "o": 24062,
+        "s": 24062,
+        "sov": 12840,
+        "st": 24062,
+        "t": 24062,
+        "v": 24062
       },
       "outcome": {
-        "n": 90199,
-        "no": 90199,
-        "odd": 90199,
-        "wodd": 90199
+        "n": 91070,
+        "no": 91070,
+        "odd": 91070,
+        "wodd": 91070
       }
     },
     "payload_schema_observations": {
-      "event": 1307,
+      "event": 1365,
       "event_detail": 98,
-      "market": 23992,
-      "outcome": 90199
+      "market": 24062,
+      "outcome": 91070
     },
-    "prices_mapped": 2471,
+    "prices_mapped": 2469,
     "response_capture_failure_reasons": [],
     "response_capture_verified": true,
     "source": "iddaa.com:sportsbookv2",
@@ -2186,7 +2184,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -2235,6 +2233,13 @@
             "away_name_exact": false,
             "competition": "Italian Serie C",
             "home": "AS Sorrento Calcio",
+            "home_name_exact": false
+          },
+          {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
             "home_name_exact": false
           },
           {
@@ -2356,7 +2361,7 @@
             "home": "Al Faisaly"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -2408,10 +2413,149 @@
             "home_name_exact": false
           },
           {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
+            "home_name_exact": false
+          },
+          {
             "away": "Asswehly SC",
             "away_name_exact": false,
             "competition": "Libyan Premier League",
             "home": "Al-Madina SC",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3423854",
+        "iddaa_away": "Rhyl FC",
+        "iddaa_competition": "Galler Championship",
+        "iddaa_home": "Holyhead Hotspur",
+        "kickoff_utc": "2027-01-02T14:00:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Llantwit Major",
+            "competition": "Welsh Cymru Championship",
+            "home": "Baglan Dragons"
+          },
+          {
+            "away": "Sport in Caerphilly",
+            "competition": "Welsh Cymru Championship",
+            "home": "Cardiff Draconians FC"
+          },
+          {
+            "away": "Llanelli Town AFC",
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontardawe Town"
+          },
+          {
+            "away": "Treowen Stars",
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontypridd Town"
+          },
+          {
+            "away": "Afan Lido",
+            "competition": "Welsh Cymru Championship",
+            "home": "Swansea University"
+          },
+          {
+            "away": "Newport City",
+            "competition": "Welsh Cymru Championship",
+            "home": "Trey Thomas Drossel"
+          },
+          {
+            "away": "Caerau Ely",
+            "competition": "Welsh Cymru Championship",
+            "home": "Ynyshir Albions"
+          },
+          {
+            "away": "Porthmadog",
+            "competition": "Welsh Cymru Championship",
+            "home": "Bala Town F.C."
+          },
+          {
+            "away": "Denbigh Town",
+            "competition": "Welsh Cymru Championship",
+            "home": "Bangor 1876"
+          },
+          {
+            "away": "Penrhyncoch",
+            "competition": "Welsh Cymru Championship",
+            "home": "Caersws"
+          }
+        ],
+        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Llantwit Major",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Baglan Dragons",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sport in Caerphilly",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Cardiff Draconians FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Llanelli Town AFC",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontardawe Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Treowen Stars",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontypridd Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Afan Lido",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Swansea University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Newport City",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Trey Thomas Drossel",
+            "home_name_exact": false
+          },
+          {
+            "away": "Caerau Ely",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Ynyshir Albions",
+            "home_name_exact": false
+          },
+          {
+            "away": "Porthmadog",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Bala Town F.C.",
+            "home_name_exact": false
+          },
+          {
+            "away": "Denbigh Town",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Bangor 1876",
+            "home_name_exact": false
+          },
+          {
+            "away": "Penrhyncoch",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Caersws",
             "home_name_exact": false
           }
         ]
@@ -2474,7 +2618,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -2566,13 +2710,20 @@
             "home": "Baniyas Club"
           }
         ],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Ahli Al-Fujirah",
             "away_name_exact": false,
             "competition": "United Arab Emirates Division 1 Group A",
             "home": "Al-Jazira Al-Hamra",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Thaid U21",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates U21",
+            "home": "Circle Dubai U21",
             "home_name_exact": false
           },
           {
@@ -2601,27 +2752,6 @@
             "away_name_exact": false,
             "competition": "United Arab Emirates Adnoc Pro-League",
             "home": "Baniyas Club",
-            "home_name_exact": false
-          },
-          {
-            "away": "FC Palm City",
-            "away_name_exact": false,
-            "competition": "United Arab Emirates Division 1 Group A",
-            "home": "Al Arabi(UAE)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dibba Al-Hisn",
-            "away_name_exact": false,
-            "competition": "United Arab Emirates Division 1 Group A",
-            "home": "Al-Hamriyah",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Nahda SC",
-            "away_name_exact": false,
-            "competition": "Oman Professional League",
-            "home": "Bahla SC",
             "home_name_exact": false
           },
           {
@@ -2658,7 +2788,7 @@
             "home": "Kampala City Council FC"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -2750,7 +2880,7 @@
             "home": "Kampala City Council FC"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -2934,7 +3064,7 @@
             "home": "Juventud Torremolinos CF"
           }
         ],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -3138,7 +3268,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -3270,7 +3400,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -3340,6 +3470,98 @@
             "away_name_exact": false,
             "competition": "Welsh Cymru Championship",
             "home": "Caersws",
+            "home_name_exact": false
+          }
+        ]
+      },
+      {
+        "event_id": "3434477",
+        "iddaa_away": "Ajman Club",
+        "iddaa_competition": "Birleşik Arap Emirlikleri Gulf Ligi",
+        "iddaa_home": "AL Dhafra Scc",
+        "kickoff_utc": "2027-01-02T12:55:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Ajman",
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al Dhafra FC"
+          },
+          {
+            "away": "Al-Ain FC",
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Dubai United"
+          }
+        ],
+        "same_time_fixture_candidate_count": 33,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Al-Washm",
+            "away_name_exact": false,
+            "competition": "Saudi Arabia Division 2",
+            "home": "Qilwah",
+            "home_name_exact": false
+          },
+          {
+            "away": "City Club",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Division 1 Group A",
+            "home": "Dabba Al-Fujairah",
+            "home_name_exact": false
+          },
+          {
+            "away": "Forte Virtus",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Division 1 Group A",
+            "home": "Emirates Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Orooba(UAE)",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Division 1 Group A",
+            "home": "Al Thaid",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ajman",
+            "away_name_exact": true,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Al Dhafra FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Ain FC",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Adnoc Pro-League",
+            "home": "Dubai United",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al Bataeh",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates Division 1 Group A",
+            "home": "Al-Ittifaq Dubai",
+            "home_name_exact": false
+          },
+          {
+            "away": "Gulf United FC U19",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates U19",
+            "home": "Al-Wasl U19",
+            "home_name_exact": false
+          },
+          {
+            "away": "Ras Al Khaimah U19",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates U19",
+            "home": "Al Nasr SC U19",
+            "home_name_exact": false
+          },
+          {
+            "away": "Kelantan Red Warrior",
+            "away_name_exact": false,
+            "competition": "Malaysian Super League",
+            "home": "Selangor FC",
             "home_name_exact": false
           }
         ]
@@ -3681,7 +3903,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -3730,6 +3952,13 @@
             "away_name_exact": false,
             "competition": "Italian Serie C",
             "home": "AS Sorrento Calcio",
+            "home_name_exact": false
+          },
+          {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
             "home_name_exact": false
           },
           {
@@ -3882,7 +4111,7 @@
             "home": "Caernarfon"
           }
         ],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Airbus UK Broughton",
@@ -3913,17 +4142,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Sampaio Correa RJ U20",
+            "away": "Tailandia PA Youth",
             "away_name_exact": false,
             "competition": "Copinha",
-            "home": "Centro Olimpico Youth",
-            "home_name_exact": false
-          },
-          {
-            "away": "Capitao Poco EC U20",
-            "away_name_exact": false,
-            "competition": "Copinha",
-            "home": "GD Saocarlense  Youth",
+            "home": "Terceiro Milenio U20",
             "home_name_exact": false
           },
           {
@@ -3967,7 +4189,7 @@
             "home": "Rouisset"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -4099,7 +4321,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -4191,7 +4413,7 @@
             "home": "Rouisset"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -4278,7 +4500,7 @@
             "home": "stade de reims"
           }
         ],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Airbus UK Broughton",
@@ -4309,17 +4531,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Sampaio Correa RJ U20",
+            "away": "Tailandia PA Youth",
             "away_name_exact": false,
             "competition": "Copinha",
-            "home": "Centro Olimpico Youth",
-            "home_name_exact": false
-          },
-          {
-            "away": "Capitao Poco EC U20",
-            "away_name_exact": false,
-            "competition": "Copinha",
-            "home": "GD Saocarlense  Youth",
+            "home": "Terceiro Milenio U20",
             "home_name_exact": false
           },
           {
@@ -4358,7 +4573,7 @@
             "home": "Wealdstone FC"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -4490,7 +4705,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -4622,7 +4837,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -4801,7 +5016,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -4853,6 +5068,13 @@
             "home_name_exact": false
           },
           {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
+            "home_name_exact": false
+          },
+          {
             "away": "Asswehly SC",
             "away_name_exact": false,
             "competition": "Libyan Premier League",
@@ -4874,7 +5096,7 @@
             "home": "Vizela"
           }
         ],
-        "same_time_fixture_candidate_count": 11,
+        "same_time_fixture_candidate_count": 12,
         "same_time_fixture_candidates": [
           {
             "away": "CS Constantine",
@@ -4919,6 +5141,13 @@
             "home_name_exact": false
           },
           {
+            "away": "Patriotas PR Youth",
+            "away_name_exact": false,
+            "competition": "Copinha",
+            "home": "Nacional AC SP Youth",
+            "home_name_exact": false
+          },
+          {
             "away": "Agua Santa SP Youth",
             "away_name_exact": false,
             "competition": "Copinha",
@@ -4937,13 +5166,6 @@
             "away_name_exact": false,
             "competition": "Copinha",
             "home": "Vila Nova Youth",
-            "home_name_exact": false
-          },
-          {
-            "away": "wadi degla sc",
-            "away_name_exact": false,
-            "competition": "Mısır Premier Lig",
-            "home": "zamalek sc",
             "home_name_exact": false
           }
         ]
@@ -4986,7 +5208,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -5035,6 +5257,13 @@
             "away_name_exact": true,
             "competition": "Italian Serie C",
             "home": "AS Sorrento Calcio",
+            "home_name_exact": false
+          },
+          {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
             "home_name_exact": false
           },
           {
@@ -5084,7 +5313,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -5136,6 +5365,13 @@
             "home_name_exact": false
           },
           {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
+            "home_name_exact": false
+          },
+          {
             "away": "Asswehly SC",
             "away_name_exact": false,
             "competition": "Libyan Premier League",
@@ -5162,7 +5398,7 @@
             "home": "Juventud Torremolinos CF"
           }
         ],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -5249,7 +5485,7 @@
             "home": "stade de reims"
           }
         ],
-        "same_time_fixture_candidate_count": 9,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Airbus UK Broughton",
@@ -5280,17 +5516,10 @@
             "home_name_exact": false
           },
           {
-            "away": "Sampaio Correa RJ U20",
+            "away": "Tailandia PA Youth",
             "away_name_exact": false,
             "competition": "Copinha",
-            "home": "Centro Olimpico Youth",
-            "home_name_exact": false
-          },
-          {
-            "away": "Capitao Poco EC U20",
-            "away_name_exact": false,
-            "competition": "Copinha",
-            "home": "GD Saocarlense  Youth",
+            "home": "Terceiro Milenio U20",
             "home_name_exact": false
           },
           {
@@ -5421,7 +5650,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -5470,6 +5699,13 @@
             "away_name_exact": false,
             "competition": "Italian Serie C",
             "home": "AS Sorrento Calcio",
+            "home_name_exact": false
+          },
+          {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
             "home_name_exact": false
           },
           {
@@ -5529,7 +5765,7 @@
             "home": "Zanaco"
           }
         ],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -5616,13 +5852,20 @@
             "home": "Hong Kong Football Club"
           }
         ],
-        "same_time_fixture_candidate_count": 3,
+        "same_time_fixture_candidate_count": 4,
         "same_time_fixture_candidates": [
           {
             "away": "Kwoon Chung Southern",
             "away_name_exact": false,
             "competition": "Chinese Hong Kong Premier League",
             "home": "Hong Kong Football Club",
+            "home_name_exact": false
+          },
+          {
+            "away": "Zhuhai Jujie",
+            "away_name_exact": false,
+            "competition": "Guangdong Football Champions League",
+            "home": "Shunde Oriental",
             "home_name_exact": false
           },
           {
@@ -5640,279 +5883,18 @@
             "home_name_exact": false
           }
         ]
-      },
-      {
-        "event_id": "3423852",
-        "iddaa_away": "Brickfield Rangers",
-        "iddaa_competition": "Galler Championship",
-        "iddaa_home": "Mold Alexandra FC",
-        "kickoff_utc": "2027-01-02T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Llantwit Major",
-            "competition": "Welsh Cymru Championship",
-            "home": "Baglan Dragons"
-          },
-          {
-            "away": "Sport in Caerphilly",
-            "competition": "Welsh Cymru Championship",
-            "home": "Cardiff Draconians FC"
-          },
-          {
-            "away": "Llanelli Town AFC",
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontardawe Town"
-          },
-          {
-            "away": "Treowen Stars",
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontypridd Town"
-          },
-          {
-            "away": "Afan Lido",
-            "competition": "Welsh Cymru Championship",
-            "home": "Swansea University"
-          },
-          {
-            "away": "Newport City",
-            "competition": "Welsh Cymru Championship",
-            "home": "Trey Thomas Drossel"
-          },
-          {
-            "away": "Caerau Ely",
-            "competition": "Welsh Cymru Championship",
-            "home": "Ynyshir Albions"
-          },
-          {
-            "away": "Porthmadog",
-            "competition": "Welsh Cymru Championship",
-            "home": "Bala Town F.C."
-          },
-          {
-            "away": "Denbigh Town",
-            "competition": "Welsh Cymru Championship",
-            "home": "Bangor 1876"
-          },
-          {
-            "away": "Penrhyncoch",
-            "competition": "Welsh Cymru Championship",
-            "home": "Caersws"
-          }
-        ],
-        "same_time_fixture_candidate_count": 17,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Llantwit Major",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Baglan Dragons",
-            "home_name_exact": false
-          },
-          {
-            "away": "Sport in Caerphilly",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Cardiff Draconians FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Llanelli Town AFC",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontardawe Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Treowen Stars",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontypridd Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Afan Lido",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Swansea University",
-            "home_name_exact": false
-          },
-          {
-            "away": "Newport City",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Trey Thomas Drossel",
-            "home_name_exact": false
-          },
-          {
-            "away": "Caerau Ely",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Ynyshir Albions",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porthmadog",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Bala Town F.C.",
-            "home_name_exact": false
-          },
-          {
-            "away": "Denbigh Town",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Bangor 1876",
-            "home_name_exact": false
-          },
-          {
-            "away": "Penrhyncoch",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Caersws",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
-        "event_id": "3423854",
-        "iddaa_away": "Rhyl FC",
-        "iddaa_competition": "Galler Championship",
-        "iddaa_home": "Holyhead Hotspur",
-        "kickoff_utc": "2027-01-02T14:00:00+00:00",
-        "same_competition_candidates": [
-          {
-            "away": "Llantwit Major",
-            "competition": "Welsh Cymru Championship",
-            "home": "Baglan Dragons"
-          },
-          {
-            "away": "Sport in Caerphilly",
-            "competition": "Welsh Cymru Championship",
-            "home": "Cardiff Draconians FC"
-          },
-          {
-            "away": "Llanelli Town AFC",
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontardawe Town"
-          },
-          {
-            "away": "Treowen Stars",
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontypridd Town"
-          },
-          {
-            "away": "Afan Lido",
-            "competition": "Welsh Cymru Championship",
-            "home": "Swansea University"
-          },
-          {
-            "away": "Newport City",
-            "competition": "Welsh Cymru Championship",
-            "home": "Trey Thomas Drossel"
-          },
-          {
-            "away": "Caerau Ely",
-            "competition": "Welsh Cymru Championship",
-            "home": "Ynyshir Albions"
-          },
-          {
-            "away": "Porthmadog",
-            "competition": "Welsh Cymru Championship",
-            "home": "Bala Town F.C."
-          },
-          {
-            "away": "Denbigh Town",
-            "competition": "Welsh Cymru Championship",
-            "home": "Bangor 1876"
-          },
-          {
-            "away": "Penrhyncoch",
-            "competition": "Welsh Cymru Championship",
-            "home": "Caersws"
-          }
-        ],
-        "same_time_fixture_candidate_count": 17,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Llantwit Major",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Baglan Dragons",
-            "home_name_exact": false
-          },
-          {
-            "away": "Sport in Caerphilly",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Cardiff Draconians FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Llanelli Town AFC",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontardawe Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Treowen Stars",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Pontypridd Town",
-            "home_name_exact": false
-          },
-          {
-            "away": "Afan Lido",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Swansea University",
-            "home_name_exact": false
-          },
-          {
-            "away": "Newport City",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Trey Thomas Drossel",
-            "home_name_exact": false
-          },
-          {
-            "away": "Caerau Ely",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Ynyshir Albions",
-            "home_name_exact": false
-          },
-          {
-            "away": "Porthmadog",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Bala Town F.C.",
-            "home_name_exact": false
-          },
-          {
-            "away": "Denbigh Town",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Bangor 1876",
-            "home_name_exact": false
-          },
-          {
-            "away": "Penrhyncoch",
-            "away_name_exact": false,
-            "competition": "Welsh Cymru Championship",
-            "home": "Caersws",
-            "home_name_exact": false
-          }
-        ]
       }
     ],
     "team_name_mismatches": 61,
     "timestamp_candidate_field_types": {},
     "unmapped_competitions": [
+      "2.Basketball Bundesliga ProB",
       "Adriatic Basketball Association League",
       "Adriatic Women's Basketball League",
       "Albania Super League",
       "Albanian Cup",
+      "Antigua Barbuda Premier Division",
+      "Austrian Basketball Superliga",
       "Bangladesh Federation Cup",
       "Bangladesh Football League",
       "Basket Liga Kobiet",
@@ -5924,10 +5906,12 @@
       "Botswana Premier League",
       "Brazilian Campeonato Cearense Division 1",
       "Brazilian Campeonato Goiano",
+      "Brazilian Campeonato Mineiro Division 1",
       "Brazilian Cup",
       "Brazilian Paranaense League",
       "Brazilian Pernambucano League",
       "Burkina Faso Division 1",
+      "CAF Confederation Cup",
       "Cambodian Premier League",
       "Cameroon Elite two",
       "China Hong Kong Basketball League",
@@ -5940,6 +5924,7 @@
       "Cypriot 2nd Division",
       "Cypriot First Division",
       "Cyprus Women's Division 1",
+      "ETH WL",
       "Egyptian Division 2",
       "Egyptian Premier League",
       "English Football League Trophy",
@@ -5949,6 +5934,8 @@
       "EuroCup Women",
       "FA Cup",
       "FIBA Europe Cup",
+      "Firi-ligaen",
+      "French Championnat National 1",
       "French Ligue 2",
       "Gabon Championnat D1",
       "Gambia League First Division",
@@ -5974,9 +5961,12 @@
       "Italian Campionato Primavera 1",
       "Italian Serie A",
       "Italian Serie D",
+      "Italy Amateur Eccellenza Puglia",
       "Ivory Coast Premier Division",
+      "Japanese Women's University Championship",
       "Kenyan Premier League",
       "Korisliiga",
+      "Kuwaiti Emir Cup",
       "Lega Basket Serie A",
       "Libyan Premier League",
       "Liga Asociación de Clubs de Baloncesto",
@@ -5989,6 +5979,7 @@
       "Malaysia A1 Semi-Pro League",
       "Malaysian Super League",
       "Mauritania Ligue 1",
+      "Morocco Botola 2",
       "Myanmar Professional League",
       "NCAA Division I Men's Basketball",
       "Narodni Basketbalova Liga",
@@ -5996,8 +5987,9 @@
       "National Collegiate Athletic Association",
       "Nemzeti Bajnokság I/A",
       "Northern Ireland Central Premier League",
-      "Oman Professional League",
+      "Oman Federation Cup",
       "Oman Tamkeen League",
+      "Poland 1st Division",
       "Poland 2 Liga",
       "Poland Liga 1",
       "Polska Liga Koszykowk",
@@ -6005,14 +5997,15 @@
       "Portuguese League Cup",
       "Portuguese Liga 3",
       "Premier League International Cup",
+      "QSL 3",
       "Qatar Amir Cup",
       "Qatar League 2",
       "Qatar Stars League",
       "Rural Football Super League",
       "Rwandan National League",
-      "SAND2",
       "Saudi Arabia Division 1",
       "Saudi Arabia Division 2",
+      "Saudi Arabia Premier League",
       "Scottish Championship",
       "Scottish Highland Football League",
       "Scottish Lowland Football League",
@@ -6025,12 +6018,13 @@
       "Spain Primera FEB",
       "Spanish Primera División de la Liga de Fútbol Femenino",
       "Spanish Tercera División RFEF",
-      "Syrian Premier League",
       "Thai League 2",
       "Thai League Cup",
       "Togolese Premier Division",
       "Tunisian Professional League 1",
+      "Turkish Basketball First League",
       "Turkish Basketball League Women",
+      "Turkish First League",
       "Turkish Super Cup",
       "Turkish Women's Basketball Super League",
       "United Arab Emirates ADIB Cup",
@@ -6039,8 +6033,9 @@
       "United Arab Emirates U21",
       "Vietnam National Cup",
       "Vietnam National First Class League",
-      "Zambia Super League",
-      "Zenska Basketbalova Liga"
+      "West Asia Super League",
+      "Women's National Basketball League",
+      "Zambia Super League"
     ],
     "unmatched_mbs_one_samples": [
       {
@@ -6293,13 +6288,27 @@
         "iddaa_home": "O.Khouribga",
         "kickoff_utc": "2027-01-02T14:30:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 1,
+        "same_time_fixture_candidate_count": 3,
         "same_time_fixture_candidates": [
           {
             "away": "Carmarthen",
             "away_name_exact": false,
             "competition": "Welsh Cymru Championship",
             "home": "Aberystwyth Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Yacoub El Mansour",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "Stade Marocain du Rabat",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Shahaniya SC Reserves",
+            "away_name_exact": false,
+            "competition": "QSL 3",
+            "home": "Al Riffa Doha",
             "home_name_exact": false
           }
         ]
@@ -6311,7 +6320,7 @@
         "iddaa_home": "Olympique Beja",
         "kickoff_utc": "2027-01-02T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -6504,7 +6513,7 @@
             "home": "AS Sorrento Calcio"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -6556,6 +6565,13 @@
             "home_name_exact": false
           },
           {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
+            "home_name_exact": false
+          },
+          {
             "away": "Asswehly SC",
             "away_name_exact": false,
             "competition": "Libyan Premier League",
@@ -6571,7 +6587,7 @@
         "iddaa_home": "Namungo FC",
         "kickoff_utc": "2027-01-02T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -6652,13 +6668,20 @@
         "iddaa_home": "AL Arabi (UAE)",
         "kickoff_utc": "2027-01-03T12:55:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 10,
+        "same_time_fixture_candidate_count": 8,
         "same_time_fixture_candidates": [
           {
             "away": "Ahli Al-Fujirah",
             "away_name_exact": false,
             "competition": "United Arab Emirates Division 1 Group A",
             "home": "Al-Jazira Al-Hamra",
+            "home_name_exact": false
+          },
+          {
+            "away": "Al-Thaid U21",
+            "away_name_exact": false,
+            "competition": "United Arab Emirates U21",
+            "home": "Circle Dubai U21",
             "home_name_exact": false
           },
           {
@@ -6687,27 +6710,6 @@
             "away_name_exact": false,
             "competition": "United Arab Emirates Adnoc Pro-League",
             "home": "Baniyas Club",
-            "home_name_exact": false
-          },
-          {
-            "away": "FC Palm City",
-            "away_name_exact": false,
-            "competition": "United Arab Emirates Division 1 Group A",
-            "home": "Al Arabi(UAE)",
-            "home_name_exact": false
-          },
-          {
-            "away": "Dibba Al-Hisn",
-            "away_name_exact": false,
-            "competition": "United Arab Emirates Division 1 Group A",
-            "home": "Al-Hamriyah",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Nahda SC",
-            "away_name_exact": false,
-            "competition": "Oman Professional League",
-            "home": "Bahla SC",
             "home_name_exact": false
           },
           {
@@ -6836,7 +6838,7 @@
             "home": "Al Faisaly"
           }
         ],
-        "same_time_fixture_candidate_count": 8,
+        "same_time_fixture_candidate_count": 9,
         "same_time_fixture_candidates": [
           {
             "away": "Al Riyadh",
@@ -6885,6 +6887,13 @@
             "away_name_exact": false,
             "competition": "Italian Serie C",
             "home": "AS Sorrento Calcio",
+            "home_name_exact": false
+          },
+          {
+            "away": "USM Oujda",
+            "away_name_exact": false,
+            "competition": "Morocco Botola 2",
+            "home": "OCK Olympique de Khouribga",
             "home_name_exact": false
           },
           {
@@ -6986,6 +6995,138 @@
         "same_competition_candidates": [],
         "same_time_fixture_candidate_count": 0,
         "same_time_fixture_candidates": []
+      },
+      {
+        "event_id": "3423854",
+        "iddaa_away": "Rhyl FC",
+        "iddaa_competition": "Galler Championship",
+        "iddaa_home": "Holyhead Hotspur",
+        "kickoff_utc": "2027-01-02T14:00:00+00:00",
+        "same_competition_candidates": [
+          {
+            "away": "Llantwit Major",
+            "competition": "Welsh Cymru Championship",
+            "home": "Baglan Dragons"
+          },
+          {
+            "away": "Sport in Caerphilly",
+            "competition": "Welsh Cymru Championship",
+            "home": "Cardiff Draconians FC"
+          },
+          {
+            "away": "Llanelli Town AFC",
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontardawe Town"
+          },
+          {
+            "away": "Treowen Stars",
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontypridd Town"
+          },
+          {
+            "away": "Afan Lido",
+            "competition": "Welsh Cymru Championship",
+            "home": "Swansea University"
+          },
+          {
+            "away": "Newport City",
+            "competition": "Welsh Cymru Championship",
+            "home": "Trey Thomas Drossel"
+          },
+          {
+            "away": "Caerau Ely",
+            "competition": "Welsh Cymru Championship",
+            "home": "Ynyshir Albions"
+          },
+          {
+            "away": "Porthmadog",
+            "competition": "Welsh Cymru Championship",
+            "home": "Bala Town F.C."
+          },
+          {
+            "away": "Denbigh Town",
+            "competition": "Welsh Cymru Championship",
+            "home": "Bangor 1876"
+          },
+          {
+            "away": "Penrhyncoch",
+            "competition": "Welsh Cymru Championship",
+            "home": "Caersws"
+          }
+        ],
+        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidates": [
+          {
+            "away": "Llantwit Major",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Baglan Dragons",
+            "home_name_exact": false
+          },
+          {
+            "away": "Sport in Caerphilly",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Cardiff Draconians FC",
+            "home_name_exact": false
+          },
+          {
+            "away": "Llanelli Town AFC",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontardawe Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Treowen Stars",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Pontypridd Town",
+            "home_name_exact": false
+          },
+          {
+            "away": "Afan Lido",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Swansea University",
+            "home_name_exact": false
+          },
+          {
+            "away": "Newport City",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Trey Thomas Drossel",
+            "home_name_exact": false
+          },
+          {
+            "away": "Caerau Ely",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Ynyshir Albions",
+            "home_name_exact": false
+          },
+          {
+            "away": "Porthmadog",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Bala Town F.C.",
+            "home_name_exact": false
+          },
+          {
+            "away": "Denbigh Town",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Bangor 1876",
+            "home_name_exact": false
+          },
+          {
+            "away": "Penrhyncoch",
+            "away_name_exact": false,
+            "competition": "Welsh Cymru Championship",
+            "home": "Caersws",
+            "home_name_exact": false
+          }
+        ]
       },
       {
         "event_id": "3425733",
@@ -7260,7 +7401,7 @@
             "home": "Caersws"
           }
         ],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -7341,7 +7482,7 @@
         "iddaa_home": "LaLiga 18. Hafta",
         "kickoff_utc": "2027-01-02T13:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 30,
+        "same_time_fixture_candidate_count": 29,
         "same_time_fixture_candidates": [
           {
             "away": "Ajman",
@@ -7689,7 +7830,7 @@
         "iddaa_home": "RB Linense",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -7784,45 +7925,13 @@
         "same_time_fixture_candidates": []
       },
       {
-        "event_id": "3423149",
-        "iddaa_away": "AL Lewaa Club",
-        "iddaa_competition": "Suudi Arabistan Second Division, Group B",
-        "iddaa_home": "AL Sharq (Sa)",
-        "kickoff_utc": "2027-01-02T12:15:00+00:00",
-        "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 3,
-        "same_time_fixture_candidates": [
-          {
-            "away": "Terengganu FC",
-            "away_name_exact": false,
-            "competition": "Malaysian Super League",
-            "home": "Melaka FC",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Qous Club",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al-Kawkab",
-            "home_name_exact": false
-          },
-          {
-            "away": "Al Liwaa",
-            "away_name_exact": false,
-            "competition": "Saudi Arabia Division 2",
-            "home": "Al-Sharq",
-            "home_name_exact": false
-          }
-        ]
-      },
-      {
         "event_id": "3426247",
         "iddaa_away": "UD Tomares",
         "iddaa_competition": "İspanya Amatör 3. Federasyon, Grup 10",
         "iddaa_home": "Cadiz B",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -7913,7 +8022,7 @@
         "iddaa_home": "Sevilla FC C",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -7994,7 +8103,7 @@
         "iddaa_home": "Cesena U20",
         "kickoff_utc": "2027-01-02T14:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 17,
+        "same_time_fixture_candidate_count": 18,
         "same_time_fixture_candidates": [
           {
             "away": "Llantwit Major",
@@ -8075,7 +8184,7 @@
         "iddaa_home": "CD Cayon",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -8241,7 +8350,7 @@
         "iddaa_home": "UD Almeria B",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -8322,7 +8431,7 @@
         "iddaa_home": "At Malagueno",
         "kickoff_utc": "2027-01-03T11:00:00+00:00",
         "same_competition_candidates": [],
-        "same_time_fixture_candidate_count": 18,
+        "same_time_fixture_candidate_count": 19,
         "same_time_fixture_candidates": [
           {
             "away": "Atletico Onubense",
@@ -8494,13 +8603,13 @@
       "basketball:2:750": 5,
       "basketball:2:769": 10,
       "basketball:2:776": 108,
-      "basketball:2:777": 95,
-      "basketball:2:831": 2,
-      "basketball:2:832": 2,
-      "basketball:2:833": 2,
-      "basketball:2:834": 2,
-      "basketball:2:835": 2,
-      "basketball:2:836": 2,
+      "basketball:2:777": 94,
+      "basketball:2:831": 4,
+      "basketball:2:832": 4,
+      "basketball:2:833": 4,
+      "basketball:2:834": 4,
+      "basketball:2:835": 4,
+      "basketball:2:836": 4,
       "basketball:2:867": 26,
       "basketball:2:868": 21,
       "basketball:2:869": 27,
@@ -8569,8 +8678,8 @@
       "football:2:86": 63,
       "football:2:861": 70,
       "football:2:862": 70,
-      "football:2:863": 122,
-      "football:2:864": 40,
+      "football:2:863": 123,
+      "football:2:864": 41,
       "football:2:865": 33,
       "football:2:866": 70,
       "football:2:87": 64,
@@ -8586,7 +8695,7 @@
       "football:2:937": 17,
       "football:2:942": 11
     },
-    "upcoming_events": 652
+    "upcoming_events": 682
   },
   "source": "iddaa.com:sportsbookv2"
 }
