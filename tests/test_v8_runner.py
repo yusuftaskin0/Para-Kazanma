@@ -644,6 +644,47 @@ def test_value_candidate_requires_positive_stress_and_bootstrap_lower_bound_ev()
     assert candidates[0]["bootstrap_lower_expected_value_per_unit"] > 0
 
 
+def test_value_candidate_requires_positive_ev_for_monte_carlo_too():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "robust-monte-carlo-ev-gate", {},
+    )
+    item = {
+        "fixture": fixture,
+        "quality": 95,
+        "probabilities": {"home_win": 0.90},
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.90,
+            "decimal_odds": 1.40,
+            "expected_value_per_unit": 0.26,
+            "edge": 0.1857,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_mbs_one_verified": True,
+        "odds_quotes": {"home_win": 1.40},
+        "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
+        "monte_carlo": {"probabilities": {"home_win": 0.71}},
+        "stress_test": {"probabilities": {"home_win": 0.75}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.90},
+            "intervals_95": {"home_win": [0.72, 0.94]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [item], 0.70, 80, now=now
+    )
+    assert statuses == {"ROBUST_SIMULATION_EV_NOT_POSITIVE": 1}
+    assert candidates == []
+
+
 def test_positive_ev_candidate_requires_mbs_one_verified():
     now = datetime.now(timezone.utc)
     fixture = Fixture(
