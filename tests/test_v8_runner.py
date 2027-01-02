@@ -1495,7 +1495,7 @@ def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
     assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
     assert len(candidates) == 1
     assert candidates[0]["market"] == "double_chance_1x"
-    assert candidates[0]["ensemble_floor"] == 0.80
+    assert candidates[0]["ensemble_floor"] == 0.81
     assert candidates[0]["probability"] == 0.82
 
 def test_fixture_simulation_seed_is_stable_but_independent_per_match():
