@@ -1485,7 +1485,7 @@ def test_candidate_selection_checks_all_markets_before_rejecting_fixture():
             "probabilities": {"home_win": 0.75, "double_chance_1x": 0.83},
             "intervals_95": {
                 "home_win": [0.72, 0.78],
-                "double_chance_1x": [0.80, 0.86],
+                "double_chance_1x": [0.81, 0.86],
             },
         },
     }
