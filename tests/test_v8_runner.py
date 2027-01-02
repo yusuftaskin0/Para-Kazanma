@@ -605,7 +605,7 @@ def test_value_candidate_requires_positive_stress_and_bootstrap_lower_bound_ev()
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [stress_failure], 0.70, 80, now=now
     )
-    assert statuses == {"STRESS_EXPECTED_VALUE_NOT_POSITIVE": 1}
+    assert statuses == {"ROBUST_SIMULATION_EV_NOT_POSITIVE": 1}
     assert candidates == []
 
     bootstrap_failure = {
@@ -619,7 +619,7 @@ def test_value_candidate_requires_positive_stress_and_bootstrap_lower_bound_ev()
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [bootstrap_failure], 0.70, 80, now=now
     )
-    assert statuses == {"BOOTSTRAP_LOWER_BOUND_EV_NOT_POSITIVE": 1}
+    assert statuses == {"ROBUST_SIMULATION_EV_NOT_POSITIVE": 1}
     assert candidates == []
 
     both_fail = {
@@ -632,7 +632,7 @@ def test_value_candidate_requires_positive_stress_and_bootstrap_lower_bound_ev()
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
         [both_fail], 0.70, 80, now=now
     )
-    assert statuses == {"STRESS_AND_BOOTSTRAP_EV_NOT_POSITIVE": 1}
+    assert statuses == {"ROBUST_SIMULATION_EV_NOT_POSITIVE": 1}
     assert candidates == []
 
     statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
