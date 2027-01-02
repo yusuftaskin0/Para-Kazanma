@@ -560,6 +560,90 @@ def test_bet_opportunity_summary_requires_quality_source_parity_and_positive_ev(
     assert future_candidates == []
 
 
+def test_value_candidate_requires_positive_stress_and_bootstrap_lower_bound_ev():
+    now = datetime.now(timezone.utc)
+    fixture = Fixture(
+        "football", "Home", "Away", "League", now + timedelta(days=1),
+        "SportScore", "robust-ev-gate", {},
+    )
+    base = {
+        "fixture": fixture,
+        "quality": 95,
+        "bet_assessment": {
+            "status": "VALUE_CANDIDATE_REVIEW",
+            "probability_gate": "PASS",
+            "probability": 0.90,
+            "decimal_odds": 1.40,
+            "expected_value_per_unit": 0.26,
+            "edge": 0.1857,
+            "market": "home_win",
+        },
+        "odds_source": "iddaa.com:sportsbookv2",
+        "odds_parity_verified": True,
+        "odds_mbs_one_verified": True,
+        "odds_quotes": {"home_win": 1.40},
+        "odds_captured_at": now.isoformat(),
+        "odds_source_updated_at": now.isoformat(),
+        "odds_source_timestamp_verified": True,
+        "odds_source_timestamp_source": "HTTP Last-Modified",
+        "monte_carlo": {"probabilities": {"home_win": 0.90}},
+        "stress_test": {"probabilities": {"home_win": 0.75}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.90},
+            "intervals_95": {"home_win": [0.72, 0.94]},
+        },
+    }
+
+    stress_failure = {
+        **base,
+        "stress_test": {"probabilities": {"home_win": 0.71}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.90},
+            "intervals_95": {"home_win": [0.72, 0.94]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [stress_failure], 0.70, 80, now=now
+    )
+    assert statuses == {"STRESS_EXPECTED_VALUE_NOT_POSITIVE": 1}
+    assert candidates == []
+
+    bootstrap_failure = {
+        **base,
+        "stress_test": {"probabilities": {"home_win": 0.75}},
+        "bootstrap": {
+            "probabilities": {"home_win": 0.90},
+            "intervals_95": {"home_win": [0.71, 0.94]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [bootstrap_failure], 0.70, 80, now=now
+    )
+    assert statuses == {"BOOTSTRAP_LOWER_BOUND_EV_NOT_POSITIVE": 1}
+    assert candidates == []
+
+    both_fail = {
+        **stress_failure,
+        "bootstrap": {
+            "probabilities": {"home_win": 0.90},
+            "intervals_95": {"home_win": [0.71, 0.94]},
+        },
+    }
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [both_fail], 0.70, 80, now=now
+    )
+    assert statuses == {"STRESS_AND_BOOTSTRAP_EV_NOT_POSITIVE": 1}
+    assert candidates == []
+
+    statuses, candidates = V8DailyRunner._build_bet_opportunity_summary(
+        [base], 0.70, 80, now=now
+    )
+    assert statuses == {"VALUE_CANDIDATE_REVIEW": 1}
+    assert len(candidates) == 1
+    assert candidates[0]["stress_expected_value_per_unit"] > 0
+    assert candidates[0]["bootstrap_lower_expected_value_per_unit"] > 0
+
+
 def test_positive_ev_candidate_requires_mbs_one_verified():
     now = datetime.now(timezone.utc)
     fixture = Fixture(
