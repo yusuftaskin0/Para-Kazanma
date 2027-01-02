@@ -1407,6 +1407,9 @@ class V8DailyRunner:
                         ):
                             assessment_block_reason = "ODDS_REQUIRED"
                         else:
+                            monte_carlo_expected_value = (
+                                simulation_values[0] * float(selected_decimal) - 1.0
+                            )
                             stress_expected_value = (
                                 simulation_values[1] * float(selected_decimal) - 1.0
                             )
@@ -1414,13 +1417,16 @@ class V8DailyRunner:
                                 interval_low * float(selected_decimal) - 1.0
                             )
                             simulation_check_line += (
+                                f" | mcEV={monte_carlo_expected_value:.4f}"
                                 f" | stresEV={stress_expected_value:.4f}"
                                 f" | bootstrapAltEV={bootstrap_lower_expected_value:.4f}"
                             )
-                            if stress_expected_value <= 0.0:
-                                assessment_block_reason = "STRESS_EXPECTED_VALUE_NOT_POSITIVE"
-                            elif bootstrap_lower_expected_value <= 0.0:
-                                assessment_block_reason = "BOOTSTRAP_LOWER_BOUND_EV_NOT_POSITIVE"
+                            if (
+                                monte_carlo_expected_value <= 0.0
+                                or stress_expected_value <= 0.0
+                                or bootstrap_lower_expected_value <= 0.0
+                            ):
+                                assessment_block_reason = "ROBUST_SIMULATION_EV_NOT_POSITIVE"
                 if assessment_block_reason is None and needs_selected_quote:
                     if not has_live_price or not selected_quote_matches:
                         assessment_block_reason = "ODDS_REQUIRED"
@@ -1510,6 +1516,7 @@ class V8DailyRunner:
                         f"{candidate['market']} | MBS={candidate['mbs']} | P={candidate['probability']:.1%} | "
                         f"oran={candidate['decimal_odds']:.2f} | "
                         f"EV/birim={candidate['expected_value_per_unit']:.4f} | "
+                        f"mcEV={candidate.get('monte_carlo_expected_value_per_unit', 0.0):.4f} | "
                         f"stresEV={candidate.get('stress_expected_value_per_unit', 0.0):.4f} | "
                         f"bootstrapAltEV={candidate.get('bootstrap_lower_expected_value_per_unit', 0.0):.4f} | "
                         f"dayanıklılık tabanı={candidate.get('ensemble_floor', 0.0):.1%} | "
@@ -1701,8 +1708,7 @@ class V8DailyRunner:
             had_positive_ev_market = False
             had_incomplete_simulation = False
             had_robustness_failure = False
-            had_stress_ev_failure = False
-            had_bootstrap_lower_ev_failure = False
+            had_robust_simulation_ev_failure = False
             for candidate_market, raw_model_probability in model_probabilities.items():
                 if not isinstance(candidate_market, str) or not candidate_market:
                     continue
@@ -1775,15 +1781,17 @@ class V8DailyRunner:
                     had_robustness_failure = True
                     continue
 
-                # A point-estimate EV is not enough: both the stress estimate
-                # and the bootstrap 95% lower bound must remain above break-even.
+                # A point-estimate EV is not enough: Monte Carlo, stress and
+                # the bootstrap 95% lower bound must all remain above break-even.
+                monte_carlo_expected_value = mc_probability * market_odds - 1.0
                 stress_expected_value = stress_market_probability * market_odds - 1.0
                 bootstrap_lower_expected_value = interval_low * market_odds - 1.0
-                if stress_expected_value <= 0.0:
-                    had_stress_ev_failure = True
-                if bootstrap_lower_expected_value <= 0.0:
-                    had_bootstrap_lower_ev_failure = True
-                if stress_expected_value <= 0.0 or bootstrap_lower_expected_value <= 0.0:
+                if (
+                    monte_carlo_expected_value <= 0.0
+                    or stress_expected_value <= 0.0
+                    or bootstrap_lower_expected_value <= 0.0
+                ):
+                    had_robust_simulation_ev_failure = True
                     continue
 
                 # This is a conservative cross-method floor, not a calibrated
@@ -1813,6 +1821,7 @@ class V8DailyRunner:
                     "edge": market_probability - (1.0 / market_odds),
                     "expected_value_per_unit": market_ev,
                     "monte_carlo_probability": mc_probability,
+                    "monte_carlo_expected_value_per_unit": monte_carlo_expected_value,
                     "stress_test_probability": stress_market_probability,
                     "stress_expected_value_per_unit": stress_expected_value,
                     "bootstrap_probability": bootstrap_market_probability,
@@ -1839,10 +1848,8 @@ class V8DailyRunner:
                 reason = (
                     "SIMULATION_DATA_REQUIRED" if had_incomplete_simulation
                     else "SIMULATION_CONFIDENCE_BELOW_MINIMUM" if had_robustness_failure
-                    else "STRESS_AND_BOOTSTRAP_EV_NOT_POSITIVE"
-                    if had_stress_ev_failure and had_bootstrap_lower_ev_failure
-                    else "STRESS_EXPECTED_VALUE_NOT_POSITIVE" if had_stress_ev_failure
-                    else "BOOTSTRAP_LOWER_BOUND_EV_NOT_POSITIVE" if had_bootstrap_lower_ev_failure
+                    else "ROBUST_SIMULATION_EV_NOT_POSITIVE"
+                    if had_robust_simulation_ev_failure
                     else "NO_MARKET_PASSED_ALL_GATES" if had_positive_ev_market
                     else "NO_POSITIVE_EXPECTED_VALUE"
                 )
