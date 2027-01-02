@@ -1781,9 +1781,9 @@ class V8DailyRunner:
                 bootstrap_lower_expected_value = interval_low * market_odds - 1.0
                 if stress_expected_value <= 0.0:
                     had_stress_ev_failure = True
-                    continue
                 if bootstrap_lower_expected_value <= 0.0:
                     had_bootstrap_lower_ev_failure = True
+                if stress_expected_value <= 0.0 or bootstrap_lower_expected_value <= 0.0:
                     continue
 
                 # This is a conservative cross-method floor, not a calibrated
