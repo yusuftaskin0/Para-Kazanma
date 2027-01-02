@@ -25,3 +25,4 @@ One-shot V8 end-to-end live validation trigger on current main after PR #61 (dai
 2027-01-01 post-PR #93: rerun V8 live analysis after diagnostic merge; refresh football/basketball fixtures, predictions, simulation and quality-gate reports, then verify runtime-state persistence. Preserve 75 quality gate, 70% minimum pick probability and all fail-closed data/odds checks.
 2027-01-02T11:53:00Z fresh-current-analysis
 2027-01-02T12:02:00Z post-PR-102 robust-positive-EV live validation
+2027-01-02T12:05:30Z post-PR-103 all-simulation-positive-EV validation
